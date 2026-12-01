@@ -1,0 +1,28 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('radar', {
+  desktop: true,
+  load: () => ipcRenderer.sendSync('data:load'),
+  save: s => ipcRenderer.send('data:save', s),
+  notify: (t, b, fid) => ipcRenderer.send('notify', t, b, fid || 0),
+  prefs: () => ipcRenderer.sendSync('prefs:get'),
+  setPrefs: p => ipcRenderer.send('prefs:set', p),
+  openBackups: () => ipcRenderer.send('open:backups'),
+  status: t => ipcRenderer.send('status', t),
+  info: () => ipcRenderer.sendSync('app:info'),
+  escOpen: () => ipcRenderer.send('esc:open'),
+  escTeams: l => ipcRenderer.send('esc:teams', l),
+  escInfo: () => ipcRenderer.sendSync('esc:info'),
+  escRetry: () => ipcRenderer.sendSync('esc:retry'),
+  cloudPick: () => ipcRenderer.invoke('cloud:pick'),
+  cloudClear: () => ipcRenderer.send('cloud:clear'),
+  trayState: st => ipcRenderer.send('tray:state', st),
+  miniData: d => ipcRenderer.send('mini:data', d),
+  miniToggle: () => ipcRenderer.send('mini:open'),
+  setTheme: t => ipcRenderer.send('theme', t),
+  reportPdf: (html, name) => ipcRenderer.invoke('report:pdf', html, name),
+  updCheck: () => ipcRenderer.send('upd:check'),
+  updInstall: () => ipcRenderer.send('upd:install'),
+  updGet: () => ipcRenderer.sendSync('upd:get'),
+  onUpd: fn => ipcRenderer.on('upd', (e, u) => fn(u)),
+  onCmd: fn => ipcRenderer.on('cmd', (e, c) => fn(c))
+});

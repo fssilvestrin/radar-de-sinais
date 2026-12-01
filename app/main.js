@@ -1,0 +1,319 @@
+'use strict';
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, protocol, net, dialog } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+const APP_ID = 'com.felipe.radardesinais';
+app.setAppUserModelId(APP_ID);
+app.setName('Radar de Sinais');
+protocol.registerSchemesAsPrivileged([{ scheme: 'escudo', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+
+if (!app.requestSingleInstanceLock()) { app.quit(); }
+else {
+
+const START_HIDDEN = process.argv.includes('--hidden');
+const UD = app.getPath('userData');
+const DATA = path.join(UD, 'dados');
+const BK = path.join(DATA, 'backups');
+const FILE = path.join(DATA, 'radar-dados.json');
+const PREFS = path.join(UD, 'programa.json');
+const ICO = path.join(__dirname, 'icons', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
+const TRAY_ICO = path.join(__dirname, 'icons', process.platform === 'win32' ? 'tray.ico' : 'tray.png');
+fs.mkdirSync(BK, { recursive: true });
+const ESC = path.join(UD, 'escudos');
+fs.mkdirSync(ESC, { recursive: true });
+
+/* escudos: 1º a pasta local (pack do usuário, pelo nome do time ou id), 2º download simples, guardado no computador */
+const escInFlight = new Map();
+const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\.(png|webp|jpe?g|svg)$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+let escIdx = null, escIdxAt = 0;
+function escIndex() {
+  if (escIdx && Date.now() - escIdxAt < 20000) return escIdx;
+  escIdx = new Map(); escIdxAt = Date.now();
+  try { for (const f of fs.readdirSync(ESC)) if (/\.(png|webp|jpe?g|svg)$/i.test(f)) escIdx.set(norm(f), f); } catch (e) {}
+  return escIdx;
+}
+const MIME = { png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml' };
+function escLocal(id, name) {
+  const idx = escIndex(), n = norm(name);
+  let f = idx.get(String(id)) || (n && idx.get(n));
+  if (!f && n) { const short = n.replace(/\b(fc|cf|sc|ac|afc|ec|se|cr|ca|club|clube|de|futebol|football)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    if (short.length >= 4) for (const [k, v] of idx) { const ks = k.replace(/\b(fc|cf|sc|ac|afc|ec|se|cr|ca|club|clube|de|futebol|football)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (ks === short) { f = v; break; } } }
+  if (!f) return null;
+  return { buf: fs.readFileSync(path.join(ESC, f)), type: MIME[f.split('.').pop().toLowerCase()] || 'image/png' };
+}
+async function escudo(id, name) {
+  const loc = escLocal(id, name); if (loc) return loc;
+  const cache = path.join(ESC, 'baixados', id + '.png'), miss = path.join(ESC, 'baixados', id + '.miss');
+  if (fs.existsSync(cache)) return { buf: fs.readFileSync(cache), type: 'image/png' };
+  try { if (Date.now() - fs.statSync(miss).mtimeMs < 864e5) return null; } catch (e) {}
+  if (escInFlight.has(id)) return escInFlight.get(id);
+  const p = (async () => {
+    try {
+      const r = await net.fetch('https://media.api-sports.io/football/teams/' + id + '.png');
+      if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error('HTTP ' + r.status);
+      const buf = Buffer.from(await r.arrayBuffer());
+      fs.mkdirSync(path.dirname(cache), { recursive: true }); writeAtomic(cache, buf); return { buf, type: 'image/png' };
+    } catch (e) { try { fs.mkdirSync(path.dirname(miss), { recursive: true }); fs.writeFileSync(miss, String(e.message || e)); } catch (er) {} return null; }
+    finally { escInFlight.delete(id); }
+  })();
+  escInFlight.set(id, p); return p;
+}
+/* lista de times vistos, para saber como nomear os arquivos do pack */
+let teamsSeen = null;
+function addTeams(list) {
+  if (!teamsSeen) teamsSeen = readJSON(path.join(ESC, '_times.json'), {});
+  let ch = false;
+  (list || []).forEach(t => { if (t && t.id && t.name && !teamsSeen[t.id]) { teamsSeen[t.id] = { name: String(t.name), lg: String(t.lg || '') }; ch = true; } });
+  if (!ch) return;
+  try {
+    writeAtomic(path.join(ESC, '_times.json'), JSON.stringify(teamsSeen));
+    const rows = Object.entries(teamsSeen).sort((a, b) => (a[1].lg + a[1].name).localeCompare(b[1].lg + b[1].name));
+    const txt = 'Escudos do Radar de Sinais\r\n\r\nColoque nesta pasta um arquivo .png (ou .webp, .jpg, .svg) por time.\r\nO nome do arquivo pode ser o nome do time (ex.: Flamengo.png) ou o número dele (ex.: 127.png).\r\nMaiúsculas e acentos não importam. Depois clique em "Baixar escudos de novo" na bandeja ou reabra o programa.\r\n\r\nTimes que já apareceram nas suas análises (nome  →  número):\r\n\r\n' +
+      rows.map(([id, t]) => (t.lg ? '[' + t.lg + ']  ' : '') + t.name + '  →  ' + id + '.png').join('\r\n') + '\r\n';
+    writeAtomic(path.join(ESC, 'LEIA - lista de times.txt'), txt);
+  } catch (e) {}
+}
+function escRetry() { escIdx = null; try { const d = path.join(ESC, 'baixados'); fs.readdirSync(d).filter(f => f.endsWith('.miss')).forEach(f => fs.unlinkSync(path.join(d, f))); } catch (e) {} }
+function escInfo() { const idx = escIndex(); let dl = 0; try { dl = fs.readdirSync(path.join(ESC, 'baixados')).filter(f => f.endsWith('.png')).length; } catch (e) {} return { pack: idx.size, dl, dir: ESC, teams: Object.keys(teamsSeen || readJSON(path.join(ESC, '_times.json'), {})).length }; }
+
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const writeAtomic = (f, s) => { const t = f + '.tmp'; fs.writeFileSync(t, s); fs.renameSync(t, f); };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+let prefs = Object.assign({ autostart: true, paused: false, hinted: false, firstRun: true }, readJSON(PREFS, {}));
+const savePrefs = () => { try { writeAtomic(PREFS, JSON.stringify(prefs, null, 1)); } catch (e) {} };
+
+function applyAutostart() {
+  if (process.platform !== 'win32' && process.platform !== 'darwin') return;
+  if (!app.isPackaged) return;
+  app.setLoginItemSettings({ openAtLogin: !!prefs.autostart, path: process.execPath, args: ['--hidden'], name: 'Radar de Sinais' });
+}
+
+let win = null, tray = null, quitting = false, status = 'Radar de Sinais';
+
+function show() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+}
+function send(ch, ...a) { if (win && !win.isDestroyed()) win.webContents.send(ch, ...a); }
+
+function notify(title, body, fid) {
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title, body, icon: ICO, silent: false });
+  n.on('click', () => { show(); if (fid) setTimeout(() => send('cmd', 'jogo:' + fid), 250); });
+  n.show();
+}
+
+function savedBounds() {
+  const b = prefs.bounds; if (!b) return null;
+  try {
+    const { screen } = require('electron'); const w = screen.getDisplayMatching(b).workArea;
+    if (b.x + 100 > w.x + w.width || b.y + 60 > w.y + w.height || b.x + b.width < w.x + 100 || b.y < w.y - 20) return null;
+    return b;
+  } catch (e) { return null; }
+}
+function createWindow() {
+  const sb = savedBounds();
+  win = new BrowserWindow({
+    width: sb ? sb.width : 1340, height: sb ? sb.height : 880, x: sb ? sb.x : undefined, y: sb ? sb.y : undefined, minWidth: 1040, minHeight: 660,
+    show: false, backgroundColor: '#030404', title: 'Radar de Sinais', icon: ICO,
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#030404', symbolColor: '#8f9b94', height: 40 },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false, contextIsolation: true, sandbox: true, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' }
+  });
+  win.removeMenu();
+  win.loadFile(path.join(__dirname, 'index.html'));
+  win.once('ready-to-show', () => { if (!START_HIDDEN) { if (prefs.max) win.maximize(); win.show(); } });
+  let bt = null;
+  const keep = () => { clearTimeout(bt); bt = setTimeout(() => { if (!win || win.isDestroyed() || win.isMinimized()) return; prefs.max = win.isMaximized(); if (!prefs.max && win.isVisible()) prefs.bounds = win.getBounds(); savePrefs(); }, 600); };
+  ['resize', 'move', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, keep));
+  win.on('close', e => {
+    if (quitting) return;
+    e.preventDefault();
+    win.hide();
+    if (!prefs.hinted) {
+      notify('O Radar continua ligado', 'Ele fica na bandeja, perto do relógio, analisando e avisando sozinho. Para fechar de vez: clique com o botão direito no ícone → Sair.');
+      prefs.hinted = true; savePrefs();
+    }
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+}
+
+/* janela flutuante (sempre no topo) */
+let mini = null, lastMini = null, theme = 'dark';
+function openMini() {
+  if (mini && !mini.isDestroyed()) { mini.show(); mini.focus(); return; }
+  const b = prefs.miniBounds || {};
+  mini = new BrowserWindow({ width: b.width || 340, height: b.height || 460, x: b.x, y: b.y, minWidth: 260, minHeight: 200, frame: false, alwaysOnTop: true, skipTaskbar: true,
+    backgroundColor: theme === 'light' ? '#f5f7f6' : '#050706', title: 'Radar · próximos sinais', icon: ICO, show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload-mini.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+  mini.setAlwaysOnTop(true, 'floating'); mini.removeMenu();
+  mini.loadFile(path.join(__dirname, 'mini.html'));
+  mini.once('ready-to-show', () => mini.show());
+  mini.webContents.on('did-finish-load', () => { if (lastMini) mini.webContents.send('mini:data', lastMini); });
+  let t = null; const keep = () => { clearTimeout(t); t = setTimeout(() => { if (mini && !mini.isDestroyed()) { prefs.miniBounds = mini.getBounds(); savePrefs(); } }, 500); };
+  mini.on('move', keep); mini.on('resize', keep);
+  mini.on('closed', () => { mini = null; if (!quitting) { prefs.miniOpen = false; savePrefs(); } if (tray) tray.setContextMenu(buildMenu()); });
+  prefs.miniOpen = true; savePrefs(); if (tray) tray.setContextMenu(buildMenu());
+}
+function buildMenu() {
+  return Menu.buildFromTemplate([
+    { label: 'Abrir Radar de Sinais', click: show },
+    { label: 'Janela flutuante (sempre no topo)', type: 'checkbox', checked: !!(mini && !mini.isDestroyed()), click: () => { if (mini && !mini.isDestroyed()) mini.close(); else openMini(); } },
+    { type: 'separator' },
+    { label: 'Analisar jogos agora', click: () => send('cmd', 'analisar') },
+    { label: 'Conferir resultados', click: () => send('cmd', 'conferir') },
+    { type: 'separator' },
+    { label: 'Pausar avisos', type: 'checkbox', checked: !!prefs.paused, click: m => { prefs.paused = m.checked; savePrefs(); send('cmd', prefs.paused ? 'pausar' : 'retomar'); } },
+    { label: 'Iniciar com o Windows', type: 'checkbox', checked: !!prefs.autostart, click: m => { prefs.autostart = m.checked; savePrefs(); applyAutostart(); } },
+    { label: 'Ajustes…', click: () => { show(); send('cmd', 'ajustes'); } },
+    { label: 'Abrir pasta de backups', click: () => shell.openPath(BK) },
+    { type: 'separator' },
+    { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+  ]);
+}
+function createTray() {
+  let img = nativeImage.createFromPath(TRAY_ICO);
+  if (img.isEmpty()) img = nativeImage.createFromPath(ICO);
+  tray = new Tray(img);
+  tray.setToolTip(status);
+  tray.setContextMenu(buildMenu());
+  tray.on('click', show);
+  tray.on('double-click', show);
+}
+
+/* ---------- IPC ---------- */
+ipcMain.on('data:load', e => { try { e.returnValue = fs.readFileSync(FILE, 'utf8'); } catch (er) { e.returnValue = null; } });
+ipcMain.on('data:save', (e, s) => {
+  try {
+    if (typeof s !== 'string' || !s.startsWith('{')) return;
+    writeAtomic(FILE, s);
+    writeAtomic(path.join(BK, 'radar-' + ymd(new Date()) + '.json'), s);
+    const old = fs.readdirSync(BK).filter(f => /^radar-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse().slice(30);
+    old.forEach(f => { try { fs.unlinkSync(path.join(BK, f)); } catch (er) {} });
+    if (prefs.cloudDir) {
+      try {
+        const d = path.join(prefs.cloudDir, 'Radar de Sinais');
+        fs.mkdirSync(d, { recursive: true });
+        fs.writeFileSync(path.join(d, 'radar-backup.json'), s);
+        fs.writeFileSync(path.join(d, 'radar-' + ymd(new Date()) + '.json'), s);
+        fs.readdirSync(d).filter(f => /^radar-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse().slice(14).forEach(f => { try { fs.unlinkSync(path.join(d, f)); } catch (er) {} });
+      } catch (er) {}
+    }
+  } catch (er) {}
+});
+ipcMain.on('notify', (e, t, b, fid) => notify(String(t || ''), String(b || ''), Number(fid) || 0));
+ipcMain.on('prefs:get', e => { e.returnValue = prefs; });
+ipcMain.on('prefs:set', (e, p) => {
+  if (p && typeof p.autostart === 'boolean' && p.autostart !== prefs.autostart) { prefs.autostart = p.autostart; applyAutostart(); }
+  savePrefs(); if (tray) tray.setContextMenu(buildMenu());
+});
+ipcMain.on('open:backups', () => shell.openPath(BK));
+ipcMain.on('mini:data', (e, d) => { lastMini = d; if (mini && !mini.isDestroyed()) mini.webContents.send('mini:data', d); });
+ipcMain.on('mini:open', () => { if (mini && !mini.isDestroyed()) mini.close(); else openMini(); });
+ipcMain.on('mini:close', () => { if (mini && !mini.isDestroyed()) mini.close(); });
+ipcMain.on('mini:go', (e, fid) => { show(); send('cmd', 'jogo:' + (Number(fid) || 0)); });
+ipcMain.on('theme', (e, t) => {
+  theme = t === 'light' ? 'light' : 'dark';
+  try { if (win && !win.isDestroyed()) { win.setBackgroundColor(theme === 'light' ? '#f5f7f6' : '#030404'); if (process.platform === 'win32') win.setTitleBarOverlay({ color: theme === 'light' ? '#f5f7f6' : '#030404', symbolColor: theme === 'light' ? '#4b5650' : '#8f9b94', height: 40 }); } } catch (er) {}
+  try { if (mini && !mini.isDestroyed()) mini.setBackgroundColor(theme === 'light' ? '#f5f7f6' : '#050706'); } catch (er) {}
+});
+/* relatório em PDF */
+ipcMain.handle('report:pdf', async (e, html, name) => {
+  const tmp = path.join(app.getPath('temp'), 'radar-relatorio.html');
+  fs.writeFileSync(tmp, String(html || ''));
+  const w = new BrowserWindow({ show: false, width: 900, height: 1200, webPreferences: { sandbox: true, javascript: false } });
+  try {
+    await w.loadFile(tmp);
+    const pdf = await w.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.4, bottom: 0.4, left: 0.4, right: 0.4 } });
+    const r = await dialog.showSaveDialog(win, { title: 'Salvar relatório', defaultPath: path.join(app.getPath('documents'), String(name || 'Radar-relatorio.pdf')), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    if (r.canceled || !r.filePath) return null;
+    fs.writeFileSync(r.filePath, pdf); shell.openPath(r.filePath); return r.filePath;
+  } finally { if (!w.isDestroyed()) w.destroy(); }
+});
+const trayImg = n => { const f = path.join(__dirname, 'icons', n + (process.platform === 'win32' ? '.ico' : '.png')); const i = nativeImage.createFromPath(f); return i.isEmpty() ? null : i; };
+ipcMain.on('tray:state', (e, st) => { if (!tray) return; const img = trayImg(st === 'alert' ? 'tray-alert' : st === 'live' ? 'tray-live' : 'tray'); if (img) tray.setImage(img); });
+ipcMain.on('esc:open', () => shell.openPath(ESC));
+ipcMain.on('esc:teams', (e, l) => addTeams(l));
+ipcMain.on('esc:info', e => { e.returnValue = escInfo(); });
+ipcMain.on('esc:retry', e => { escRetry(); e.returnValue = true; });
+ipcMain.on('status', (e, t) => { status = String(t || 'Radar de Sinais').slice(0, 120); if (tray) tray.setToolTip(status); });
+ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), dataDir: DATA, backupDir: BK, cloudDir: prefs.cloudDir || '' }; });
+ipcMain.handle('cloud:pick', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Pasta da nuvem para a cópia do backup', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths || !r.filePaths[0]) return null;
+  prefs.cloudDir = r.filePaths[0]; savePrefs(); return prefs.cloudDir;
+});
+ipcMain.on('cloud:clear', () => { delete prefs.cloudDir; savePrefs(); });
+
+/* ===== atualização automática (GitHub Releases) ===== */
+const UPD_REPO = 'fssilvestrin/radar-de-sinais';
+let upd = { state: 'idle', ver: null, file: null, notes: '', err: '', pct: 0, cur: app.getVersion(), at: 0 };
+const vnum = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+function updSend() { send('upd', upd); }
+function updNotify() { notify('Atualização pronta', 'Versão ' + upd.ver + ' baixada. Abra o Radar e clique em “Reiniciar e atualizar”.', 0); }
+async function updCheck(manual) {
+  if (upd.state === 'downloading' || upd.state === 'checking') return;
+  upd.at = Date.now();
+  try {
+    upd.state = 'checking'; updSend();
+    const r = await net.fetch(process.env.RADAR_UPD_URL || ('https://api.github.com/repos/' + UPD_REPO + '/releases/latest'), { headers: { 'User-Agent': 'RadarDeSinais', 'Accept': 'application/vnd.github+json' }, cache: 'no-store' });
+    if (r.status === 404) { upd.state = 'none'; upd.err = ''; updSend(); return; }
+    if (!r.ok) throw new Error('GitHub respondeu ' + r.status);
+    const j = await r.json(), ver = String(j.tag_name || '').replace(/^v/, ''), a = (j.assets || []).find(x => /\.exe$/i.test(x.name));
+    if (!ver || !a || !newer(ver, app.getVersion())) { upd.state = 'none'; upd.err = ''; updSend(); return; }
+    if (upd.state === 'ready' && upd.ver === ver) { updSend(); return; }
+    const tmp = path.join(app.getPath('temp'), 'radar-atualizacao-' + ver + '.exe'), notes = String(j.body || '').slice(0, 1500);
+    if (fs.existsSync(tmp) && fs.statSync(tmp).size === a.size) { Object.assign(upd, { state: 'ready', ver, file: tmp, notes, err: '' }); updSend(); updNotify(); return; }
+    Object.assign(upd, { state: 'downloading', ver, pct: 0, notes }); updSend();
+    const d = await net.fetch(a.browser_download_url, { headers: { 'User-Agent': 'RadarDeSinais' } });
+    if (!d.ok || !d.body) throw new Error('download respondeu ' + d.status);
+    const part = tmp + '.part', ws = fs.createWriteStream(part), rd = d.body.getReader(); let got = 0, last = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length;
+      if (!ws.write(Buffer.from(value))) await new Promise(res => ws.once('drain', res));
+      const p = Math.floor(got / a.size * 100); if (p !== last) { last = p; upd.pct = p; if (p % 5 === 0) updSend(); } }
+    await new Promise(res => ws.end(res));
+    if (fs.statSync(part).size !== a.size) { try { fs.unlinkSync(part); } catch (e) {} throw new Error('arquivo baixado incompleto'); }
+    fs.renameSync(part, tmp);
+    Object.assign(upd, { state: 'ready', file: tmp, err: '' }); updSend(); updNotify();
+  } catch (e) { upd.state = 'error'; upd.err = String(e && e.message || e); updSend(); }
+}
+function updInstall() {
+  if (upd.state !== 'ready' || !upd.file || !fs.existsSync(upd.file)) return;
+  try { require('child_process').spawn(upd.file, ['/S'], { detached: true, stdio: 'ignore' }).unref(); }
+  catch (e) { upd.state = 'error'; upd.err = String(e.message || e); updSend(); return; }
+  quitting = true; setTimeout(() => app.quit(), 400);
+}
+function updCleanup() {
+  try { const T = app.getPath('temp'); for (const f of fs.readdirSync(T)) { const m = /^radar-atualizacao-([\d.]+)\.exe(\.part)?$/.exec(f); if (m && !newer(m[1], app.getVersion())) fs.unlinkSync(path.join(T, f)); } } catch (e) {}
+}
+ipcMain.on('upd:check', () => updCheck(true));
+ipcMain.on('upd:install', updInstall);
+ipcMain.on('upd:get', e => { e.returnValue = upd; });
+
+
+app.on('second-instance', show);
+app.on('before-quit', () => { quitting = true; });
+app.on('window-all-closed', () => {});
+
+app.whenReady().then(() => {
+  protocol.handle('escudo', async req => {
+    const u = new URL(req.url), id = (/(\d+)/.exec(u.pathname) || [])[1];
+    const r = id ? await escudo(id, u.searchParams.get('n') || '') : null;
+    return r ? new Response(r.buf, { headers: { 'content-type': r.type, 'cache-control': 'no-cache' } }) : new Response('', { status: 404 });
+  });
+  if (prefs.firstRun) { prefs.firstRun = false; savePrefs(); applyAutostart(); }
+  createWindow();
+  createTray();
+  if (prefs.miniOpen) setTimeout(openMini, 1500);
+  powerMonitor.on('resume', () => setTimeout(() => send('cmd', 'acordou'), 15000));
+  powerMonitor.on('unlock-screen', () => send('cmd', 'acordou'));
+  updCleanup();
+  if (app.isPackaged || process.env.RADAR_UPD_TEST) { setTimeout(() => updCheck(false), 20000); setInterval(() => updCheck(false), 4 * 3600e3); }
+});
+
+}

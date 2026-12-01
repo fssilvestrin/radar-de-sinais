@@ -1,0 +1,16 @@
+{
+  "appId": "com.felipe.radardesinais",
+  "productName": "Radar de Sinais",
+  "directories": { "app": "app", "output": "dist", "buildResources": "build" },
+  "electronVersion": "45.5.0",
+  "asar": true,
+  "afterPack": "./afterPack.js",
+  "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico", "signAndEditExecutable": false },
+  "nsis": {
+    "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": false,
+    "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Radar de Sinais",
+    "runAfterFinish": true, "deleteAppDataOnUninstall": false,
+    "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico",
+    "artifactName": "Radar-de-Sinais-Setup-${version}.exe", "language": "1046"
+  }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<title>Radar · próximos sinais</title>
+<style>
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900}
+:root{--bg:#050706;--s1:#0b0e0d;--s2:#111513;--line:rgba(255,255,255,.08);--ink:#eef4f0;--mute:#a6b1aa;--dim:#6d7972;--neon:#2bff88;--live:#ffc857;--r:#ff5468}
+html.light{--bg:#f5f7f6;--s1:#ffffff;--s2:#eef2f0;--line:rgba(0,0,0,.09);--ink:#0f1512;--mute:#4b5650;--dim:#76817b;--neon:#0e9f5a;--live:#b7791f;--r:#d6304a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden}
+.top{height:38px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border-bottom:1px solid var(--line);-webkit-app-region:drag;user-select:none}
+.top b{font-size:12.5px;font-weight:600;flex:1;display:flex;align-items:center;gap:8px}
+.top b i{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon)}
+.top button{-webkit-app-region:no-drag;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--mute);font-size:16px;cursor:pointer}
+.top button:hover{background:var(--s2);color:var(--ink)}
+.list{height:calc(100% - 38px);overflow:auto;padding:6px}
+.list::-webkit-scrollbar{width:8px}.list::-webkit-scrollbar-thumb{background:var(--s2);border-radius:8px}
+.g{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:pointer;transition:border-color .15s,transform .12s}
+.g:hover{border-color:var(--neon);transform:translateY(-1px)}
+.g.soon{border-color:var(--neon);box-shadow:0 0 18px -8px var(--neon)}
+.g.live{border-color:rgba(255,200,87,.45)}
+.h{display:flex;align-items:baseline;gap:8px}
+.h .t{font-weight:700;font-size:14px;min-width:44px}
+.g.live .t{color:var(--live)}.g.soon .t{color:var(--neon)}
+.h .n{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h .c{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.g.soon .c{color:var(--neon);font-weight:600}
+.s{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12px;color:var(--mute)}
+.s i{width:7px;height:7px;border-radius:50%;flex:none}
+.s span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s em{font-style:normal;margin-left:auto;font-weight:600;white-space:nowrap}
+.s em.g1{color:var(--neon)}.s em.r1{color:var(--r)}.s em.w1{color:var(--live)}
+.s b{color:var(--neon);font-weight:600}
+.empty{padding:28px 14px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="top"><b><i></i>Próximos sinais</b><button type="button" id="x" title="Fechar" aria-label="Fechar">×</button></div>
+<div class="list" id="list"><div class="empty">Aguardando a análise do dia…</div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=null;
+const hm=ts=>new Date(ts*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function cd(ko){const r=Math.round(ko-Date.now()/1000);if(r<=0)return'começando';if(r<3600){const m=Math.floor(r/60),s=String(r%60).padStart(2,'0');return'em '+m+':'+s}const m=Math.round(r/60);return'em '+Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')}
+function draw(){if(!data)return;document.documentElement.classList.toggle('light',data.theme==='light');
+ const G=data.games||[];if(!G.length){$('#list').innerHTML='<div class="empty">'+esc(data.msg||'Nenhum sinal pela frente hoje.')+'</div>';return}
+ const now=Date.now()/1000;
+ $('#list').innerHTML=G.map(g=>{const soon=!g.live&&g.ko-now<=15*60&&g.ko>now;
+  return '<button type="button" class="g'+(g.live?' live':soon?' soon':'')+'" data-fid="'+g.fid+'"><div class="h"><span class="t">'+(g.live?esc(g.live.h+'–'+g.live.a):esc(hm(g.ko)))+'</span><span class="n">'+esc(g.home+' × '+g.away)+'</span><span class="c" data-ko="'+(g.live?'':g.ko)+'">'+(g.live?esc(g.live.s==='HT'?'intervalo':g.live.e+"'"):cd(g.ko))+'</span></div>'+
+   g.sigs.map(s=>'<div class="s"><i style="background:'+esc(s.col)+'"></i><span><b>'+esc(s.nome)+'</b> · '+esc(s.act)+'</span>'+(s.res?'<em class="'+esc(s.cls)+'">'+esc(s.res)+'</em>':'')+'</div>').join('')+'</button>'}).join('')}
+setInterval(()=>{document.querySelectorAll('[data-ko]').forEach(el=>{if(el.dataset.ko)el.textContent=cd(+el.dataset.ko)})},1000);
+window.mini.onData(d=>{data=d;draw()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fid]');if(b)window.mini.go(+b.dataset.fid)});
+$('#x').addEventListener('click',()=>window.mini.close());
+</script>
+</body>
+</html>

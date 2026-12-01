@@ -1,0 +1,68 @@
+name: Publicar versão
+
+# Roda quando a versão em app/package.json muda (ou manualmente na aba Actions).
+# Monta o programa no Windows, gera o instalador e publica em Releases.
+# O app instalado confere Releases e se atualiza sozinho.
+on:
+  push:
+    branches: [main]
+    paths: ['app/package.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ler a versão
+        id: v
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./app/package.json').version")
+          echo "ver=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Versão v$V já publicada, nada a fazer."
+            echo "existe=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.existe != '1'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        if: steps.v.outputs.existe != '1'
+        run: npm ci
+
+      - name: Montar o programa
+        if: steps.v.outputs.existe != '1'
+        run: npx electron-builder --win dir --x64 --config builder.json
+
+      - name: Gerar o instalador
+        if: steps.v.outputs.existe != '1'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          & "C:\Program Files (x86)\NSIS\makensis.exe" -V2 "-DVER=${{ steps.v.outputs.ver }}" installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publicar em Releases
+        if: steps.v.outputs.existe != '1'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.ver }}"
+          gh release create "v$V" "dist/Radar-de-Sinais-Instalador-$V.exe" \
+            --repo "$GITHUB_REPOSITORY" --title "Radar de Sinais $V" --notes-file NOTAS.md --target "$GITHUB_SHA"
