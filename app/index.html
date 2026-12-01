@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Radar de Sinais</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ds.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https: escudo:; connect-src https://v3.football.api-sports.io https://api.telegram.org">
 </head>
 <body>
@@ -362,7 +363,7 @@ const isP=m=>/pct|_est|^p_|prob_/.test(m);
 const VK=Object.keys(METRICS).concat(['_cup','_minC']);
 const packV=v=>VK.map(k=>v&&v[k]!=null&&isFinite(+v[k])?+(+v[k]).toFixed(1):null);
 const unpackV=x=>{const v={};(x||[]).forEach((n,i)=>{if(n!=null&&VK[i])v[VK[i]]=n});return v};
-const COLORS=['#7cc4ff','#b8a4ff','#ffc857','#5eead4','#f9a8d4','#a3e635','#fb923c','#e879f9','#93c5fd'];
+const COLORS=['#7cc4ff','#b8a4ff','#ffc857','#5eead4','#f9a8d4','#a3e635','#fb923c','#e879f9','#38bdf8','#fca5a5','#c4b5fd','#fde68a','#34d399','#f472b6','#94a3b8','#fdba74'];
 
 let cfg=Object.assign({},DEF_CFG,LS.get('rt_cfg',{}));
 if(!LS.get('rt_mig10',false)){if(+cfg.liveMin<10)cfg.liveMin=10;LS.set('rt_cfg',cfg);LS.set('rt_mig10',true)}
@@ -1309,7 +1310,7 @@ async function calUI(){const el=$('#calC');if(!el)return;
  const M=CALM.find(m=>m[0]===calSel),sc=x=>{const f=x.fo;return f?[f.goals.home,f.goals.away,f.score.halftime.home,f.score.halftime.away]:null};
  const BQ=btRecs.some(x=>x.xd)?btRecs.filter(x=>x.xd):btRecs;const S=[['Simples · histórico','#7cc4ff',calPts(BQ.map(x=>[x.x,sc(x)]),M[2],M[3])],['Avançado · histórico','#2bff88',calPts(btRecs.map(x=>[x.xd,sc(x)]),M[2],M[3])],
   ['Seus jogos','#ffc857',calPts(Object.values(LS.get(BK2(),{})).map(x=>[x.x,x.sc]),M[2],M[3])]].filter(s=>s[2].bins);
- if(!S.length){el.innerHTML='<p class="note" style="margin:0">Ainda não há jogos suficientes. Baixe o histórico em Estratégias → Teste no histórico, ou espere acumular jogos conferidos.</p>';$('#calT').innerHTML='';$('#calN').textContent='';return}
+ if(!S.length){el.innerHTML='<p class="note" style="margin:0">Ainda não há jogos suficientes. Baixe o histórico na aba Backtest, ou espere acumular jogos conferidos.</p>';$('#calT').innerHTML='';$('#calN').textContent='';return}
  const raw=Math.max(.04,...S.flatMap(s=>s[2].bins.flatMap(b=>[b[0],b[1]]))),stp=raw<.2?.04:.2,mx=Math.min(1,Math.ceil(raw*1.05/stp)*stp),W=340,Hh=260,pl=38,pb=28,X=p=>pl+p/mx*(W-pl-10),Y=p=>Hh-pb-p/mx*(Hh-pb-10),tk=[0,.25,.5,.75,1].map(t=>t*mx);
  el.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'" class="calsvg" role="img" aria-label="Gráfico de calibração">'+tk.map(t=>'<line x1="'+pl+'" x2="'+(W-10)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" class="gl"/><text x="'+(pl-6)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+Math.round(t*100)+'%</text><text x="'+X(t)+'" y="'+(Hh-8)+'" text-anchor="middle">'+Math.round(t*100)+'%</text>').join('')+
   '<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(mx)+'" y2="'+Y(mx)+'" class="dg"/>'+
@@ -1332,7 +1333,7 @@ function btStats(st,P){const n=P.length,g=P.filter(x=>x.r==='g').length;let cum=
  return{n,g,acc:n?g/n*100:null,w:wil(g,n),lucro:ok&&n?cum:null,yld:ok&&n?cum/n*100:null,dd,mr,curve}}
 const nBR=(x,d)=>x==null?'—':(x>0?'+':'')+x.toFixed(d??1).replace('.',',');
 function svgLine(curve,col){if(curve.length<2)return'<p class="note">Poucos sinais para desenhar a curva.</p>';
- const W=760,H=230,L=46,R=12,T=12,B=28,ys=curve.map(c=>c[1]),mn=Math.min(0,...ys),mx=Math.max(0,...ys),sp=(mx-mn)||1,X=i=>L+i/(curve.length-1)*(W-L-R),Y=v=>T+(1-(v-mn)/sp)*(H-T-B);
+ const W=1080,H=250,L=46,R=12,T=12,B=28,ys=curve.map(c=>c[1]),mn=Math.min(0,...ys),mx=Math.max(0,...ys),sp=(mx-mn)||1,X=i=>L+i/(curve.length-1)*(W-L-R),Y=v=>T+(1-(v-mn)/sp)*(H-T-B);
  const st=sp/4,ticks=[0,1,2,3,4].map(k=>mn+st*k);let o='';
  ticks.forEach(t=>{o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" class="gl"/><text x="'+(L-8)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+nBR(t,0)+'</text>'});
  o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="zl"/>';
@@ -1341,7 +1342,7 @@ function svgLine(curve,col){if(curve.length<2)return'<p class="note">Poucos sina
  o+='<polygon points="'+X(0)+','+Y(0)+' '+pts+' '+X(curve.length-1)+','+Y(0)+'" fill="'+col+'" opacity=".09"/><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>';
  const last=curve[curve.length-1][1];o+='<circle cx="'+X(curve.length-1)+'" cy="'+Y(last)+'" r="4" fill="'+col+'"/>';
  return '<svg viewBox="0 0 '+W+' '+H+'" class="btsvg" role="img" aria-label="Lucro acumulado">'+o+'</svg>'}
-function svgBars(items,nec){if(!items.length)return'';const W=760,H=210,L=40,R=10,T=14,B=40,bw=(W-L-R)/items.length,Y=v=>T+(1-v/100)*(H-T-B);let o='';
+function svgBars(items,nec){if(!items.length)return'';const W=1080,H=220,L=40,R=10,T=14,B=40,bw=(W-L-R)/items.length,Y=v=>T+(1-v/100)*(H-T-B);let o='';
  [0,25,50,75,100].forEach(t=>{o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" class="gl"/><text x="'+(L-8)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+t+'%</text>'});
  items.forEach((it,i)=>{const x=L+i*bw+bw*.18,w=bw*.64,v=it.v;if(v==null)return;const good=nec!=null&&v>=nec,cls=it.n<10?'b-dim':good?'b-ok':'b-no';
   o+='<rect x="'+x.toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(v)).toFixed(1)+'" rx="3" class="'+cls+'"><title>'+esc(it.lab)+': '+Math.round(v)+'% em '+it.n+' sinais</title></rect>';
@@ -1397,7 +1398,7 @@ function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{if(e.res=
 function betsPer(B){if(bkPer==='all')return B;if(bkPer==='mes'){const m=day().slice(0,7);return B.filter(e=>e.d.slice(0,7)===m)}const lim=ymd(new Date(Date.now()-(+bkPer-1)*864e5));return B.filter(e=>e.d>=lim)}
 function bankCurve(B){let b=1,pk=1,dd=0;const pts=[];B.filter(betDone).sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:a.t-c.t).forEach(e=>{b*=1+betPL(e)/100;pk=Math.max(pk,b);dd=Math.max(dd,(pk-b)/pk*100);pts.push([e.d,(b-1)*100])});return{b,dd,pts}}
 function svgMulti(series,yFmt,fixed,Wd){const all=series.flatMap(s=>s.pts.map(p=>p[1]));if(!all.length)return'';
- const W=Wd||760,H=Wd?250:240,L=50,R=12,T=12,B=28,N=Math.max(...series.map(s=>s.pts.length));if(N<2)return'<p class="note">Poucas entradas para desenhar.</p>';
+ const W=Wd||1080,H=Wd?250:250,L=50,R=12,T=12,B=28,N=Math.max(...series.map(s=>s.pts.length));if(N<2)return'<p class="note">Poucas entradas para desenhar.</p>';
  let mn=fixed?fixed[0]:Math.min(0,...all),mx=fixed?fixed[1]:Math.max(0,...all);if(mx===mn)mx=mn+1;const X=i=>L+i/(N-1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);let o='';
  [0,1,2,3,4].map(k=>mn+(mx-mn)/4*k).forEach(t=>{o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" class="gl"/><text x="'+(L-8)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+yFmt(t)+'</text>'});
  if(!fixed)o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="zl"/>';
@@ -1425,8 +1426,8 @@ function bankUI(){const el=$('#bkBody');if(!el)return;const C=bkCfg(),all=betsSy
   h+='<div class="bt-g"><div class="panel bt-c bt-wide"><div class="bt-ch"><b>Evolução da banca</b><span class="dim">crescimento em % sobre a banca do início do período</span></div>'+svgMulti([{nome:'Banca',col:'#2bff88',fill:1,pts:per.pts}],t=>pctBR(t,0))+'</div>';
   const bySt={};done.slice().reverse().forEach(e=>{const id=e.sid||'_';(bySt[id]=bySt[id]||[]).push(e)});
   const ser=Object.entries(bySt).map(([id,a])=>{const st=strats.find(s=>s.id===id);let c=0,g=0;return{id,nome:st?st.nome:'Outras',col:st?scol(st):'#9aa3a0',pl:a.map(e=>{c+=betPL(e);return[e.d,c]}),wr:a.map((e,i)=>{if(betWin(e))g++;return[e.d,g/(i+1)*100]}),a}});
-  h+='<div class="panel bt-c"><div class="bt-ch"><b>Lucro por estratégia</b><span class="dim">acumulado, em % da banca</span></div>'+svgMulti(ser.map(s=>({nome:s.nome,col:s.col,pts:s.pl})),t=>pctBR(t,0),null,420)+'</div>';
-  h+='<div class="panel bt-c"><div class="bt-ch"><b>Winrate por estratégia</b><span class="dim">acumulado, entrada a entrada</span></div>'+svgMulti(ser.map(s=>({nome:s.nome,col:s.col,pts:s.wr})),t=>Math.round(t)+'%',[0,100],420)+'</div></div>';
+  h+='<div class="panel bt-c"><div class="bt-ch"><b>Lucro por estratégia</b><span class="dim">acumulado, em % da banca</span></div>'+svgMulti(ser.map(s=>({nome:s.nome,col:s.col,pts:s.pl})),t=>pctBR(t,0),null,520)+'</div>';
+  h+='<div class="panel bt-c"><div class="bt-ch"><b>Winrate por estratégia</b><span class="dim">acumulado, entrada a entrada</span></div>'+svgMulti(ser.map(s=>({nome:s.nome,col:s.col,pts:s.wr})),t=>Math.round(t)+'%',[0,100],520)+'</div></div>';
   h+='<h2>Por estratégia</h2><div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Entradas</th><th class="num">Winrate</th><th class="num">Lucro</th><th class="num">ROI</th><th class="num">Odd média de entrada</th><th></th></tr></thead><tbody>'+
    ser.map(s=>{const p=s.a.reduce((x,e)=>x+betPL(e),0),sk=s.a.reduce((x,e)=>x+(+e.st||0),0),om=s.a.reduce((x,e)=>x+(+e.oi||0),0)/s.a.length,w=s.a.filter(betWin).length,st=strats.find(x=>x.id===s.id);
     return '<tr><td><span class="nm"><i class="sw" style="background:'+s.col+'"></i>'+esc(s.nome)+'</span></td><td class="num">'+s.a.length+'</td><td class="num">'+pct0(w/s.a.length*100,0)+'</td><td class="num '+(p>=0?'pos':'neg')+'">'+pctBR(p)+'</td><td class="num '+(p>=0?'pos':'neg')+'">'+(sk?pctBR(p/sk*100):'—')+'</td><td class="num">'+oddBR(om)+'</td><td>'+(st&&s.a.length>=5&&Math.abs((+st.odd_media||0)-om)>=.02?'<button type="button" class="sm ghost" data-bkodd="'+esc(st.id)+'" data-v="'+om.toFixed(2)+'" title="Usa a sua odd média real no cálculo do acerto necessário">Usar '+oddBR(om)+' na estratégia</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'}
