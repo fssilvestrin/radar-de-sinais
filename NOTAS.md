@@ -1,5 +1,6 @@
-Versão 1.14.0
+Versão 1.15.0
 
-- Backtest: a saída dos lays (0x1 e 1x0 aos 70', 0x3 com gol do visitante no 1º tempo) agora é conferida pelo minuto dos gols, igual ao ao vivo. O app busca os lances só dos jogos com dúvida, 20 por requisição.
-- Linha “Saída dos lays” no topo do Backtest mostra quantos jogos já foram conferidos e tem o botão “Conferir lances”.
-- Downloads antigos do histórico são atualizados ao clicar em “Baixar e testar”.
+- Seis estratégias novas, todas em modo sombra (analisam e conferem, mas não avisam): Under 2.5, Under 3.5, Lay 1x1, Lay 0x0, BTTS Não e Gol no 2º tempo.
+- Probabilidades novas nos dois modelos: placar 0x0 e 1x1, Under 2.5 e 3.5, BTTS Não e gol no 2º tempo. Também viram filtros e entram na Calibração.
+- Odds do mercado para Under, BTTS Não e gol no 2º tempo.
+- Backtest: a busca de lances agora considera só os jogos que dão sinal nos lays, o que gasta menos requisições.

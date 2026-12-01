@@ -312,7 +312,21 @@ const DEF_STRATS=[
  {id:'lay10',nome:'Lay 1x0',mercado:'Lay placar 1x0',ativo:true,sombra:true,perda_saida:50,resultado:{tipo:'lay_placar',placar:[1,0],red_se_placar_no_minuto:70},prob:'p_placar_10',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_placar_10',op:'<=',v:8},{m:'prob_casa',op:'<=',v:40},{m:'a_falha_marcar_fora_pct',op:'<=',v:30},{m:'a_gols_pro_fora',op:'>=',v:1.2}]},
  {id:'casa',nome:'Back mandante',mercado:'Mandante vence (back)',ativo:true,sombra:true,odd_media:1.60,resultado:{tipo:'casa_vence'},prob:'prob_casa',condicoes:[
-  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'prob_casa',op:'>=',v:60},{m:'prob_fora',op:'<=',v:18},{m:'h_vitorias_casa_pct',op:'>=',v:60},{m:'a_derrotas_fora_pct',op:'>=',v:50}]}
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'prob_casa',op:'>=',v:60},{m:'prob_fora',op:'<=',v:18},{m:'h_vitorias_casa_pct',op:'>=',v:60},{m:'a_derrotas_fora_pct',op:'>=',v:50}]},
+ {id:'u25',nome:'Under 2.5',mercado:'Under 2.5 FT (back)',ativo:true,sombra:true,odd_media:1.90,resultado:{tipo:'under_ft',linha:2.5},prob:'p_under25',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_under25',op:'>=',v:58},{m:'media_gols_esperada',op:'<=',v:2.3},{m:'h_gols_pro_casa',op:'<=',v:1.5},{m:'a_gols_pro_fora',op:'<=',v:1.1},
+  {m:'ult5_media_gols',op:'<=',v:2.4},{m:'rel_gols_pct',op:'<=',v:90,opcional:true},{m:'api_over',op:'<=',v:-1.5,opcional:true}]},
+ {id:'u35',nome:'Under 3.5',mercado:'Under 3.5 FT (back)',ativo:true,sombra:true,odd_media:1.40,resultado:{tipo:'under_ft',linha:3.5},prob:'p_under35',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_under35',op:'>=',v:80},{m:'media_gols_esperada',op:'<=',v:2.4},{m:'ult5_media_gols',op:'<=',v:2.6},{m:'rel_gols_pct',op:'<=',v:95,opcional:true}]},
+ {id:'lay11',nome:'Lay 1x1',mercado:'Lay placar 1x1',ativo:true,sombra:true,perda_saida:40,odd_media:7,resultado:{tipo:'lay_placar',placar:[1,1],red_se_placar_no_minuto:70},prob:'p_placar_11',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_placar_11',op:'<=',v:9},{m:'media_gols_esperada',op:'>=',v:2.9},{m:'dif_aprov',op:'>=',v:15}]},
+ {id:'lay00',nome:'Lay 0x0',mercado:'Lay placar 0x0',ativo:true,sombra:true,perda_saida:50,odd_media:12,resultado:{tipo:'lay_placar',placar:[0,0],red_se_placar_no_minuto:60},prob:'p_placar_00',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_placar_00',op:'<=',v:5},{m:'media_gols_esperada',op:'>=',v:3},{m:'btts_est',op:'>=',v:55},
+  {m:'h_falha_marcar_casa_pct',op:'<=',v:20},{m:'a_falha_marcar_fora_pct',op:'<=',v:30}]},
+ {id:'bttsn',nome:'BTTS Não',mercado:'Ambas Marcam Não (back)',ativo:true,sombra:true,odd_media:1.90,resultado:{tipo:'btts_nao'},prob:'p_btts_nao',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_btts_nao',op:'>=',v:58},{m:'a_falha_marcar_fora_pct',op:'>=',v:35},{m:'h_clean_sheet_casa_pct',op:'>=',v:35},{m:'media_gols_esperada',op:'<=',v:2.5}]},
+ {id:'gol2t',nome:'Gol no 2º tempo',mercado:'Over 0.5 2º tempo (back)',ativo:true,sombra:true,odd_media:1.25,resultado:{tipo:'over_2t',linha:0.5},prob:'p_gol_2t',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_gol_2t',op:'>=',v:85},{m:'media_gols_esperada',op:'>=',v:2.9},{m:'ult5_media_gols',op:'>=',v:2.8}]}
 ];
 const METRICS={
  h_jogos_casa:'Jogos do mandante em casa na liga',a_jogos_fora:'Jogos do visitante fora na liga',
@@ -337,9 +351,11 @@ const METRICS={
  dif_aprov:'Diferença de aproveitamento entre os dois times, em pontos percentuais (ex.: 70% × 40% = 30). Funciona no plano grátis e faz o papel da diferença de posições',
  dif_posicao:'Diferença de posições na tabela (ex.: 3º × 9º = 6). Precisa do plano pago da API — no grátis fica vazio',
  liga_media_gols:'Média de gols por jogo da liga nesta temporada (plano pago)',liga_btts_pct:'% de jogos da liga com ambas marcando nesta temporada',liga_over25_pct:'% de jogos da liga com 3+ gols nesta temporada',
- rel_gols_pct:'Gols esperados do jogo comparados com a média da liga: 100 = igual à média, 120 = 20% acima',rel_btts:'Ambas Marcam estimado menos a % da liga, em pontos (ex.: +10 = 10 pontos acima do normal da liga)'
+ rel_gols_pct:'Gols esperados do jogo comparados com a média da liga: 100 = igual à média, 120 = 20% acima',rel_btts:'Ambas Marcam estimado menos a % da liga, em pontos (ex.: +10 = 10 pontos acima do normal da liga)',
+ p_placar_00:'Prob. (modelo) do placar final 0x0, %',p_placar_11:'Prob. (modelo) do placar final 1x1, %',p_under25:'Prob. (modelo) de até 2 gols (Under 2.5), %',p_under35:'Prob. (modelo) de até 3 gols (Under 3.5), %',
+ p_btts_nao:'Prob. de pelo menos um time não marcar (BTTS Não), % — o inverso do Ambas Marcam estimado',p_gol_2t:'Prob. (modelo) de sair gol no 2º tempo, %'
 };
-const LBL={h_jogos_casa:'Jogos casa',a_jogos_fora:'Jogos fora',btts_est:'BTTS',h_falha_marcar_casa_pct:'Casa não marcou',a_falha_marcar_fora_pct:'Fora não marcou',media_gols_esperada:'Gols esp.',h2h_btts_pct:'H2H BTTS',p_gol_ht:'Gol HT',h2h_gol_ht_pct:'H2H gol HT',p_placar_01:'Placar 0x1',p_placar_03:'Placar 0x3',h_marcou_primeiro_casa_pct:'Mandante marcou 1º',prob_fora:'Fora vence',a_gols_pro_fora:'Visitante marca fora',h_gols_contra_casa:'Mandante sofre em casa',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',p_over25:'Over 2.5',h2h_over25_pct:'H2H over 2.5',h_posicao:'Posição mandante',h_ult5_gols_pro:'Mandante marca (últ. 5)',a_ult5_gols_pro:'Visitante marca (últ. 5)',h_ult5_gols_contra:'Mandante sofre (últ. 5)',a_ult5_gols_contra:'Visitante sofre (últ. 5)',ult5_media_gols:'Gols por jogo (últ. 5)',api_over:'Previsão API',a_posicao:'Posição visitante',h_sem_objetivo:'Mandante sem objetivo',a_sem_objetivo:'Visitante sem objetivo',h_aprov_pct:'Aprov. mandante',a_aprov_pct:'Aprov. visitante',dif_aprov:'Dif. de aproveitamento',dif_posicao:'Dif. de posições',liga_media_gols:'Gols/jogo da liga',liga_btts_pct:'BTTS da liga',liga_over25_pct:'Over 2.5 da liga',rel_gols_pct:'Gols vs. liga',rel_btts:'BTTS vs. liga'};
+const LBL={h_jogos_casa:'Jogos casa',a_jogos_fora:'Jogos fora',btts_est:'BTTS',h_falha_marcar_casa_pct:'Casa não marcou',a_falha_marcar_fora_pct:'Fora não marcou',media_gols_esperada:'Gols esp.',h2h_btts_pct:'H2H BTTS',p_gol_ht:'Gol HT',h2h_gol_ht_pct:'H2H gol HT',p_placar_01:'Placar 0x1',p_placar_03:'Placar 0x3',h_marcou_primeiro_casa_pct:'Mandante marcou 1º',prob_fora:'Fora vence',a_gols_pro_fora:'Visitante marca fora',h_gols_contra_casa:'Mandante sofre em casa',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',p_over25:'Over 2.5',h2h_over25_pct:'H2H over 2.5',h_posicao:'Posição mandante',h_ult5_gols_pro:'Mandante marca (últ. 5)',a_ult5_gols_pro:'Visitante marca (últ. 5)',h_ult5_gols_contra:'Mandante sofre (últ. 5)',a_ult5_gols_contra:'Visitante sofre (últ. 5)',ult5_media_gols:'Gols por jogo (últ. 5)',api_over:'Previsão API',a_posicao:'Posição visitante',h_sem_objetivo:'Mandante sem objetivo',a_sem_objetivo:'Visitante sem objetivo',h_aprov_pct:'Aprov. mandante',a_aprov_pct:'Aprov. visitante',dif_aprov:'Dif. de aproveitamento',dif_posicao:'Dif. de posições',liga_media_gols:'Gols/jogo da liga',liga_btts_pct:'BTTS da liga',liga_over25_pct:'Over 2.5 da liga',rel_gols_pct:'Gols vs. liga',rel_btts:'BTTS vs. liga',p_placar_00:'Placar 0x0',p_placar_11:'Placar 1x1',p_under25:'Under 2.5',p_under35:'Under 3.5',p_btts_nao:'BTTS Não',p_gol_2t:'Gol 2º tempo'};
 const OPS=['>=','<=','>','<','==','!=','entre'];
 Object.entries({p_over15:'Over 1,5',p_placar_10:'Placar 1x0',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',a_derrotas_fora_pct:'Derrotas fora',a_gols_pro_fora:'Gols do visitante fora',p_over25:'Over 2,5',ult5_media_gols:'Gols por jogo (últ. 5)'}).forEach(([k,v])=>{if(!LBL[k])LBL[k]=v});
 const isP=m=>/pct|_est|^p_|prob_/.test(m);
@@ -360,6 +376,7 @@ if(!LS.get('rt_mig2',false)){strats.forEach(s=>{const d=DEF_STRATS.find(x=>x.id=
 strats.forEach(s=>delete s.odd_api);
 if(!LS.get('rt_mig8',false)){strats=strats.map(s=>{const d=DEF_STRATS.find(x=>x.id===s.id);return d?Object.assign(JSON.parse(JSON.stringify(d)),{ativo:s.ativo!==false}):s});LS.set('rt_pend',{});LS.set('rt_pend_demo',{});LS.set('rt_mig8',true)}
 if(!LS.get('rt_mig9',false)){strats.forEach(s=>{const d=DEF_STRATS.find(x=>x.id===s.id);if(d){if(d.odd_media&&!s.odd_media)s.odd_media=d.odd_media;if(d.perda_saida&&!s.perda_saida)s.perda_saida=d.perda_saida}});LS.set('rt_mig9',true)}
+if(!LS.get('rt_mig11',false)){['u25','u35','lay11','lay00','bttsn','gol2t'].forEach(id=>{if(!strats.some(x=>x.id===id))strats.push(JSON.parse(JSON.stringify(DEF_STRATS.find(x=>x.id===id))))});LS.set('rt_mig11',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;
@@ -443,10 +460,11 @@ function metrics(p){
   const lh=(hgp+agc)/2,la=(agp+hgc)/2,lt=lh+la;
   v.media_gols_esperada=lt;v.p_gol_ht=(1-Math.exp(-lt*0.45))*100;v.p_placar_01=pois(lh,0)*pois(la,1)*100;v.p_placar_03=pois(lh,0)*pois(la,3)*100;
   v.p_over25=(1-pois(lt,0)-pois(lt,1)-pois(lt,2))*100;v.p_over15=(1-pois(lt,0)-pois(lt,1))*100;v.p_placar_10=pois(lh,1)*pois(la,0)*100;
+  v.p_placar_00=pois(lh,0)*pois(la,0)*100;v.p_placar_11=pois(lh,1)*pois(la,1)*100;v.p_under25=100-v.p_over25;v.p_under35=(pois(lt,0)+pois(lt,1)+pois(lt,2)+pois(lt,3))*100;v.p_gol_2t=(1-Math.exp(-lt*.55))*100;
   let bt=(1-Math.exp(-lh))*(1-Math.exp(-la))*100;
   if([v.h_falha_marcar_casa_pct,v.a_falha_marcar_fora_pct,v.h_clean_sheet_casa_pct,v.a_clean_sheet_fora_pct].every(x=>x!=null)){
    const ph=(200-v.h_falha_marcar_casa_pct-v.a_clean_sheet_fora_pct)/2,pa=(200-v.a_falha_marcar_fora_pct-v.h_clean_sheet_casa_pct)/2;bt=(bt+ph*pa/100)/2}
-  v.btts_est=bt}
+  v.btts_est=bt;v.p_btts_nao=100-bt}
  {const H5=p.teams.home.last_5,A5=p.teams.away.last_5;
   v.h_ult5_gols_pro=nf(H5?.goals?.for?.average);v.h_ult5_gols_contra=nf(H5?.goals?.against?.average);
   v.a_ult5_gols_pro=nf(A5?.goals?.for?.average);v.a_ult5_gols_contra=nf(A5?.goals?.against?.average);
@@ -610,7 +628,7 @@ function mark(k,r){const h=hist(),s=sigs.find(x=>x.k===k),pend=LS.get(PK(),{});
  if(h[k])h[k]=Object.assign(h[k],{r,auto:false});else if(pend[k]){h[k]=Object.assign({},pend[k],{r,auto:false});delete h[k].rule;delete pend[k];LS.set(PK(),pend)}else if(s)h[k]=Object.assign(snap(s),{r,auto:false});else return;
  LS.set(HK(),h);render();toast('Marcado como '+(r==='g'?'Green':'Red'))}
 const FIN=['FT','AET','PEN'],VOID=['PST','CANC','ABD','AWD','WO','SUSP'],LIVE=['1H','HT','2H','ET','BT','P','INT','LIVE'];
-const TIPOS=['btts','over_ht','over_ft','lay_placar','casa_vence'];
+const TIPOS=['btts','over_ht','over_ft','lay_placar','casa_vence','under_ft','btts_nao','over_2t'];
 function goalsOf(x){const hid=x.teams?.home?.id,t=e=>(e.time?.elapsed||0)+(e.time?.extra||0)/100;
  const ev=(x.events||[]).filter(e=>e.type==='Goal'&&e.detail!=='Missed Penalty').sort((a,b)=>t(a)-t(b));
  const build=flip=>ev.map(e=>{let sd=e.team?.id===hid?'h':'a';if(flip&&e.detail==='Own Goal')sd=sd==='h'?'a':'h';return{sd,min:e.time?.elapsed||0}});
@@ -625,6 +643,10 @@ function judge(rule,x,approx){
   case'btts':if(H>0&&A>0)return{r:'g',m:'Ambas marcaram'};return fin?{r:'r',m:fim}:null;
   case'over_ft':if(H+A>rule.linha)return{r:'g',m:(H+A)+' gols'};return fin?{r:'r',m:fim}:null;
   case'casa_vence':return fin?(H>A?{r:'g',m:'Mandante venceu, '+H+'x'+A}:{r:'r',m:fim}):null;
+  case'under_ft':if(H+A>rule.linha)return{r:'r',m:(H+A)+' gols'};return fin?{r:'g',m:fim}:null;
+  case'btts_nao':if(H>0&&A>0)return{r:'r',m:'Ambas marcaram'};return fin?{r:'g',m:fim}:null;
+  case'over_2t':{const hg=ht?.home!=null?ht.home+ht.away:null;if(hg==null)return fin?null:null;const after=['2H','ET','BT','P',...FIN].includes(st);
+   if(after&&H+A-hg>rule.linha)return{r:'g',m:'Gol no 2º tempo'};return fin?{r:'r',m:'Sem gol no 2º tempo ('+fim+')'}:null}
   case'over_ht':{const done=fin||['HT','2H','ET','BT','P'].includes(st),g=st==='1H'?H+A:(ht?.home!=null?ht.home+ht.away:null);
    if(g!=null&&g>rule.linha)return{r:'g',m:'Gol no 1º tempo'};return done?{r:'r',m:'0x0 no intervalo'}:null}
   case'lay_placar':{const[ph,pa]=rule.placar,g=goalsOf(x),sem=!g.length&&H+A>0;
@@ -702,10 +724,10 @@ async function liveTick(force){if(demo()||(!force&&busy)||!cfg.liveOn||!sigs.len
 
 /* odds do mercado e desfalques (só jogos com sinal) */
 const OK=()=>'rt_odds_'+day()+sfx(),IK=()=>'rt_inj_'+day()+sfx();
-function mktKey(st){const r=st.resultado||{};if(r.tipo==='btts')return'btts';if(r.tipo==='over_ht')return'ht'+r.linha;if(r.tipo==='over_ft')return'ft'+r.linha;if(r.tipo==='lay_placar')return'cs'+(r.placar||[]).join(':');if(r.tipo==='casa_vence')return'home';return null}
+function mktKey(st){const r=st.resultado||{};if(r.tipo==='btts')return'btts';if(r.tipo==='over_ht')return'ht'+r.linha;if(r.tipo==='over_ft')return'ft'+r.linha;if(r.tipo==='lay_placar')return'cs'+(r.placar||[]).join(':');if(r.tipo==='casa_vence')return'home';if(r.tipo==='under_ft')return'fu'+r.linha;if(r.tipo==='btts_nao')return'bttsno';if(r.tipo==='over_2t')return'st'+r.linha;return null}
 function parseOdds(resp){const bks=(resp&&resp[0]&&resp[0].bookmakers)||[],pref=[/betfair/i,/pinnacle/i,/bet365/i],rk2=b=>{const i=pref.findIndex(r=>r.test(b.name||''));return i<0?9:i},m={};
  bks.slice().sort((a,b)=>rk2(a)-rk2(b)).forEach(bk=>(bk.bets||[]).forEach(bt=>{const n=String(bt.name||'');(bt.values||[]).forEach(o=>{const val=String(o.value),odd=parseFloat(o.odd);if(!isFinite(odd))return;let k=null;
-  if(n==='Both Teams Score'&&val==='Yes')k='btts';else if(n==='Goals Over/Under'&&/^Over [\d.]+$/.test(val))k='ft'+parseFloat(val.slice(5));else if(n==='Goals Over/Under First Half'&&/^Over [\d.]+$/.test(val))k='ht'+parseFloat(val.slice(5));else if(n==='Exact Score'&&/^\d+:\d+$/.test(val))k='cs'+val;else if(n==='Match Winner'&&val==='Home')k='home';
+  if(n==='Both Teams Score'&&val==='Yes')k='btts';else if(n==='Both Teams Score'&&val==='No')k='bttsno';else if(n==='Goals Over/Under'&&/^Under [\d.]+$/.test(val))k='fu'+parseFloat(val.slice(6));else if(/Over\/Under.*Second Half/i.test(n)&&/^Over [\d.]+$/.test(val))k='st'+parseFloat(val.slice(5));else if(n==='Goals Over/Under'&&/^Over [\d.]+$/.test(val))k='ft'+parseFloat(val.slice(5));else if(n==='Goals Over/Under First Half'&&/^Over [\d.]+$/.test(val))k='ht'+parseFloat(val.slice(5));else if(n==='Exact Score'&&/^\d+:\d+$/.test(val))k='cs'+val;else if(n==='Match Winner'&&val==='Home')k='home';
   if(k&&!m[k])m[k]={o:odd,bk:bk.name}})}));return m}
 const budgetOk=n=>rc()+n<=(+cfg.limite||100)-reserva()-2;
 const planBlocked=e=>/Free plans?|do not have access|not available|plan/i.test(e&&e.message||'');
@@ -797,7 +819,7 @@ async function telegram(text,detail){if(!tgOk())return detail?{ok:false,why:'Tok
  try{const r=await fetch(url,{method:'POST',body:body()});let j=null;try{j=await r.json()}catch(e){}
   const ok=r.ok&&(!j||j.ok!==false);return detail?{ok,why:j?.description||('erro '+r.status)}:ok}
  catch(e){try{await fetch(url,{method:'POST',body:body(),mode:'no-cors'});return detail?{ok:true,unsure:true}:true}catch(e2){return detail?{ok:false,why:'sem conexão'}:false}}}
-const SAIDA={lay10:"Saída: se estiver 1x0 aos 70'",lay01:"Saída: se estiver 0x1 aos 70'",lay03:'Saída: se o visitante marcar primeiro no 1º tempo'};
+const SAIDA={lay11:"Saída: se estiver 1x1 aos 70'",lay00:"Saída: se estiver 0x0 aos 60'",lay10:"Saída: se estiver 1x0 aos 70'",lay01:"Saída: se estiver 0x1 aos 70'",lay03:'Saída: se o visitante marcar primeiro no 1º tempo'};
 function lembrete(list){return lembrete0(list)+keyTxt(list[0].f)+injTxt(list[0].f)+luTxt(list[0].f)}
 function lembrete0(list){const f=list[0].f,min=Math.max(0,Math.round((f.fixture.timestamp-Date.now()/1000)/60));
  return '⏰ '+(min>0?'Começa em '+min+' min':'Começando agora')+' ('+hm(f.fixture.timestamp)+')\n'+f.teams.home.name+' x '+f.teams.away.name+'\n'+lgName(f)+'\n\n'+
@@ -1093,10 +1115,11 @@ function btPois(v,hp,ap){const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);
  const lh=(hgp+agc)/2,la=(agp+hgc)/2,lt=lh+la;
  v.media_gols_esperada=lt;v.p_gol_ht=(1-Math.exp(-lt*0.45))*100;v.p_placar_01=pois(lh,0)*pois(la,1)*100;v.p_placar_03=pois(lh,0)*pois(la,3)*100;v.p_placar_10=pois(lh,1)*pois(la,0)*100;
  v.p_over25=(1-pois(lt,0)-pois(lt,1)-pois(lt,2))*100;v.p_over15=(1-pois(lt,0)-pois(lt,1))*100;
+ v.p_placar_00=pois(lh,0)*pois(la,0)*100;v.p_placar_11=pois(lh,1)*pois(la,1)*100;v.p_under25=100-v.p_over25;v.p_under35=(pois(lt,0)+pois(lt,1)+pois(lt,2)+pois(lt,3))*100;v.p_gol_2t=(1-Math.exp(-lt*.55))*100;
  let ph=0,pa=0;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(lh,i)*pois(la,j);if(i>j)ph+=p;else if(j>i)pa+=p}v.prob_casa=ph*100;v.prob_fora=pa*100;
  let bt=(1-Math.exp(-lh))*(1-Math.exp(-la))*100;
  if([v.h_falha_marcar_casa_pct,v.a_falha_marcar_fora_pct,v.h_clean_sheet_casa_pct,v.a_clean_sheet_fora_pct].every(x=>x!=null)){const p1=(200-v.h_falha_marcar_casa_pct-v.a_clean_sheet_fora_pct)/2,p2=(200-v.a_falha_marcar_fora_pct-v.h_clean_sheet_casa_pct)/2;bt=(bt+p1*p2/100)/2}
- v.btts_est=bt}
+ v.btts_est=bt;v.p_btts_nao=100-bt}
 function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
  const out=[],h2h={};
  for(const{fx}of seasons){const T={},tm=id=>T[id]=T[id]||{home:{n:0,gf:0,ga:0,fts:0,cs:0,w:0,l:0},away:{n:0,gf:0,ga:0,fts:0,cs:0,w:0,l:0},all:[],pts:0,pl:0,gd:0,gf:0};
@@ -1139,12 +1162,14 @@ function btFo(x){const g=btEv&&x.fid?btEv[x.fid]:null;if(!g)return x.fo;const H=
 function btFill(){const ss=strats.filter(s=>s.resultado),k=JSON.stringify(ss.map(s=>[s.id,s.resultado]))+':'+(btEv?Object.keys(btEv).length:0);if(k===btKey)return;btKey=k;
  btRecs.forEach(x=>{x.res={};const fo=btFo(x);ss.forEach(s=>{const q=judge(s.resultado,fo,true);if(q&&q.r!=='v')x.res[s.id]=q.r})})}
 /* jogos em que a saída do lay depende do minuto dos gols */
+function btRecPass(st,x,xx){if(!xx)return false;const v=unpackV(xx),c=btConds(st.condicoes);if(!c.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v)))return false;const fz=+st.forca_min||0;return!fz||(forca({st,v})??0)>=fz}
 function btAmb(x){const f=x.fo,H=f.goals.home,A=f.goals.away,hh=f.score.halftime.home,ha=f.score.halftime.away;if(H==null||A==null||!H&&!A)return false;
- return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar')return false;const[ph,pa]=r.placar||[];
+ return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar')return false;if(!btRecPass(s,x,x.x)&&!btRecPass(s,x,x.xd))return false;const[ph,pa]=r.placar||[];
   if(r.red_se_visitante_marcar_primeiro_ht&&hh>0&&ha>0)return true;
   if(r.red_se_placar_no_minuto&&!(H===ph&&A===pa)&&H>=ph&&A>=pa&&(hh==null||hh<=ph&&ha<=pa))return true;return false})}
 async function btEvLoad(){if(btEv)return btEv;try{btEv=(await idb.get('btev'))||{}}catch(e){btEv={}}return btEv}
-function btEvInfo(){if(!btRecs.length||!btEv)return null;const amb=btRecs.filter(x=>x.fid&&btAmb(x)),miss=amb.filter(x=>!btEv[x.fid]),noid=btRecs.filter(x=>!x.fid&&btAmb(x)).length;return{amb:amb.length,miss:miss.length,noid,ids:miss.map(x=>x.fid)}}
+let btEvC=null;
+function btEvInfo(){if(!btRecs.length||!btEv)return null;const ck=btRecs.length+':'+JSON.stringify(strats.filter(isLay).map(s=>[s.condicoes,s.forca_min,s.resultado]));if(!btEvC||btEvC.k!==ck)btEvC={k:ck,a:btRecs.filter(btAmb)};const AM=btEvC.a,amb=AM.filter(x=>x.fid),miss=amb.filter(x=>!btEv[x.fid]),noid=AM.filter(x=>!x.fid).length;return{amb:amb.length,miss:miss.length,noid,ids:miss.map(x=>x.fid)}}
 let btEvBusy=false;
 async function btEvRun(){if(btEvBusy||demo())return;await btEvLoad();const I=btEvInfo();if(!I||!I.ids.length){btEvUI();return}
  btEvBusy=true;btEvUI();let n=0;
@@ -1206,9 +1231,10 @@ function dcFit(M,upto,refTs){const tm={},G=[];
 function dcProbs(F,hid,aid){if(!F||(F.n[hid]||0)<3||(F.n[aid]||0)<3)return null;
  const l=F.c*F.H*F.A[hid]*F.D[aid],u=F.c*F.A[aid]*F.D[hid],r=F.rho,P=[];let s=0;
  for(let i=0;i<=10;i++){P[i]=[];for(let j=0;j<=10;j++){let p=pois(l,i)*pois(u,j);if(i<2&&j<2)p*=i===0&&j===0?1-l*u*r:i===0?1+l*r:j===0?1+u*r:1-r;P[i][j]=Math.max(0,p);s+=P[i][j]}}
- let o15=0,o25=0,bt=0,ph=0,pa=0;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=P[i][j]/s;if(i+j>1)o15+=p;if(i+j>2)o25+=p;if(i&&j)bt+=p;if(i>j)ph+=p;else if(j>i)pa+=p}
+ let o15=0,o25=0,o35=0,bt=0,ph=0,pa=0;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=P[i][j]/s;if(i+j>1)o15+=p;if(i+j>2)o25+=p;if(i+j>3)o35+=p;if(i&&j)bt+=p;if(i>j)ph+=p;else if(j>i)pa+=p}
  return{media_gols_esperada:r1(l+u),p_gol_ht:r1((1-Math.exp(-(l+u)*.45))*100),p_over15:r1(o15*100),p_over25:r1(o25*100),btts_est:r1(bt*100),
-  p_placar_01:r1(P[0][1]/s*100),p_placar_03:r1(P[0][3]/s*100),p_placar_10:r1(P[1][0]/s*100),prob_casa:r1(ph*100),prob_fora:r1(pa*100)}}
+  p_placar_01:r1(P[0][1]/s*100),p_placar_03:r1(P[0][3]/s*100),p_placar_10:r1(P[1][0]/s*100),prob_casa:r1(ph*100),prob_fora:r1(pa*100),
+  p_placar_00:r1(P[0][0]/s*100),p_placar_11:r1(P[1][1]/s*100),p_under25:r1((1-o25)*100),p_under35:r1((1-o35)*100),p_btts_nao:r1((1-bt)*100),p_gol_2t:r1((1-Math.exp(-(l+u)*.55))*100)}}
 /* liga: médias da temporada e comparação do jogo com a liga */
 function lgApply(v,lg){if(!lg||lg.N<20)return;v.liga_media_gols=r1(lg.gpg);v.liga_btts_pct=r1(lg.btts);v.liga_over25_pct=r1(lg.o25);
  if(v.media_gols_esperada!=null&&lg.gpg)v.rel_gols_pct=r1(v.media_gols_esperada/lg.gpg*100);if(v.btts_est!=null)v.rel_btts=r1(v.btts_est-lg.btts)}
@@ -1271,7 +1297,7 @@ function oddBox(s){const st=s.st,fj=fairOf(s),lay=isLay(st);if(fj==null&&s.past)
 
 /* ===== calibração ===== */
 const CALM=[['btts','Ambas marcam','btts_est',(a,b)=>a>0&&b>0],['o25','Over 2.5','p_over25',(a,b)=>a+b>2],['o15','Over 1.5','p_over15',(a,b)=>a+b>1],['ht','Gol no 1º tempo','p_gol_ht',(a,b,c,d)=>c==null?null:c+d>0],
- ['cs01','Placar 0x1','p_placar_01',(a,b)=>a===0&&b===1],['cs03','Placar 0x3','p_placar_03',(a,b)=>a===0&&b===3],['cs10','Placar 1x0','p_placar_10',(a,b)=>a===1&&b===0],['casa','Mandante vence','prob_casa',(a,b)=>a>b]];
+ ['cs01','Placar 0x1','p_placar_01',(a,b)=>a===0&&b===1],['cs03','Placar 0x3','p_placar_03',(a,b)=>a===0&&b===3],['cs10','Placar 1x0','p_placar_10',(a,b)=>a===1&&b===0],['casa','Mandante vence','prob_casa',(a,b)=>a>b],['u35','Under 3.5','p_under35',(a,b)=>a+b<4],['cs00','Placar 0x0','p_placar_00',(a,b)=>a===0&&b===0],['cs11','Placar 1x1','p_placar_11',(a,b)=>a===1&&b===1],['g2t','Gol no 2º tempo','p_gol_2t',(a,b,c,d)=>c==null?null:a+b-c-d>0]];
 let calSel='btts';
 function calPts(list,key,fn){const P=[];list.forEach(([x,sc])=>{if(!x||!sc)return;const v=unpackV(x)[key];if(v==null)return;const o=fn(sc[0],sc[1],sc[2],sc[3]);if(o==null)return;P.push([v/100,o?1:0])});
  if(P.length<30)return{n:P.length};P.sort((a,b)=>a[0]-b[0]);const nb=Math.min(10,Math.max(4,Math.floor(P.length/60))),bins=[];
