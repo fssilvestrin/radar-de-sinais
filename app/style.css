@@ -862,3 +862,5 @@ html.light .dtabs{background:#fff}html.light .tmrbar b{color:#1769aa}
 .updbar{border-style:solid;border-color:var(--gln);background:var(--gbg);color:var(--ink);margin:14px 0 0}
 .updbar b{color:var(--g)}
 .upd-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+.bt-ev{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);line-height:1.45}
+.bt-ev b{color:var(--ink);font-weight:600}
