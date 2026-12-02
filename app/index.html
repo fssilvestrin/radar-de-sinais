@@ -702,7 +702,7 @@ const snap=s=>({s:s.st.id,n:s.st.nome,mk:s.st.mercado,d:day(),ts:s.f.fixture.tim
 function mark(k,r){const h=hist(),s=sigs.find(x=>x.k===k),pend=LS.get(PK(),{});
  if(h[k])h[k]=Object.assign(h[k],{r,auto:false});else if(pend[k]){h[k]=Object.assign({},pend[k],{r,auto:false});delete h[k].rule;delete pend[k];LS.set(PK(),pend)}else if(s)h[k]=Object.assign(snap(s),{r,auto:false});else return;
  if(h[k]&&h[k].oe==null)h[k].oe=oddOfEntry({s:h[k].s,d:h[k].d,fid:h[k].fid??+String(k).split(':')[0]});
- LS.set(HK(),h);render();toast('Marcado como '+(r==='g'?'Green':'Red'))}
+ LS.set(HK(),h);betsSync();render();toast('Marcado como '+(r==='g'?'Green':'Red'))}
 /* SUSP (suspenso) pode voltar: fica na fila como jogo em andamento, não como anulado */
 const FIN=['FT','AET','PEN'],VOID=['PST','CANC','ABD','AWD','WO'],LIVE=['1H','HT','2H','ET','BT','P','INT','SUSP','LIVE'];
 const TIPOS=['btts','over_ht','over_ft','lay_placar','casa_vence','under_ft','btts_nao','over_2t'];
@@ -724,7 +724,7 @@ function judge(rule,x,approx){
   case'btts_nao':if(H>0&&A>0)return{r:'r',m:'Ambas marcaram'};return fin?{r:'g',m:fim}:null;
   case'over_2t':{const hg=ht?.home!=null?ht.home+ht.away:null;if(hg==null)return fin?null:null;const after=['2H','ET','BT','P',...FIN].includes(st);
    if(after&&H+A-hg>rule.linha)return{r:'g',m:'Gol no 2º tempo'};return fin?{r:'r',m:'Sem gol no 2º tempo ('+fim+')'}:null}
-  case'over_ht':{const done=fin||['HT','2H','ET','BT','P'].includes(st),g=st==='1H'?H+A:(ht?.home!=null?ht.home+ht.away:null);
+  case'over_ht':{const done=fin||['HT','2H','ET','BT','P'].includes(st),g=st==='1H'||(st==='HT'&&ht?.home==null)?H+A:(ht?.home!=null?ht.home+ht.away:null);/* no intervalo, se a API ainda não preencheu o placar do 1º tempo, vale o placar do jogo */
    if(g!=null&&g>rule.linha)return{r:'g',m:'Gol no 1º tempo'};return done?{r:'r',m:'0x0 no intervalo'}:null}
   case'lay_placar':{const[ph,pa]=rule.placar,g=goalsOf(x),sem=!g.length&&H+A>0;
    if(Array.isArray(rule.saidas)&&rule.saidas.length){const lb=v=>(v>0?'+':'')+String(v).replace('.',',')+'%';
@@ -1005,7 +1005,7 @@ async function tgUpdate(u){const cq=u.callback_query;
  if(!(odd>1)){await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'Não entendi a odd. Responda com um número maior que 1, ex.: 1,62.',reply_to_message_id:m.message_id});return}
  const e0=hist()[k]||LS.get(PK(),{})[k]||{},st=strats.find(s=>s.id===(e0.s||String(k).split(':')[1])),lay=st?isLay(st):!!F?.x?.lay,C=bkCfg(),B=bets();
  let b=B.find(x=>x.k===k);if(!b){b={id:'b'+Date.now().toString(36),t:Date.now(),d:e0.d||F?.d||day(),jogo:e0.j||F?.G?.j||'',sid:st?st.id:'',snome:st?st.nome:'',tipo:lay?'lay':'back',oi:odd,oo:null,st:lay?+C.lay||5:+C.stake||2,res:'a',nota:'via Telegram',k};B.push(b)}else b.oi=odd;
- if(e0.r){b.res=e0.r;if(lay&&e0.pl!=null)b.plp=e0.pl}LS.set(BTK,B);delete ask[rp];LS.set('rt_tgask',ask);
+ if(e0.r){b.res=e0.r;b.sync=1;if(lay&&e0.pl!=null)b.plp=e0.pl}LS.set(BTK,B);delete ask[rp];LS.set('rt_tgask',ask);
  if(F){F.G.ans=F.G.ans||{};F.G.odd=F.G.odd||{};F.G.ans[k]='e';F.G.odd[k]=odd;tgSaveFound(F);if(!F.d)await tgEdit(F.fid)}
  await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'✔ Anotado na Minha banca: '+(st?st.nome:'entrada')+' a '+brOdd(odd)+' · '+(lay?'responsabilidade ':'stake ')+String(b.st).replace('.',',')+'% da banca.',reply_to_message_id:m.message_id});render()}
 const line=s=>hm(s.f.fixture.timestamp)+' · '+s.f.teams.home.name+' x '+s.f.teams.away.name+' — '+s.st.mercado+(s.st.prob&&s.v[s.st.prob]>0?' (odd justa '+(100/s.v[s.st.prob]).toFixed(2)+')':'');
@@ -1731,9 +1731,14 @@ function betPL(e){const c=(+cfg.comissao||0)/100,st=+e.st||0,oi=+e.oi,oo=+e.oo;i
  if(e.res==='s'&&x>0)x*=1-c;return x}
 const betDone=e=>['g','r','s'].includes(e.res);
 const betWin=e=>e.res==='g'||e.res==='s'&&betPL(e)>0;
-function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{if(e.res==='a'&&e.k&&h[e.k]&&h[e.k].r){e.res=h[e.k].r;if(e.tipo==='lay'&&h[e.k].pl!=null)e.plp=h[e.k].pl;ch=true}});if(ch)LS.set(BTK,B);return B}
+/* a entrada ligada a um sinal segue o resultado do histórico, inclusive correções feitas depois;
+   se você mudou o resultado na própria banca (sync desligado), a banca manda */
+function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{const H=e.k&&h[e.k];if(!H||!H.r)return;const lay=e.tipo==='lay',pl=lay&&H.pl!=null?H.pl:null;
+  if(e.res==='a'){e.res=H.r;e.sync=1;if(pl!=null)e.plp=pl;ch=true}
+  else if(e.sync&&(e.res!==H.r||(lay&&(e.plp??null)!==pl))){e.res=H.r;if(pl!=null)e.plp=pl;else delete e.plp;ch=true}});if(ch)LS.set(BTK,B);return B}
 function betsPer(B){if(bkPer==='all')return B;if(bkPer==='mes'){const m=day().slice(0,7);return B.filter(e=>e.d.slice(0,7)===m)}const lim=ymd(new Date(Date.now()-(+bkPer-1)*864e5));return B.filter(e=>e.d>=lim)}
-function bankCurve(B){let b=1,pk=1,dd=0;const pts=[];B.filter(betDone).sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:a.t-c.t).forEach(e=>{b*=1+betPL(e)/100;pk=Math.max(pk,b);dd=Math.max(dd,(pk-b)/pk*100);pts.push([e.d,(b-1)*100])});return{b,dd,pts}}
+/* soma simples em % da banca, a mesma regra do resultado do dia (antes multiplicava e não batia com a soma) */
+function bankCurve(B){let b=1,pk=1,dd=0;const pts=[];B.filter(betDone).sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:a.t-c.t).forEach(e=>{b+=betPL(e)/100;pk=Math.max(pk,b);dd=Math.max(dd,(pk-b)*100);pts.push([e.d,(b-1)*100])});return{b,dd,pts}}
 /* cores dos gráficos legíveis no tema claro */
 const LCOL={'#2bff88':'#0b9a55','#ff5d6c':'#d22c46'};
 const ccol=c=>document.documentElement.classList.contains('light')&&LCOL[String(c).toLowerCase()]||c;
@@ -1760,7 +1765,7 @@ function bankUI(){const el=$('#bkBody');if(!el)return;const C=bkCfg(),all=betsSy
  $('#bkV').value=C.valor||'';$('#bkStk').value=C.stake;$('#bkLay').value=C.lay;
  const cur=bankCurve(all);$('#bkMoney').innerHTML=C.valor?(C.show?'Stake de hoje: <b>R$ '+(C.valor*cur.b*C.stake/100).toFixed(2).replace('.',',')+'</b> · responsabilidade no lay: <b>R$ '+(C.valor*cur.b*C.lay/100).toFixed(2).replace('.',',')+'</b> <button type="button" class="sm ghost" data-bkshow="0">Ocultar valores</button>':'<button type="button" class="sm ghost" data-bkshow="1">Mostrar quanto apostar em R$</button>'):'<span class="dim">Coloque o valor da banca para o app calcular quanto vale a stake (fica escondido até você pedir).</span>';
  const per=bankCurve(B),pl=done.reduce((s,e)=>s+betPL(e),0),stk=done.reduce((s,e)=>s+(+e.st||0),0),wn=done.filter(betWin).length;
- const k=[['Banca',pctBR((cur.b-1)*100),'desde o começo · 100% = banca inicial',cur.b>=1?'pos':'neg'],['Lucro no período',pctBR(pl,1),'soma das entradas, sem juros compostos',pl>=0?'pos':'neg'],['Winrate',done.length?pct0(wn/done.length*100,0):'—',done.length+' entradas fechadas',''],['ROI',stk?pctBR(pl/stk*100,1):'—','lucro ÷ total arriscado',pl>=0?'pos':'neg'],['Maior queda',per.dd?'−'+per.dd.toFixed(1).replace('.',',')+'%':'0%','do pico ao fundo da banca','']];
+ const k=[['Banca',pctBR((cur.b-1)*100),'soma desde o começo, em % da banca inicial',cur.b>=1?'pos':'neg'],['Lucro no período',pctBR(pl,1),'soma das entradas, sem juros compostos',pl>=0?'pos':'neg'],['Winrate',done.length?pct0(wn/done.length*100,0):'—',done.length+' entradas fechadas',''],['ROI',stk?pctBR(pl/stk*100,1):'—','lucro ÷ total arriscado',pl>=0?'pos':'neg'],['Maior queda',per.dd?'−'+per.dd.toFixed(1).replace('.',',')+'%':'0%','do pico ao fundo, em pontos da banca','']];
  let h='<div class="bt-k bk-k">'+k.map(x=>'<div><span>'+x[0]+'</span><b class="'+x[3]+'">'+x[1]+'</b><small>'+x[2]+'</small></div>').join('')+'</div>';
  if(done.length>=2){
   h+='<div class="bt-g"><div class="panel bt-c bt-wide"><div class="bt-ch"><b>Evolução da banca</b><span class="dim">crescimento em % sobre a banca do início do período</span></div>'+svgMulti([{nome:'Banca',col:'#2bff88',fill:1,pts:per.pts}],(t,dc)=>pctBR(t,dc))+'</div>';
@@ -1781,7 +1786,7 @@ function bkSave(){const num=id=>{const v=parseFloat(String($(id).value).replace(
  const st=strats.find(s=>s.id===e.sid);e.snome=st?st.nome:'';
  if(!e.jogo){toast('Escreva o jogo');$('#bkJ').focus();return}if(!(e.oi>1)){toast('Coloque a odd de entrada');$('#bkOi').focus();return}if(!(e.st>0)){toast('Coloque a stake em %');$('#bkSt').focus();return}
  if(e.res==='s'&&!(e.oo>1)){toast('Coloque a odd em que você saiu');$('#bkOo').focus();return}
- const B=bets(),i=B.findIndex(x=>x.id===e.id);{const hk=e.k&&hist()[e.k];if(e.tipo==='lay'&&hk&&hk.pl!=null&&e.res===hk.r)e.plp=hk.pl;else if(i>=0&&B[i].plp!=null&&B[i].res===e.res&&B[i].tipo===e.tipo)e.plp=B[i].plp}
+ const B=bets(),i=B.findIndex(x=>x.id===e.id);{const hk=e.k&&hist()[e.k];if(hk&&hk.r&&e.res===hk.r&&(i<0||B[i].sync||B[i].res==='a'))e.sync=1;if(e.tipo==='lay'&&hk&&hk.pl!=null&&e.res===hk.r)e.plp=hk.pl;else if(i>=0&&B[i].plp!=null&&B[i].res===e.res&&B[i].tipo===e.tipo)e.plp=B[i].plp}
  if(i>=0){e.t=B[i].t;B[i]=e}else B.push(e);LS.set(BTK,B);
  toast(bkEdit?'Entrada atualizada':'Entrada anotada');bkEdit=null;bkFormFill(null);bankUI()}
 function bkFromSignal(k){const s=sigs.find(x=>x.k===k);const h=hist()[k],p=LS.get(PK(),{})[k];
@@ -2037,7 +2042,7 @@ function renderDes(all){
 
 /* gráfico: acerto acumulado por estratégia */
 function drawChart(){
- const svg=$('#chart'),W=svg.clientWidth,H=svg.clientHeight,all=histF(Object.values(hist()));
+ const svg=$('#chart'),W=svg.clientWidth,H=svg.clientHeight,all=histF(Object.values(hist())).filter(e=>!e.sh);/* mesmo filtro da tabela: sem sombra e sem cortadas */
  const days=[...new Set(all.map(e=>e.d))].sort().slice(-30);
  const series=strats.map((s,i)=>{let g=0,n=0;const pts=[];days.forEach((d,j)=>{all.filter(e=>e.s===s.id&&e.d===d).forEach(e=>{n++;if(e.r==='g')g++});if(n)pts.push([j,g/n*100])});return{s,c:COLORS[i%COLORS.length],pts,g,n}}).filter(x=>x.n);
  const empty=days.length<2||!series.length;$('#chartEmpty').hidden=!empty;$('#fig').hidden=empty;
