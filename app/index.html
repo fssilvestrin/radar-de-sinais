@@ -808,7 +808,7 @@ async function preTick(){if(preBusy||busy||demo()||!sigs.length)return;preBusy=t
    if(cfg.oddsOn&&left<=16*60&&left>60&&!d2.has(id)){await oddsStep(id);if(!d1.has(id)){await fetchInj(id);await fetchTop(sigs.find(s=>s.f.fixture.id===id).f);d1.add(id);LS.set('rt_prechk_'+day()+sfx(),[...d1])}d2.add(id);LS.set('rt_prechk2_'+day()+sfx(),[...d2]);ch=true}
    if(cfg.luOn!==false&&left<=40*60&&left>-10*60&&!dl.has(id)&&Date.now()-(lt[id]||0)>(isPro()?5:15)*60000){lt[id]=Date.now();LS.set('rt_lutry_'+day(),lt);
     const ok=await fetchLu(id);if(ok&&(isPro()||demo()))await rotFor(id);if(ok||!isPro()&&left<=25*60||left<=0){dl.add(id);LS.set('rt_luchk_'+day()+sfx(),[...dl])}if(ok)ch=true}}
-  if(ch)render()}catch(e){}finally{preBusy=false}}
+  if(ch&&!document.querySelector('.more[open]'))render()}catch(e){}finally{preBusy=false}}
 function fairOf(s){const st=s.st,v=s.v||{},pm=st.prob||(st.condicoes||[]).find(c=>/^p_placar/.test(c.m))?.m;return pm&&v[pm]>0?100/v[pm]:null}
 function mktOf(s){if(s.past)return null;const k=mktKey(s.st),o=LS.get(OK(),{})[s.f.fixture.id];return k&&o&&o.m&&o.m[k]?o.m[k]:null}
 const oddBR=x=>(+x).toFixed(2).replace('.',',');
@@ -1596,7 +1596,7 @@ async function calTick(){if(calBusy||busy||!sigs.length)return;if(!demo()&&!isPr
  try{const now=Date.now()/1000,hid=new Set(LS.get('rt_hide_'+day(),[])),all=LS.get(CK(),{}),T=[];
   sigs.forEach(s=>{if(hid.has(s.k)||s.f.fixture.timestamp<now-600)return;[s.f.teams.home.id,s.f.teams.away.id].forEach(t=>{if(!all[t]&&!T.includes(t))T.push(t)})});
   let n=0;for(const t of T){if(n>=12||busy)break;if(!(await fetchCal(t))&&!demo())break;n++}
-  if(n)render()}catch(e){}finally{calBusy=false}}
+  if(n&&!document.querySelector('.more[open]'))render()}catch(e){}finally{calBusy=false}}
 
 /* ===== rotação: titulares que mudaram em relação ao último jogo ===== */
 const PLK=()=>'rt_plu_'+day()+sfx();
@@ -2059,7 +2059,7 @@ function setup(){$('#demo').style.display=demo()?'flex':'none';meter();
 if(cfg.key&&!LS.get('rt_onb',false))LS.set('rt_onb',true);
 if(!LS.get('rt_onb',false)){$('#onb').classList.add('on');onbStep(1)}
 route();setup();render();bkInit();
-setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
+setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
 setInterval(()=>{if(!busy){tgTick();liveTick(false);oddsCollect();calTick()}},30000);
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
