@@ -1,0 +1,22 @@
+name: Testes
+
+# Roda os testes automáticos a cada mudança no programa ou nos testes.
+on:
+  push:
+    paths: ['app/**', 'tests/**']
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar o navegador de testes
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Rodar os testes
+        run: python tests/testes.py

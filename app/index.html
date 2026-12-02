@@ -180,14 +180,15 @@
    <div class="fld" style="max-width:240px;margin-top:4px"><label for="fLiveM">A cada quantos minutos</label><input type="number" id="fLiveM" min="1" max="60"><small>1 requisição por vez (até 20 jogos). Só confere o placar dos jogos com sinal para marcar Green/Red — nada de estratégia ao vivo.</small></div>
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="fOdds"><span>Odd do mercado, desfalques e escalações</span><small>1h antes: odd + desfalques · 40 min: escalações · 15 min: odd de novo, com aviso se virar “tem valor”</small></label>
   </section>
-  <section class="sec" data-desk hidden><h4>Backup automático</h4><p>Tudo (histórico, estratégias e ajustes) fica salvo num arquivo do programa, atualizado a cada mudança, com uma cópia por dia dos últimos 30 dias.</p>
+  <section class="sec" data-desk hidden><h4>Backup automático</h4><p>Tudo (histórico, estratégias e ajustes) fica salvo num arquivo do programa, atualizado no máximo a cada minuto quando algo muda, com uma cópia por dia dos últimos 30 dias. A chave da API e o token do Telegram não vão para o backup: ficam num cofre do Windows.</p>
    <p class="bks" id="bkSt2"></p><p class="path" id="bkPath"></p>
    <div class="row-btn"><button type="button" id="bkOpen">Abrir pasta de backups</button><button type="button" id="bkDl2">Exportar backup</button><label class="btnlike">Restaurar de um arquivo<input type="file" id="bkFile2" accept=".json,application/json" hidden></label></div>
    <div id="bkInfo2"></div>
-   <div class="fld" style="margin-top:18px"><label>Cópia extra na nuvem</label><small>Escolha uma pasta do OneDrive, Google Drive ou Dropbox no seu computador. O programa salva ali uma cópia a cada mudança e uma por dia (últimos 14 dias).</small></div>
+   <div class="fld" style="margin-top:18px"><label>Cópia extra na nuvem</label><small>Escolha uma pasta do OneDrive, Google Drive ou Dropbox no seu computador. O programa salva ali uma cópia junto com o backup e uma por dia (últimos 14 dias).</small></div>
    <p class="path" id="cloudP"></p>
    <div class="row-btn"><button type="button" id="cloudPick">Escolher pasta da nuvem</button><button type="button" class="ghost" id="cloudClr" hidden>Parar de copiar</button></div>
   </section>
+  <section class="sec" data-desk hidden><h4>Diagnóstico</h4><p>Espaço ocupado e os últimos erros que o programa encontrou (API, Telegram, gravação). Se algo parecer errado, copie e me mande.</p><p class="bks" id="diagSp"></p><ul class="diag" id="diagL"></ul><div class="row-btn"><button type="button" id="diagCp">Copiar diagnóstico</button><button type="button" id="diagClr">Limpar lista</button></div></section>
   <section class="sec" data-web><h4>Backup automático</h4><p>O app salva uma cópia de tudo (histórico, estratégias e ajustes) num arquivo <b>radar-backup.json</b>, na pasta que você escolher. Escolha a mesma pasta onde está o app.</p>
    <p class="bks" id="bkSt"></p>
    <div class="row-btn"><button type="button" class="pri" id="bkPick">Escolher pasta</button><button type="button" id="bkDl">Baixar backup agora</button><label class="btnlike">Restaurar de um arquivo<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
@@ -492,7 +493,7 @@ async function api(path,retry){
   if(dl>0&&dl!==+cfg.limite)planCheck(false);
   const rem=r.headers.get('x-ratelimit-requests-remaining');if(rem!=null&&isFinite(+rem)){LS.set(rk(),Math.max(rc(),(dl>0?dl:cfg.limite)-(+rem)));meter()}}
  if(r.status===429&&!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true)}
- if(!r.ok){if(r.status===401||r.status===403)apiAlert('key');throw new Error('A API respondeu com erro '+r.status+'.')}
+ if(!r.ok){if(r.status===401||r.status===403)apiAlert('key');logErr('API',r.status+' em '+path.split('?')[0]);throw new Error('A API respondeu com erro '+r.status+'.')}
  const j=await r.json(),er=j.errors;
  if(er&&(Array.isArray(er)?er.length:Object.keys(er).length)){const tx=Object.keys(er).join(' ')+' '+Object.values(er).join(' ');if(/requests|limit/i.test(tx))apiAlert('limit');else if(/token|key|account|subscription|suspend/i.test(tx))apiAlert('key');throw new Error('API-Football: '+Object.values(er).join(' · '))}
  return j.response||[];
@@ -765,7 +766,7 @@ function applyFixtures(map){
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
   try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){}}
  if(voidK.length){const B=bets();let ch=false;B.forEach(b=>{if(b.k&&voidK.includes(b.k)&&b.res==='a'){b.res='v';b.nota=((b.nota||'')+' · jogo adiado/cancelado').replace(/^ · /,'');ch=true}});if(ch)LS.set(BTK,B)}
- LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);if(newK.length)tgResults(newK).catch(()=>{});return n}
+ LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);if(newK.length)tgResults(newK).catch(e=>logErr('telegram resultado',e));return n}
 async function settle(manual){
  const pend=LS.get(PK(),{}),h=hist(),reg=LS.get(GK(),{}),now=Date.now()/1000;
  /* sinais atrasados (PC desligado por dias) continuam na fila e são conferidos; só saem depois de 14 dias sem resultado, com aviso */
@@ -991,7 +992,7 @@ async function tgExits(map){if(demo()||!tgOk()||!cfg.tgSaida)return;const pend=L
 let tgPollBusy=false;
 async function tgPoll(){if(demo()||tgPollBusy||!tgOk()||!cfg.tgBtn)return;tgPollBusy=true;
  try{const off=LS.get('rt_tgoff',0),j=await tgCall('getUpdates',{offset:off||undefined,timeout:0,allowed_updates:['callback_query','message']});if(!j||!j.ok||!Array.isArray(j.result))return;
-  for(const u of j.result){LS.set('rt_tgoff',u.update_id+1);try{await tgUpdate(u)}catch(e){}}}finally{tgPollBusy=false}}
+  for(const u of j.result){LS.set('rt_tgoff',u.update_id+1);try{await tgUpdate(u)}catch(e){logErr('telegram botão',e)}}}finally{tgPollBusy=false}}
 function tgFind(k){const all=tgSt();for(const fid in all)if(all[fid].L.some(x=>x.k===k))return{all,fid,G:all[fid],x:all[fid].L.find(x=>x.k===k)};
  /* mensagens de dias anteriores */for(let i=1;i<=2;i++){const d=ymd(new Date(Date.now()-i*864e5)),a=LS.get('rt_tgm_'+d+sfx(),{});for(const fid in a)if(a[fid].L.some(x=>x.k===k))return{all:a,fid,G:a[fid],x:a[fid].L.find(x=>x.k===k),d}}return null}
 function tgSaveFound(F){LS.set(F.d?'rt_tgm_'+F.d+sfx():TGM(),F.all)}
@@ -1067,7 +1068,11 @@ function bkRestore(){if(!bkPending)return;const cur=JSON.parse(rawGet('rt_cfg')|
  if(bad){wipe();put(before);logErr('restaurar backup',bad+' itens não couberam');bkPending=null;toast('Não consegui restaurar tudo, então mantive os seus dados como estavam');return}
  try{const c=JSON.parse(rawGet('rt_cfg')||'{}');let ch=false;['key','tgToken','tgChat'].forEach(f=>{if(!c[f]&&cur[f]){c[f]=cur[f];ch=true}});if(ch)rawSet('rt_cfg',JSON.stringify(c))}catch(e){}
  location.reload()}
-function bkUI(){if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2');if(e2)e2.innerHTML='<span class="dot ok"></span>Salvando sozinho'+(l?' · último às '+new Date(l).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+function diagUI(){const el=$('#diagL');if(!el)return;let ls=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}
+ let kv=0;if(KVON)try{window.radar.kvKeys().forEach(k=>kv+=(kvRaw(k)||'').length)}catch(e){}const mb=x=>(x/1048576).toFixed(1).replace('.',',')+' MB';
+ $('#diagSp').innerHTML='<span class="dot ok"></span>Histórico, banca e base: <b>'+mb(kv)+'</b> em arquivos (sem limite) · memória interna: <b>'+mb(ls*2)+'</b> de 10 MB';
+ el.innerHTML=ERRS.length?ERRS.slice(0,15).map(x=>'<li><time>'+new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time><b>'+esc(x.onde)+'</b><span>'+esc(x.msg)+'</span></li>').join(''):'<li class="dim">Nenhum erro registrado.</li>'}
+function bkUI(){diagUI();if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2');if(e2)e2.innerHTML='<span class="dot ok"></span>Salvando sozinho'+(l?' · último às '+new Date(l).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
   try{const inf=window.radar.info();$('#bkPath').textContent=inf.backupDir}catch(e){}$('#bkBar').hidden=true;return}
  const el=$('#bkSt');if(!el)return;const last=LS.get('rt_bk_last',0),t=last?new Date(last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
  const M={on:'<span class="dot ok"></span>Salvando sozinho na pasta <b>'+esc(bkDir?.name||'')+'</b>'+(t?' · último às '+t:''),paused:'<span class="dot wa"></span>Pausado: o navegador pede sua permissão de novo nesta sessão.',off:'<span class="dot"></span>Desligado.',nosupport:'<span class="dot"></span>Este navegador não deixa salvar sozinho numa pasta. Use “Baixar backup agora” de vez em quando.'};
@@ -1279,7 +1284,9 @@ async function glBackfill(d){if(glBfBusy||demo()||d>=day())return;const tk='rt_g
  catch(e){}finally{glBfBusy=false}}
 function dayList(){const h=hist(),pend=LS.get(PK(),{}),s=new Set([day()]);Object.values(h).forEach(e=>e?.d&&s.add(e.d));Object.values(pend).forEach(e=>e?.d&&s.add(e.d));return[...s].filter(d=>d<=day()).sort()}
 const qMatch=f=>!qF||deacc(f.teams.home.name+' '+f.teams.away.name+' '+lgName(f)).includes(deacc(qF));
-function render(){
+/* A5: durante um redesenho, histórico, banca e fila são lidos uma vez só (antes, uma vez por card) */
+function render(){const top=!RPC;if(top)RPC={};try{renderCore()}finally{if(top)RPC=null}}
+function renderCore(){
  setTimeout(trayStatus,0);meter();
  if(viewDay>day()&&viewDay!==tmrDay())viewDay=day();
  const tmr=viewDay===tmrDay(),today=isToday(),h=hist(),stm=stats(),hidden=new Set(LS.get('rt_hide_'+day(),[]));
@@ -2150,7 +2157,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   filt=filt.filter(id=>act.some(s=>s.id===id));
   render();
   prog(null);$('#info').textContent='';if(!demo())toast(used?'Análise concluída · '+used+(used===1?' requisição usada':' requisições usadas'):'Tudo já estava analisado — nenhuma requisição gasta');
-  if(!demo()){try{await settle(false)}catch(e){}
+  if(!demo()){try{await settle(false)}catch(e){logErr('conferência',e)}
    try{if(await fetchOdds(sigs))render()}catch(e){}
    tgTick();liveTick(false);
    const sent=new Set(LS.get('rt_sent_'+day(),[])),fresh=sigs.filter(s=>!sent.has(s.k));
@@ -2220,6 +2227,8 @@ const refresh=()=>{if(rows.length||demo())run(false);else render()};
 $('#bRun').addEventListener('click',()=>run(false));$('#bRe').addEventListener('click',()=>run(true));
 $('#bCk').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;showErr('');try{await settle(true)}catch(er){showErr(er.message)}b.disabled=false;meter()});
 $('#bCsvH').addEventListener('click',exportHist);$('#perF').addEventListener('change',e=>{LS.set('rt_per',e.target.value);render()});
+$('#diagCp')&&$('#diagCp').addEventListener('click',()=>{const t='Radar '+(DESK?window.radar.info().version:'')+'\n'+$('#diagSp').textContent+'\n'+ERRS.slice(0,30).map(x=>new Date(x.t).toISOString()+' · '+x.onde+' · '+x.msg).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Diagnóstico copiado'),()=>toast('Não deu para copiar'))});
+$('#diagClr')&&$('#diagClr').addEventListener('click',()=>{ERRS.length=0;localStorage.removeItem('rt_errlog');diagUI()});
 $('#bkPick').addEventListener('click',()=>bkState==='paused'?bkResume():bkChoose());$('#bkDl').addEventListener('click',bkDownload);$('#bkFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)bkPick(f);e.target.value=''});$('#lgF').addEventListener('change',e=>{lgF=e.target.value;LS.set('rt_lgf',lgF);render()});$('#stFm').addEventListener('change',e=>{const id=e.target.dataset.stf;if(!id)return;if(id==='all')stF=[];else stF=e.target.checked?[...new Set(stF.concat(id))]:stF.filter(x=>x!==id);LS.set('rt_stf2',stF);render();const d=$('#stFd');if(d)d.open=true});
 document.addEventListener('click',e=>{const d=$('#stFd');if(d&&d.open&&!e.target.closest('#stFd'))d.open=false});$('#vF').addEventListener('click',()=>{vF=!vF;LS.set('rt_vf',vF);render()});$('#bCsvJ').addEventListener('click',exportGames);
 $('#bAj').addEventListener('click',open);$('#bKey').addEventListener('click',open);$('#bX').addEventListener('click',close);
