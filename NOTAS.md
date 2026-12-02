@@ -1,10 +1,8 @@
-Versão 1.27.0
+Versão 1.28.0
 
-Card novo (mescla da sua referência)
-- Placar grande à direita, separado por uma linha, com a etiqueta do tempo: "47' · 2º tempo", "Intervalo", "Encerrado" ou "em 2h35" antes do jogo.
-- Barra do tempo de jogo nos jogos ao vivo e encerrados: avanço em laranja, gols como pontos (passe o mouse para ver o time) e marcas no intervalo e nos 70'.
-- Linha de gols com "Calendário e desfalques" à direita (o ponto laranja/verde continua avisando quando tem algo a olhar).
-- Cada estratégia numa faixa própria com a cor dela na borda, força numa bolinha, "Justa"/"Layar até" e "Betfair" com o rótulo em cima do número, colunas alinhadas e o resultado numa etiqueta com ✓/✕.
-- A odd da Betfair só fica verde quando tem valor.
-- "Atualizado às" foi para a direita do título "Ao vivo", com um botão para atualizar os placares na hora.
-- A visualização em Lista continua como antes.
+Topo da tela Hoje mais limpo
+- Primeira linha: Ontem/Hoje/Amanhã, a data entre as setas e, à direita, os botões com ícone: Atualizar, Conferir resultados e Analisar agora (o único verde).
+- Título maior, com o resumo embaixo e o aviso do Telegram numa etiqueta à direita.
+- Indicadores sem caixa: números grandes separados por linhas finas, e o texto de baixo não corta mais.
+- Filtros numa linha só, com a opção ativa sublinhada em verde: busca, Tudo/Ligas/Copas e Só com valor à esquerda; ordenação e os ícones de Cartões/Lista à direita.
+- Estratégias neutras com um ponto na cor de cada uma (a mesma da borda das faixas nos cards). A selecionada fica com borda verde; as que estão sem sinal ficam apagadas no fim. A dica "marque uma ou mais para somar" aparece ao passar o mouse.

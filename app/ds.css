@@ -634,3 +634,66 @@ html.light .sg2 .o b.ok{color:#0b8a4a}
 }
 html.light .sg.sg2,html .sg.sg2{border-radius:9px;padding:8px 10px 8px 12px;border:0;border-left:3px solid var(--sc)}
 html.light .sg.sg2{background:#eef2f0}
+
+/* ===== 1.28 · topo da tela Hoje ===== */
+#vHoje .hero.hx{display:block;padding:8px 0 0}
+.hx-r1{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hx-r1 .daynav{margin:0 0 0 6px;display:flex;align-items:center;gap:8px}
+.hx-r1 .daynav .eyebrow{margin:0;font:500 13px/1 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);opacity:.85;padding:0 6px}
+.hx-r1 .dn{width:32px;height:32px;min-height:0;padding:0;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mute);font-size:16px;display:grid;place-items:center}
+.hx-r1 .dn:hover{color:var(--ink);background:var(--s2)}
+#vHoje .dtabs button[aria-pressed=true]{background:var(--neonbg);color:var(--neon);font-weight:650}
+html.light #vHoje .dtabs button[aria-pressed=true]{color:#0b8a4a}
+.hx-r1 .hero-act{margin-left:auto;display:flex;gap:10px}
+.hx-r1 .hero-act button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:9px;font-size:13px}
+.hx-r1 .hero-act button.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.hx-r1 .hero-act button.ghost svg{color:var(--mute)}
+.hx-r1 .hero-act button.ghost:hover{background:var(--s2)}
+.hx-r1 .hero-act button.pri{padding:0 18px}
+.hx-r2{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:32px;flex-wrap:wrap}
+.hx-r2 h1{font-size:32px;letter-spacing:-.015em;margin:0}
+.hx-r2 .sub{margin:10px 0 0;font-size:13.5px;color:var(--dim)}
+.hx-r2 .sub b{color:var(--ink)}
+.hx-r2 .tgon{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;background:none}
+.hx-r2 .tgon::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--g);flex:none}
+/* indicadores sem caixa */
+#vHoje .kpis{margin-top:28px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;padding:22px 0}
+#vHoje .kpi,#vHoje .kpi.main{padding:0 28px}
+#vHoje .kpi:first-child{padding-left:0}
+#vHoje .kpi+.kpi{border-left:1px solid var(--line)}
+#vHoje .kpi span{font-size:10.5px}
+#vHoje .kpi b,#vHoje .kpi.main b{font-size:36px;margin:4px 0 2px}
+#vHoje .kpi small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vHoje #kR.pos{color:var(--neon)}
+/* barra de filtros: abas sublinhadas */
+#vHoje .tools{margin-top:26px;gap:20px;align-items:center;flex-wrap:wrap}
+#vHoje .tools .srch{width:300px;flex:none}
+#vHoje .tools .view{background:none;border:0;padding:0;gap:18px}
+#vHoje .tools .view button{min-height:30px;padding:0 2px;border-radius:0;background:none!important;color:var(--mute);font-size:13.5px;font-weight:500;position:relative}
+#vHoje .tools .view button:hover{color:var(--ink)}
+#vHoje .tools .view button[aria-pressed=true]{color:var(--ink);font-weight:650}
+#vHoje .tools .view button[aria-pressed=true]::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;border-radius:2px;background:var(--neon)}
+html.light #vHoje .tools .view button[aria-pressed=true]::after{background:#0b9a55}
+#vHoje .tools .view button em{font-style:normal;color:var(--dim);margin-left:6px;font-weight:500}
+#vHoje .tools .view[aria-label="Ordenar"]{margin-left:auto}
+#vHoje .tools .view[aria-label="Modo de visualização"]{gap:6px;border-left:1px solid var(--line2);padding-left:18px}
+#vHoje .tools .view[aria-label="Modo de visualização"] button{width:34px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--line2)!important;border-radius:8px}
+#vHoje .tools .view[aria-label="Modo de visualização"] button[aria-pressed=true]{background:var(--s2)!important}
+#vHoje .tools .view[aria-label="Modo de visualização"] button::after{display:none}
+#vHoje .tools .vtog{background:none;border:0;padding:0 2px;color:var(--mute);font-size:13.5px}
+#vHoje .tools .vtog[aria-pressed=true]{color:var(--neon);font-weight:650}
+/* estratégias */
+#vHoje .chips{margin-top:24px;gap:10px}
+#vHoje .chips button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--ink);font-size:13px;gap:0;display:inline-flex;align-items:center}
+#vHoje .chips button .cd{width:8px;height:8px;border-radius:50%;margin-right:9px;flex:none}
+#vHoje .chips button em{opacity:1;color:var(--dim);margin-left:8px}
+#vHoje .chips button .pc{margin-left:9px;padding:0 0 0 9px;border-left:1px solid var(--line2);background:none;font-size:11.5px}
+#vHoje .chips button[aria-pressed=true]{border-color:var(--neon);background:var(--neonbg);color:var(--ink)}
+#vHoje .chips button.z{opacity:.45}
+@media(max-width:1100px){#vHoje .tools .view[aria-label="Ordenar"]{margin-left:0}.hx-r1 .hero-act{margin-left:0;width:100%}}
+#vHoje .kpi,#vHoje .kpi.main{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;min-width:0}
+#vHoje .kpi>*{grid-area:auto}
+#vHoje .kpi small{max-width:100%}
+.hx-r1 .daynav .eyebrow::first-letter{text-transform:uppercase}
+.hx-r1 .daynav .eyebrow{display:inline-block}
+html.light #vHoje .kpis,html.light #vHoje .kpi{background:none;box-shadow:none}
