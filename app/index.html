@@ -1144,7 +1144,7 @@ function valOf(s){const m=mktOf(s),fj=fairOf(s);if(!m||fj==null)return null;retu
 function gResult(gr,h){const rs=gr.ss.map(s=>h[s.k]?.r);if(rs.some(r=>!r))return'';return rs.every(r=>r==='g')?'g':rs.every(r=>r==='r')?'r':''}
 function card(gr,h,stm){const r=gResult(gr,h),one=t=>'<div class="tm">'+crest(t.t)+'<span class="nm">'+esc(t.t.name)+'</span>'+cxHtml(t.c)+'</div>';
  return '<article class="card'+(r?' r-'+r:'')+(gr.ss.length>1?' multi':'')+(gr.soon?' soon':'')+'" data-fid="'+gr.id+'">'+
-  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
+  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Posição</i><i class="ap">Aprov.</i><span class="fm">Forma recente</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
   (gr.ss.length>1?'<div class="dup">'+gr.ss.length+' estratégias no mesmo jogo</div>':'')+
   '<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+
   '<div class="cfoot"><details class="why"><summary>Ver por que entrou</summary><div class="why-b">'+gr.ss.map(s=>whyHtml(s,h)).join('')+'</div></details>'+sofaLink(gr.f)+'</div></article>'}
