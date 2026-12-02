@@ -1221,7 +1221,7 @@ function render(){
   $('#kNt').textContent='Próximo sinal';$('#kN').textContent=nx?hm(nx.f.fixture.timestamp):'—';$('#kNl').textContent=nx?nx.f.teams.home.name+' × '+nx.f.teams.away.name+' · '+until(nx.f.fixture.timestamp-now):'sem jogos pela frente'}
  else{const best=[...new Set(hj.map(x=>x.s))].map(id=>{const e=hj.filter(x=>x.s===id);return{id,n:e.length,g:e.filter(x=>x.r==='g').length}}).sort((a,b)=>b.g/b.n-a.g/a.n||b.n-a.n)[0];
   $('#kNt').textContent='Melhor estratégia';$('#kN').textContent=best?Math.round(best.g/best.n*100)+'%':'—';$('#kNl').textContent=best?(strats.find(s=>s.id===best.id)?.nome||best.id)+' · '+best.g+' de '+best.n:'sem resultados'}
- {const k=$('#kR');if(k){if(tmr){k.textContent='—';k.className='';$('#kRt').textContent='Resultado do dia';$('#kRl').textContent='prévia, ainda sem jogos';$('#kRes').title=''}else{const fs2=filt.length?{nome:fNames()}:null,D=dayPL(viewDay,!filt.length&&compF==='all'&&!valF?null:e=>(!filt.length||filt.includes(e.s))&&(compF==='all'||(compF==='copa')===isCupLabel(e.lg))&&(!valF||histVal(e)===true),compF!=='all'||valF?'none':!filt.length?'all':filt);$('#kRt').textContent='Resultado do dia'+(fs2||valF?' · filtrado':'');$('#kRes').dataset.f=fs2?fs2.nome:'';k.textContent=D.n?plTxt(D.pl):'—';k.className=D.n?(D.pl>0?'pos':D.pl<0?'neg':''):'';
+ {const k=$('#kR');if(k){if(tmr){k.textContent='—';k.className='';$('#kRt').textContent='Resultado do dia';$('#kRl').textContent='prévia, ainda sem jogos';$('#kRes').title=''}else{const fs2=filt.length?{nome:fNames()}:null,D=dayPL(viewDay,null,'none',selK);$('#kRt').textContent='Resultado do dia'+(fs2||valF?' · filtrado':'');$('#kRes').dataset.f=fs2?fs2.nome:'';k.textContent=D.n?plTxt(D.pl):'—';k.className=D.n?(D.pl>0?'pos':D.pl<0?'neg':''):'';
    $('#kRl').textContent=D.n||D.ab?'% da banca · '+(D.n?D.n+(D.n===1?' fechado':' fechados'):'')+(D.n&&D.ab?' · ':'')+(D.ab?D.ab+' em aberto':''):'nenhum resultado ainda';
    $('#kRes').title=Object.entries(D.src).map(([s,n])=>n+' pela '+s).join(' · ')||''}}}
  $('#tb').innerHTML=rows.length?rows.map(r=>{const nm=Object.entries(r.nm||{}).map(([sid,m])=>(strats.find(s=>s.id===sid)?.nome||sid)+' (barrou: '+(LBL[m]||m)+')');
@@ -1685,10 +1685,10 @@ function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))retu
  if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
  else u=e.r==='g'?(odd-1)*(1-c):-1;
  return{pl:stake*u,src,odd}}
-function dayPL(d,filterFn,betSel){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
- Object.entries(h).forEach(([k,e])=>{if(e.d!==d||e.sh||hid.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
+function dayPL(d,filterFn,betSel,onlyK){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
+ Object.entries(h).forEach(([k,e])=>{if(e.d!==d||e.sh||hid.has(k)||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
  const keys=new Set(Object.keys(h)),bs=betSel===undefined?(filterFn?'none':'all'):betSel;B.forEach(b=>{if(b.d!==d||!betDone(b)||b.k&&keys.has(b.k)||bs==='none'||bs!=='all'&&!(Array.isArray(bs)?bs.includes(b.sid):b.sid===bs))return;pl+=betPL(b);n++;src['sua entrada na banca']=(src['sua entrada na banca']||0)+1});
- const ab=Object.values(pend).filter(p=>p.d===d&&!p.sh).length;return{pl,n,ab,src}}
+ const ab=Object.entries(pend).filter(([k,p])=>p.d===d&&!p.sh&&!h[k]&&(!onlyK||onlyK.has(k))).length;return{pl,n,ab,src}}
 function histVal(e){const st=strats.find(s=>s.id===e.s);if(!st)return null;const fj=fairOf({st,v:e.v||{}}),o=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid});if(!fj||!(o>1))return null;return isLay(st)?o<=fj:o>=fj}
 let vF=LS.get('rt_vf',false);
 const fNames=()=>filt.map(id=>(strats.find(x=>x.id===id)||{}).nome||id).join(' + ');
@@ -1935,10 +1935,13 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
    sigs.forEach(s=>{if(s.st.resultado&&!h0[s.k]&&!pend[s.k]&&!hid.has(s.k))pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado})});
    rows.forEach(r=>r.hits.filter(st=>st.sombra&&st.resultado).forEach(st=>{const x={k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v};if(!h0[x.k]&&!pend[x.k])pend[x.k]=Object.assign(snap(x),{fid:r.f.fixture.id,hid:r.f.teams.home.id,aid:r.f.teams.away.id,rule:st.resultado,sh:true})}));
    LS.set(PK(),pend)}
-  /* sinais que a regra "uma entrada por tipo de aposta" cortou não contam no dia (ficam guardados como teste); os que voltaram a valer, voltam a contar */
-  {const pend=LS.get(PK(),{}),h0=hist(),d0=day();let cp=false,ch=false;
-   const setK=(k,cut)=>[[pend,0],[h0,1]].forEach(([o,t])=>{const e=o[k];if(!e||e.d!==d0)return;if(cut&&!e.cr){e.sh=true;e.cr=true;t?ch=true:cp=true}else if(!cut&&e.cr){delete e.cr;const st=strats.find(x=>x.id===e.s);if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}});
-   rows.forEach(r=>{(r.corr||[]).forEach(q=>{if(!q.st.sombra)setK(r.f.fixture.id+':'+q.st.id,true)});r.hits.forEach(st=>setK(r.f.fixture.id+':'+st.id,false))});
+  /* o dia conta exatamente os sinais que o app mostra: entradas de hoje de jogos já analisados que deixaram de passar
+     (regra de uma entrada por aposta, força mínima, copas, filtro mudado) saem da conta e ficam guardadas como teste; se voltarem a passar, voltam */
+  {const pend=LS.get(PK(),{}),h0=hist(),d0=day(),fids=new Set(rows.map(r=>String(r.f.fixture.id))),keep=new Set(sigs.map(x=>x.k));let cp=false,ch=false;
+   [[pend,0],[h0,1]].forEach(([o,t])=>Object.entries(o).forEach(([k,e])=>{if(!e||e.d!==d0)return;const fid=String(e.fid??k.split(':')[0]);if(!fids.has(fid))return;
+    const st=strats.find(x=>x.id===e.s);if(e.sh&&!e.cr)return;/* sombra de verdade */
+    if(!keep.has(k)&&!e.cr){if(st&&st.sombra)return;e.sh=true;e.cr=true;t?ch=true:cp=true}
+    else if(keep.has(k)&&e.cr){delete e.cr;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}}));
    if(cp)LS.set(PK(),pend);if(ch)LS.set(HK(),h0)}
   if(demo()){await fetchOdds(sigs);for(const id of new Set(sigs.map(x=>x.f.fixture.id))){await fetchInj(id);await fetchTop(sigs.find(x=>x.f.fixture.id===id).f)}}
   filt=filt.filter(id=>act.some(s=>s.id===id));
