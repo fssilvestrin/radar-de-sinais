@@ -918,7 +918,7 @@ function gstate(s,stm){const ko=s.f.fixture.timestamp,now=Date.now()/1000,x=stm[
  if(now<ko+115*60)return{g:'live',html:'<span class="stc live">Em andamento <small>'+(cfg.liveOn&&!demo()?'placar na próxima atualização':'começou '+esc(hm(ko)))+'</small></span>'};
  return{g:'fim',html:'<span class="stc fim">Encerrado <small>'+esc(hm(ko))+'</small></span>'}}
 let crestN=0;const SH='M15 1.2 27.6 5.2V15.4C27.6 24 21.9 29.9 15 32.8 8.1 29.9 2.4 24 2.4 15.4V5.2Z';
-function crest(t){const L=teamLook(t.name),tx=lum(L.c1)>.6?'#111':'#fff',id='cs'+(++crestN),c2=L.c2;let h=0;for(const ch of String(t.name))h=(h*31+ch.charCodeAt(0))>>>0;
+function crest(t){return'';const L=teamLook(t.name),tx=lum(L.c1)>.6?'#111':'#fff',id='cs'+(++crestN),c2=L.c2;let h=0;for(const ch of String(t.name))h=(h*31+ch.charCodeAt(0))>>>0;
  const k=String(L.c1).toLowerCase()===String(c2).toLowerCase()?0:1+h%5;
  const P=['','<rect x="7" width="4.5" height="34" fill="'+c2+'"/><rect x="18.5" width="4.5" height="34" fill="'+c2+'"/>','<path d="M-4 27 26 -3H34L2 35H-4Z" fill="'+c2+'"/>','<rect width="30" height="10" fill="'+c2+'"/>','<rect x="15" width="15" height="34" fill="'+c2+'"/>','<path d="M0 21 15 12.5 30 21V26.5L15 18 0 26.5Z" fill="'+c2+'"/>'][k];
  const so=tx==='#fff'?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)',code=String(L.code);

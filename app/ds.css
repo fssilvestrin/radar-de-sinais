@@ -330,3 +330,9 @@ html.light .modal{background:#fff;border-color:var(--line2)}
 .estp{padding:14px 20px 18px}
 .estp>.note{margin:0 0 8px;max-width:none}
 .kout span.duv,html.light .kout span.duv{background:transparent;border:0}
+
+/* ---------- sem escudos: só o nome dos times ---------- */
+.crest{display:none}
+.tm{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.tms{gap:4px}
+.li .pair{gap:0}

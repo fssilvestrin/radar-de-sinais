@@ -1,6 +1,7 @@
-Versão 1.15.0
+Versão 1.16.0
 
-- Seis estratégias novas, todas em modo sombra (analisam e conferem, mas não avisam): Under 2.5, Under 3.5, Lay 1x1, Lay 0x0, BTTS Não e Gol no 2º tempo.
-- Probabilidades novas nos dois modelos: placar 0x0 e 1x1, Under 2.5 e 3.5, BTTS Não e gol no 2º tempo. Também viram filtros e entram na Calibração.
-- Odds do mercado para Under, BTTS Não e gol no 2º tempo.
-- Backtest: a busca de lances agora considera só os jogos que dão sinal nos lays, o que gasta menos requisições.
+- Visual novo (Design System 2.0): menos bordas e caixas, verde neon só onde importa, títulos e rótulos padronizados, indicadores em faixa única e um só desenho para todas as abas.
+- Cartão do jogo mais limpo: sinais separados por linha fina, odds numa faixa de dados, desfalques e artilheiros como texto.
+- Sem escudos: os times aparecem só pelo nome.
+- Estratégias em uma linha cada; paleta com 16 cores; gráficos com texto em tamanho certo.
+- Tema claro revisado.
