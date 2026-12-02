@@ -322,7 +322,7 @@ html.light .modal{background:#fff;border-color:var(--line2)}
 
 /* ---------- lista de estratégias: uma linha por estratégia ---------- */
 .srow{flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
-.srow .chk,.estp .srow .chk{flex:0 0 210px;min-height:36px;border:0;font-weight:550}
+.srow .chk,.estp .srow .chk{flex:0 0 190px;min-height:36px;border:0;font-weight:550}
 .srow .mini,.srow .mini+.mini{margin:0}
 .sbtns{margin:0 0 0 auto}
 .mini{font-size:12px;gap:8px}
@@ -336,3 +336,9 @@ html.light .modal{background:#fff;border-color:var(--line2)}
 .tm{grid-template-columns:minmax(0,1fr) auto;gap:12px}
 .tms{gap:4px}
 .li .pair{gap:0}
+
+/* ---------- resultado em % da banca ---------- */
+.rb em{font-style:normal;letter-spacing:0;margin-left:5px;opacity:.9;font-weight:600}
+.pl-k{grid-template-columns:repeat(5,minmax(0,1fr))}
+#kR.pos{color:var(--g)}#kR.neg{color:var(--r)}
+@media(max-width:1100px){.pl-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
