@@ -1123,7 +1123,7 @@ function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const j=fj!=null?'<span class="ol-j" title="Odd justa do modelo: '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(lay?'Layar até':'Justa')+'</small><b>'+oddBR(fj)+'</b></span>':'';
  const w=mv?'<i class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</i>':'';
- const x='<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc((val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+(val===true?' <span class="ol-ck">✓</span>':'')+'</b>'+w+'</span>';
+ const x=s.past&&!m?'':'<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc((val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+(val===true?' <span class="ol-ck">✓</span>':'')+'</b>'+w+'</span>';
  const v='';
  const bk=bets().find(q=>q.k===s.k),bb=bk&&bk.oi>1?'<span class="ol-b" title="Entrada anotada na Minha banca">Entrou '+oddBR(bk.oi)+'</span>':'';
  return '<span class="ol">'+j+x+bb+'</span>'}
@@ -1145,6 +1145,7 @@ function scoreHtml(gr,stm,big){const f=gr.f,ko=f.fixture.timestamp,now=Date.now(
  if(x&&VOID.includes(x.s))return '<div class="sc fim"><b>Adiado</b></div>';
  if(x&&FIN.includes(x.s))return '<div class="sc fim"><b>'+esc(x.h)+'–'+esc(x.a)+'</b><small>Encerrado</small></div>';
  if(x&&LIVE.includes(x.s)&&now-x.t/1000<3600)return '<div class="sc live"><b>'+esc(x.h)+'–'+esc(x.a)+'</b><small>'+(x.s==='HT'?'Intervalo':esc(x.e)+"'")+' · atualizado '+esc(new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</small></div>';
+ if(gr.past){const H=hist(),e=gr.ss.map(s=>H[s.k]).find(e=>e&&e.placar);if(e)return '<div class="sc fim"><b>'+esc(String(e.placar).replace(/x/i,'–'))+'</b><small>Encerrado · '+esc(hm(ko))+'</small></div>'}
  if(gr.past||now>=ko+115*60)return '<div class="sc fim"><b>'+esc(hm(ko))+'</b><small>Encerrado</small></div>';
  if(now>=ko)return '<div class="sc live"><b>'+esc(hm(ko))+'</b><small>'+(cfg.liveOn&&!demo()?'em andamento · placar na próxima atualização':'em andamento')+'</small></div>';
  if(ko-now<=15*60)return '<div class="sc soon"><b>'+esc(hm(ko))+'</b><small data-cd="'+ko+'">'+cdTxt(ko)+'</small></div>';
@@ -1176,15 +1177,24 @@ function item(gr,h,stm){const fz=Math.max(...gr.ss.map(s=>s.fz??-1)),k='g'+gr.id
 function pastItems(d){const h=hist(),pend=LS.get(PK(),{}),m={};
  [...Object.entries(pend),...Object.entries(h)].forEach(([k,e])=>{if(!e||e.d!==d||e.sh)return;const f0=e.fid??+String(k).split(':')[0],fid=Number.isFinite(f0)?f0:k,nm=String(e.j||'').split(' x ');
   const st=strats.find(x=>x.id===e.s)||{id:e.s,nome:e.n||e.s,mercado:e.mk||e.n||e.s,condicoes:[],resultado:e.rule};
-  const s={k,past:true,st,v:e.v||{},f:{fixture:{id:fid,timestamp:e.ts||0},teams:{home:{name:e.hn||nm[0]||'?'},away:{name:e.an||nm[1]||'?'}},league:{label:e.lg||'Sem liga'},_cup:isCupLabel(e.lg)?1:0},ctx:null};
+  const s={k,past:true,st,v:e.v||{},f:{fixture:{id:fid,timestamp:e.ts||0},teams:{home:{name:e.hn||nm[0]||'?'},away:{name:e.an||nm[1]||'?'}},league:{label:e.lg||'Sem liga'},_cup:isCupLabel(e.lg)?1:0},ctx:e.cx||null};
   s.fz=e.fz??(st.condicoes.length?forca(s):null);m[k]=s});
  return Object.values(m)}
+/* minutos dos gols de dias anteriores: busca uma vez os jogos que foram conferidos sem eles (1 consulta a cada 20 jogos) */
+let glBfBusy=false;
+async function glBackfill(d){if(glBfBusy||demo()||d>=day())return;const tk='rt_glbf_'+d+sfx();if(LS.get(tk,false))return;
+ const h=hist(),need=[...new Set(Object.values(h).filter(e=>e&&e.d===d&&!e.sh&&e.r&&e.r!=='v'&&e.fid&&!e.gl).map(e=>String(e.fid)))];
+ if(!need.length){LS.set(tk,true);return}if(!budgetOk(Math.ceil(need.length/20)+2))return;glBfBusy=true;
+ try{const got={};for(let i=0;i<need.length;i+=20){const r=await api('fixtures?ids='+need.slice(i,i+20).join('-'));(r||[]).forEach(x=>{if(Array.isArray(x.events))got[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd])})}
+  const H=hist();let n=0;Object.values(H).forEach(e=>{if(e&&e.d===d&&got[e.fid]&&!e.gl){e.gl=got[e.fid];n++}});if(n)LS.set(HK(),H);LS.set(tk,true);if(n&&viewDay===d)render()}
+ catch(e){}finally{glBfBusy=false}}
 function dayList(){const h=hist(),pend=LS.get(PK(),{}),s=new Set([day()]);Object.values(h).forEach(e=>e?.d&&s.add(e.d));Object.values(pend).forEach(e=>e?.d&&s.add(e.d));return[...s].filter(d=>d<=day()).sort()}
 const qMatch=f=>!qF||deacc(f.teams.home.name+' '+f.teams.away.name+' '+lgName(f)).includes(deacc(qF));
 function render(){
  setTimeout(trayStatus,0);meter();
  if(viewDay>day()&&viewDay!==tmrDay())viewDay=day();
  const tmr=viewDay===tmrDay(),today=isToday(),h=hist(),stm=stats(),hidden=new Set(LS.get('rt_hide_'+day(),[]));
+ if(!today&&!tmr)setTimeout(()=>glBackfill(viewDay),300);
  const base=today?sigs.filter(s=>!hidden.has(s.k)):tmr?tmrSigs:pastItems(viewDay),act=strats.filter(s=>s.ativo);
  base.forEach(s=>{if(s.fz===undefined)s.fz=forca(s)});
  const pre=base.filter(s=>(compF==='all'||(compF==='copa')===isCupF(s.f))&&qMatch(s.f)&&(!valF||valOf(s)===true));
@@ -1995,6 +2005,9 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   /* o dia conta exatamente os sinais que o app mostra: entradas de hoje de jogos já analisados que deixaram de passar
      (regra de uma entrada por aposta, força mínima, copas, filtro mudado) saem da conta e ficam guardadas como teste; se voltarem a passar, voltam */
   {const pend=LS.get(PK(),{}),h0=hist(),d0=day(),fids=new Set(rows.map(r=>String(r.f.fixture.id))),keep=new Set(sigs.map(x=>x.k));let cp=false,ch=false;
+   /* posição, aproveitamento e forma ficam guardados para os dias anteriores */
+   const cx1=c=>c?{rank:c.rank||null,tone:c.tone||'none',lab:c.lab||'',ap:c.ap??null,fm:c.fm||''}:null;
+   sigs.forEach(x=>{if(!x.ctx||(!x.ctx.h&&!x.ctx.a))return;const v={h:cx1(x.ctx.h),a:cx1(x.ctx.a)},js=JSON.stringify(v);[[pend,0],[h0,1]].forEach(([o,t])=>{const e=o[x.k];if(e&&JSON.stringify(e.cx)!==js){e.cx=v;t?ch=true:cp=true}})});
    [[pend,0],[h0,1]].forEach(([o,t])=>Object.entries(o).forEach(([k,e])=>{if(!e||e.d!==d0)return;const fid=String(e.fid??k.split(':')[0]);if(!fids.has(fid))return;
     const st=strats.find(x=>x.id===e.s);if(e.sh&&!e.cr)return;/* sombra de verdade */
     if(!keep.has(k)&&!e.cr){if(st&&st.sombra)return;e.sh=true;e.cr=true;t?ch=true:cp=true}

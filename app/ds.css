@@ -570,3 +570,4 @@ html.light .xd-b{background:var(--s2)}
 .xd-b{background:var(--s2)}html.light .xd-b{background:var(--s2)}
 .card:has(.more[open]),.li:has(.more[open]){position:relative;z-index:40}
 .more .menu{z-index:50}
+.sg.sgc.sg1.r-g,.sg.sgc.sg1.r-r{padding-left:10px}
