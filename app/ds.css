@@ -342,3 +342,5 @@ html.light .modal{background:#fff;border-color:var(--line2)}
 .pl-k{grid-template-columns:repeat(5,minmax(0,1fr))}
 #kR.pos{color:var(--g)}#kR.neg{color:var(--r)}
 @media(max-width:1100px){.pl-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#plBox.panel{background:none;border:0;padding:0;border-radius:0}
+#plBox .btsvg{margin-top:6px}

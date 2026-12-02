@@ -55,7 +55,7 @@
 
  <div id="fbar" hidden>
  <div class="filters"><label class="sel"><span>Período</span><select id="perF"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="all">Tudo</option></select></label>
-  <label class="sel"><span>Liga ou copa</span><select id="lgF"></select></label><button type="button" class="sm" id="bCsvH">Exportar histórico (CSV)</button></div>
+  <label class="sel"><span>Liga ou copa</span><select id="lgF"></select></label><label class="sel"><span>Estratégia</span><select id="stF"></select></label><button type="button" class="sm" id="bCsvH">Exportar histórico (CSV)</button></div>
  </div>
  <section id="vDes" hidden>
  <div class="hero"><div><div class="eyebrow">Resultado</div><h1>Desempenho</h1><p class="sub">Cada estratégia comparada com a média do mercado nos mesmos campeonatos e com o acerto mínimo de que ela precisa.</p></div></div>
@@ -912,11 +912,11 @@ function bkUI(){if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2')
 
 /* render */
 let sortO=LS.get('rt_sort','forca');
-let lgF=LS.get('rt_lgf','all');const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
+let lgF=LS.get('rt_lgf','all'),stF=LS.get('rt_stf','all');const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
 let rows=[],sigs=[],filt='all',busy=false,view=LS.get('rt_view','cards');const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
 const inPer=d=>{const p=perF();return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
-const histF=a=>histLg(a).filter(e=>inPer(e.d));
+const histF=a=>histLg(a).filter(e=>inPer(e.d)&&(stF==='all'||e.s===stF));
 const baseF=()=>histLg(Object.values(LS.get(BK2(),{}))).filter(e=>inPer(e.d));
 const layOdd=st=>{const o=+st.odd_media;if(o>1)return o;const pl=String((st.resultado||{}).placar||'');return{'0,1':8,'1,0':6.5,'0,3':30,'1,1':7,'0,0':11}[pl]||12};
 const layLoss=st=>{const S=st.resultado?.saidas;if(Array.isArray(S)&&S.length){const L=S.filter(e=>e.res<0).map(e=>-e.res);if(L.length)return L.reduce((a,b)=>a+b,0)/L.length/100}return(+st.perda_saida||50)/100};
@@ -1081,7 +1081,7 @@ function render(){
   $('#kNt').textContent='Próximo sinal';$('#kN').textContent=nx?hm(nx.f.fixture.timestamp):'—';$('#kNl').textContent=nx?nx.f.teams.home.name+' × '+nx.f.teams.away.name+' · '+until(nx.f.fixture.timestamp-now):'sem jogos pela frente'}
  else{const best=[...new Set(hj.map(x=>x.s))].map(id=>{const e=hj.filter(x=>x.s===id);return{id,n:e.length,g:e.filter(x=>x.r==='g').length}}).sort((a,b)=>b.g/b.n-a.g/a.n||b.n-a.n)[0];
   $('#kNt').textContent='Melhor estratégia no dia';$('#kN').textContent=best?Math.round(best.g/best.n*100)+'%':'—';$('#kNl').textContent=best?(strats.find(s=>s.id===best.id)?.nome||best.id)+' · '+best.g+' de '+best.n:'sem resultados'}
- {const k=$('#kR');if(k){if(tmr){k.textContent='—';k.className='';$('#kRl').textContent='prévia, ainda sem jogos';$('#kRes').title=''}else{const D=dayPL(viewDay);k.textContent=D.n?plTxt(D.pl):'—';k.className=D.n?(D.pl>0?'pos':D.pl<0?'neg':''):'';
+ {const k=$('#kR');if(k){if(tmr){k.textContent='—';k.className='';$('#kRt').textContent='Resultado do dia';$('#kRl').textContent='prévia, ainda sem jogos';$('#kRes').title=''}else{const fs2=filt==='all'?null:strats.find(x=>x.id===filt),D=dayPL(viewDay,filt==='all'&&compF==='all'?null:e=>(filt==='all'||e.s===filt)&&(compF==='all'||(compF==='copa')===isCupLabel(e.lg)),compF!=='all'?'none':filt==='all'?'all':filt);$('#kRt').textContent='Resultado do dia'+(fs2?' · '+fs2.nome:' · % banca');k.textContent=D.n?plTxt(D.pl):'—';k.className=D.n?(D.pl>0?'pos':D.pl<0?'neg':''):'';
    $('#kRl').textContent=D.n||D.ab?(D.n?D.n+(D.n===1?' fechado':' fechados'):'')+(D.n&&D.ab?' · ':'')+(D.ab?D.ab+' em aberto':''):'nenhum resultado ainda';
    $('#kRes').title=Object.entries(D.src).map(([s,n])=>n+' pela '+s).join(' · ')||''}}}
  $('#tb').innerHTML=rows.length?rows.map(r=>{const nm=Object.entries(r.nm||{}).map(([sid,m])=>(strats.find(s=>s.id===sid)?.nome||sid)+' (barrou: '+(LBL[m]||m)+')');
@@ -1535,15 +1535,15 @@ function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))retu
  if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
  else u=e.r==='g'?(odd-1)*(1-c):-1;
  return{pl:stake*u,src,odd}}
-function dayPL(d,filterFn){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
+function dayPL(d,filterFn,betSel){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
  Object.entries(h).forEach(([k,e])=>{if(e.d!==d||e.sh||hid.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
- const keys=new Set(Object.keys(h));B.forEach(b=>{if(b.d!==d||!betDone(b)||b.k&&keys.has(b.k)||filterFn)return;pl+=betPL(b);n++;src['sua entrada na banca']=(src['sua entrada na banca']||0)+1});
+ const keys=new Set(Object.keys(h)),bs=betSel===undefined?(filterFn?'none':'all'):betSel;B.forEach(b=>{if(b.d!==d||!betDone(b)||b.k&&keys.has(b.k)||bs==='none'||bs!=='all'&&b.sid!==bs)return;pl+=betPL(b);n++;src['sua entrada na banca']=(src['sua entrada na banca']||0)+1});
  const ab=Object.values(pend).filter(p=>p.d===d&&!p.sh).length;return{pl,n,ab,src}}
 const hsig=e=>e.d+'|'+e.s+'|'+(e.fid??e.j??'');
 const plTxt=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',')+'%';
 function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.filter(e=>!e.sh).map(e=>e.d))].sort();
- if(!days.length){el.innerHTML='<p class="note" style="margin:0">Nenhum resultado conferido no período.</p>';return}
- const keyset=new Set(A.map(hsig));const R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)))}));
+ if(!days.length){el.innerHTML='<p class="note" style="margin:0">Nenhum resultado conferido no período'+(stF!=='all'?' para esta estratégia':'')+'.</p>';return}
+ const keyset=new Set(A.map(hsig));const bsel=lgF!=='all'?'none':stF!=='all'?stF:'all',R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)),bsel)}));
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
  el.innerHTML='<div class="bt-k pl-k">'+[['Resultado no período',plTxt(cum),R.length+(R.length===1?' dia':' dias'),cum>=0?'pos':'neg'],['Dias positivos',pos+' de '+R.length,Math.round(pos/R.length*100)+'% dos dias',''],['Melhor dia',plTxt(best.pl),dd(best.d),best.pl>=0?'pos':'neg'],['Pior dia',plTxt(worst.pl),dd(worst.d),worst.pl>=0?'pos':'neg'],['Média por dia',plTxt(cum/R.length),'em % da banca',cum>=0?'pos':'neg']].map(k=>'<div><span>'+k[0]+'</span><b class="'+k[3]+'">'+k[1]+'</b><small>'+k[2]+'</small></div>').join('')+'</div>'+
@@ -1605,11 +1605,13 @@ function renderDes(all){
  $('#lgF').innerHTML='<option value="all">Todas ('+all.length+')</option>'+(nC?'<option value="ligas">Só ligas ('+(all.length-nC)+')</option><option value="cups">Só copas ('+nC+')</option>':'')+
   Object.entries(lgsH).sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+n+')</option>').join('');
  $('#lgF').value=lgF;$('#perF').value=perF();
+ {if(stF!=='all'&&!strats.some(x=>x.id===stF))stF='all';const AL=histLg(all).filter(e=>inPer(e.d)),cnt=id=>AL.filter(e=>e.s===id).length;
+  $('#stF').innerHTML='<option value="all">Todas ('+AL.filter(e=>!e.sh).length+')</option>'+strats.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nome)+(x.sombra?' (sombra)':x.ativo?'':' (desligada)')+' ('+cnt(x.id)+')</option>').join('');$('#stF').value=stF}
  const AA=histF(all),A=AA.filter(e=>!e.sh),B=baseF(),gA=A.filter(x=>x.r==='g').length,wA=wil(gA,A.length);
- setNum($('#kA'),rate(gA,A.length));$('#kAl').textContent=A.length?gA+' Green · '+(A.length-gA)+' Red'+(A.length>=5?' · margem '+Math.round(wA[0])+'–'+Math.round(wA[1])+'%':''):'nenhum resultado no período';
+ setNum($('#kA'),rate(gA,A.length));$('#kAt').textContent='Acerto'+(stF!=='all'?' · '+((strats.find(x=>x.id===stF)||{}).nome||''):'');$('#kAl').textContent=A.length?gA+' Green · '+(A.length-gA)+' Red'+(A.length>=5?' · margem '+Math.round(wA[0])+'–'+Math.round(wA[1])+'%':''):'nenhum resultado no período';
  setNum($('#kBn'),String(B.length));
  let ok=0,ev=0;
- const PR=strats.map((s,i)=>{const e=AA.filter(x=>x.s===s.id),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
+ const PR=strats.map((s,i)=>({s,i})).filter(o=>stF==='all'||o.s.id===stF).map(({s,i})=>{const e=AA.filter(x=>x.s===s.id),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
   const bb=B.filter(x=>x.res&&x.res[s.id]),bg=bb.filter(x=>x.res[s.id]==='g').length,base=bb.length?bg/bb.length*100:null,nec=needed(s);
   const van=acc!=null&&base!=null?acc-base:null,[sit,cls]=verdict(n,gg,nec);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
   const kk=s.ativo&&!s.sombra?0:s.ativo?1:2;return{kk,html:'<tr'+(kk?' class="mute"':'')+'><td data-l="Estratégia"><span class="nm"><i class="sw" style="background:'+COLORS[i%COLORS.length]+';color:'+COLORS[i%COLORS.length]+'"></i>'+esc(s.nome)+(s.ativo?(s.sombra?' <span class="tag">sombra</span>':''):' <span class="dim">· desligada</span>')+(+s.forca_min?' <span class="tag">força '+(+s.forca_min)+'+</span>':'')+'</span></td>'+
@@ -1642,8 +1644,8 @@ function renderDes(all){
    :'<tr><td colspan="6" class="dim">Ainda sem quase-sinais conferidos. O registro começa nas análises a partir desta versão; os números aparecem quando esses jogos terminarem.</td></tr>'}
  const dias=[...new Set(A.map(e=>e.d))].sort().reverse().slice(0,30);
  $('#dias').innerHTML=dias.length?dias.map(d=>{const es=A.filter(e=>e.d===d),g2=es.filter(e=>e.r==='g').length;
-  return '<tr class="clk" data-day="'+d+'" title="Ver os sinais deste dia"><td>'+esc(new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))+' <span class="go">ver sinais →</span></td><td class="num">'+es.length+'</td><td class="num pos">'+g2+'</td><td class="num neg">'+(es.length-g2)+'</td><td class="num"><span class="dbar"><i class="'+(g2/es.length>=.6?'g':g2/es.length<.4?'r':'')+'" style="width:'+Math.round(g2/es.length*100)+'%"></i></span>'+rate(g2,es.length)+'</td>'+(q=>'<td class="num '+(q.n?q.pl>0?'pos':q.pl<0?'neg':'':'')+'">'+(q.n?plTxt(q.pl):'—')+'</td>')(dayPL(d,(S=>e=>S.has(hsig(e)))(new Set(es.map(hsig)))))+'</tr>'}).join('')+
-  '<tr class="tot"><td>Total</td><td class="num">'+A.length+'</td><td class="num pos">'+gA+'</td><td class="num neg">'+(A.length-gA)+'</td><td class="num">'+rate(gA,A.length)+'</td>'+(t=>'<td class="num '+(t>0?'pos':t<0?'neg':'')+'">'+plTxt(t)+'</td>')((S=>dias.reduce((a,d)=>a+dayPL(d,e=>S.has(hsig(e))).pl,0))(new Set(A.map(hsig))))+'</tr>'
+  return '<tr class="clk" data-day="'+d+'" title="Ver os sinais deste dia"><td>'+esc(new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))+' <span class="go">ver sinais →</span></td><td class="num">'+es.length+'</td><td class="num pos">'+g2+'</td><td class="num neg">'+(es.length-g2)+'</td><td class="num"><span class="dbar"><i class="'+(g2/es.length>=.6?'g':g2/es.length<.4?'r':'')+'" style="width:'+Math.round(g2/es.length*100)+'%"></i></span>'+rate(g2,es.length)+'</td>'+(q=>'<td class="num '+(q.n?q.pl>0?'pos':q.pl<0?'neg':'':'')+'">'+(q.n?plTxt(q.pl):'—')+'</td>')(dayPL(d,(S=>e=>S.has(hsig(e)))(new Set(es.map(hsig))),lgF!=='all'?'none':stF!=='all'?stF:'all'))+'</tr>'}).join('')+
+  '<tr class="tot"><td>Total</td><td class="num">'+A.length+'</td><td class="num pos">'+gA+'</td><td class="num neg">'+(A.length-gA)+'</td><td class="num">'+rate(gA,A.length)+'</td>'+(t=>'<td class="num '+(t>0?'pos':t<0?'neg':'')+'">'+plTxt(t)+'</td>')((S=>dias.reduce((a,d)=>a+dayPL(d,e=>S.has(hsig(e)),lgF!=='all'?'none':stF!=='all'?stF:'all').pl,0))(new Set(A.map(hsig))))+'</tr>'
   :'<tr><td colspan="6" class="dim">Nenhum resultado conferido no período.</td></tr>';
  simInit();trUI();repUI();plUI(AA);
  drawChart();
@@ -1776,7 +1778,7 @@ const refresh=()=>{if(rows.length||demo())run(false);else render()};
 $('#bRun').addEventListener('click',()=>run(false));$('#bRe').addEventListener('click',()=>run(true));
 $('#bCk').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;showErr('');try{await settle(true)}catch(er){showErr(er.message)}b.disabled=false;meter()});
 $('#bCsvH').addEventListener('click',exportHist);$('#perF').addEventListener('change',e=>{LS.set('rt_per',e.target.value);render()});
-$('#bkPick').addEventListener('click',()=>bkState==='paused'?bkResume():bkChoose());$('#bkDl').addEventListener('click',bkDownload);$('#bkFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)bkPick(f);e.target.value=''});$('#lgF').addEventListener('change',e=>{lgF=e.target.value;LS.set('rt_lgf',lgF);render()});$('#bCsvJ').addEventListener('click',exportGames);
+$('#bkPick').addEventListener('click',()=>bkState==='paused'?bkResume():bkChoose());$('#bkDl').addEventListener('click',bkDownload);$('#bkFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)bkPick(f);e.target.value=''});$('#lgF').addEventListener('change',e=>{lgF=e.target.value;LS.set('rt_lgf',lgF);render()});$('#stF').addEventListener('change',e=>{stF=e.target.value;LS.set('rt_stf',stF);render()});$('#bCsvJ').addEventListener('click',exportGames);
 $('#bAj').addEventListener('click',open);$('#bKey').addEventListener('click',open);$('#bX').addEventListener('click',close);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#sl').addEventListener('input',e=>edField(e.target));

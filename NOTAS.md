@@ -1,3 +1,4 @@
-Versão 1.17.1
+Versão 1.18.0
 
-- Ao vivo: além da conferência a cada 10 minutos, o app agora confere logo depois dos momentos em que um sinal costuma ser decidido (intervalo, 70' e fim do jogo). Green, Red e saídas aparecem quase na hora, gastando só algumas requisições a mais por jogo.
+- Tela inicial: o “Resultado do dia” acompanha a estratégia escolhida nos filtros (e o filtro de ligas/copas). Clique em uma estratégia para ver o resultado só dela.
+- Desempenho, Análises e Histórico: novo filtro “Estratégia”, ao lado de período e liga/copa. Muda o acerto, o resultado em % da banca, as tabelas e o histórico por dia.
