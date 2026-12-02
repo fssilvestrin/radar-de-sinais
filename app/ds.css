@@ -358,3 +358,16 @@ html.light .cx.apr b{color:hsl(var(--h) 70% 34%)}
 .lu summary b,html.light .lu summary b{color:var(--g)}
 .sgl{justify-content:center}
 #fbar .vtog{min-height:34px}
+
+/* ---------- calendário, rotação, movimento de odd ---------- */
+.calb{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-size:12px;color:var(--mute);line-height:1.45}
+.calb .cal-h{font:var(--lbl);font-size:10px;letter-spacing:.08em;color:var(--dim);margin-bottom:1px}
+.calb em{font-style:normal;color:var(--ink)}
+.calb b{font-weight:550;color:var(--mute)}.calb b.wa{color:var(--live)}
+.lu .rot{font-weight:550;color:var(--mute);font-size:11.5px}.lu .rot.wa{color:var(--live)}
+.lu .rotw{font:var(--lbl);font-size:9.5px;letter-spacing:.06em;color:var(--live);background:var(--livebg);border-radius:4px;padding:2px 5px}
+.ob-x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;margin-top:2px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.ob-x b{font-weight:650;color:var(--ink)}
+.ob-x .mv.fav b{color:var(--g)}.ob-x .mv.contra b{color:var(--live)}
+.ob .ob-v{grid-row:1;grid-column:3}
+.calb .cal-h{text-transform:uppercase}
