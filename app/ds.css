@@ -520,3 +520,15 @@ html.light .grp .topt{color:#0b8a4a}
 .gls-t span{margin-right:10px;white-space:nowrap}
 .btgl td{font-size:12.5px;vertical-align:middle}
 .btgl .rb em{font-style:normal}
+/* 1.24 · gols por faixa de minuto */
+.gwt td{vertical-align:middle;font-size:12.5px}
+.gw-c{display:inline-flex;align-items:center;gap:8px}
+.gw-c b{min-width:36px;text-align:right;font-weight:650}
+.gw-c small{color:var(--dim);font-size:11px;min-width:30px}
+.gw-b{display:inline-block;width:120px;height:6px;border-radius:3px;background:var(--s4);overflow:hidden}
+.gw-b i{display:block;height:100%;background:var(--neon);border-radius:3px}
+.gw-b i.f{background:var(--info)}
+.gwt small.pos{color:var(--g)}.gwt small.neg{color:var(--r)}
+.gw-b{width:72px}
+.gwt th,.gwt td{padding-left:10px;padding-right:10px}
+.gwt th{white-space:nowrap}

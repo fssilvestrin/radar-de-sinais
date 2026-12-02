@@ -1534,6 +1534,26 @@ function svgBars(items,nec){if(!items.length)return'';const W=1080,H=220,L=40,R=
 function hBars(rows,nec){return '<div class="hb">'+rows.map(r=>{const good=nec!=null&&r.v>=nec;return '<div class="hb-r"><span class="hb-l" title="'+esc(r.lab)+'">'+esc(r.lab)+'</span><div class="hb-t"><i class="'+(r.n<10?'b-dim':good?'b-ok':'b-no')+'" style="width:'+Math.max(1,r.v)+'%"></i>'+(nec!=null?'<u style="left:'+nec+'%"></u>':'')+'</div><b>'+Math.round(r.v)+'%</b><small>'+r.n+'</small></div>'}).join('')+'</div>'}
 /* lista de jogos do backtest com o minuto dos gols */
 let btListN=30;
+/* gols por faixa de minuto */
+const GW=[[1,15,"1–15'"],[16,30,"16–30'"],[31,45,"31–45'"],[46,70,"46–70'"],[71,200,"71–90'"]];
+function gwStats(recs){const W=GW.map(()=>({g:0,h:0,a:0,t:0})),first=GW.map(()=>0);let n=0,none=0;
+ recs.forEach(x=>{const g=btEv&&x.fid?btEv[x.fid]:null;if(!g)return;const f=x.fo;if(g.length!==f.goals.home+f.goals.away)return;n++;
+  GW.forEach(([a,b],i)=>{const q=g.filter(([m])=>m>=a&&m<=b);if(q.length)W[i].g++;if(q.some(z=>z[1]==='h'))W[i].h++;if(q.some(z=>z[1]==='a'))W[i].a++;W[i].t+=q.length});
+  if(!g.length)none++;else{const i=GW.findIndex(([a,b])=>g[0][0]>=a&&g[0][0]<=b);if(i>=0)first[i]++}});
+ return{n,W,first,none}}
+function btGwHtml(st,P,BR){const S=gwStats(P.map(q=>q.x)),B=gwStats(BR),miss=P.filter(q=>q.x.fid&&!(btEv&&btEv[q.x.fid])).length,req=Math.ceil(miss/20);
+ const pc=(a,n)=>n?Math.round(a/n*100):null,bar=(v,cls)=>'<span class="gw-b"><i class="'+(cls||'')+'" style="width:'+Math.max(1,v??0)+'%"></i></span>';
+ let h='<div class="panel bt-c bt-wide"><div class="bt-ch"><b>Gols por faixa de minuto</b><span class="dim">sinais desta estratégia · minutos disponíveis em '+S.n.toLocaleString('pt-BR')+' de '+P.length.toLocaleString('pt-BR')+' jogos</span>'+
+  (miss&&!demo()?'<button type="button" class="sm" data-btgw="1" style="margin-left:auto" title="Busca o minuto dos gols de todos os sinais desta estratégia que ainda não têm (1 consulta a cada 20 jogos). Fica guardado no computador.">Buscar minutos de todos ('+req+(req===1?' consulta':' consultas')+')</button>':'')+'</div>';
+ if(S.n<10){h+='<p class="note">'+(S.n?'Poucos jogos com minuto dos gols ainda ('+S.n+').':'Ainda não há minuto dos gols para os sinais desta estratégia.')+' Use o botão acima para buscar.</p></div>';return h}
+ const showB=B.n>=50;
+ h+='<div class="scroll"><table class="pt gwt"><thead><tr><th>Faixa</th><th>Jogos com gol</th><th class="num" title="Jogos em que o mandante marcou na faixa">Mandante</th><th class="num" title="Jogos em que o visitante marcou na faixa">Visitante</th><th class="num">Gols/jogo</th><th title="Em que faixa saiu o primeiro gol do jogo">1º gol do jogo</th>'+(showB?'<th class="num" title="Todos os jogos baixados que têm minuto dos gols ('+B.n.toLocaleString('pt-BR')+')">Todos os jogos</th>':'')+'</tr></thead><tbody>'+
+  GW.map(([a,b,l],i)=>{const w=S.W[i],v=pc(w.g,S.n),f=pc(S.first[i],S.n),bv=showB?pc(B.W[i].g,B.n):null;
+   return '<tr><td><b>'+l+'</b></td><td><span class="gw-c">'+bar(v)+'<b>'+v+'%</b><small>'+w.g+'</small></span></td><td class="num">'+pc(w.h,S.n)+'%</td><td class="num">'+pc(w.a,S.n)+'%</td><td class="num">'+(w.t/S.n).toFixed(2).replace('.',',')+'</td>'+
+    '<td><span class="gw-c">'+bar(f,'f')+'<b>'+f+'%</b><small>'+S.first[i]+'</small></span></td>'+(showB?'<td class="num">'+bv+'%'+(bv!=null&&v!=null&&Math.abs(v-bv)>=3?' <small class="'+(v>bv?'pos':'neg')+'">'+(v>bv?'+':'')+(v-bv)+'</small>':'')+'</td>':'')+'</tr>'}).join('')+
+  '<tr class="tot"><td>Sem gols</td><td colspan="4" class="dim">'+pc(S.none,S.n)+'% dos jogos terminaram 0x0 ('+S.none+')</td><td></td>'+(showB?'<td class="num">'+pc(B.none,B.n)+'%</td>':'')+'</tr></tbody></table></div>'+
+  '<p class="note" style="margin:8px 0 0">"Jogos com gol": em quantos jogos saiu pelo menos um gol na faixa. "Mandante"/"Visitante": em quantos jogos aquele time marcou na faixa. "1º gol do jogo": em que faixa saiu o primeiro gol. Acréscimos do 1º tempo contam em 31–45\' e os do 2º em 71–90\'. '+(showB?'"Todos" compara com a média de todos os jogos baixados que têm minuto; o número pequeno é a diferença em pontos.':'')+'</p></div>';
+ return h}
 function btGamesHtml(st,P){const L=P.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0),show=L.slice(0,btListN),miss=show.filter(q=>q.x.fid&&(!(btEv&&btEv[q.x.fid])||!q.x.nm&&!(btNm&&btNm[q.x.fid]))).map(q=>q.x.fid);
  const row=q=>{const x=q.x,f=x.fo,g=btEv&&x.fid?btEv[x.fid]:null,res=judge(st.resultado,btFo(x),true)||{},ht=f.score?.halftime,nm=x.nm||(btNm&&x.fid&&btNm[x.fid])||['Mandante','Visitante'];
   return '<tr><td>'+esc(new Date(x.d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}))+'</td><td class="dim">'+esc(x.lg||'')+'</td><td>'+esc(nm[0]+' × '+nm[1])+'</td>'+
@@ -1543,9 +1563,10 @@ function btGamesHtml(st,P){const L=P.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)
   (miss.length&&!demo()?'<button type="button" class="sm" data-btgl="1" style="margin-left:auto">Buscar minutos dos gols ('+Math.ceil(miss.length/20)+(Math.ceil(miss.length/20)===1?' consulta':' consultas')+')</button>':'')+'</div>'+
   '<div class="scroll"><table class="pt btgl"><thead><tr><th>Data</th><th>Liga</th><th>Jogo</th><th class="num">Placar</th><th>Gols</th><th>Resultado</th></tr></thead><tbody>'+show.map(row).join('')+'</tbody></table></div>'+
   (L.length>show.length?'<div class="row-btn"><button type="button" class="sm ghost" data-btmore="1">Mostrar mais 30 ('+show.length+' de '+L.length.toLocaleString('pt-BR')+')</button></div>':'')+'</div>'}
-async function btGlFetch(){const D=strats.find(s=>s.id===btSt);if(!D)return;await btEvLoad();const P=btPass(D,btView(btModel||(cfg.modelo==='dc'?'dc':'s'))).sort((a,b)=>a.d<b.d?1:-1).slice(0,btListN),ids=P.filter(q=>q.x.fid&&(!btEv[q.x.fid]||!q.x.nm&&!btNm[q.x.fid])).map(q=>q.x.fid);
+async function btGlFetch(all){const D=strats.find(s=>s.id===btSt);if(!D)return;await btEvLoad();const P0=btPass(D,btView(btModel||(cfg.modelo==='dc'?'dc':'s'))).sort((a,b)=>a.d<b.d?1:-1),P=all?P0:P0.slice(0,btListN),ids=P.filter(q=>q.x.fid&&(!btEv[q.x.fid]||!q.x.nm&&!btNm[q.x.fid])).map(q=>q.x.fid);let done=0;
  for(let i=0;i<ids.length;i+=20){if(!budgetOk(3)){toast('Parei para não estourar o limite de hoje');break}
-  try{const r=await api('fixtures?ids='+ids.slice(i,i+20).join('-'));(r||[]).forEach(x=>{btEv[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd]);btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});ids.slice(i,i+20).forEach(id=>{if(!btEv[id])btEv[id]=[]})}catch(e){toast(planBlocked(e)?'Os lances dos jogos antigos não vieram no seu plano da API':'Parei: '+e.message);break}}
+  try{const r=await api('fixtures?ids='+ids.slice(i,i+20).join('-'));(r||[]).forEach(x=>{btEv[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd]);btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});ids.slice(i,i+20).forEach(id=>{if(!btEv[id])btEv[id]=[]});done+=20;
+   if(all){const b=$('[data-btgw]');if(b)b.textContent='Buscando… '+Math.min(done,ids.length)+' de '+ids.length;if(done%400===0){try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){}}}}catch(e){toast(planBlocked(e)?'Os lances dos jogos antigos não vieram no seu plano da API':'Parei: '+e.message);break}}
  try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){}btKey='';btFill();btPage()}
 function btPage(){const el=$('#btBody');if(!el)return;
  if(!btRecs.length){el.innerHTML=btBusy?'':'<div class="empty"><b>Nenhuma temporada baixada ainda</b><br>Escolha as temporadas acima e clique em “Baixar e testar”.</div>';return}
@@ -1572,7 +1593,7 @@ function btPage(){const el=$('#btBody');if(!el)return;
    const byL={};P.forEach(x=>{(byL[x.lg]=byL[x.lg]||[]).push(x)});const lRows=Object.entries(byL).map(([k,a])=>({lab:k,v:a.filter(x=>x.r==='g').length/a.length*100,n:a.length})).sort((a,b)=>b.n-a.n).slice(0,14);
    h+='<div class="panel bt-c"><div class="bt-ch"><b>Por liga</b><span class="dim">acerto · sinais · traço = necessário</span></div>'+hBars(lRows,D.nec)+'</div>';
    const FB=[[0,25,'0–24'],[25,50,'25–49'],[50,75,'50–74'],[75,101,'75–100']],fItems=FB.map(([a,b,l])=>{const q=P.filter(x=>x.fz!=null&&x.fz>=a&&x.fz<b);return{lab:'Força '+l,v:q.length?q.filter(x=>x.r==='g').length/q.length*100:null,n:q.length}}).filter(x=>x.n);
-   h+=btGamesHtml(D.st,P);
+   h+=btGwHtml(D.st,P,BR)+btGamesHtml(D.st,P);
    h+='<div class="panel bt-c"><div class="bt-ch"><b>Por força do sinal</b><span class="dim">sinais com mais folga acertam mais?</span></div>'+(fItems.length?hBars(fItems,D.nec):'<p class="note">Sem dados de força.</p>')+'</div></div>'}}
  h+='<p class="note" style="margin-top:18px">Aproximações: a probabilidade de vitória vem do modelo (não da previsão da API), “últimos 5” considera só jogos da liga, a “Previsão API” não existe no histórico (filtro ignorado) e “mandante marcou primeiro” conta como aprovado. Nos lays, a saída usa o minuto dos gols quando os lances já foram conferidos (linha “Saída dos lays” no topo); senão, é estimada pelo placar do intervalo e final. O lucro usa a odd média que você definiu, não a odd real de cada jogo — e os jogos filtrados costumam pagar menos que a média, então trate lucro e yield como teto.</p>';
  el.innerHTML=h}
@@ -2122,6 +2143,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.edcancel){edI=null;edDraft=null;edRender();return}
  if(d.edsave){const m=validate([edDraft]);if(m){$('#edMsg').textContent=m;return}strats[edI]=edDraft;LS.set('rt_strats2',strats);toast(edDraft.nome+' salva. Vale a partir da próxima análise.');edI=null;edDraft=null;stratsUI();simInit(true);refresh();setup();return}
  if(d.btgl){b.disabled=true;b.textContent='Buscando…';btGlFetch();return}
+ if(d.btgw){b.disabled=true;b.textContent='Buscando…';btGlFetch(true);return}
  if(d.btmore){btListN+=30;btPage();return}
  if(d.fzs!=null&&e.target.closest('[data-fzs]').dataset.v){const st=strats[+d.fzs],v=+e.target.closest('[data-fzs]').dataset.v;st.forca_min=v;LS.set('rt_strats2',strats);stratsUI();toast(st.nome+': força mínima '+v+' · vale na próxima análise');refresh();return}
  if(d.dup!=null){const o=JSON.parse(JSON.stringify(strats[+d.dup]));o.id=o.id+'_'+Date.now().toString(36).slice(-5);o.nome+=' (cópia)';o.sombra=true;strats.push(o);LS.set('rt_strats2',strats);stratsUI();toast('Cópia criada em modo sombra');return}
