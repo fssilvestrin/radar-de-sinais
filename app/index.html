@@ -731,7 +731,10 @@ let liveLast=0;
 async function liveTick(force){if(demo()||(!force&&busy)||!cfg.liveOn||!sigs.length)return;
  const now=Date.now()/1000,stm=stats(),hid=new Set(LS.get('rt_hide_'+day(),[]));
  const ids=[...new Set(sigs.filter(s=>{if(hid.has(s.k))return false;const ko=s.f.fixture.timestamp,x=stm[s.f.fixture.id];return now>=ko-120&&now<=ko+150*60&&!(x&&(FIN.includes(x.s)||VOID.includes(x.s)))}).map(s=>s.f.fixture.id))];
- if(!ids.length)return;if(!force&&Date.now()-liveLast<(+cfg.liveMin||10)*60000)return;if(rc()>=cfg.limite-8)return;
+ if(!ids.length)return;
+ /* momentos em que um sinal pode ser decidido: intervalo, 70', fim do jogo (com acréscimos) — confere logo depois deles, sem esperar o intervalo normal */
+ const MK=[49,88,110,120].map(x=>x*60),hot=sigs.some(s=>ids.includes(s.f.fixture.id)&&MK.some(mk=>{const t=(s.f.fixture.timestamp+mk)*1000;return t>liveLast&&t<=Date.now()}));
+ if(!force&&!hot&&Date.now()-liveLast<(+cfg.liveMin||10)*60000)return;if(rc()>=cfg.limite-8)return;
  liveLast=Date.now();
  try{const map=new Map(),want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'))).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}

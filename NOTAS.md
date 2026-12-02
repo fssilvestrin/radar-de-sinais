@@ -1,7 +1,3 @@
-Versão 1.17.0
+Versão 1.17.1
 
-- Tela inicial: novo indicador “Resultado do dia” em % da banca (positivo ou negativo), e cada Green/Red mostra quanto rendeu.
-- A conta usa, nesta ordem: a sua entrada anotada em Minha banca; a odd do mercado consultada antes do jogo; a odd justa do modelo. Stake e responsabilidade vêm de Minha banca.
-- Lays com cenários de saída: Lay 0x1 sai aos 70' com 0x0 (−10%) ou 0x1 (−30%); Lay 0x3 sai no intervalo com 0x1 (−10%) ou 0x0 (+2%). Os percentuais são editáveis em Estratégias e valem também no acerto necessário e no Backtest.
-- Desempenho: novo bloco “Resultado em % da banca” com o consolidado do período, dias positivos, melhor e pior dia, média e curva acumulada.
-- Histórico: coluna “Resultado” em cada dia e no total.
+- Ao vivo: além da conferência a cada 10 minutos, o app agora confere logo depois dos momentos em que um sinal costuma ser decidido (intervalo, 70' e fim do jogo). Green, Red e saídas aparecem quase na hora, gastando só algumas requisições a mais por jogo.
