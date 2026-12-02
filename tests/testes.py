@@ -104,6 +104,7 @@ async def main():
             await asyncio.sleep(.5)
             if await ev("btRecs.length>0&&!btBusy"): break
         confere('baixa e monta o histórico simulado', await ev('btRecs.length') > 1000)
+        await asyncio.sleep(1.8)
         c = J(await ev("JSON.stringify(LS.get('rt_calib',{}))"))
         confere('A2 · calcula a calibragem da odd justa', len(c) > 3, c)
         r = await ev("""(()=>{const x={fid:1,fo:{fixture:{status:{short:'FT'}},teams:{home:{id:1},away:{id:2}},goals:{home:1,away:1},score:{halftime:{home:0,away:0},fulltime:{home:1,away:1}}}};return layAmb(strats.find(s=>s.id==='lay01').resultado,x.fo)})()""")

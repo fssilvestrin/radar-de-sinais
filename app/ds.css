@@ -702,3 +702,46 @@ html.light #vHoje .kpis,html.light #vHoje .kpi{background:none;box-shadow:none}
 .diag li{display:grid;grid-template-columns:92px 130px 1fr;gap:10px;font-size:12.5px;padding:6px 10px;border-radius:8px;background:var(--s2)}
 .diag li.dim{display:block;color:var(--dim);background:none;padding:4px 0}
 .diag time{color:var(--dim)}.diag b{font-weight:600}
+
+/* ===== 1.29 · padrão único em todas as telas (M1/M2) =====
+   indicadores abertos (sem caixa) como na tela Hoje; mesmas medidas de número, rótulo e legenda */
+:root{--kpi-num:30px;--kpi-lab:10.5px;--kpi-sub:12.5px}
+main section .kpis{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;padding:20px 0;box-shadow:none}
+main section .kpi,main section .kpi.main{background:none;border:0;border-radius:0;box-shadow:none;padding:0 24px;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+main section .kpi:first-child{padding-left:0}
+main section .kpi+.kpi{border-left:1px solid var(--line)}
+main section .kpi span{font-size:var(--kpi-lab)}
+main section .kpi b,main section .kpi.main b{font-size:var(--kpi-num);line-height:1.1;margin:6px 0 4px}
+main section .kpi small{font-size:var(--kpi-sub);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#vHoje .kpi b,#vHoje .kpi.main b{font-size:36px}
+html.light main section .kpis,html.light main section .kpi{background:none;box-shadow:none}
+/* faixas de números (Desempenho, Backtest, Banca) no mesmo estilo */
+.bt-k,.bk-k{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none}
+.bt-k div{padding:14px 20px}
+.bt-k div:first-child{padding-left:0}
+.bt-k b{font-size:22px}
+.bt-k small{font-size:var(--kpi-sub)}
+html.light .bt-k,html.light .bk-k{background:none}
+/* barra de filtros: tudo numa linha, exportar à direita (M5) */
+#fbar .filters{flex-wrap:wrap;align-items:center}
+#fbar .filters .sel select{max-width:210px}
+#fbar .msel summary{min-width:150px}
+#fbar .filters #bCsvH{margin-left:auto}
+/* larguras médias (M3/M4): indicadores em 2 colunas */
+@media(max-width:1100px){
+ main section .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
+ main section .kpi:nth-child(odd){padding-left:0;border-left:0}
+ .bt-k{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+ .bt-k div:nth-child(3n+1){padding-left:0;border-left:0}
+}
+#fbar .filters .sel select{max-width:180px}
+#fbar .msel summary{min-width:0;width:140px}
+@media(max-width:1100px){#vHoje .kpis,main section .kpis{display:grid;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}#vHoje .kpi:nth-child(odd){padding-left:0;border-left:0}#vHoje .kpi small{white-space:normal}}
+/* barra lateral recolhida (≤900px): botões do rodapé só com ícone, um embaixo do outro (M3) */
+@media(max-width:900px){.side-foot .sbtn{flex-direction:column;align-items:center;gap:8px}.side-foot .sbtn button{width:40px;height:36px;padding:0;justify-content:center}.side-foot .sbtn button span{display:none}.side-foot .sst{align-items:center}}
+@media(max-width:1100px){main section .kpi.main{grid-column:auto}#vHoje .kpi:nth-child(odd),main section .kpi:nth-child(odd){padding-left:0;border-left:0}#vHoje .kpi:nth-child(even),main section .kpi:nth-child(even){padding-left:24px;border-left:1px solid var(--line)}}
+@media(max-width:900px){#vBk .hero,#vBt .hero,#vDes .hero,#vAna .hero,#vHis .hero,#vEst .hero{align-items:flex-start}}
+@media(max-width:1100px){.sright{flex-wrap:wrap;padding-left:0;row-gap:8px}}
+.sright .fmin input{width:64px;min-width:64px;flex:none}
+html.light main section .kpi,html.light main section .kpi.main,html.light main section .bt-k,html.light main section .bt-k div{background:none;box-shadow:none}
+html.light #vHoje .kpi.main,html.light #vHoje .kpi{background:none!important;box-shadow:none}
