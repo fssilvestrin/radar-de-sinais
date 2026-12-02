@@ -1,10 +1,12 @@
-Versão 1.24.0
+Versão 1.25.0
 
-Backtest por minuto
-- Novo quadro "Gols por faixa de minuto" na estratégia selecionada do Backtest, com as faixas 1–15', 16–30', 31–45', 46–70' e 71–90' (acréscimos do 1º tempo contam em 31–45' e os do 2º em 71–90').
-- Para cada faixa: % de jogos com gol, % em que o mandante marcou, % em que o visitante marcou, gols por jogo e em que faixa saiu o primeiro gol do jogo. Também mostra quantos terminaram 0x0.
-- Coluna "Todos os jogos": a mesma conta para todos os jogos baixados, para comparar se os sinais da estratégia têm mais ou menos gol que a média em cada faixa.
-- O botão "Buscar minutos de todos" busca o minuto dos gols de todos os sinais da estratégia (1 consulta a cada 20 jogos) e guarda no computador. Jogos com lances incompletos na API ficam fora da conta.
+Card mais enxuto
+- Escalação, calendário, desfalques e artilheiros ficam escondidos atrás do botão "Escalação e calendário" (ou "Calendário e desfalques" antes da escalação sair). Um ponto no botão avisa quando tem algo a olhar: laranja para pouco descanso, desfalque, artilheiro fora ou time mexido; verde quando a escalação foi confirmada. O botão fica aberto mesmo quando a tela atualiza.
+- Cada estratégia ocupa uma linha só: nome, força (número), odd justa, odd da Betfair e resultado. Em cards estreitos quebra em duas.
+- O "tem valor" agora está na própria odd da Betfair: verde com ✓ quando tem valor, laranja quando não tem. A seta ↑/↓ ao lado mostra o movimento desde a abertura (detalhes passando o mouse, junto com a média das casas e o horário da consulta).
+- Saiu a linha "N estratégias no mesmo jogo" e o rodapé do card.
+- O Sofascore virou um ícone pequeno ao lado do nome da liga.
+- "Ver por que entrou" foi para o menu ⋯ de cada estratégia e abre só a explicação daquela estratégia.
 
-Da versão 1.23.0
-- Linha "Gols" com o minuto de cada gol nos cartões e tabela "Jogos" no Backtest.
+Correção
+- O menu ⋯ podia ficar por baixo do card seguinte e não deixar clicar nas opções.

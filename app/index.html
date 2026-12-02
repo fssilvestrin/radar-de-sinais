@@ -1107,11 +1107,11 @@ function sinalTxt(k){const s=sigs.find(x=>x.k===k)||pastItems(viewDay).find(x=>x
   (fj?'\n'+(lay?'Layar abaixo de ':'Entrar acima de ')+oddBR(fj):'')+(m?'\nMercado '+oddBR(m.o)+' ('+m.bk+')'+(fj?((lay?m.o<=fj:m.o>=fj)?' — tem valor':' — sem valor'):''):'')+(out?'\nSaída: '+out:'')+(s.fz!=null?'\nForça '+s.fz:'')}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 function menuHtml(s){if(s.prev)return'';return '<details class="more"><summary title="Mais ações" aria-label="Mais ações">⋯</summary><div class="menu">'+
-  '<button type="button" data-g="'+esc(s.k)+'">Marcar como Green</button><button type="button" data-r="'+esc(s.k)+'">Marcar como Red</button>'+
+  '<button type="button" data-why="'+esc(s.k)+'">Ver por que entrou</button><button type="button" data-g="'+esc(s.k)+'">Marcar como Green</button><button type="button" data-r="'+esc(s.k)+'">Marcar como Red</button>'+
   '<button type="button" data-copy="'+esc(s.k)+'">Copiar sinal</button><button type="button" data-note="'+esc(s.k)+'">'+(noteOf(s.k)?'Editar anotação':'Anotação')+'</button>'+
   '<button type="button" data-bet="'+esc(s.k)+'">Anotar entrada na banca</button>'+(isLay(s.st)?'<button type="button" data-tr="'+esc(s.k)+'">Anotar odds do trade</button>':'')+(s.past?'':'<button type="button" data-h="'+esc(s.k)+'">Ocultar este sinal</button>')+'</div></details>'}
 function sigRow(s,h,stm){const e=h[s.k];
- return '<div class="sg sgc'+(e?.r?' r-'+e.r:'')+'" data-k="'+esc(s.k)+'"><span class="sgm"><span class="mk" style="--sc:'+scol(s.st)+'" title="'+esc((s.st.mercado||'')+(saidaTxt(s.st)?' · Saída '+saidaTxt(s.st):''))+'">'+esc(s.st.nome)+'</span>'+fzMini(s.fz)+'</span>'+oddLine(s,e)+'<span class="sge">'+resBadge(s,e,stm)+menuHtml(s)+'</span></div>'+(isLay(s.st)?trHtml(s):'')+noteHtml(s)}
+ return '<div class="sg sgc sg1'+(e?.r?' r-'+e.r:'')+'" data-k="'+esc(s.k)+'"><span class="sgm"><span class="mk" style="--sc:'+scol(s.st)+'" title="'+esc((s.st.mercado||'')+(saidaTxt(s.st)?' · Saída '+saidaTxt(s.st):''))+'">'+esc(s.st.nome)+'</span>'+fzMini(s.fz)+'</span>'+oddLine(s,e)+'<span class="sge">'+resBadge(s,e,stm)+menuHtml(s)+'</span></div>'+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+(s.prev?'':'<div class="sg-why" data-wk="'+esc(s.k)+'"'+(whyOpen.has(s.k)?'':' hidden')+'>'+whyHtml(s,h)+'</div>')}
 /* odd numa linha só: justa · exchange (colorida pelo valor) · selo de valor · movimento · força */
 function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  let m=mktOf(s),at='';
@@ -1122,12 +1122,12 @@ function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  const okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
  const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const j=fj!=null?'<span class="ol-j" title="Odd justa do modelo: '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(lay?'Layar até':'Justa')+'</small><b>'+oddBR(fj)+'</b></span>':'';
- const x='<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc(tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+'</b></span>';
- const v=val==null?'':'<span class="ol-v'+(val?' ok':' no')+'">'+(val?'Tem valor':'Sem valor')+'</span>';
- const w=mv?'<span class="ol-w '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'"><small>abriu</small> '+oddBR(mv.a)+' <b>'+(mv.pct>0?'↑':'↓')+Math.abs(mv.pct).toFixed(0)+'%</b></span>':'';
+ const w=mv?'<i class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</i>':'';
+ const x='<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc((val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+(val===true?' <span class="ol-ck">✓</span>':'')+'</b>'+w+'</span>';
+ const v='';
  const bk=bets().find(q=>q.k===s.k),bb=bk&&bk.oi>1?'<span class="ol-b" title="Entrada anotada na Minha banca">Entrou '+oddBR(bk.oi)+'</span>':'';
- return '<span class="ol">'+j+x+v+w+bb+'</span>'}
-const fzMini=fz=>fz==null?'':'<span class="ol-f '+(fz>=70?'hi':fz>=40?'md':'lo')+'" title="Força '+fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><i><em style="width:'+fz+'%"></em></i><b>'+fz+'</b></span>';
+ return '<span class="ol">'+j+x+bb+'</span>'}
+const fzMini=fz=>fz==null?'':'<span class="ol-f '+(fz>=70?'hi':fz>=40?'md':'lo')+'" title="Força '+fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><b>'+fz+'</b></span>';
 function whyHtml(s,h){const v=s.v||{},e=h[s.k];
  const kv=(s.st.condicoes||[]).filter(x=>v[x.m]!=null&&!/jogos/.test(x.m)).map(x=>{const tight=typeof x.v==='number'&&/^[<>]/.test(x.op)&&Math.abs(v[x.m]-x.v)/Math.max(Math.abs(x.v),1)<.06;
   return '<div class="kv'+(tight?' tight':'')+'"><span>'+esc(LBL[x.m]||x.m)+'</span><b>'+esc(fmt(v[x.m],x.m))+'</b><small>'+esc(cutTxt(x))+(x.opcional?' · opc.':'')+'</small></div>'}).join('');
@@ -1149,15 +1149,20 @@ function scoreHtml(gr,stm,big){const f=gr.f,ko=f.fixture.timestamp,now=Date.now(
  if(now>=ko)return '<div class="sc live"><b>'+esc(hm(ko))+'</b><small>'+(cfg.liveOn&&!demo()?'em andamento · placar na próxima atualização':'em andamento')+'</small></div>';
  if(ko-now<=15*60)return '<div class="sc soon"><b>'+esc(hm(ko))+'</b><small data-cd="'+ko+'">'+cdTxt(ko)+'</small></div>';
  return '<div class="sc"><b>'+esc(hm(ko))+'</b><small>'+esc(until(ko-now))+'</small></div>'}
-const lgHtml=(f,val,gr)=>'<div class="lgline">'+(gr&&gr.rank?'<span class="rkb" title="Nota '+gr.nota+' — força do sinal × confiança da estratégia no seu histórico">#'+gr.rank+'</span>':'')+(isCupF(f)?'<span class="cupb">Copa</span>':'')+esc(lgName(f))+(val?'<span class="valb">Tem valor</span>':'')+'</div>';
+const sofaIco=f=>'<a class="sfi" href="'+esc(sofaUrl(f))+'" target="_blank" rel="noopener" title="Abrir no Sofascore" aria-label="Abrir no Sofascore"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>';
+const lgHtml=(f,val,gr)=>'<div class="lgline">'+(gr&&gr.rank?'<span class="rkb" title="Nota '+gr.nota+' — força do sinal × confiança da estratégia no seu histórico">#'+gr.rank+'</span>':'')+(isCupF(f)?'<span class="cupb">Copa</span>':'')+esc(lgName(f))+sofaIco(f)+(val?'<span class="valb">Tem valor</span>':'')+'</div>';
 function valOf(s){const m=mktOf(s),fj=fairOf(s);if(!m||fj==null)return null;return isLay(s.st)?m.o<=fj:m.o>=fj}
 function gResult(gr,h){const rs=gr.ss.map(s=>h[s.k]?.r);if(rs.some(r=>!r))return'';return rs.every(r=>r==='g')?'g':rs.every(r=>r==='r')?'r':''}
 function card(gr,h,stm){const r=gResult(gr,h),one=t=>'<div class="tm">'+crest(t.t)+'<span class="nm">'+esc(t.t.name)+'</span>'+cxHtml(t.c)+'</div>';
  return '<article class="card'+(r?' r-'+r:'')+(gr.ss.length>1?' multi':'')+(gr.soon?' soon':'')+'" data-fid="'+gr.id+'">'+
-  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Posição</i><i class="ap">Aprov.</i><span class="fm">Forma recente</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+glHtml(gr,stm)+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
-  (gr.ss.length>1?'<div class="dup">'+gr.ss.length+' estratégias no mesmo jogo</div>':'')+
-  '<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+
-  '<div class="cfoot"><details class="why"><summary>Ver por que entrou</summary><div class="why-b">'+gr.ss.map(s=>whyHtml(s,h)).join('')+'</div></details>'+sofaLink(gr.f)+'</div></article>'}
+  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Posição</i><i class="ap">Aprov.</i><span class="fm">Forma recente</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+glHtml(gr,stm)+xdHtml(gr)+'</div>'+scoreHtml(gr,stm)+'</div>'+
+  '<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+'</article>'}
+/* escalação, calendário, desfalques e artilheiros: escondidos atrás de um botão, com um sinal quando há algo a olhar */
+const xdOpen=new Set(),whyOpen=new Set();
+function xdHtml(gr){const f=gr.f,k=keyHtml(f),c=calHtml(f),i=injHtml(f),l=luHtml(f),body=l+c+i+k;if(!body)return'';
+ const warn=/class="(wa|rot wa)"|rotw/.test(c+l)||!!k||(i&&!/inj none/.test(i)),lu=!!l;
+ const dot=warn?'<i class="xdot w" title="Tem algo a olhar: pouco descanso, desfalque, artilheiro fora ou time mexido"></i>':lu?'<i class="xdot ok" title="Escalações confirmadas"></i>':'';
+ return '<details class="xd" data-x="'+gr.id+'"'+(xdOpen.has(String(gr.id))?' open':'')+'><summary>'+(lu?'Escalação e calendário':'Calendário e desfalques')+dot+'</summary><div class="xd-b">'+l+c+i+k+'</div></details>'}
 function corrHtml(gr){if(gr.past||viewDay!==day())return'';const r=rows.find(x=>x.f.fixture.id===gr.id);if(!r||!r.corr||!r.corr.length)return'';
  return '<div class="corr">'+r.corr.filter(q=>!q.st.sombra).map(q=>'<span title="Mesma aposta ('+esc(CORR_NOME[q.g]||'mesmo mercado')+') que '+esc(q.por.nome)+', que tem mais força. Para não dobrar o risco no mesmo cenário, só a mais forte vira sinal.">Também passou: <b>'+esc(q.st.nome)+'</b> · mesma aposta que '+esc(q.por.nome)+'</span>').join('')+'</div>'}
 function item(gr,h,stm){const fz=Math.max(...gr.ss.map(s=>s.fz??-1)),k='g'+gr.id;
@@ -2119,7 +2124,7 @@ $('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldL
 $('#bTg').addEventListener('click',async()=>{cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();
  const r=await telegram('✅ Radar de Sinais conectado. Os avisos de jogo vão chegar aqui.',true);
  toast(r.ok?(r.unsure?'Enviado — confira no Telegram':'Mensagem enviada'):'Não foi: '+(r.why||'confira token e chat_id'))});
-$('#list').addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('fimg')){fimOpen=d.open;return}if(d.classList?.contains('li')){d.open?openK.add(d.dataset.k):openK.delete(d.dataset.k)}},true);
+$('#list').addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('xd')){d.open?xdOpen.add(d.dataset.x):xdOpen.delete(d.dataset.x);return}if(d.classList?.contains('fimg')){fimOpen=d.open;return}if(d.classList?.contains('li')){d.open?openK.add(d.dataset.k):openK.delete(d.dataset.k)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.closest('.menu')){const m=b.closest('details.more');if(m)m.open=false}if(b.closest('.tools,#seg,.daynav'))animNext=true;
  if(d.close!=null){const box=b.closest('.msg');if(box?.dataset.note){const a=LS.get('rt_dismiss',[]);if(!a.includes(box.dataset.note)){a.push(box.dataset.note);LS.set('rt_dismiss',a.slice(-50))}}box?.remove();return}
  if(d.lgall!=null){$$('#lgs input[data-lg],#extras input[data-lg],#cups input[data-lg]').forEach(i=>i.checked=d.lgall==='1'||(d.lgall==='t1'&&(i.dataset.lg.endsWith('1')||i.dataset.lg.startsWith('CUP'))));return}
@@ -2129,6 +2134,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.bknag!=null){LS.set('rt_bk_nag',true);bkUI();return}
  if(d.bkok!=null){bkRestore();return}if(d.bkno!=null){bkPending=null;['#bkInfo','#bkInfo2','#oInfo'].forEach(s=>{if($(s))$(s).innerHTML=''});return}
  if(d.onb){onbGo(d.onb);return}
+ if(d.why){const w=[...document.querySelectorAll('.sg-why')].find(x=>x.dataset.wk===d.why);if(w){w.hidden=!w.hidden;if(w.hidden)whyOpen.delete(d.why);else whyOpen.add(d.why)}b.closest('details.more')?.removeAttribute('open');return}
  if(d.copy){copyTxt(sinalTxt(d.copy)).then(ok=>toast(ok?'Sinal copiado':'Não consegui copiar'));return}
  if(d.note){noteK=d.note;render();setTimeout(()=>{const t=$('#ntT');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},50);return}
  if(d.ntc){noteK=null;render();return}
