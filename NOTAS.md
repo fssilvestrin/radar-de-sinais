@@ -1,23 +1,18 @@
-Versão 1.21.0
+Versão 1.22.0
 
-Correções
-- Over 1.5 (e qualquer estratégia que saiu do modo sombra) volta a entrar no "Resultado do dia". Os sinais de hoje passam a seguir o modo sombra atual da estratégia, e o "Acerto hoje" e o resultado usam exatamente os mesmos sinais.
-- O "necessário" dos lays passa a usar a perda média real dos seus Reds conferidos (inclusive quando o placar do lay acontece depois da saída), assim que houver 8 ou mais. Antes usava só a média dos cenários de saída.
-- O simulador de filtros calculava o lucro dos lays com a "perda na saída" antiga, ignorando os cenários (0x0 aos 70', HT 0x1…). Agora usa os cenários.
+Menos sinais, mais criteriosos
+- Força mínima sugerida: em Estratégias, ao lado da "Força mín." aparece a sugestão calculada pelo backtest (ou pelos seus jogos conferidos). O app só sugere cortar uma faixa de força que deu prejuízo claro (pior que −3% por sinal). Passe o mouse para ver os números e clique para usar.
+- Copas mais exigentes: nova "Força mínima nas copas" (padrão 40) e caixa "Copas" em cada estratégia para ela não gerar sinal em copa.
+- Uma entrada por tipo de aposta em cada jogo: Over 0.5 HT, Over 1.5, Over 2.5, Ambas Marcam, Gol no 2º tempo e Lay 0x0 apostam no mesmo cenário (sair gol); Under e BTTS Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como "Também passou". Dá para desligar em Estratégias.
+- Nova ordem "Melhores": nota = força do sinal × confiança da estratégia no seu histórico. Os cartões ganham a posição (#1, #2…) e dá para ver só os 10 melhores.
 
-Cartões
-- O contexto dos times segue sempre o mesmo padrão: posição na tabela (verde na briga pelo topo, vermelho na luta contra o rebaixamento; passe o mouse para ver a zona), aproveitamento em % e os últimos 5 jogos. Copas sem tabela mostram só aproveitamento e forma.
-- As estratégias de um jogo ficaram compactas, em duas linhas: estratégia, força e resultado em cima; odd justa, odd da exchange (verde quando tem valor), selo "Tem valor"/"Sem valor" e o movimento desde a abertura embaixo. O horário da consulta e a média das casas ficam no mouse sobre a odd da exchange.
-- Nos dias passados, a linha de odds aparece com a odd registrada antes do jogo (e some quando não há nenhuma).
+Telegram
+- Uma mensagem por jogo, com a decisão primeiro ("layar até", "entrar acima de"), a odd da exchange, se tem valor, força e a saída combinada. Ela vai sendo atualizada: quem entrou, quem não entrou e o Green/Red com o % da banca.
+- Botões "Entrei" / "Não entrei". Em "Entrei" o bot pergunta a odd; a resposta vira uma entrada na Minha banca, que fecha sozinha com o resultado (o app precisa estar aberto).
+- Alerta de saída dos lays: no intervalo (Lay 0x3) e alguns minutos antes do minuto de saída (Lay 0x1), quando o placar é o da saída.
+- Aviso quando a odd perde o valor antes do jogo.
+- Opções novas: avisar só sinais com valor (desligada, porque você entra no ao vivo) e mandar cada Green/Red como mensagem nova (desligada, para não lotar no fim de semana).
+- Resumo do dia agora traz o resultado em % da banca, no total e por estratégia.
 
-Filtros
-- Hoje: dá para marcar várias estratégias ao mesmo tempo (ex.: Over 0.5 HT + Lay 0x3). Sinais, acerto e resultado do dia somam só as marcadas. "Todas" ou "limpar" desfaz.
-- Desempenho, Análises e Histórico: o filtro de estratégia virou uma lista com caixas de marcar, com a mesma soma.
-
-Revisão visual
-- Eixos dos gráficos com números redondos passando pelo zero.
-- Gráficos verdes e vermelhos legíveis no tema claro; "Pior dia" no vermelho do tema.
-- Coluna de acerto do Histórico alinhada.
-- Força mínima e Sombra alinhadas em coluna na tela de Estratégias.
-- Títulos dos indicadores não quebram mais em duas linhas.
-- "Lucro no período" da banca explica que é a soma das entradas (a "Banca" usa juros compostos, por isso os dois podem diferir um pouco).
+Correção
+- Uma entrada de lay da Minha banca ligada a um sinal que saiu num cenário (ex.: 0x0 aos 70' = −10%) era fechada como Red total (−100% da responsabilidade). Agora usa o resultado do cenário.

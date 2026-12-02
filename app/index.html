@@ -43,7 +43,7 @@
  <p class="info" id="info" style="margin-top:16px"></p>
  <div class="tools"><label class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar time ou liga" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
   <div class="view" role="group" aria-label="Competição"><button type="button" data-c="all">Tudo<em></em></button><button type="button" data-c="liga">Ligas<em></em></button><button type="button" data-c="copa">Copas<em></em></button></div><button type="button" class="vtog" data-valf="1" aria-pressed="false" title="Só sinais em que a odd do mercado está a favor">Só com valor</button><span class="sp"></span>
-  <div class="view" role="group" aria-label="Ordenar"><button type="button" data-o="forca">Mais fortes</button><button type="button" data-o="hora">Horário</button></div>
+  <div class="view" role="group" aria-label="Ordenar"><button type="button" data-o="melhor" title="Ordena pela nota: força do sinal × confiança da estratégia no seu histórico">Melhores</button><button type="button" data-o="forca">Mais fortes</button><button type="button" data-o="hora">Horário</button></div>
   <div class="view" role="group" aria-label="Modo de visualização"><button type="button" data-v="cards">Cartões</button><button type="button" data-v="list">Lista</button></div></div>
  <div class="chips" id="seg" role="group" aria-label="Filtrar por estratégia"></div>
  <div id="list"></div>
@@ -132,7 +132,11 @@
  <div class="hero"><div><div class="eyebrow">Configuração</div><h1>Estratégias</h1><p class="sub">Ligue, desligue, edite os filtros e teste mudanças no simulador antes de aplicar. As mudanças desta tela são salvas na hora.</p></div></div>
  <div class="panel estp"><p class="note" style="margin:0 0 6px"><b>Odd média</b> (back): a odd que você costuma pegar de verdade nessa entrada; com ela o app calcula o acerto mínimo para não perder e o lucro no Backtest. <b>Odd do lay</b> e <b>perda na saída</b> (lay): a odd em que você costuma layar e quanto da responsabilidade perde em média quando sai no Red. As duas juntas definem o acerto mínimo do lay. <b>Força mín.</b>: só gera sinal com força igual ou acima (vazio = sem corte). <b>Sombra</b>: analisa e confere, mas não mostra nem avisa — para testar uma estratégia antes de usar.</p>
 <div id="sl"></div>
-   <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
+   <div class="rules">
+    <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
+    <div class="fld" style="max-width:260px"><label for="fCopaFz">Força mínima nas copas</label><input type="number" id="fCopaFz" min="0" max="100" step="5"><small>Jogos de copa só viram sinal com força igual ou acima (o backtest não testa copas). 0 = mesma regra das ligas.</small></div>
+    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>Over 0.5 HT, Over 1.5, Over 2.5, Ambas Marcam, Gol no 2º tempo e Lay 0x0 apostam no mesmo cenário (sair gol). Under e BTTS Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
+   </div>
    <details class="js"><summary>Editar filtros em JSON</summary>
     <textarea id="fJs" spellcheck="false"></textarea>
     <div class="row-btn"><button type="button" class="pri" id="bJs">Salvar estratégias</button><button type="button" id="bJsR">Restaurar padrão</button><span class="info" id="iJs"></span></div>
@@ -203,8 +207,14 @@
     <div class="fld"><label for="fTgT">Token do bot</label><input type="password" id="fTgT" autocomplete="off" placeholder="123456789:AA…"><small>Crie o bot no @BotFather (comando /newbot).</small></div>
     <div class="fld"><label for="fTgC">Seu chat_id</label><input type="text" id="fTgC" inputmode="numeric" placeholder="ex.: 123456789"><small>Pegue no @userinfobot. Depois abra o seu bot e toque em “Iniciar”.</small></div>
    </div>
-   <label class="chk" style="margin-top:8px"><input type="checkbox" id="fTgA"><span>Avisar antes de cada jogo com sinal</span></label>
+   <label class="chk" style="margin-top:8px"><input type="checkbox" id="fTgA"><span>Avisar antes de cada jogo com sinal <small class="dim">uma mensagem por jogo, que vai sendo atualizada</small></span></label>
    <div class="fld" style="max-width:220px;margin-top:4px"><label for="fTgM">Quantos minutos antes</label><input type="number" id="fTgM" min="1" max="120"></div>
+   <label class="chk"><input type="checkbox" id="fTgV"><span>Avisar só os sinais com valor na odd pré-jogo <small class="dim">deixe desligado se você entra no ao vivo</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgB"><span>Botões “Entrei” / “Não entrei” <small class="dim">ao tocar em Entrei, o bot pergunta a odd e anota na Minha banca (o app precisa estar aberto)</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgS"><span>Alerta de saída dos lays <small class="dim">no intervalo e perto do minuto de saída, se o placar for o da saída</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgE"><span>Green/Red na mensagem do jogo <small class="dim">edita a mensagem, sem notificação nova</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgRm"><span>Também mandar cada Green/Red como mensagem nova <small class="dim">notifica; pode ser muita mensagem no fim de semana</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgP"><span>Avisar quando a odd perder o valor antes do jogo</span></label>
    <label class="chk"><input type="checkbox" id="fTgL"><span>Também mandar a lista do dia ao analisar</span></label>
    <label class="chk"><input type="checkbox" id="fTgR"><span>Resumo do dia (23h45) e da semana (domingo)</span></label>
    <div class="row-btn"><button type="button" id="bTg">Enviar teste</button></div>
@@ -306,7 +316,7 @@ function lgOf(L){if(!L||BAD.test(L.name||''))return null;const c=normC(L.country
  const on=enabled();return LEAGUES.find(l=>on.has(l.key)&&l.cs.includes(c)&&(l.id===L.id||l.re.test(n)))||null}
 let _en=null,_enS='';const enabled=()=>{if(_enS!==cfg.leagues){_enS=cfg.leagues;_en=new Set(String(cfg.leagues||'').split(',').filter(Boolean))}return _en};
 const lgName=f=>f.league.label||f.league.name;
-const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true};
+const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
 const DEF_STRATS=[
  {id:'btts_sim',nome:'Ambas Marcam',mercado:'BTTS Sim (back)',ativo:true,odd_media:1.85,resultado:{tipo:'btts'},prob:'btts_est',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'btts_est',op:'>=',v:55},
@@ -507,6 +517,17 @@ function test(c,vals){const x=vals[c.m];if(x==null)return!!c.opcional||(LAZY.has
  if(vals._cup&&MINJ.has(c.m)&&(c.op==='>='||c.op==='>')&&typeof v==='number')v=Math.min(v,vals._minC??2);
  switch(c.op){case'>=':return x>=v;case'<=':return x<=v;case'>':return x>v;case'<':return x<v;case'==':return x==v;case'!=':return x!=v;case'entre':return x>=v[0]&&x<=v[1]}return false}
 const passes=(s,v)=>s.condicoes.every(c=>test(c,v));
+/* força mínima efetiva: a da estratégia, e nas copas pelo menos a força mínima de copa */
+const fzMinOf=(st,v)=>{const b=+st.forca_min||0;return v&&v._cup?Math.max(b,+cfg.copaFz||0):b};
+function okSt(st,v){if(v&&v._cup&&st.copas===false)return false;if(!passes(st,v))return false;const m=fzMinOf(st,v);return!m||(forca({st,v})??0)>=m}
+/* mercados que são, na prática, a mesma aposta dentro do jogo */
+function corrGrp(st){const r=st.resultado||{};if(['over_ht','over_ft','btts','over_2t'].includes(r.tipo))return'gols';if(r.tipo==='lay_placar'&&(r.placar||[]).join('x')==='0x0')return'gols';
+ if(['under_ft','btts_nao'].includes(r.tipo))return'poucos';return st.id}
+const CORR_NOME={gols:'gols no jogo',poucos:'poucos gols'};
+/* fica só o sinal mais forte de cada grupo; devolve {keep, drop:[{st,por}]} */
+function pickHits(hits,v){if(!cfg.corrOn||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1;
+ hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||fz(st)>fz(best[g]))best[g]=st});
+ const keep=hits.filter(st=>st.sombra||best[corrGrp(st)]===st),drop=hits.filter(st=>!keep.includes(st)).map(st=>({st,por:best[corrGrp(st)],g:corrGrp(st)}));return{keep,drop}}
 
 
 /* cores dos times: [nome normalizado, cor principal, cor de apoio, sigla opcional] */
@@ -702,18 +723,18 @@ function judge(rule,x,approx){
  return null}
 const GK=()=>'rt_games'+sfx(),BK2=()=>'rt_base'+sfx();
 function applyFixtures(map){
- const pend=LS.get(PK(),{}),h=hist(),stm=stats(),reg=LS.get(GK(),{}),base=LS.get(BK2(),{});let n=0;
+ const pend=LS.get(PK(),{}),h=hist(),stm=stats(),reg=LS.get(GK(),{}),base=LS.get(BK2(),{});let n=0;const newK=[];
  map.forEach((x,id)=>{stm[id]={s:x.fixture?.status?.short,e:x.fixture?.status?.elapsed,h:x.goals?.home,a:x.goals?.away,t:Date.now()}});
  for(const[k,p]of Object.entries(pend)){const x=map.get(p.fid);if(!x)continue;
   const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x);if(!res)continue;
   delete pend[k];if(res.r==='v')continue;
-  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p)});delete h[k].rule;n++}
+  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p)});delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
   const res={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v')res[s.id]=q.r});base[id]={fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x,sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]};delete reg[id]});
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
   try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){}}
- LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);return n}
+ LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);if(newK.length)tgResults(newK).catch(()=>{});return n}
 async function settle(manual){
  const pend=LS.get(PK(),{}),h=hist(),reg=LS.get(GK(),{}),now=Date.now()/1000;
  for(const k in pend)if(h[k]||pend[k].ts<now-4*86400)delete pend[k];
@@ -753,13 +774,13 @@ async function liveTick(force){if(demo()||(!force&&busy)||!cfg.liveOn||!sigs.len
  const ids=[...new Set(sigs.filter(s=>{if(hid.has(s.k))return false;const ko=s.f.fixture.timestamp,x=stm[s.f.fixture.id];return now>=ko-120&&now<=ko+150*60&&!(x&&(FIN.includes(x.s)||VOID.includes(x.s)))}).map(s=>s.f.fixture.id))];
  if(!ids.length)return;
  /* momentos em que um sinal pode ser decidido: intervalo, 70', fim do jogo (com acréscimos) — confere logo depois deles, sem esperar o intervalo normal */
- const MK=[49,88,110,120].map(x=>x*60),hot=sigs.some(s=>ids.includes(s.f.fixture.id)&&MK.some(mk=>{const t=(s.f.fixture.timestamp+mk)*1000;return t>liveLast&&t<=Date.now()}));
+ const MKs=s=>{const a=[49,88,110,120];if(cfg.tgSaida&&tgOk())exitsOf(s.st).forEach(e=>a.push(e.tipo==='ht'?53:+e.min>45?+e.min+12:+e.min-4));return a.map(x=>x*60)},hot=sigs.some(s=>ids.includes(s.f.fixture.id)&&MKs(s).some(mk=>{const t=(s.f.fixture.timestamp+mk)*1000;return t>liveLast&&t<=Date.now()}));
  if(!force&&!hot&&Date.now()-liveLast<(+cfg.liveMin||10)*60000)return;if(rc()>=cfg.limite-8)return;
  liveLast=Date.now();
  try{const map=new Map(),want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'))).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
   if(!viaIds)(await api('fixtures?date='+day()+'&timezone=America/Sao_Paulo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
-  const n=applyFixtures(map);LS.set('rt_live_at',Date.now());render();if(n)toast(n+' resultado(s) definido(s) ao vivo')}catch(e){}}
+  tgExits(map).catch(()=>{});const n=applyFixtures(map);LS.set('rt_live_at',Date.now());render();if(n)toast(n+' resultado(s) definido(s) ao vivo')}catch(e){}}
 
 /* odds do mercado e desfalques (só jogos com sinal) */
 const OK=()=>'rt_odds_'+day()+sfx(),IK=()=>'rt_inj_'+day()+sfx();
@@ -799,6 +820,8 @@ function luTxt(f){const L=luOf(f);if(!L||(!L.h&&!L.a))return'';const side=(t,x)=
 /* avisa quando a odd do mercado passa a ter valor */
 async function oddsStep(id){const list=sigs.filter(s=>s.f.fixture.id===id),prev=new Map(list.map(s=>[s.k,valOf(s)]));await fetchOdds(list,true);
  const vk='rt_valnt_'+day()+sfx(),sent=new Set(LS.get(vk,[])),hid=new Set(LS.get('rt_hide_'+day(),[]));
+ {const lost=list.filter(s=>!hid.has(s.k)&&sent.has(s.k)&&prev.get(s.k)===true&&valOf(s)===false),lk='rt_vallost_'+day()+sfx(),ls=new Set(LS.get(lk,[])),nl=lost.filter(s=>!ls.has(s.k));
+  if(nl.length&&!demo()&&tgOk()&&cfg.tgPerdeu&&!deskPaused){const f=nl[0].f;await telegram('⚠️ Perdeu o valor ('+hm(f.fixture.timestamp)+')\n'+f.teams.home.name+' x '+f.teams.away.name+'\n\n'+nl.map(s=>{const m=mktOf(s),fj=fairOf(s);return s.st.nome+': '+m.bk+' '+oddBR(m.o)+(fj?' (justa '+oddBR(fj)+')':'')}).join('\n'));nl.forEach(s=>ls.add(s.k));LS.set(lk,[...ls])}}
  const fl=list.filter(s=>!hid.has(s.k)&&!sent.has(s.k)&&valOf(s)===true&&prev.get(s.k)!==true);if(!fl.length)return;
  const f=fl[0].f,tx=fl.map(s=>{const m=mktOf(s),fj=fairOf(s);return s.st.nome+': mercado '+oddBR(m.o)+(fj?' (justa '+oddBR(fj)+')':'')}).join('\n');
  deskNotify('Odd com valor agora · '+f.teams.home.name+' × '+f.teams.away.name,tx,id);
@@ -834,10 +857,10 @@ function trUI(){const el=$('#trB');if(!el)return;const T=Object.values(LS.get(TR
  el.innerHTML=rowsT||'<p class="note" style="margin:0">Nenhuma saída anotada ainda. No cartão de um lay, abra o menu ⋯ → “Anotar odds do trade” depois de sair.</p>'}
 /* resumos no Telegram */
 function resumoTxt(d){const H=Object.values(hist()).filter(e=>!e.sh),h=H.filter(e=>e.d===d),pend=Object.values(LS.get(PK(),{})).filter(e=>e.d===d&&!e.sh),g=h.filter(e=>e.r==='g').length;
- if(!h.length&&!pend.length)return null;const by={};h.forEach(e=>{const k=e.n||e.s;(by[k]=by[k]||{n:0,g:0});by[k].n++;if(e.r==='g')by[k].g++});
+ if(!h.length&&!pend.length)return null;const by={},B=bets();Object.entries(hist()).filter(([kk,e])=>e.d===d&&!e.sh&&e.r).forEach(([kk,e])=>{const k=e.n||e.s;(by[k]=by[k]||{n:0,g:0,pl:0});by[k].n++;if(e.r==='g')by[k].g++;const q=sigPL(kk,e,B);if(q)by[k].pl+=q.pl});const DP=dayPL(d);
  const w0=ymd(new Date(new Date(d+'T12:00').getTime()-6*864e5)),w=H.filter(e=>e.d>=w0&&e.d<=d),wg=w.filter(e=>e.r==='g').length;
- return '📊 Resumo de '+new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'\n\n'+(h.length+pend.length)+' sinais · ✅ '+g+' Green · ❌ '+(h.length-g)+' Red'+(pend.length?' · ⏳ '+pend.length+' sem resultado':'')+(h.length?'\nAcerto do dia: '+Math.round(g/h.length*100)+'%':'')+
-  (h.length?'\n\n'+Object.entries(by).map(([k,o])=>'• '+k+': '+o.g+'/'+o.n).join('\n'):'')+(w.length?'\n\nÚltimos 7 dias: '+Math.round(wg/w.length*100)+'% ('+wg+'/'+w.length+')':'')}
+ return '📊 Resumo de '+new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'\n\n'+(h.length+pend.length)+' sinais · ✅ '+g+' Green · ❌ '+(h.length-g)+' Red'+(pend.length?' · ⏳ '+pend.length+' sem resultado':'')+(h.length?'\nAcerto do dia: '+Math.round(g/h.length*100)+'%':'')+(DP.n?'\nResultado: '+plTxt(DP.pl)+' da banca':'')+
+  (h.length?'\n\n'+Object.entries(by).map(([k,o])=>'• '+k+': '+o.g+'/'+o.n+' · '+plTxt(o.pl)).join('\n'):'')+(w.length?'\n\nÚltimos 7 dias: '+Math.round(wg/w.length*100)+'% ('+wg+'/'+w.length+')':'')}
 function semanaTxt(end){const t=new Date(end+'T12:00').getTime(),e0=ymd(new Date(t-6*864e5)),p0=ymd(new Date(t-13*864e5)),all=Object.values(hist()).filter(e=>!e.sh);
  const cur=all.filter(e=>e.d>=e0&&e.d<=end),prev=all.filter(e=>e.d>=p0&&e.d<e0);if(!cur.length)return null;
  const st=a=>{const o={};a.forEach(e=>{const k=e.n||e.s;(o[k]=o[k]||{n:0,g:0});o[k].n++;if(e.r==='g')o[k].g++});return o},c=st(cur),p=st(prev),g=cur.filter(e=>e.r==='g').length;
@@ -855,6 +878,7 @@ function apiAlert(kind){const k='rt_apialert_'+kind;if(LS.get(k,'')===day())retu
 /* telegram */
 const tgOk=()=>!!cfg.tgToken&&!!cfg.tgChat&&/^\d+:[\w-]+$/.test(cfg.tgToken);
 async function telegram(text,detail){if(!tgOk())return detail?{ok:false,why:'Token ou chat_id faltando ou com formato errado.'}:false;
+ if(window.radar&&window.radar.tg){const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:String(text).slice(0,4096)});return detail?{ok:!!(j&&j.ok),why:j&&j.description||''}:!!(j&&j.ok)}
  const url='https://api.telegram.org/bot'+cfg.tgToken+'/sendMessage',body=()=>new URLSearchParams({chat_id:cfg.tgChat,text});
  try{const r=await fetch(url,{method:'POST',body:body()});let j=null;try{j=await r.json()}catch(e){}
   const ok=r.ok&&(!j||j.ok!==false);return detail?{ok,why:j?.description||('erro '+r.status)}:ok}
@@ -867,12 +891,82 @@ function lembrete0(list){const f=list[0].f,min=Math.max(0,Math.round((f.fixture.
   list.map(s=>{const v=s.v,fj=s.st.prob&&v[s.st.prob]>0?(100/v[s.st.prob]).toFixed(2):null;
    const mets=s.st.condicoes.filter(c=>v[c.m]!=null&&!/jogos/.test(c.m)).slice(0,4).map(c=>(LBL[c.m]||c.m)+' '+String(v[c.m]).replace('.',',')+(isP(c.m)?'%':'')).join(' · ');
    return '▶ '+s.st.nome+' — '+s.st.mercado+(fj?'\nOdd justa '+fj.replace('.',',')+' (entre só acima)':'')+(saidaFor(s.st)?'\n'+saidaFor(s.st):'')+mktTxt(s)+(mets?'\n'+mets:'')}).join('\n\n')}
+/* ===== Telegram: uma mensagem por jogo, com botões, saídas e resultado ===== */
+async function tgCall(method,params){if(!tgOk())return{ok:false,description:'sem token'};
+ if(window.radar&&window.radar.tg){try{return await window.radar.tg(cfg.tgToken,method,params)}catch(e){return{ok:false,description:'sem conexão'}}}
+ try{const body=new URLSearchParams();Object.entries(params||{}).forEach(([k,v])=>{if(v!=null)body.set(k,typeof v==='object'?JSON.stringify(v):String(v))});
+  const r=await fetch('https://api.telegram.org/bot'+cfg.tgToken+'/'+method,{method:'POST',body});return await r.json()}catch(e){return{ok:false,description:'sem conexão'}}}
+const TGM=()=>'rt_tgm_'+day()+sfx();
+const tgSt=()=>LS.get(TGM(),{}),tgSave=o=>LS.set(TGM(),o);
+const brOdd=x=>oddBR(x);
+/* linhas de uma estratégia: decisão primeiro */
+function tgSigLines(s){const st=s.st,lay=isLay(st),fj=fairOf(s),m=mktOf(s),val=m&&fj!=null?(lay?m.o<=fj:m.o>=fj):null,mv=oddMove(s);
+ const head='▶ '+st.nome.toUpperCase()+(fj!=null?' — '+(lay?'layar até ':'entrar acima de ')+brOdd(fj):'');
+ const l2=m?'   '+m.bk+' agora '+brOdd(m.o)+(val===true?' ✅ tem valor':val===false?(lay?' · acima da justa':' · abaixo da justa (espere subir no live)'):'')+(mv?' · abriu '+brOdd(mv.a):''):'   Odd da exchange: consulta perto do jogo';
+ const sx=saidaTxt(st),l3=sx?'   Saída: '+sx.replace(/: sair se /g,' → '):'';
+ return{k:s.k,nome:st.nome,lay,head,l2:l2+(s.fz!=null?' · força '+s.fz:''),l3}}
+function tgGameText(G){const S=G.ans||{},R=G.res||{},O=G.odd||{},now=Date.now()/1000,mn=Math.round((G.ko-now)/60);
+ const top=G.ko?(mn>0?'⏰ Começa em '+mn+' min ('+hm(G.ko)+')':Object.keys(R).length>=G.L.length?'🏁 Encerrado ('+hm(G.ko)+')':'⚽ Em andamento (começou '+hm(G.ko)+')')+'\n'+G.hd:G.top;
+ return top+'\n\n'+G.L.map(x=>{let t=x.head+'\n'+x.l2+(x.l3?'\n'+x.l3:'');
+  if(S[x.k]==='e')t+='\n   ✔ Você entrou'+(O[x.k]?' a '+brOdd(O[x.k]):'');else if(S[x.k]==='n')t+='\n   — Você não entrou';
+  const r=R[x.k];if(r)t+='\n   '+(r.r==='g'?'🟢 GREEN':'🔴 RED')+(r.pl!=null?' '+plTxt(r.pl)+' da banca':'')+(r.m?' · '+r.m:'');return t}).join('\n\n')+(G.ext||'')}
+function tgKb(G){if(!cfg.tgBtn)return null;const S=G.ans||{},rowsK=G.L.filter(x=>!S[x.k]).map(x=>[{text:'✅ Entrei · '+x.nome,callback_data:'e|'+x.k},{text:'❌ Não entrei',callback_data:'n|'+x.k}]);return{inline_keyboard:rowsK}}
+async function tgEdit(fid){const all=tgSt(),G=all[fid];if(!G||!G.mid)return;const kb=tgKb(G);
+ const j=await tgCall('editMessageText',{chat_id:cfg.tgChat,message_id:G.mid,text:tgGameText(G).slice(0,4096),reply_markup:kb||{inline_keyboard:[]}});return j&&j.ok}
 async function tgTick(){if(demo()||deskPaused||!tgOk()||!cfg.tgAntes||!sigs.length)return;
  const sentK='rt_tgav_'+day(),sent=new Set(LS.get(sentK,[])),hid=new Set(LS.get('rt_hide_'+day(),[])),now=Date.now()/1000,win=(+cfg.tgMin||10)*60;
  const due=sigs.filter(s=>!hid.has(s.k)&&!sent.has(s.k)&&s.f.fixture.timestamp-now<=win&&s.f.fixture.timestamp-now>-300);
  const byF={};due.forEach(s=>(byF[s.f.fixture.id]=byF[s.f.fixture.id]||[]).push(s));
- for(const list of Object.values(byF)){if(await telegram(lembrete(list))){list.forEach(s=>sent.add(s.k));LS.set(sentK,[...sent]);LS.set('rt_tgat_'+list[0].f.fixture.id,Date.now())}}
+ for(const list0 of Object.values(byF)){const f=list0[0].f,fid=f.fixture.id;
+  const list=cfg.tgSoValor?list0.filter(s=>valOf(s)===true):list0;
+  if(!list.length){list0.forEach(s=>sent.add(s.k));LS.set(sentK,[...sent]);continue}
+  const min=Math.max(0,Math.round((f.fixture.timestamp-now)/60)),cx=list[0].ctx||{},rk=cx.h?.rank&&cx.a?.rank?' · '+cx.h.rank+'º x '+cx.a.rank+'º':'';
+  const G={fid,ko:f.fixture.timestamp,hd:f.teams.home.name+' x '+f.teams.away.name+'\n'+lgName(f)+rk,L:list.map(tgSigLines),ext:keyTxt(f)+calTxt(f)+injTxt(f)+luTxt(f),ans:{},res:{},odd:{},j:f.teams.home.name+' x '+f.teams.away.name};
+  const kb=tgKb(G),j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:tgGameText(G).slice(0,4096),reply_markup:kb||undefined});
+  if(j&&j.ok){G.mid=j.result&&j.result.message_id;const all=tgSt();all[fid]=G;tgSave(all);list0.forEach(s=>sent.add(s.k));LS.set(sentK,[...sent]);LS.set('rt_tgat_'+fid,Date.now())}}
  if(Object.keys(byF).length)render()}
+/* Green/Red: atualiza a mensagem do jogo (e, se pedido, manda uma nova) */
+async function tgResults(keys){if(demo()||!tgOk()||!keys.length)return;const h=hist(),all=tgSt(),touched=new Set();
+ for(const k of keys){const e=h[k];if(!e||e.sh||!e.r)continue;const fid=String(e.fid??String(k).split(':')[0]),G=all[fid],q=sigPL(k,e);
+  if(G&&G.L.some(x=>x.k===k)){G.res=G.res||{};G.res[k]={r:e.r,pl:q?q.pl:null,m:e.motivo&&/Saída/.test(e.motivo)?e.motivo.replace(/\s*\(.*\)$/,''):''};touched.add(fid)}
+  if(cfg.tgResMsg&&(!G||(G.ans||{})[k]!=='n'))await tgCall('sendMessage',{chat_id:cfg.tgChat,text:(e.r==='g'?'🟢 GREEN':'🔴 RED')+' · '+(e.n||e.s)+'\n'+(e.j||'')+(e.placar?' · '+e.placar:'')+(q?'\n'+plTxt(q.pl)+' da banca':''),reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true})}
+ if(touched.size){tgSave(all);if(cfg.tgResEdit)for(const fid of touched)await tgEdit(fid)}}
+/* alerta de saída dos lays (no intervalo e alguns minutos antes do minuto de saída) */
+function exitsOf(st){const r=st.resultado||{};if(r.tipo!=='lay_placar')return[];if(Array.isArray(r.saidas)&&r.saidas.length)return r.saidas;
+ return r.red_se_placar_no_minuto?[{tipo:'min',min:r.red_se_placar_no_minuto,placar:r.placar,res:-(+st.perda_saida||50)}]:[]}
+async function tgExits(map){if(demo()||!tgOk()||!cfg.tgSaida)return;const pend=LS.get(PK(),{}),exK='rt_tgex_'+day()+sfx(),done=new Set(LS.get(exK,[])),all=tgSt();let ch=false;
+ for(const[k,p]of Object.entries(pend)){if(p.sh||p.d!==day())continue;const st=strats.find(s=>s.id===p.s);if(!st)continue;const x=map.get(p.fid);if(!x)continue;
+  const G=all[String(p.fid)];if(G&&(G.ans||{})[k]==='n')continue;
+  const ss=x.fixture?.status?.short,el=x.fixture?.status?.elapsed??0,H=x.goals?.home,A=x.goals?.away;if(H==null)continue;
+  for(const[i,e]of exitsOf(st).entries()){const id=k+'|'+i;if(done.has(id))continue;const[eh,ea]=e.placar,hit=H===eh&&A===ea,res=(e.res>0?'+':'')+String(e.res).replace('.',',')+'%';let msg='';
+   if(e.tipo==='ht'&&ss==='HT'&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\nIntervalo '+H+'x'+A+' → saída combinada ('+res+' da responsabilidade)';
+   else if(e.tipo==='min'){const m=+e.min,live=ss==='1H'||ss==='2H';if(live&&el>=m-8&&el<m&&hit)msg='⚠️ ATENÇÃO À SAÍDA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' — se continuar assim, sair aos "+m+"' ("+res+' da responsabilidade)';
+    else if(live&&el>=m&&el<=m+5&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' → saída combinada ("+res+' da responsabilidade)'}
+   if(!msg)continue;const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:msg,reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true});if(j&&j.ok){done.add(id);ch=true}}}
+ if(ch)LS.set(exK,[...done])}
+/* botões: Entrei (pergunta a odd) / Não entrei */
+let tgPollBusy=false;
+async function tgPoll(){if(demo()||tgPollBusy||!tgOk()||!cfg.tgBtn)return;tgPollBusy=true;
+ try{const off=LS.get('rt_tgoff',0),j=await tgCall('getUpdates',{offset:off||undefined,timeout:0,allowed_updates:['callback_query','message']});if(!j||!j.ok||!Array.isArray(j.result))return;
+  for(const u of j.result){LS.set('rt_tgoff',u.update_id+1);try{await tgUpdate(u)}catch(e){}}}finally{tgPollBusy=false}}
+function tgFind(k){const all=tgSt();for(const fid in all)if(all[fid].L.some(x=>x.k===k))return{all,fid,G:all[fid],x:all[fid].L.find(x=>x.k===k)};
+ /* mensagens de dias anteriores */for(let i=1;i<=2;i++){const d=ymd(new Date(Date.now()-i*864e5)),a=LS.get('rt_tgm_'+d+sfx(),{});for(const fid in a)if(a[fid].L.some(x=>x.k===k))return{all:a,fid,G:a[fid],x:a[fid].L.find(x=>x.k===k),d}}return null}
+function tgSaveFound(F){LS.set(F.d?'rt_tgm_'+F.d+sfx():TGM(),F.all)}
+async function tgUpdate(u){const cq=u.callback_query;
+ if(cq){const chat=String(cq.message?.chat?.id||cq.from?.id||'');if(chat!==String(cfg.tgChat)){await tgCall('answerCallbackQuery',{callback_query_id:cq.id});return}
+  const[a,k]=String(cq.data||'').split('|'),F=tgFind(k);if(!F){await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:'Sinal não encontrado'});return}
+  if(a==='n'){F.G.ans=F.G.ans||{};F.G.ans[k]='n';tgSaveFound(F);await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:'Ok, anotado que você não entrou'});if(!F.d)await tgEdit(F.fid);render();return}
+  if(a==='e'){await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:'Qual odd? Responda a mensagem abaixo'});
+   const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'Qual odd você pegou no '+F.x.nome+' · '+(F.G.j||'')+'?\nResponda com o número (ex.: '+(F.x.lay?'7,40':'1,62')+').',reply_to_message_id:F.G.mid||undefined,allow_sending_without_reply:true,reply_markup:{force_reply:true,input_field_placeholder:F.x.lay?'odd do lay, ex.: 7,40':'odd de entrada, ex.: 1,62'}});
+   if(j&&j.ok){const ask=LS.get('rt_tgask',{});ask[j.result.message_id]={k,t:Date.now()};Object.keys(ask).forEach(m=>{if(Date.now()-ask[m].t>3*864e5)delete ask[m]});LS.set('rt_tgask',ask)}}return}
+ const m=u.message;if(!m||String(m.chat?.id)!==String(cfg.tgChat))return;const rp=m.reply_to_message&&m.reply_to_message.message_id,ask=LS.get('rt_tgask',{});if(!rp||!ask[rp])return;
+ const k=ask[rp].k,F=tgFind(k),odd=parseFloat(String(m.text||'').replace(',','.').replace(/[^\d.]/g,''));
+ if(!(odd>1)){await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'Não entendi a odd. Responda com um número maior que 1, ex.: 1,62.',reply_to_message_id:m.message_id});return}
+ const e0=hist()[k]||LS.get(PK(),{})[k]||{},st=strats.find(s=>s.id===(e0.s||String(k).split(':')[1])),lay=st?isLay(st):!!F?.x?.lay,C=bkCfg(),B=bets();
+ let b=B.find(x=>x.k===k);if(!b){b={id:'b'+Date.now().toString(36),t:Date.now(),d:e0.d||F?.d||day(),jogo:e0.j||F?.G?.j||'',sid:st?st.id:'',snome:st?st.nome:'',tipo:lay?'lay':'back',oi:odd,oo:null,st:lay?+C.lay||5:+C.stake||2,res:'a',nota:'via Telegram',k};B.push(b)}else b.oi=odd;
+ if(e0.r){b.res=e0.r;if(lay&&e0.pl!=null)b.plp=e0.pl}LS.set(BTK,B);delete ask[rp];LS.set('rt_tgask',ask);
+ if(F){F.G.ans=F.G.ans||{};F.G.odd=F.G.odd||{};F.G.ans[k]='e';F.G.odd[k]=odd;tgSaveFound(F);if(!F.d)await tgEdit(F.fid)}
+ await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'✔ Anotado na Minha banca: '+(st?st.nome:'entrada')+' a '+brOdd(odd)+' · '+(lay?'responsabilidade ':'stake ')+String(b.st).replace('.',',')+'% da banca.',reply_to_message_id:m.message_id});render()}
 const line=s=>hm(s.f.fixture.timestamp)+' · '+s.f.teams.home.name+' x '+s.f.teams.away.name+' — '+s.st.mercado+(s.st.prob&&s.v[s.st.prob]>0?' (odd justa '+(100/s.v[s.st.prob]).toFixed(2)+')':'');
 
 /* CSV */
@@ -932,7 +1026,7 @@ function bkUI(){if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2')
   bar.querySelector('button').textContent=bkState==='paused'?'Reativar':'Escolher pasta'}}
 
 /* render */
-let sortO=LS.get('rt_sort','forca');
+let sortO=LS.get('rt_sort','forca'),top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
 let rows=[],sigs=[],filt=[],busy=false,view=LS.get('rt_view','cards');const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
@@ -1025,7 +1119,8 @@ function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  const x='<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc(tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+'</b></span>';
  const v=val==null?'':'<span class="ol-v'+(val?' ok':' no')+'">'+(val?'Tem valor':'Sem valor')+'</span>';
  const w=mv?'<span class="ol-w '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'"><small>abriu</small> '+oddBR(mv.a)+' <b>'+(mv.pct>0?'↑':'↓')+Math.abs(mv.pct).toFixed(0)+'%</b></span>':'';
- return '<span class="ol">'+j+x+v+w+'</span>'}
+ const bk=bets().find(q=>q.k===s.k),bb=bk&&bk.oi>1?'<span class="ol-b" title="Entrada anotada na Minha banca">Entrou '+oddBR(bk.oi)+'</span>':'';
+ return '<span class="ol">'+j+x+v+w+bb+'</span>'}
 const fzMini=fz=>fz==null?'':'<span class="ol-f '+(fz>=70?'hi':fz>=40?'md':'lo')+'" title="Força '+fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><i><em style="width:'+fz+'%"></em></i><b>'+fz+'</b></span>';
 function whyHtml(s,h){const v=s.v||{},e=h[s.k];
  const kv=(s.st.condicoes||[]).filter(x=>v[x.m]!=null&&!/jogos/.test(x.m)).map(x=>{const tight=typeof x.v==='number'&&/^[<>]/.test(x.op)&&Math.abs(v[x.m]-x.v)/Math.max(Math.abs(x.v),1)<.06;
@@ -1044,15 +1139,17 @@ function scoreHtml(gr,stm,big){const f=gr.f,ko=f.fixture.timestamp,now=Date.now(
  if(now>=ko)return '<div class="sc live"><b>'+esc(hm(ko))+'</b><small>'+(cfg.liveOn&&!demo()?'em andamento · placar na próxima atualização':'em andamento')+'</small></div>';
  if(ko-now<=15*60)return '<div class="sc soon"><b>'+esc(hm(ko))+'</b><small data-cd="'+ko+'">'+cdTxt(ko)+'</small></div>';
  return '<div class="sc"><b>'+esc(hm(ko))+'</b><small>'+esc(until(ko-now))+'</small></div>'}
-const lgHtml=(f,val)=>'<div class="lgline">'+(isCupF(f)?'<span class="cupb">Copa</span>':'')+esc(lgName(f))+(val?'<span class="valb">Tem valor</span>':'')+'</div>';
+const lgHtml=(f,val,gr)=>'<div class="lgline">'+(gr&&gr.rank?'<span class="rkb" title="Nota '+gr.nota+' — força do sinal × confiança da estratégia no seu histórico">#'+gr.rank+'</span>':'')+(isCupF(f)?'<span class="cupb">Copa</span>':'')+esc(lgName(f))+(val?'<span class="valb">Tem valor</span>':'')+'</div>';
 function valOf(s){const m=mktOf(s),fj=fairOf(s);if(!m||fj==null)return null;return isLay(s.st)?m.o<=fj:m.o>=fj}
 function gResult(gr,h){const rs=gr.ss.map(s=>h[s.k]?.r);if(rs.some(r=>!r))return'';return rs.every(r=>r==='g')?'g':rs.every(r=>r==='r')?'r':''}
 function card(gr,h,stm){const r=gResult(gr,h),one=t=>'<div class="tm">'+crest(t.t)+'<span class="nm">'+esc(t.t.name)+'</span>'+cxHtml(t.c)+'</div>';
  return '<article class="card'+(r?' r-'+r:'')+(gr.ss.length>1?' multi':'')+(gr.soon?' soon':'')+'" data-fid="'+gr.id+'">'+
-  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true))+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
+  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
   (gr.ss.length>1?'<div class="dup">'+gr.ss.length+' estratégias no mesmo jogo</div>':'')+
-  '<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+
+  '<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+
   '<div class="cfoot"><details class="why"><summary>Ver por que entrou</summary><div class="why-b">'+gr.ss.map(s=>whyHtml(s,h)).join('')+'</div></details>'+sofaLink(gr.f)+'</div></article>'}
+function corrHtml(gr){if(gr.past||viewDay!==day())return'';const r=rows.find(x=>x.f.fixture.id===gr.id);if(!r||!r.corr||!r.corr.length)return'';
+ return '<div class="corr">'+r.corr.filter(q=>!q.st.sombra).map(q=>'<span title="Mesma aposta ('+esc(CORR_NOME[q.g]||'mesmo mercado')+') que '+esc(q.por.nome)+', que tem mais força. Para não dobrar o risco no mesmo cenário, só a mais forte vira sinal.">Também passou: <b>'+esc(q.st.nome)+'</b> · mesma aposta que '+esc(q.por.nome)+'</span>').join('')+'</div>'}
 function item(gr,h,stm){const fz=Math.max(...gr.ss.map(s=>s.fz??-1)),k='g'+gr.id;
  return '<details class="li'+(gr.soon?' soon':'')+'" data-k="'+k+'" data-fid="'+gr.id+'"'+(openK.has(k)?' open':'')+'><summary>'+scoreHtml(gr,stm)+
   '<div class="pair">'+crest(gr.f.teams.home)+'<span>'+esc(gr.f.teams.home.name)+' × '+esc(gr.f.teams.away.name)+'<small>'+(isCupF(gr.f)?'Copa · ':'')+esc(lgName(gr.f))+'</small></span></div>'+
@@ -1095,16 +1192,20 @@ function render(){
  const G={};sel.forEach(s=>{const id=s.f.fixture.id;(G[id]=G[id]||{id,f:s.f,ctx:s.ctx,past:!!s.past,ss:[]}).ss.push(s)});
  const groups=Object.values(G);groups.forEach(g=>{g.fz=Math.max(...g.ss.map(s=>s.fz??-1));g.ss.sort((a,b)=>(b.fz??-1)-(a.fz??-1));
   const ko=g.f.fixture.timestamp,now=Date.now()/1000,x=stm[g.id];g.st=x&&(FIN.includes(x.s)||VOID.includes(x.s))||g.past||now>=ko+115*60?'fim':now>=ko?'live':'prox';g.soon=g.st==='prox'&&ko-now<=15*60});
- const ord=(a,b)=>sortO==='forca'?(b.fz-a.fz)||(a.f.fixture.timestamp-b.f.fixture.timestamp):(a.f.fixture.timestamp-b.f.fixture.timestamp)||(b.fz-a.fz);
+ groups.forEach(g=>{g.nota=Math.max(...g.ss.map(s=>notaOf(s).n));g.rank=null});
+ if(sortO==='melhor'){groups.filter(g=>g.st!=='fim').sort((a,b)=>b.nota-a.nota||a.f.fixture.timestamp-b.f.fixture.timestamp).forEach((g,i)=>g.rank=i+1)}
+ const ord=(a,b)=>sortO==='melhor'?(b.nota-a.nota)||(a.f.fixture.timestamp-b.f.fixture.timestamp):sortO==='forca'?(b.fz-a.fz)||(a.f.fixture.timestamp-b.f.fixture.timestamp):(a.f.fixture.timestamp-b.f.fixture.timestamp)||(b.fz-a.fz);
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
  else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
- else $('#list').innerHTML=[['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']].map(([g,t])=>{const it=groups.filter(x=>x.st===g).sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
+ else $('#list').innerHTML=[['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']].map(([g,t])=>{let it=groups.filter(x=>x.st===g).sort((a,b)=>sortO==='melhor'?ord(a,b):(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
+  const tot=it.length,cut=sortO==='melhor'&&top10&&g==='prox'&&tot>10;if(cut)it=it.filter(x=>x.rank<=10).slice(0,10);
+  const tnote=sortO==='melhor'&&g==='prox'&&tot>10?'<button type="button" class="lnk topt" data-top="1">'+(top10?'mostrando os 10 melhores de '+tot+' · ver todos':'ver só os 10 melhores')+'</button>':'';
   const body=view==='list'?'<div class="lst">'+it.map(x=>item(x,h,stm)).join('')+'</div>':'<div class="grid">'+it.map(x=>card(x,h,stm)).join('')+'</div>';
   if(g==='fim'&&today){const rs=it.flatMap(x=>x.ss.map(q=>h[q.k]?.r)),gg=rs.filter(r=>r==='g').length,rr=rs.filter(r=>r==='r').length;
    return '<details class="fimg"'+(fimOpen?' open':'')+'><summary class="grp fim"><i></i>Encerrados <em>'+it.length+(it.length===1?' jogo':' jogos')+(gg+rr?' · '+gg+' Green · '+rr+' Red':'')+'</em><span class="fimt"></span></summary>'+body+'</details>'}
   const la=g==='live'&&LS.get('rt_live_at',0)?' <small>· placar atualizado às '+new Date(LS.get('rt_live_at',0)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small>':'';
   const ns=it.reduce((a,x)=>a+x.ss.length,0);
-  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+'</div>'+body}).join('');
+  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+tnote+'</div>'+body}).join('');
  /* KPIs */
  $('#kSt').textContent=today?'Sinais hoje':tmr?'Sinais previstos':'Sinais do dia';
  $('#kJ').textContent=rows.length;$('#kJl').textContent=rows.length?(n=>'em '+n+(n===1?' liga':' ligas'))([...new Set(rows.map(r=>r.f.league.id))].length):'';
@@ -1158,6 +1259,13 @@ function goGame(fid){if(location.hash!=='#hoje')location.hash='#hoje';viewDay=da
 function wil(g,n){if(!n)return null;const z=1.96,p=g/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,(c-m)*100),Math.min(100,(c+m)*100)]}
 const pc0=x=>x==null?'—':Math.round(x)+'%';
 const fzOf=e=>{if(e.fz!=null)return e.fz;const st=strats.find(s=>s.id===e.s);return st&&e.v?forca({st,v:e.v}):null};
+/* confiança da estratégia pelo histórico conferido (120 dias): 1 = acima do necessário com folga, 0,5 = abaixo com certeza */
+let _cfC={t:0,m:{}};
+function stratConf(st){if(Date.now()-_cfC.t>60e3){const lim=ymd(new Date(Date.now()-120*864e5)),m={};Object.values(hist()).forEach(e=>{if(!e.r||e.d<lim)return;const o=m[e.s]=m[e.s]||{n:0,g:0};o.n++;if(e.r==='g')o.g++});_cfC={t:Date.now(),m}}
+ const o=_cfC.m[st.id],nec=needed(st);if(!o||o.n<15||nec==null)return{c:.85,why:'pouco histórico ainda'};const w=wil(o.g,o.n),acc=o.g/o.n*100;
+ if(w[0]>=nec)return{c:1,why:'acima do necessário ('+Math.round(acc)+'% em '+o.n+')'};if(acc>=nec)return{c:.9,why:'acima do necessário, ainda incerto ('+Math.round(acc)+'% em '+o.n+')'};
+ if(w[1]<nec)return{c:.5,why:'abaixo do necessário ('+Math.round(acc)+'% em '+o.n+')'};return{c:.7,why:'abaixo do necessário, ainda incerto ('+Math.round(acc)+'% em '+o.n+')'}}
+const notaOf=s=>{const q=stratConf(s.st);return{n:Math.round((s.fz??50)*q.c),why:q.why}};
 function verdict(n,g,nec){if(!n)return['Sem sinais no período',''];if(n<10)return['Amostra pequena ('+n+')',''];if(nec==null)return['Defina a odd média',''];
  const acc=g/n*100,[lo,hi]=wil(g,n);if(lo>=nec)return['Acima do necessário','ok'];if(hi<nec)return['Abaixo do necessário','bad'];return[acc>=nec?'Acima, mas ainda incerto':'Abaixo, mas ainda incerto','wa']}
 function cellAcc(g,n,nec,min){if(!n)return '<td class="num dim">—</td>';const acc=g/n*100,cls=n<(min||5)?'dim':nec==null?'':acc>=nec?'pos':'neg';
@@ -1451,12 +1559,14 @@ const pctBR=(x,d)=>x==null||!isFinite(x)?'—':(x>0?'+':'')+x.toFixed(d??1).repl
 const pct0=(x,d)=>x==null||!isFinite(x)?'—':x.toFixed(d??1).replace('.',',')+'%';
 /* lucro da entrada em % da banca */
 function betPL(e){const c=(+cfg.comissao||0)/100,st=+e.st||0,oi=+e.oi,oo=+e.oo;if(!st||!(oi>1))return 0;let x=0;
+ /* lay ligado a um sinal que saiu num cenário (ex.: 0x0 aos 70' = −10% da responsabilidade) */
+ if(e.tipo==='lay'&&e.plp!=null&&(e.res==='g'||e.res==='r'))return st*e.plp/100*(e.plp>0?1-c:1);
  if(e.tipo==='lay'){if(e.res==='g')x=st*(1-c)/(oi-1);else if(e.res==='r')x=-st;else if(e.res==='s'&&oo>1)x=st*(1-oi/oo)/(oi-1)}
  else{if(e.res==='g')x=st*(oi-1)*(1-c);else if(e.res==='r')x=-st;else if(e.res==='s'&&oo>1)x=st*(oi/oo-1)}
  if(e.res==='s'&&x>0)x*=1-c;return x}
 const betDone=e=>['g','r','s'].includes(e.res);
 const betWin=e=>e.res==='g'||e.res==='s'&&betPL(e)>0;
-function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{if(e.res==='a'&&e.k&&h[e.k]&&h[e.k].r){e.res=h[e.k].r;ch=true}});if(ch)LS.set(BTK,B);return B}
+function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{if(e.res==='a'&&e.k&&h[e.k]&&h[e.k].r){e.res=h[e.k].r;if(e.tipo==='lay'&&h[e.k].pl!=null)e.plp=h[e.k].pl;ch=true}});if(ch)LS.set(BTK,B);return B}
 function betsPer(B){if(bkPer==='all')return B;if(bkPer==='mes'){const m=day().slice(0,7);return B.filter(e=>e.d.slice(0,7)===m)}const lim=ymd(new Date(Date.now()-(+bkPer-1)*864e5));return B.filter(e=>e.d>=lim)}
 function bankCurve(B){let b=1,pk=1,dd=0;const pts=[];B.filter(betDone).sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:a.t-c.t).forEach(e=>{b*=1+betPL(e)/100;pk=Math.max(pk,b);dd=Math.max(dd,(pk-b)/pk*100);pts.push([e.d,(b-1)*100])});return{b,dd,pts}}
 /* cores dos gráficos legíveis no tema claro */
@@ -1506,7 +1616,8 @@ function bkSave(){const num=id=>{const v=parseFloat(String($(id).value).replace(
  const st=strats.find(s=>s.id===e.sid);e.snome=st?st.nome:'';
  if(!e.jogo){toast('Escreva o jogo');$('#bkJ').focus();return}if(!(e.oi>1)){toast('Coloque a odd de entrada');$('#bkOi').focus();return}if(!(e.st>0)){toast('Coloque a stake em %');$('#bkSt').focus();return}
  if(e.res==='s'&&!(e.oo>1)){toast('Coloque a odd em que você saiu');$('#bkOo').focus();return}
- const B=bets(),i=B.findIndex(x=>x.id===e.id);if(i>=0){e.t=B[i].t;B[i]=e}else B.push(e);LS.set(BTK,B);
+ const B=bets(),i=B.findIndex(x=>x.id===e.id);{const hk=e.k&&hist()[e.k];if(e.tipo==='lay'&&hk&&hk.pl!=null&&e.res===hk.r)e.plp=hk.pl;else if(i>=0&&B[i].plp!=null&&B[i].res===e.res&&B[i].tipo===e.tipo)e.plp=B[i].plp}
+ if(i>=0){e.t=B[i].t;B[i]=e}else B.push(e);LS.set(BTK,B);
  toast(bkEdit?'Entrada atualizada':'Entrada anotada');bkEdit=null;bkFormFill(null);bankUI()}
 function bkFromSignal(k){const s=sigs.find(x=>x.k===k);const h=hist()[k],p=LS.get(PK(),{})[k];
  const st=s?s.st:strats.find(x=>x.id===(h||p||{}).s),jogo=s?s.f.teams.home.name+' x '+s.f.teams.away.name:(h||p||{}).j||'';
@@ -1525,7 +1636,7 @@ let tmrSigs=[],tmrBusy=false,tmrTxt='';
 const slimFx=f=>({fixture:{id:f.fixture.id,timestamp:f.fixture.timestamp,status:{short:'NS'}},league:{id:f.league.id,name:f.league.name,country:f.league.country,season:f.league.season,label:f.league.label},teams:{home:{id:f.teams.home.id,name:f.teams.home.name},away:{id:f.teams.away.id,name:f.teams.away.name}},_cup:!!f._cup});
 function tmrBuild(){const c=LS.get(TMK(),null);tmrSigs=[];if(!c||!c.fx)return;const act=strats.filter(s=>s.ativo&&!s.sombra);
  c.fx.forEach(f=>{const x=c.x[f.fixture.id];if(!x)return;const v=unpackV(x),cx=c.ctx[f.fixture.id]||null;
-  act.forEach(st=>{if(passes(st,v)&&(!(+st.forca_min)||(forca({st,v})??0)>=+st.forca_min))tmrSigs.push({k:'t'+f.fixture.id+':'+st.id,f,st,v,ctx:cx,prev:true})})});
+  pickHits(act.filter(st=>okSt(st,v)),v).keep.forEach(st=>{if(!st.sombra)tmrSigs.push({k:'t'+f.fixture.id+':'+st.id,f,st,v,ctx:cx,prev:true})})});
  tmrSigs.forEach(s=>s.fz=forca(s))}
 function tmrMsg(t){tmrTxt=t;if(viewDay===tmrDay())tmrBarUI()}
 function tmrBarUI(){const el=$('#tmrBar');if(!el)return;const on=viewDay===tmrDay();el.hidden=!on;if(!on)return;const c=LS.get(TMK(),null);
@@ -1791,7 +1902,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   const capNote=cand.length>todo.length?(todo.length?'Hoje há '+cand.length+' jogos novos nas suas ligas e analisei '+todo.length+', por causa do limite de '+(+cfg.maxPre||90)+' jogos por dia (1ªs divisões primeiro). ':'Hoje há '+cand.length+(cand.length===1?' jogo novo':' jogos novos')+' nas suas ligas, mas o limite de '+(+cfg.maxPre||90)+' jogos por dia já foi atingido. ')+'Para analisar mais, aumente “Máx. de jogos por dia” em Ajustes'+(isPro()?'.':' (até 90 cabe no plano grátis).'):'';
   let n=0;
   const partial=()=>{const a0=strats.filter(s=>s.ativo);rows=pool.filter(f=>c.pred[f.fixture.id]).map(f=>{const p=c.pred[f.fixture.id];return{f,v:Object.assign(metrics(p),f._cup?minCopa(p):{_cup:0}),ctx:{h:altCtx(p?.teams?.home),a:altCtx(p?.teams?.away)},nm:{}}});
-   rows.forEach(r=>r.hits=a0.filter(s=>passes(s,r.v)&&(!(+s.forca_min)||(forca({st:s,v:r.v})??0)>=+s.forca_min)));sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));render()};
+   rows.forEach(r=>{const pk=pickHits(a0.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop});sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));render()};
   for(const f of todo){++n;prog((n-1)/todo.length,'Analisando '+n+' de '+todo.length+' jogos'+(todo.length-n>RPM?' · cerca de '+Math.ceil((todo.length-n)/RPM)+' min':''));$('#info').textContent='';if(n>1&&n%6===1)partial();
    try{c.pred[f.fixture.id]=demo()?DEMO.pred(f):slimPred((await api('predictions?fixture='+f.fixture.id))[0]||{});used+=demo()?0:1;if(!demo())LS.set(key,c)}
    catch(e){warn+=e.message+' Analisei '+(n-1)+' de '+todo.length+'. ';break}}
@@ -1817,7 +1928,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   if(skipLazy()&&!plan.includes('first'))plan.push('first');
   if(plan.length)notes.push('Plano grátis da API: '+[plan.includes('tab')?'sem tabela de classificação (no lugar, aproveitamento e últimos 5 jogos)':'',plan.includes('first')?'Lay 0x3 sem o filtro “mandante marcou primeiro”':''].filter(Boolean).join(' e ')+'. Se mudar de plano, volta sozinho.');
   showErr(warn,notes);
-  rows.forEach(r=>{r.hits=act.filter(s=>passes(s,r.v)&&(!(+s.forca_min)||(forca({st:s,v:r.v})??0)>=+s.forca_min));r.nm={};act.forEach(s=>{if(r.hits.includes(s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1)r.nm[s.id]=fl[0].m})});
+  rows.forEach(r=>{const pk=pickHits(act.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop;r.nm={};act.forEach(s=>{if(r.hits.includes(s)||r.corr.some(q=>q.st===s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1)r.nm[s.id]=fl[0].m})});
   sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));
   {const reg=LS.get(GK(),{}),bs=LS.get(BK2(),{});rows.forEach(r=>{const f=r.f,id=f.fixture.id;if(bs[id])return;reg[id]=Object.assign(reg[id]||{d:day(),ts:f.fixture.timestamp,lg:lgName(f),hid:f.teams.home.id,aid:f.teams.away.id},{nm:r.nm||{},x:packV(r.v)})});LS.set(GK(),reg)}
   {const pend=LS.get(PK(),{}),h0=hist(),hid=new Set(LS.get('rt_hide_'+day(),[]));
@@ -1838,18 +1949,33 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
  finally{busy=false;prog(null);$('#bRun').disabled=$('#bRe').disabled=false;meter()}}
 
 /* ajustes */
-function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){}}
+function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgB').checked=cfg.tgBtn!==false;$('#fTgS').checked=cfg.tgSaida!==false;$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){}}
  const ls=leagueSet();
  $('#lgs').innerHTML='<div class="lgr lgh2"><span>País</span><span>1ª divisão</span><span>2ª divisão</span></div>'+CAT.map(([k,pais])=>{const a=LEAGUES.find(l=>l.key===k+'1'),b=LEAGUES.find(l=>l.key===k+'2');
   return '<div class="lgr"><span class="pa">'+esc(pais)+'</span>'+[a,b].map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+'</span></label>').join('')+'</div>'}).join('');
  $('#extras').innerHTML=LEAGUES.filter(l=>l.extra).map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+' <small class="dim">'+esc(l.pais)+'</small></span></label>').join('');
  $('#cups').innerHTML=LEAGUES.filter(l=>l.cup).map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+' <small class="dim">'+esc(l.pais)+'</small></span></label>').join('');
  stratsUI()}
-function stratsUI(){$('#fCom').value=cfg.comissao;
- $('#sl').innerHTML=strats.map((s,i)=>'<div class="srow"><label class="chk"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(s.nome)+'</label>'+
+/* força mínima sugerida: o corte que mais aumenta o lucro, cortando só faixas que deram prejuízo */
+function fzSuggest(st){let P=null,src='',un='';
+ if(btRecs.length){const c=Object.assign({},st,{forca_min:0}),b=btPass(c,btRecs).map(x=>({fz:x.fz,u:btUnit(st,x.r,x.pl)})).filter(x=>x.u!=null&&x.fz!=null);if(b.length>=100){P=b;src='no backtest';un=' un.'}}
+ if(!P){const H=Object.entries(hist()).filter(([k,e])=>e.s===st.id&&e.r&&e.fz!=null).map(([k,e])=>{const q=sigPL(k,e);return q?{fz:e.fz,u:q.pl}:null}).filter(Boolean);if(H.length>=30){P=H;src='nos seus jogos conferidos';un='% da banca'}}
+ if(!P)return null;const sc=un===' un.'?1:isLay(st)?(+bkCfg().lay||5):(+bkCfg().stake||2),tot=P.reduce((a,x)=>a+x.u,0);let best={t:0,keep:tot,n:P.length,ex:0,exn:0};
+ for(let t=10;t<=70;t+=10){const K=P.filter(x=>x.fz>=t),E=P.filter(x=>x.fz<t);if(K.length<Math.max(20,P.length*.3)||E.length<10)continue;const ks=K.reduce((a,x)=>a+x.u,0);/* só corta faixa que perdeu de forma clara: pior que −3% por sinal */if(tot-ks< -0.03*E.length*sc&&ks>best.keep)best={t,keep:ks,n:K.length,ex:tot-ks,exn:E.length}}
+ return Object.assign(best,{src,un,N:P.length,tot})}
+let fzSugBusy=false;
+async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){}}
+ const nb=x=>(x>0?'+':'')+x.toFixed(1).replace('.',',');
+ strats.forEach((st,i)=>{const b=$('#fzs'+i);if(!b)return;const q=fzSuggest(st);if(!q){b.hidden=false;b.className='fzs none';b.textContent='';b.dataset.v='';b.title='Ainda sem dados para sugerir (precisa do backtest baixado ou de 30+ sinais conferidos)';return}const cur=+st.forca_min||0;b.hidden=false;
+  if(q.t===0){b.textContent='sem corte';b.className='fzs ok';b.dataset.v='';b.title='Nenhuma faixa de força deu prejuízo '+q.src+' ('+q.N+' sinais). Não precisa de força mínima.'}
+  else{b.textContent=cur===q.t?'✓ '+q.t:'Sugerido '+q.t;b.className='fzs'+(cur===q.t?' ok':'');b.dataset.v=q.t;
+   b.title=q.src.charAt(0).toUpperCase()+q.src.slice(1)+' ('+q.N+' sinais): os '+q.exn+' sinais com força abaixo de '+q.t+' deram '+nb(q.ex)+q.un+'. Com o corte ficam '+q.n+' sinais e '+nb(q.keep)+q.un+' (antes '+nb(q.tot)+q.un+').'+(cur===q.t?' Já em uso.':' Clique para usar.')}})}
+ finally{fzSugBusy=false}}
+function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;
+ $('#sl').innerHTML=strats.map((s,i)=>'<div class="srow"><label class="chk"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(s.nome)+'</label><span class="sprm">'+
   (isLay(s)?'<label class="mini" title="Odd média em que você costuma layar esse placar">Odd do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(Array.isArray(s.resultado?.saidas)&&s.resultado.saidas.length?s.resultado.saidas.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">'+(e.tipo==='ht'?'HT':e.min+"'")+' '+e.placar.join('x')+' <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini">Odd média <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
-  '<label class="mini fmin">Força mín. <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><label class="mini msh"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'">Editar filtros</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></div><div class="sed" id="sed'+i+'"></div>').join('');
- $('#fJs').value=JSON.stringify(strats,null,1);$('#iJs').textContent='';edRender();
+  '</span><span class="sright"><label class="mini fmin">Força mín. <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></span></div><div class="sed" id="sed'+i+'"></div>').join('');
+ $('#fJs').value=JSON.stringify(strats,null,1);$('#iJs').textContent='';edRender();fzSugUI();
  $('#gl').innerHTML='<p>Cada condição: <code>{"m": métrica, "op": operador, "v": valor}</code>. Operadores: '+OPS.map(o=>'<code>'+esc(o)+'</code>').join(' ')+' (<code>entre</code> usa <code>[min, max]</code>). <code>"opcional": true</code> ignora a condição quando faltar dado. <code>"prob"</code> define a métrica usada na odd justa.</p><p><code>"resultado"</code> define como o app confere Green/Red: <code>{"tipo":"btts"}</code>, <code>{"tipo":"over_ht","linha":0.5}</code>, <code>{"tipo":"over_ft","linha":2.5}</code> ou <code>{"tipo":"lay_placar","placar":[0,1]}</code> — no lay, Red se terminar nesse placar, e ainda <code>"red_se_placar_no_minuto":70</code> e/ou <code>"red_se_visitante_marcar_primeiro_ht":true</code>. Sem <code>resultado</code>, a marcação fica manual.</p>'+Object.entries(METRICS).map(([k,d])=>'<div><code>'+esc(k)+'</code> — '+esc(d)+'</div>').join('')}
 let secK=null;
 function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x.querySelector('h4')?.textContent.replace(' automático','')||'';
@@ -1888,10 +2014,13 @@ document.addEventListener('click',e=>{const d=$('#stFd');if(d&&d.open&&!e.target
 $('#bAj').addEventListener('click',open);$('#bKey').addEventListener('click',open);$('#bX').addEventListener('click',close);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#sl').addEventListener('input',e=>edField(e.target));
+$('#fCopaFz').addEventListener('change',e=>{cfg.copaFz=Math.max(0,Math.min(100,parseFloat(String(e.target.value).replace(',','.'))||0));LS.set('rt_cfg',cfg);toast('Força mínima nas copas: '+cfg.copaFz+' · vale na próxima análise');refresh()});
+$('#fCorr').addEventListener('change',e=>{cfg.corrOn=e.target.checked;LS.set('rt_cfg',cfg);toast(cfg.corrOn?'Uma entrada por tipo de aposta em cada jogo':'Todas as estratégias que passarem viram sinal');refresh()});
 $('#fCom').addEventListener('change',e=>{cfg.comissao=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);LS.set('rt_cfg',cfg);toast('Comissão salva');render()});
 $('#sl').addEventListener('change',e=>{if(e.target.closest('.sed')){edField(e.target);return}
  {const t=e.target;if(t.dataset.sxo){const[a,b]=t.dataset.sxo.split(':').map(Number),st=strats[a],v=parseFloat(String(t.value).replace(',','.'));if(st&&isFinite(v)&&st.resultado?.saidas?.[b]){st.resultado.saidas[b].res=v;LS.set('rt_strats2',strats);$('#fJs').value=JSON.stringify(strats,null,1);toast(st.nome+': saída salva');btKey='';simInit(true);render()}return}
   if(t.dataset.sx!=null){const st=strats[+t.dataset.sx],v=parseFloat(String(t.value).replace(',','.'));if(isFinite(v))st[t.dataset.k]=v;else if(t.dataset.k==='forca_min'||t.dataset.k==='odd_media')delete st[t.dataset.k];LS.set('rt_strats2',strats);$('#fJs').value=JSON.stringify(strats,null,1);toast(st.nome+': salvo');simInit(true);render();return}
+  if(t.dataset.scp!=null){const st=strats[+t.dataset.scp];if(t.checked)delete st.copas;else st.copas=false;LS.set('rt_strats2',strats);$('#fJs').value=JSON.stringify(strats,null,1);toast(st.nome+(t.checked?' vale também em copas':' não gera mais sinal em copas'));refresh();return}
   if(t.dataset.ss!=null){const st=strats[+t.dataset.ss];st.sombra=t.checked;LS.set('rt_strats2',strats);syncSh();$('#fJs').value=JSON.stringify(strats,null,1);toast(st.nome+(t.checked?' em modo sombra':' fora do modo sombra'));refresh();setup();return}}const i=e.target.dataset.si;if(i!=null){strats[i].ativo=e.target.checked;LS.set('rt_strats2',strats);$('#fJs').value=JSON.stringify(strats,null,1);refresh();setup()}});
 $('#simSrc').addEventListener('change',e=>{simSrc=e.target.value;simRun()});
 $('#btS').addEventListener('change',e=>{const y=+e.target.dataset.bts;if(!y)return;const S=new Set(btSel());e.target.checked?S.add(y):S.delete(y);LS.set('rt_bt_seasons',[...S].sort());btUI()});
@@ -1924,7 +2053,7 @@ $('#bJs').addEventListener('click',()=>{let a;try{a=JSON.parse($('#fJs').value)}
 $('#bJsR').addEventListener('click',()=>{strats=JSON.parse(JSON.stringify(DEF_STRATS));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
 $('#bClr').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){LS.set(HK(),{});b.textContent='Apagar histórico';delete b.dataset.c;render();toast('Histórico apagado')}else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}});
 $('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldLg=cfg.leagues;const oldMax=cfg.maxPre;cfg.key=$('#fKey').value.trim();cfg.maxPre=Math.max(1,+$('#fMax').value||90);cfg.limite=Math.max(1,+$('#fLim').value||100);
- cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
+ cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;cfg.tgSoValor=$('#fTgV').checked;cfg.tgBtn=$('#fTgB').checked;cfg.tgSaida=$('#fTgS').checked;cfg.tgResEdit=$('#fTgE').checked;cfg.tgResMsg=$('#fTgRm').checked;cfg.tgPerdeu=$('#fTgP').checked;if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
  LS.set('rt_cfg',cfg);close();toast('Ajustes salvos');setup();if(cfg.key&&cfg.key!==oldKey){LS.set('rt_plan',null);planCheck(true)}
  if(was!==demo()){rows=[];sigs=[];render();if(demo())run(false)}else if(oldLg!==cfg.leagues||oldMax!==cfg.maxPre)refresh();else render()});
 $('#bTg').addEventListener('click',async()=>{cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();
@@ -1935,7 +2064,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.close!=null){const box=b.closest('.msg');if(box?.dataset.note){const a=LS.get('rt_dismiss',[]);if(!a.includes(box.dataset.note)){a.push(box.dataset.note);LS.set('rt_dismiss',a.slice(-50))}}box?.remove();return}
  if(d.lgall!=null){$$('#lgs input[data-lg],#extras input[data-lg],#cups input[data-lg]').forEach(i=>i.checked=d.lgall==='1'||(d.lgall==='t1'&&(i.dataset.lg.endsWith('1')||i.dataset.lg.startsWith('CUP'))));return}
  if(d.v){view=d.v;LS.set('rt_view',view);render()}
- if(d.o){sortO=d.o;LS.set('rt_sort',sortO);render()}
+ if(d.o){sortO=d.o;LS.set('rt_sort',sortO);render()}if(d.top){top10=!top10;LS.set('rt_top10',top10);render()}
  if(d.bkgo!=null){(bkState==='paused'?bkResume():bkChoose()).then(()=>{if(b.closest('#onb'))onbStep(3)});return}
  if(d.bknag!=null){LS.set('rt_bk_nag',true);bkUI();return}
  if(d.bkok!=null){bkRestore();return}if(d.bkno!=null){bkPending=null;['#bkInfo','#bkInfo2','#oInfo'].forEach(s=>{if($(s))$(s).innerHTML=''});return}
@@ -1953,6 +2082,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.eddel!=null){edDraft.condicoes.splice(+d.eddel,1);edRender();return}
  if(d.edcancel){edI=null;edDraft=null;edRender();return}
  if(d.edsave){const m=validate([edDraft]);if(m){$('#edMsg').textContent=m;return}strats[edI]=edDraft;LS.set('rt_strats2',strats);toast(edDraft.nome+' salva. Vale a partir da próxima análise.');edI=null;edDraft=null;stratsUI();simInit(true);refresh();setup();return}
+ if(d.fzs!=null&&e.target.closest('[data-fzs]').dataset.v){const st=strats[+d.fzs],v=+e.target.closest('[data-fzs]').dataset.v;st.forca_min=v;LS.set('rt_strats2',strats);stratsUI();toast(st.nome+': força mínima '+v+' · vale na próxima análise');refresh();return}
  if(d.dup!=null){const o=JSON.parse(JSON.stringify(strats[+d.dup]));o.id=o.id+'_'+Date.now().toString(36).slice(-5);o.nome+=' (cópia)';o.sombra=true;strats.push(o);LS.set('rt_strats2',strats);stratsUI();toast('Cópia criada em modo sombra');return}
  if(d.sdel!=null){if(b.dataset.cf){strats.splice(+d.sdel,1);LS.set('rt_strats2',strats);edI=null;stratsUI();refresh();setup();toast('Estratégia excluída')}else{b.dataset.cf=1;b.textContent='Confirmar exclusão'}return}
  if(d.tr){trK=d.tr;render();setTimeout(()=>{const i=$('#trI');if(i)i.focus()},50);return}
@@ -2085,6 +2215,7 @@ if(!LS.get('rt_onb',false)){$('#onb').classList.add('on');onbStep(1)}
 route();setup();render();bkInit();
 setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
 setInterval(()=>{if(!busy){tgTick();liveTick(false);oddsCollect();calTick()}},30000);
+setInterval(()=>{tgPoll()},20000);setTimeout(()=>tgPoll(),4000);
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
 }

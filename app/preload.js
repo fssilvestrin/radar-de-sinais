@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('radar', {
   miniToggle: () => ipcRenderer.send('mini:open'),
   setTheme: t => ipcRenderer.send('theme', t),
   reportPdf: (html, name) => ipcRenderer.invoke('report:pdf', html, name),
+  tg: (token, method, params) => ipcRenderer.invoke('tg:call', token, method, params),
   updCheck: () => ipcRenderer.send('upd:check'),
   updInstall: () => ipcRenderer.send('upd:install'),
   updGet: () => ipcRenderer.sendSync('upd:get'),

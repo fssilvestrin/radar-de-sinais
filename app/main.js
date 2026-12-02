@@ -222,6 +222,17 @@ ipcMain.on('theme', (e, t) => {
   try { if (mini && !mini.isDestroyed()) mini.setBackgroundColor(theme === 'light' ? '#f5f7f6' : '#050706'); } catch (er) {}
 });
 /* relatório em PDF */
+/* Telegram pelo processo principal (sem CORS); só os métodos que o app usa */
+const TG_OK = new Set(['sendMessage', 'editMessageText', 'getUpdates', 'answerCallbackQuery', 'deleteWebhook']);
+ipcMain.handle('tg:call', async (e, token, method, params) => {
+  if (!TG_OK.has(method) || !/^\d+:[\w-]+$/.test(String(token || ''))) return { ok: false, description: 'chamada inválida' };
+  try {
+    const body = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => { if (v != null) body.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v)); });
+    const r = await net.fetch('https://api.telegram.org/bot' + token + '/' + method, { method: 'POST', body });
+    try { return await r.json(); } catch (_) { return { ok: r.ok, description: 'erro ' + r.status }; }
+  } catch (err) { return { ok: false, description: 'sem conexão', net: true }; }
+});
 ipcMain.handle('report:pdf', async (e, html, name) => {
   const tmp = path.join(app.getPath('temp'), 'radar-relatorio.html');
   fs.writeFileSync(tmp, String(html || ''));
