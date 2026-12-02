@@ -64,5 +64,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V="${{ steps.v.outputs.ver }}"
-          gh release create "v$V" "dist/Radar-de-Sinais-Instalador-$V.exe" \
+          F="dist/Radar-de-Sinais-Instalador-$V.exe"
+          sha256sum "$F" | cut -d' ' -f1 > "$F.sha256"
+          gh release create "v$V" "$F" "$F.sha256" \
             --repo "$GITHUB_REPOSITORY" --title "Radar de Sinais $V" --notes-file NOTAS.md --target "$GITHUB_SHA"

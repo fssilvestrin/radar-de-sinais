@@ -1,5 +1,6 @@
 'use strict';
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, protocol, net, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, protocol, net, dialog, safeStorage } = require('electron');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 
@@ -80,6 +81,23 @@ function escInfo() { const idx = escIndex(); let dl = 0; try { dl = fs.readdirSy
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const writeAtomic = (f, s) => { const t = f + '.tmp'; fs.writeFileSync(t, s); fs.renameSync(t, f); };
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+/* ---------- armazenamento grande (sem o limite de ~5 MB do localStorage): um arquivo por chave ---------- */
+const KV = path.join(DATA, 'kv');
+fs.mkdirSync(KV, { recursive: true });
+const kvOk = k => typeof k === 'string' && /^rt_[a-z0-9_]+$/i.test(k);
+const kvFile = k => path.join(KV, k + '.json');
+ipcMain.on('kv:get', (e, k) => { try { e.returnValue = kvOk(k) && fs.existsSync(kvFile(k)) ? fs.readFileSync(kvFile(k), 'utf8') : null; } catch (er) { e.returnValue = null; } });
+ipcMain.on('kv:keys', e => { try { e.returnValue = fs.readdirSync(KV).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)); } catch (er) { e.returnValue = []; } });
+const kvWrite = (k, v) => { if (!kvOk(k)) return false; if (v == null) { try { fs.unlinkSync(kvFile(k)); } catch (er) {} return true; } writeAtomic(kvFile(k), String(v)); return true; };
+ipcMain.on('kv:set', (e, k, v) => { try { kvWrite(k, v); } catch (er) {} });
+ipcMain.on('kv:setSync', (e, list) => { let ok = true; try { (list || []).forEach(([k, v]) => { try { kvWrite(k, v); } catch (er) { ok = false; } }); } catch (er) { ok = false; } e.returnValue = ok; });
+
+/* ---------- cofre: chave da API e token do Telegram fora dos backups ---------- */
+const SEC = path.join(UD, 'cofre.bin');
+const secRead = () => { try { const b = fs.readFileSync(SEC); const t = safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(b) : b.toString('utf8'); return JSON.parse(t); } catch (e) { return {}; } };
+ipcMain.on('sec:get', e => { e.returnValue = secRead(); });
+ipcMain.on('sec:set', (e, o) => { try { const cur = Object.assign(secRead(), o || {}); const t = JSON.stringify(cur); fs.writeFileSync(SEC, safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(t) : Buffer.from(t, 'utf8')); } catch (er) {} });
 
 let prefs = Object.assign({ autostart: true, paused: false, hinted: false, firstRun: true }, readJSON(PREFS, {}));
 const savePrefs = () => { try { writeAtomic(PREFS, JSON.stringify(prefs, null, 1)); } catch (e) {} };
@@ -267,6 +285,7 @@ const vnum = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function updSend() { send('upd', upd); }
 function updNotify() { notify('Atualização pronta', 'Versão ' + upd.ver + ' baixada. Abra o Radar e clique em “Reiniciar e atualizar”.', 0); }
+const sha256 = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 async function updCheck(manual) {
   if (upd.state === 'downloading' || upd.state === 'checking') return;
   upd.at = Date.now();
@@ -279,7 +298,13 @@ async function updCheck(manual) {
     if (!ver || !a || !newer(ver, app.getVersion())) { upd.state = 'none'; upd.err = ''; updSend(); return; }
     if (upd.state === 'ready' && upd.ver === ver) { updSend(); return; }
     const tmp = path.join(app.getPath('temp'), 'radar-atualizacao-' + ver + '.exe'), notes = String(j.body || '').slice(0, 1500);
-    if (fs.existsSync(tmp) && fs.statSync(tmp).size === a.size) { Object.assign(upd, { state: 'ready', ver, file: tmp, notes, err: '' }); updSend(); updNotify(); return; }
+    /* hash publicado junto (arquivo .sha256 na release ou o digest do GitHub): sem ele, não instala */
+    let want = /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') ? a.digest.slice(7).toLowerCase() : null;
+    if (!want) { const sa = (j.assets || []).find(x => x.name === a.name + '.sha256');
+      if (sa) { const hr = await net.fetch(sa.browser_download_url, { headers: { 'User-Agent': 'RadarDeSinais' } }); if (hr.ok) { const m = (await hr.text()).match(/[0-9a-f]{64}/i); if (m) want = m[0].toLowerCase(); } } }
+    if (!want) throw new Error('a versão ' + ver + ' não tem o código de verificação (hash); atualização bloqueada por segurança');
+    upd.hash = want;
+    if (fs.existsSync(tmp) && fs.statSync(tmp).size === a.size && sha256(tmp) === want) { Object.assign(upd, { state: 'ready', ver, file: tmp, notes, err: '' }); updSend(); updNotify(); return; }
     Object.assign(upd, { state: 'downloading', ver, pct: 0, notes }); updSend();
     const d = await net.fetch(a.browser_download_url, { headers: { 'User-Agent': 'RadarDeSinais' } });
     if (!d.ok || !d.body) throw new Error('download respondeu ' + d.status);
@@ -289,12 +314,14 @@ async function updCheck(manual) {
       const p = Math.floor(got / a.size * 100); if (p !== last) { last = p; upd.pct = p; if (p % 5 === 0) updSend(); } }
     await new Promise(res => ws.end(res));
     if (fs.statSync(part).size !== a.size) { try { fs.unlinkSync(part); } catch (e) {} throw new Error('arquivo baixado incompleto'); }
+    if (sha256(part) !== want) { try { fs.unlinkSync(part); } catch (e) {} throw new Error('o arquivo baixado não confere com o hash publicado; descartado'); }
     fs.renameSync(part, tmp);
     Object.assign(upd, { state: 'ready', file: tmp, err: '' }); updSend(); updNotify();
   } catch (e) { upd.state = 'error'; upd.err = String(e && e.message || e); updSend(); }
 }
 function updInstall() {
   if (upd.state !== 'ready' || !upd.file || !fs.existsSync(upd.file)) return;
+  if (!upd.hash || sha256(upd.file) !== upd.hash) { try { fs.unlinkSync(upd.file); } catch (e) {} upd.state = 'error'; upd.err = 'o instalador baixado foi alterado depois do download; descartado'; updSend(); return; }
   try { require('child_process').spawn(upd.file, ['/S'], { detached: true, stdio: 'ignore' }).unref(); }
   catch (e) { upd.state = 'error'; upd.err = String(e.message || e); updSend(); return; }
   quitting = true; setTimeout(() => app.quit(), 400);
