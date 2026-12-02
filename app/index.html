@@ -730,11 +730,11 @@ function judge(rule,x,approx){
 const GK=()=>'rt_games'+sfx(),BK2=()=>'rt_base'+sfx();
 function applyFixtures(map){
  const pend=LS.get(PK(),{}),h=hist(),stm=stats(),reg=LS.get(GK(),{}),base=LS.get(BK2(),{});let n=0;const newK=[];
- map.forEach((x,id)=>{stm[id]={s:x.fixture?.status?.short,e:x.fixture?.status?.elapsed,h:x.goals?.home,a:x.goals?.away,t:Date.now()}});
+ map.forEach((x,id)=>{const old=stm[id];stm[id]={s:x.fixture?.status?.short,e:x.fixture?.status?.elapsed,h:x.goals?.home,a:x.goals?.away,t:Date.now()};if(Array.isArray(x.events))stm[id].gl=goalsOf(x).map(q=>[q.min,q.sd]);else if(old&&old.gl&&old.h===stm[id].h&&old.a===stm[id].a)stm[id].gl=old.gl});
  for(const[k,p]of Object.entries(pend)){const x=map.get(p.fid);if(!x)continue;
   const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x);if(!res)continue;
   delete pend[k];if(res.r==='v')continue;
-  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p)});delete h[k].rule;n++;if(!p.sh)newK.push(k)}
+  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p)});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
   const res={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v')res[s.id]=q.r});base[id]={fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x,sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]};delete reg[id]});
@@ -1137,6 +1137,10 @@ function whyHtml(s,h){const v=s.v||{},e=h[s.k];
  {const tgAt=LS.get('rt_tgat_'+s.f.fixture.id,0);if(tgAt&&LS.get('rt_tgav_'+viewDay,[]).includes(s.k))tags.push(['Telegram enviado '+new Date(tgAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),'ok'])}
  if(e?.r)tags.push([(e.r==='g'?'Green':'Red')+': '+(e.auto?e.motivo||'conferido':'marcado manualmente'),e.r==='g'?'ok':'bad']);
  return '<div class="why-s"><div class="why-h"><span class="mk" style="--sc:'+scol(s.st)+'">'+esc(s.st.nome)+'</span>'+(kv?'':'<span class="dim">Sem detalhes dos filtros para este sinal.</span>')+'</div>'+(kv?'<div class="kvs">'+kv+'</div>':'')+(tags.length?'<div class="tags">'+tags.map(t=>'<span class="tag '+t[1]+'">'+esc(t[0])+'</span>').join('')+'</div>':'')+'</div>'}
+/* minuto dos gols, com o placar depois de cada gol */
+const glTxt=(gl,hn,an)=>{let h=0,a=0;return gl.map(([m,sd])=>{sd==='h'?h++:a++;return'<span class="gl-'+sd+'" title="'+esc((sd==='h'?hn:an)||'')+'">'+m+"' <b>"+h+'–'+a+'</b></span>'}).join('')};
+function glHtml(gr,stm){const fid=gr.f.fixture.id,x=stm[fid];let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;if(!gl){const h=hist();for(const k in h){const e=h[k];if(String(e.fid)===String(fid)&&e.gl){gl=e.gl;break}}}
+ if(!gl)return'';if(!gl.length)return'<div class="gls"><i>Gols</i><span class="dim">sem gols</span></div>';return'<div class="gls"><i>Gols</i>'+glTxt(gl,gr.f.teams.home.name,gr.f.teams.away.name)+'</div>'}
 function scoreHtml(gr,stm,big){const f=gr.f,ko=f.fixture.timestamp,now=Date.now()/1000,x=stm[f.fixture.id];if(!ko)return '<div class="sc fim"><b>—</b><small>Encerrado</small></div>';
  if(x&&VOID.includes(x.s))return '<div class="sc fim"><b>Adiado</b></div>';
  if(x&&FIN.includes(x.s))return '<div class="sc fim"><b>'+esc(x.h)+'–'+esc(x.a)+'</b><small>Encerrado</small></div>';
@@ -1150,7 +1154,7 @@ function valOf(s){const m=mktOf(s),fj=fairOf(s);if(!m||fj==null)return null;retu
 function gResult(gr,h){const rs=gr.ss.map(s=>h[s.k]?.r);if(rs.some(r=>!r))return'';return rs.every(r=>r==='g')?'g':rs.every(r=>r==='r')?'r':''}
 function card(gr,h,stm){const r=gResult(gr,h),one=t=>'<div class="tm">'+crest(t.t)+'<span class="nm">'+esc(t.t.name)+'</span>'+cxHtml(t.c)+'</div>';
  return '<article class="card'+(r?' r-'+r:'')+(gr.ss.length>1?' multi':'')+(gr.soon?' soon':'')+'" data-fid="'+gr.id+'">'+
-  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Posição</i><i class="ap">Aprov.</i><span class="fm">Forma recente</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
+  '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Posição</i><i class="ap">Aprov.</i><span class="fm">Forma recente</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+glHtml(gr,stm)+keyHtml(gr.f)+calHtml(gr.f)+injHtml(gr.f)+luHtml(gr.f)+'</div>'+scoreHtml(gr,stm)+'</div>'+
   (gr.ss.length>1?'<div class="dup">'+gr.ss.length+' estratégias no mesmo jogo</div>':'')+
   '<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+
   '<div class="cfoot"><details class="why"><summary>Ver por que entrou</summary><div class="why-b">'+gr.ss.map(s=>whyHtml(s,h)).join('')+'</div></details>'+sofaLink(gr.f)+'</div></article>'}
@@ -1286,7 +1290,7 @@ function btSel(){const s=LS.get('rt_bt_seasons',null);return Array.isArray(s)?s:
 async function btGet(lid,season,fetchIt){const k='bt:'+lid+':'+season;let d=null;try{d=await idb.get(k)}catch(e){}if(d&&(!fetchIt||!d.length||d[0].length>=8))return d;if(!fetchIt)return d;
  const r=await api('fixtures?league='+lid+'&season='+season);
  d=(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;
-  return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id]}).sort((a,b)=>a[0]-b[0]);
+  return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id,x.teams.home.name,x.teams.away.name]}).sort((a,b)=>a[0]-b[0]);
  try{await idb.set(k,d)}catch(e){}return d}
 function btPois(v,hp,ap){const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);
  if(![v.h_gols_pro_casa,v.h_gols_contra_casa,v.a_gols_pro_fora,v.a_gols_contra_fora].every(x=>x!=null))return;
@@ -1303,7 +1307,7 @@ function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
  const out=[],h2h={};
  for(const{fx}of seasons){const T={},tm=id=>T[id]=T[id]||{home:{n:0,gf:0,ga:0,fts:0,cs:0,w:0,l:0},away:{n:0,gf:0,ga:0,fts:0,cs:0,w:0,l:0},all:[],pts:0,pl:0,gd:0,gf:0};
   let F=null,lastFit=-99;
-  for(let ix=0;ix<fx.length;ix++){const[ts,hid,aid,gh,ga,hh,ha,fid]=fx[ix];if(gh==null||ga==null)continue;const H=tm(hid),A=tm(aid),v={},hs=H.home,as=A.away;
+  for(let ix=0;ix<fx.length;ix++){const[ts,hid,aid,gh,ga,hh,ha,fid,nh,na]=fx[ix];if(gh==null||ga==null)continue;const H=tm(hid),A=tm(aid),v={},hs=H.home,as=A.away;
    if(ix-lastFit>=8){F=dcFit(fx,ix,ts);lastFit=ix}
    v.h_jogos_casa=hs.n;v.a_jogos_fora=as.n;
    if(hs.n){v.h_gols_pro_casa=hs.gf/hs.n;v.h_gols_contra_casa=hs.ga/hs.n;v.h_falha_marcar_casa_pct=hs.fts/hs.n*100;v.h_clean_sheet_casa_pct=hs.cs/hs.n*100;v.h_vitorias_casa_pct=hs.w/hs.n*100}
@@ -1320,7 +1324,7 @@ function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
    const vd=Object.assign({},v),d=dcProbs(F,hid,aid);let hasD=false;if(d){Object.assign(vd,d);hasD=true}
    if(F){lgApply(v,F.lg);lgApply(vd,F.lg)}
    const fo={fixture:{status:{short:'FT',elapsed:90}},teams:{home:{id:hid},away:{id:aid}},goals:{home:gh,away:ga},score:{halftime:{home:hh,away:ha},fulltime:{home:gh,away:ga}}};
-   out.push({d:ymd(new Date(ts*1000)),lg:lgLabel,x:packV(v),xd:hasD?packV(vd):null,fo,fid:fid||null,res:null});
+   out.push({d:ymd(new Date(ts*1000)),lg:lgLabel,x:packV(v),xd:hasD?packV(vd):null,fo,fid:fid||null,nm:nh?[nh,na]:null,res:null});
    const up=(s,f,a)=>{s.n++;s.gf+=f;s.ga+=a;if(!f)s.fts++;if(!a)s.cs++;if(f>a)s.w++;if(f<a)s.l++};up(hs,gh,ga);up(as,ga,gh);
    H.all.push([gh,ga]);A.all.push([ga,gh]);H.pl++;A.pl++;H.gd+=gh-ga;A.gd+=ga-gh;H.gf+=gh;A.gf+=ga;
    if(gh>ga)H.pts+=3;else if(gh<ga)A.pts+=3;else{H.pts++;A.pts++}
@@ -1347,7 +1351,8 @@ function btAmb(x){const f=x.fo,H=f.goals.home,A=f.goals.away,hh=f.score.halftime
   if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
   if(r.red_se_visitante_marcar_primeiro_ht&&hh>0&&ha>0)return true;
   if(r.red_se_placar_no_minuto&&!(H===ph&&A===pa)&&H>=ph&&A>=pa&&(hh==null||hh<=ph&&ha<=pa))return true;return false})}
-async function btEvLoad(){if(btEv)return btEv;try{btEv=(await idb.get('btev'))||{}}catch(e){btEv={}}return btEv}
+let btNm=null;
+async function btEvLoad(){if(!btNm){try{btNm=(await idb.get('btnm'))||{}}catch(e){btNm={}}}if(btEv)return btEv;try{btEv=(await idb.get('btev'))||{}}catch(e){btEv={}}return btEv}
 let btEvC=null;
 function btEvInfo(){if(!btRecs.length||!btEv)return null;const ck=btRecs.length+':'+JSON.stringify(strats.filter(isLay).map(s=>[s.condicoes,s.forca_min,s.resultado]));if(!btEvC||btEvC.k!==ck)btEvC={k:ck,a:btRecs.filter(btAmb)};const AM=btEvC.a,amb=AM.filter(x=>x.fid),miss=amb.filter(x=>!btEv[x.fid]),noid=AM.filter(x=>!x.fid).length;return{amb:amb.length,miss:miss.length,noid,ids:miss.map(x=>x.fid)}}
 let btEvBusy=false;
@@ -1356,11 +1361,11 @@ async function btEvRun(){if(btEvBusy||demo())return;await btEvLoad();const I=btE
  try{for(let i=0;i<I.ids.length;i+=20){if(!budgetOk(3)){toast('Parei para não estourar o limite de hoje — continuo amanhã');break}
    const r=await api('fixtures?ids='+I.ids.slice(i,i+20).join('-'));
    (r||[]).forEach(x=>{const t=e=>(e.time?.elapsed||0)+(e.time?.extra||0)/100,hid=x.teams?.home?.id;
-    btEv[x.fixture.id]=(x.events||[]).filter(e=>e.type==='Goal'&&e.detail!=='Missed Penalty').sort((a,b)=>t(a)-t(b)).map(e=>[e.time?.elapsed||0,e.team?.id===hid?'h':'a'])});
+    btEv[x.fixture.id]=(x.events||[]).filter(e=>e.type==='Goal'&&e.detail!=='Missed Penalty').sort((a,b)=>t(a)-t(b)).map(e=>[e.time?.elapsed||0,e.team?.id===hid?'h':'a']);if(btNm)btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});
    I.ids.slice(i,i+20).forEach(id=>{if(!btEv[id])btEv[id]=[]});n+=20;
    if(n%200===0){try{await idb.set('btev',btEv)}catch(e){}}btEvUI(Math.min(n,I.ids.length),I.ids.length)}}
  catch(e){if(planBlocked(e))toast('Os lances dos jogos antigos não vieram no seu plano da API');else toast('Parei: '+e.message)}
- finally{try{await idb.set('btev',btEv)}catch(e){}btEvBusy=false;btKey='';btFill();btPage();btEvUI()}}
+ finally{try{await idb.set('btev',btEv);if(btNm)await idb.set('btnm',btNm)}catch(e){}btEvBusy=false;btKey='';btFill();btPage();btEvUI()}}
 function btEvUI(done,tot){const el=$('#btEv');if(!el)return;const I=btEvInfo();if(!I||!I.amb&&!I.noid){el.hidden=true;return}el.hidden=false;
  if(btEvBusy){el.innerHTML='<span>Buscando o minuto dos gols… '+(tot?done+' de '+tot+' jogos':'')+'</span>';return}
  const ok=I.amb-I.miss;
@@ -1498,7 +1503,7 @@ async function calUI(){const el=$('#calC');if(!el)return;
 let btSt=null;
 function btPass(st,B){const conds=btConds(st.condicoes),fz=+st.forca_min||0,out=[];
  B.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.x)return;const v=x._v||(x._v=unpackV(x.x));
-  if(!conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)))return;const f=forca({st,v});if(fz&&(f??0)<fz)return;out.push({d:x.d,lg:x.lg,r,fz:f,pl:x.pl?x.pl[st.id]:null})});
+  if(!conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)))return;const f=forca({st,v});if(fz&&(f??0)<fz)return;out.push({d:x.d,lg:x.lg,r,fz:f,pl:x.pl?x.pl[st.id]:null,x})});
  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 function btUnit(st,r,pl){const c=(+cfg.comissao||0)/100;if(isLay(st)){const p=layLoss(st),o=layOdd(st);if(pl!=null)return pl/100*(pl>0?1-c:1);return r==='g'?(1-c)/(o-1):-p}const o=+st.odd_media;if(!(o>1))return null;return r==='g'?(o-1)*(1-c):-1}
 function btStats(st,P){const n=P.length,g=P.filter(x=>x.r==='g').length;let cum=0,pk=0,dd=0,run=0,mr=0,ok=true;const curve=[];
@@ -1527,6 +1532,21 @@ function svgBars(items,nec){if(!items.length)return'';const W=1080,H=220,L=40,R=
  if(nec!=null)o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(nec)+'" y2="'+Y(nec)+'" class="nl"/>';
  return '<svg viewBox="0 0 '+W+' '+H+'" class="btsvg" role="img">'+o+'</svg>'}
 function hBars(rows,nec){return '<div class="hb">'+rows.map(r=>{const good=nec!=null&&r.v>=nec;return '<div class="hb-r"><span class="hb-l" title="'+esc(r.lab)+'">'+esc(r.lab)+'</span><div class="hb-t"><i class="'+(r.n<10?'b-dim':good?'b-ok':'b-no')+'" style="width:'+Math.max(1,r.v)+'%"></i>'+(nec!=null?'<u style="left:'+nec+'%"></u>':'')+'</div><b>'+Math.round(r.v)+'%</b><small>'+r.n+'</small></div>'}).join('')+'</div>'}
+/* lista de jogos do backtest com o minuto dos gols */
+let btListN=30;
+function btGamesHtml(st,P){const L=P.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0),show=L.slice(0,btListN),miss=show.filter(q=>q.x.fid&&(!(btEv&&btEv[q.x.fid])||!q.x.nm&&!(btNm&&btNm[q.x.fid]))).map(q=>q.x.fid);
+ const row=q=>{const x=q.x,f=x.fo,g=btEv&&x.fid?btEv[x.fid]:null,res=judge(st.resultado,btFo(x),true)||{},ht=f.score?.halftime,nm=x.nm||(btNm&&x.fid&&btNm[x.fid])||['Mandante','Visitante'];
+  return '<tr><td>'+esc(new Date(x.d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}))+'</td><td class="dim">'+esc(x.lg||'')+'</td><td>'+esc(nm[0]+' × '+nm[1])+'</td>'+
+  '<td class="num">'+f.goals.home+'–'+f.goals.away+(ht&&ht.home!=null?' <small class="dim">('+ht.home+'–'+ht.away+')</small>':'')+'</td><td class="gls gls-t">'+(g&&g.length!==f.goals.home+f.goals.away?'<span class="dim" title="Os lances deste jogo vieram incompletos na API">incompleto</span>':g?(g.length?glTxt(g,nm[0],nm[1]):'<span class="dim">sem gols</span>'):'<span class="dim">—</span>')+'</td>'+
+  '<td><span class="rb '+q.r+'" title="'+esc(res.m||'')+'">'+(q.r==='g'?'Green':'Red')+(q.pl!=null?' <em>'+(q.pl>0?'+':'')+String(q.pl).replace('.',',')+'%</em>':'')+'</span></td></tr>'};
+ return '<div class="panel bt-c bt-wide"><div class="bt-ch"><b>Jogos</b><span class="dim">mais recentes primeiro · placar do intervalo entre parênteses · minuto de cada gol com o placar depois dele</span>'+
+  (miss.length&&!demo()?'<button type="button" class="sm" data-btgl="1" style="margin-left:auto">Buscar minutos dos gols ('+Math.ceil(miss.length/20)+(Math.ceil(miss.length/20)===1?' consulta':' consultas')+')</button>':'')+'</div>'+
+  '<div class="scroll"><table class="pt btgl"><thead><tr><th>Data</th><th>Liga</th><th>Jogo</th><th class="num">Placar</th><th>Gols</th><th>Resultado</th></tr></thead><tbody>'+show.map(row).join('')+'</tbody></table></div>'+
+  (L.length>show.length?'<div class="row-btn"><button type="button" class="sm ghost" data-btmore="1">Mostrar mais 30 ('+show.length+' de '+L.length.toLocaleString('pt-BR')+')</button></div>':'')+'</div>'}
+async function btGlFetch(){const D=strats.find(s=>s.id===btSt);if(!D)return;await btEvLoad();const P=btPass(D,btView(btModel||(cfg.modelo==='dc'?'dc':'s'))).sort((a,b)=>a.d<b.d?1:-1).slice(0,btListN),ids=P.filter(q=>q.x.fid&&(!btEv[q.x.fid]||!q.x.nm&&!btNm[q.x.fid])).map(q=>q.x.fid);
+ for(let i=0;i<ids.length;i+=20){if(!budgetOk(3)){toast('Parei para não estourar o limite de hoje');break}
+  try{const r=await api('fixtures?ids='+ids.slice(i,i+20).join('-'));(r||[]).forEach(x=>{btEv[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd]);btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});ids.slice(i,i+20).forEach(id=>{if(!btEv[id])btEv[id]=[]})}catch(e){toast(planBlocked(e)?'Os lances dos jogos antigos não vieram no seu plano da API':'Parei: '+e.message);break}}
+ try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){}btKey='';btFill();btPage()}
 function btPage(){const el=$('#btBody');if(!el)return;
  if(!btRecs.length){el.innerHTML=btBusy?'':'<div class="empty"><b>Nenhuma temporada baixada ainda</b><br>Escolha as temporadas acima e clique em “Baixar e testar”.</div>';return}
  btFill();const model=btModel||(cfg.modelo==='dc'?'dc':'s'),BR=btView(model),ss=strats.filter(s=>s.resultado);
@@ -1552,6 +1572,7 @@ function btPage(){const el=$('#btBody');if(!el)return;
    const byL={};P.forEach(x=>{(byL[x.lg]=byL[x.lg]||[]).push(x)});const lRows=Object.entries(byL).map(([k,a])=>({lab:k,v:a.filter(x=>x.r==='g').length/a.length*100,n:a.length})).sort((a,b)=>b.n-a.n).slice(0,14);
    h+='<div class="panel bt-c"><div class="bt-ch"><b>Por liga</b><span class="dim">acerto · sinais · traço = necessário</span></div>'+hBars(lRows,D.nec)+'</div>';
    const FB=[[0,25,'0–24'],[25,50,'25–49'],[50,75,'50–74'],[75,101,'75–100']],fItems=FB.map(([a,b,l])=>{const q=P.filter(x=>x.fz!=null&&x.fz>=a&&x.fz<b);return{lab:'Força '+l,v:q.length?q.filter(x=>x.r==='g').length/q.length*100:null,n:q.length}}).filter(x=>x.n);
+   h+=btGamesHtml(D.st,P);
    h+='<div class="panel bt-c"><div class="bt-ch"><b>Por força do sinal</b><span class="dim">sinais com mais folga acertam mais?</span></div>'+(fItems.length?hBars(fItems,D.nec):'<p class="note">Sem dados de força.</p>')+'</div></div>'}}
  h+='<p class="note" style="margin-top:18px">Aproximações: a probabilidade de vitória vem do modelo (não da previsão da API), “últimos 5” considera só jogos da liga, a “Previsão API” não existe no histórico (filtro ignorado) e “mandante marcou primeiro” conta como aprovado. Nos lays, a saída usa o minuto dos gols quando os lances já foram conferidos (linha “Saída dos lays” no topo); senão, é estimada pelo placar do intervalo e final. O lucro usa a odd média que você definiu, não a odd real de cada jogo — e os jogos filtrados costumam pagar menos que a média, então trate lucro e yield como teto.</p>';
  el.innerHTML=h}
@@ -2062,7 +2083,7 @@ $('#bkBody').addEventListener('click',e=>{const t=e.target.closest('button');if(
  if(t.dataset.bkedit){bkEdit=t.dataset.bkedit;bkFormFill(bets().find(x=>x.id===bkEdit));$('#bkForm').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(t.dataset.bkdel){if(bkDelArm!==t.dataset.bkdel){bkDelArm=t.dataset.bkdel;bankUI();setTimeout(()=>{if(bkDelArm===t.dataset.bkdel){bkDelArm=null;bankUI()}},4000);return}LS.set(BTK,bets().filter(x=>x.id!==bkDelArm));bkDelArm=null;toast('Entrada apagada');bankUI();return}
  if(t.dataset.bkodd){const st=strats.find(s=>s.id===t.dataset.bkodd);if(!st)return;st.odd_media=+t.dataset.v;LS.set('rt_strats2',strats);toast(st.nome+': odd média agora é '+oddBR(st.odd_media));bankUI();render()}});
-$('#btBody').addEventListener('click',e=>{const tr=e.target.closest('[data-btst]');if(!tr)return;btSt=tr.dataset.btst;btPage();const hd=$('.bt-dh');if(hd)hd.scrollIntoView({behavior:'smooth',block:'start'})});
+$('#btBody').addEventListener('click',e=>{const tr=e.target.closest('[data-btst]');if(!tr)return;btSt=tr.dataset.btst;btListN=30;btPage();const hd=$('.bt-dh');if(hd)hd.scrollIntoView({behavior:'smooth',block:'start'})});
 $('#btM').addEventListener('change',e=>{btModel=e.target.value;btUI()});
 $('#calM').addEventListener('change',e=>{calSel=e.target.value;calUI()});
 document.addEventListener('click',e=>{if(e.target.id==='planChk')planCheck(true)});
@@ -2100,6 +2121,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.eddel!=null){edDraft.condicoes.splice(+d.eddel,1);edRender();return}
  if(d.edcancel){edI=null;edDraft=null;edRender();return}
  if(d.edsave){const m=validate([edDraft]);if(m){$('#edMsg').textContent=m;return}strats[edI]=edDraft;LS.set('rt_strats2',strats);toast(edDraft.nome+' salva. Vale a partir da próxima análise.');edI=null;edDraft=null;stratsUI();simInit(true);refresh();setup();return}
+ if(d.btgl){b.disabled=true;b.textContent='Buscando…';btGlFetch();return}
+ if(d.btmore){btListN+=30;btPage();return}
  if(d.fzs!=null&&e.target.closest('[data-fzs]').dataset.v){const st=strats[+d.fzs],v=+e.target.closest('[data-fzs]').dataset.v;st.forca_min=v;LS.set('rt_strats2',strats);stratsUI();toast(st.nome+': força mínima '+v+' · vale na próxima análise');refresh();return}
  if(d.dup!=null){const o=JSON.parse(JSON.stringify(strats[+d.dup]));o.id=o.id+'_'+Date.now().toString(36).slice(-5);o.nome+=' (cópia)';o.sombra=true;strats.push(o);LS.set('rt_strats2',strats);stratsUI();toast('Cópia criada em modo sombra');return}
  if(d.sdel!=null){if(b.dataset.cf){strats.splice(+d.sdel,1);LS.set('rt_strats2',strats);edI=null;stratsUI();refresh();setup();toast('Estratégia excluída')}else{b.dataset.cf=1;b.textContent='Confirmar exclusão'}return}

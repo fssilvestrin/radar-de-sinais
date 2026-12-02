@@ -511,3 +511,12 @@ html.light .grp .topt{color:#0b8a4a}
 .cx.std{grid-template-columns:52px 46px 85px;gap:10px}
 .tms.nork .cx.std{grid-template-columns:46px 85px}
 .cx.std.cxh .rk,.cx.std.cxh .ap,.cx.std.cxh .fm{font:600 9px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+/* 1.23 · minuto dos gols */
+.gls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gls>i{font:600 9px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-style:normal;margin-right:2px}
+.gls b{font-weight:650;color:var(--ink)}
+.gls .gl-h b{color:var(--ink)}.gls .gl-a b{color:var(--ink)}
+.gls-t{margin:0;display:table-cell}
+.gls-t span{margin-right:10px;white-space:nowrap}
+.btgl td{font-size:12.5px;vertical-align:middle}
+.btgl .rb em{font-style:normal}
