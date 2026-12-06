@@ -1,3 +1,34 @@
+Versão 1.37.0 — minimalista
+
+Geral
+- Menu lateral no lugar da barra de cima: Hoje, Resultados, Laboratório, Estratégias, Banca e Ajustes. No rodapé, a API com número e barrinha de progresso (laranja perto do teto, vermelha no teto), Telegram e notificações. Em tela estreita o menu fica só com ícones.
+- Tudo continua sendo calculado por trás; o que não decide nada na hora ficou recolhido em linhas que abrem com um clique.
+
+Hoje
+- Três números no topo: resultado do dia, mês e exposição.
+- Uma visão só: a mesa (os cartões aparecem sozinhos em tela estreita). Saíram a linha do tempo, a troca de visão e a ordenação; a lista fica por horário.
+- Busca, competição e estratégias ficam atrás do botão "Filtrar".
+- Favoritos: a estrela na linha ou no jogo aberto leva o jogo para "Acompanhando", no topo da lista.
+- Encerrados ficam recolhidos numa linha com o resultado somado.
+- No jogo aberto: um veredito (Entrar, Esperar, Sem valor, Não entrar ou o resultado) e quatro números (odd agora, justa, mínima ou máxima, stake). "Por que é sinal", "Casa × fora", estratégia e escalação ficam recolhidos; a escalação abre sozinha quando tem algo a olhar.
+- Casa × fora: em cada linha, o lado melhor em laranja (em "Sofre" e "Não marcou", menor é melhor).
+- Ao vivo em uma linha: jogo quente, últimos 10' e chance de gol em 10'. Chutes, escanteios e domínio ficam em "Jogo todo".
+- Coluna da direita só com o que está pendente (sair, entrar, mudou o cenário, próximos 30 min). Sem nada pendente, ela some.
+- Saíram o botão "Entrei", o gráfico de momento, os escudos e bandeiras e o "gol ajuda / prejudica". O raio do jogo quente é sempre laranja.
+- Corrigido: rótulos sobrepostos ("Justa ao vivo" em cima de "Mínima") e o mini gráfico batendo no texto do veredito.
+
+Telegram
+- Sem os botões "Entrei / Não entrei". As entradas são anotadas por você na Banca.
+- O aviso de jogo quente não diz mais se o gol ajuda ou prejudica.
+
+Resultados, Laboratório, Estratégias, Banca e Ajustes
+- Resultados: acerto, resultado em % da banca e a tabela por estratégia.
+- Laboratório: todas as seções em linhas recolhidas. Validação das estratégias, Você × sinal, qualidade dos alertas e o Backtest vieram para cá.
+- Estratégias: a regra numa frase e três números; filtros, entrada e saída ficam em "Filtros, entrada e saída". Regras gerais e simulador recolhidos.
+- Banca: três números, as entradas, "Anotar entrada" e "Configurar banca" recolhidos.
+- Ajustes: "Essencial" (chave da API, ligas, Telegram) e "Avançado" (o resto).
+- Ao vivo volta a atualizar a cada 2 minutos.
+
 Versão 1.36.0 — ao vivo para decidir rápido
 
 Ao vivo

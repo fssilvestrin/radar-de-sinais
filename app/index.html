@@ -32,7 +32,7 @@
  <div class="demo" id="demo"><span>Modo demonstração: os jogos, tabelas e números são fictícios.</span><button type="button" id="bKey">Colocar minha chave</button></div>
  <div class="nag updbar" id="updBar" hidden><span id="updTx"></span><button type="button" class="sm pri" id="updGo">Reiniciar e atualizar</button></div>
  <section id="vHoje">
- <div class="hero hx"><div class="hx-r1"><div class="dtabs" id="dTabs" role="tablist" aria-label="Dia"><button type="button" data-dt="y">Ontem</button><button type="button" data-dt="t">Hoje</button><button type="button" data-dt="n">Amanhã</button></div><div class="daynav"><button type="button" class="dn" id="dPrev" title="Dia anterior (←)" aria-label="Dia anterior">‹</button><div class="eyebrow" id="dt"></div><button type="button" class="dn" id="dNext" title="Próximo dia (→)" aria-label="Próximo dia">›</button><button type="button" class="sm" id="dToday" hidden>Voltar para hoje</button></div><div class="hero-act" id="hAct"><button id="bRe" type="button" class="ghost" title="Recarregar a lista de jogos"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Atualizar</button><button id="bCk" type="button" class="ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l4 4L15 8M11 16l1 1 9-9"/></svg>Conferir resultados</button><button class="pri" id="bRun" type="button" title="Analisar agora (R)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Analisar agora</button></div></div><div class="hx-r2"><div><h1 id="hT">Sinais de hoje</h1><p class="sub"><b id="kJ">0</b> jogos analisados <span id="kJl"></span><span id="dtx"></span></p></div><p class="tgon" id="tgon" hidden></p></div></div>
+ <div class="hero hx"><div class="hx-r1"><div class="dtabs" id="dTabs" role="tablist" aria-label="Dia"><button type="button" data-dt="y">Ontem</button><button type="button" data-dt="t">Hoje</button><button type="button" data-dt="n">Amanhã</button></div><div class="daynav"><button type="button" class="dn" id="dPrev" title="Dia anterior (←)" aria-label="Dia anterior">‹</button><div class="eyebrow" id="dt"></div><button type="button" class="dn" id="dNext" title="Próximo dia (→)" aria-label="Próximo dia">›</button><button type="button" class="sm" id="dToday" hidden>Voltar para hoje</button></div><div class="hero-act" id="hAct"><button type="button" class="ghost" id="bFilt" aria-expanded="false" aria-controls="fltBox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Filtrar</button><button id="bRe" type="button" class="ghost" title="Recarregar a lista de jogos"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Atualizar</button><button id="bCk" type="button" class="ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l4 4L15 8M11 16l1 1 9-9"/></svg>Conferir resultados</button><button class="pri" id="bRun" type="button" title="Analisar agora (R)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Analisar agora</button></div></div><div class="hx-r2"><div><h1 id="hT">Sinais de hoje</h1><p class="sub"><b id="kJ">0</b> jogos analisados <span id="kJl"></span><span id="dtx"></span></p></div><p class="tgon" id="tgon" hidden></p></div></div>
  <div class="nag tmrbar" id="tmrBar" hidden><span id="tmrTx"></span><button type="button" class="sm" id="tmrGo">Calcular prévia</button></div>
  <div class="nag" id="bkBar" hidden><span></span><button type="button" class="sm" data-bkgo>Escolher pasta</button><button type="button" class="mx" data-bknag aria-label="Dispensar" title="Dispensar">×</button></div>
  <div class="kpis">
@@ -47,9 +47,7 @@
  <div id="agora"></div>
  <p class="info" id="info" style="margin-top:16px"></p>
  <div class="tools"><label class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar time ou liga" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
-  <div class="view" role="group" aria-label="Competição"><button type="button" data-c="all">Tudo<em></em></button><button type="button" data-c="liga">Ligas<em></em></button><button type="button" data-c="copa">Copas<em></em></button></div><button type="button" class="vtog" data-valf="1" aria-pressed="false" title="Só sinais em que a odd do mercado está a favor">Só com valor</button><span class="sp"></span>
-  <div class="view" role="group" aria-label="Ordenar"><button type="button" data-o="melhor" title="Ordena pela nota: força do sinal × confiança da estratégia no seu histórico">Melhores</button><button type="button" data-o="forca">Mais fortes</button><button type="button" data-o="hora">Horário</button></div>
-  <div class="view" role="group" aria-label="Modo de visualização"><button type="button" data-v="mesa" title="Mesa: lista, sinal selecionado e alertas" aria-label="Mesa"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M17 4v16"/></svg></button><button type="button" data-v="tl" title="Linha do tempo do dia" aria-label="Linha do tempo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h7M7 12h10M12 18h9"/></svg></button><button type="button" data-v="cards" title="Cartões" aria-label="Cartões"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-v="list" title="Lista" aria-label="Lista"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button></div></div>
+  <div class="view" role="group" aria-label="Competição"><button type="button" data-c="all">Tudo<em></em></button><button type="button" data-c="liga">Ligas<em></em></button><button type="button" data-c="copa">Copas<em></em></button></div><button type="button" class="vtog" data-valf="1" aria-pressed="false" title="Só sinais em que a odd do mercado está a favor">Só com valor</button><span class="sp"></span></div>
  <div class="chips" id="seg" role="group" aria-label="Filtrar por estratégia"></div>
  <div id="list"></div>
  <details class="games" id="allG"><summary><h2>Todos os jogos analisados</h2><span class="tg"></span></summary>
@@ -88,7 +86,7 @@
 
  </section>
  <section id="vAna" hidden>
- <div class="hero"><div><nav class="subnav" aria-label="Laboratório"><a href="#analises">Análises</a><a href="#backtest">Backtest</a></nav><h1>Análises</h1><p class="sub">Por que você ganha ou perde: força dos sinais, ligas, filtros, modelo × mercado, ao vivo e saídas.</p></div></div>
+ <div class="hero"><div><nav class="subnav" aria-label="Laboratório"><a href="#analises">Análises</a><a href="#backtest">Backtest</a></nav><h1>Laboratório</h1><p class="sub">Por que você ganha ou perde: força dos sinais, ligas, filtros, modelo × mercado, ao vivo e saídas.</p></div></div>
  <nav class="toc" id="anaToc" aria-label="Seções desta página"></nav>
  <h2>Acerto por força</h2>
  <p class="note lead">Os sinais com mais folga nos filtros acertam mais? Verde: acima do necessário · vermelho: abaixo · cinza: menos de 5 sinais.</p>
@@ -137,7 +135,7 @@
  
  </section>
  <section id="vBk" hidden>
- <div class="hero"><div><div class="eyebrow">Operar</div><h1>Minha banca</h1><p class="sub">Anote as entradas que você fez de verdade. Tudo aparece em % da banca, nunca em dinheiro.</p></div>
+ <div class="hero"><div><div class="eyebrow">Operar</div><h1>Banca</h1><p class="sub">Anote as entradas que você fez de verdade. Tudo aparece em % da banca, nunca em dinheiro.</p></div>
   <div class="chips bk-per" id="bkPerC"><button type="button" data-bp="all">Tudo</button><button type="button" data-bp="30">30 dias</button><button type="button" data-bp="mes">Este mês</button></div></div>
  <div class="panel bk-cfg"><div class="bk-cf">
   <div class="fld"><label for="bkV">Banca inicial (R$)</label><input type="number" id="bkV" min="0" step="1" placeholder="ex.: 1000"><small>Fica guardada, mas não aparece nas telas.</small></div>
@@ -296,7 +294,7 @@
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="fTgA"><span>Avisar antes de cada jogo com sinal <small class="dim">uma mensagem por jogo, que vai sendo atualizada</small></span></label>
    <div class="fld" style="max-width:220px;margin-top:4px"><label for="fTgM">Quantos minutos antes</label><input type="number" id="fTgM" min="1" max="120"></div>
    <label class="chk"><input type="checkbox" id="fTgV"><span>Avisar só os sinais com valor na odd pré-jogo <small class="dim">deixe desligado se você entra no ao vivo</small></span></label>
-   <label class="chk"><input type="checkbox" id="fTgB"><span>Botões “Entrei” / “Não entrei” <small class="dim">ao tocar em Entrei, o bot pergunta a odd e anota na Minha banca (o app precisa estar aberto)</small></span></label>
+   <label class="chk" hidden><input type="checkbox" id="fTgB"><span>Botões “Entrei” / “Não entrei” <small class="dim">ao tocar em Entrei, o bot pergunta a odd e anota na Minha banca (o app precisa estar aberto)</small></span></label>
    <label class="chk"><input type="checkbox" id="fTgS"><span>Alerta de saída dos lays <small class="dim">no intervalo e perto do minuto de saída, se o placar for o da saída</small></span></label>
    <label class="chk"><input type="checkbox" id="fTgE"><span>Green/Red na mensagem do jogo <small class="dim">edita a mensagem, sem notificação nova</small></span></label>
    <label class="chk"><input type="checkbox" id="fTgRm"><span>Também mandar cada Green/Red como mensagem nova <small class="dim">notifica; pode ser muita mensagem no fim de semana</small></span></label>
@@ -443,7 +441,7 @@ function lgOf(L){if(!L||BAD.test(L.name||''))return null;const c=normC(L.country
  const on=enabled();return LEAGUES.find(l=>on.has(l.key)&&l.cs.includes(c)&&(l.id===L.id||l.re.test(n)))||null}
 let _en=null,_enS='';const enabled=()=>{if(_enS!==cfg.leagues){_enS=cfg.leagues;_en=new Set(String(cfg.leagues||'').split(',').filter(Boolean))}return _en};
 const lgName=f=>f.league.label||f.league.name;
-const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,lvOn:true,lvMin:1,hotXg:.45,hotSog:3,tgHot:true,lvCap:4000,tgLvOdd:true,tgLvSt:true,tgLvPr:true,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
+const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,lvOn:true,lvMin:2,hotXg:.45,hotSog:3,tgHot:true,lvCap:4000,tgLvOdd:true,tgLvSt:true,tgLvPr:true,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
 const DEF_STRATS=[
  /* ===== 1.31 · pacote validado fora da amostra (regras escolhidas em 2022–24, testadas em 2025–26; sem copas) ===== */
  {id:'e_casa',dep:'h',janela:[0,25],nome:'Back mandante forte',mercado:'Mandante vence (back)',ativo:true,prio:1,copas:false,odd_media:1.30,resultado:{tipo:'casa_vence'},prob:'prob_casa',nota:'Teste 2025–26: 82% de acerto. Empata a 1,23.',condicoes:[
@@ -557,7 +555,9 @@ if(!LS.get('rt_mig15',false)){const neu=DEF_STRATS.filter(d=>/^e_/.test(d.id));
 /* 1.33.1: Lay 0x0 favorito sai com −50% se estiver 0x0 aos 70 min */
 if(!LS.get('rt_mig18',false)){LS.set('rt_view','mesa');LS.set('rt_mig18',true)}
 /* 1.36: ao vivo a cada 1 min (gráfico de momento e últimos 10' com mais detalhe); quem tinha mudado o padrão fica como estava */
-if(!LS.get('rt_mig19',false)){if(!cfg.lvMin||+cfg.lvMin===2)cfg.lvMin=1;LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
+/* 1.37 · visual minimalista: uma visão só (mesa; cards em tela estreita), sem botões de Entrei no Telegram, ao vivo de volta a cada 2 min */
+if(!LS.get('rt_mig20',false)){LS.set('rt_view','mesa');cfg.tgBtn=false;if(+cfg.lvMin===1)cfg.lvMin=2;LS.set('rt_cfg',cfg);LS.set('rt_mig20',true)}
+if(!LS.get('rt_mig19',false)){LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
 if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}
 if(!LS.get('rt_mig16',false)){strats.forEach(st=>{const d=DEF_STRATS.find(x=>x.id===st.id&&/^e_/.test(x.id));if(d){if(!st.dep)st.dep=d.dep;if(!st.janela)st.janela=d.janela}});
  if(cfg.kOn==null)cfg.kOn=true;LS.set('rt_cfg',cfg);LS.set('rt_strats2',strats);LS.set('rt_mig16',true)}
@@ -592,7 +592,7 @@ function reserva(){if(demo())return 0;const now=Date.now()/1000,stm=stats(),hid=
  const lvm=cfg.liveOn&&lvOn()?Math.max(1,+cfg.lvMin||2):0,live=!cfg.liveOn?0:lvm?Math.min(Math.ceil(tot/60/lvm)*2,Math.max(0,(+cfg.lvCap||4000)-rc())+Math.ceil(tot/60/(+cfg.liveMin||10))):Math.ceil(tot/60/(+cfg.liveMin||10));
  return live+(sg.length?2:0)+pre}
 function meter(){const el=$('#req');if(demo()){el.innerHTML='<div class="rq-top"><span class="rq-l">Modo demonstração</span></div>';return}
- const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);
+ const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);el.classList.toggle('hi',n/L>.8&&n/L<=.95);el.classList.toggle('full',n/L>.95);
  el.innerHTML='<div class="rq-top"><span class="rq-l">Requisições hoje</span>'+(isPro()?'<span class="pl-mini">'+esc(planOf().nome||'Pro')+'</span>':'')+'</div><div class="rq-n"><b>'+n.toLocaleString('pt-BR')+'</b><span>de '+(+L).toLocaleString('pt-BR')+'</span></div><i><b style="width:'+Math.min(100,n/L*100)+'%"></b><u style="width:'+Math.min(100,rs/L*100)+'%"></u></i><div class="rq2">Sobram <b>'+sob.toLocaleString('pt-BR')+'</b>'+(rs?' · '+rs+' reservadas para conferir jogos':'')+'<br><span class="dim">Zera às '+rqResetTxt()+'</span></div>'}
 let RPM=Math.max(1,+LS.get('rt_rpm',9)||9);const sleep=ms=>new Promise(r=>setTimeout(r,ms));let callTs=[];
 /* plano da API: lê /status (não gasta requisição) e ajusta limites sozinho */
@@ -1052,7 +1052,7 @@ function entrySnap(k){try{const fid=+String(k).split(':')[0],lv=LV[fid],s=(sigs|
  else if(st&&v){const p=pPre(st,v);if(p!=null)o.p=+p.toFixed(3)}return o}catch(e){logErr('retrato da entrada',e);return null}}
 function lvChip(s,e){if(s.past||e&&e.r)return'';const S=lvStatus(s);if(!S)return'';const t={ok:'Confirmado',warn:'Atenção',cancel:'Cancelado'}[S.lvl];
  return '<span class="lvs '+S.lvl+'" title="'+esc(S.why.length?S.why.join(' · '):'Nada mudou o cenário do sinal até agora')+(S.p!=null?' · chance agora '+Math.round(S.p*100)+'%'+(S.p0!=null?' (antes '+Math.round(S.p0*100)+'%)':''):'')+'">'+t+'</span>'}
-function entBtn(s,e,m){if(s.past||s.prev||e&&e.r||viewDay!==day())return'';const o=m&&m.o>1?m.o:null,sk=o?stakeOf(s,o):null;
+function entBtn(s,e,m){return'';if(s.past||s.prev||e&&e.r||viewDay!==day())return'';const o=m&&m.o>1?m.o:null,sk=o?stakeOf(s,o):null;
  return '<button type="button" class="ent" data-ent="'+esc(s.k)+'" title="'+(o?'Anotar na Minha banca a '+oddBR(o)+' · '+(isLay(s.st)?'responsabilidade':'stake')+' '+String(sk).replace('.',',')+'% (sugerida pela vantagem)':'Anotar entrada (vai pedir a odd)')+'">Entrei'+(o?' '+oddBR(o):'')+'</button>'}
 function lvEntered(k){const F=tgFind(k),a=F&&F.G&&(F.G.ans||{})[k];if(a==='e')return'e';if(a==='n')return'n';return bets().some(b=>b.k===k)?'e':''}
 /* avisos ao vivo no Telegram e no app: odd boa, atenção/cancelado e risco do lay */
@@ -1083,7 +1083,7 @@ async function lvAlerts(){if(!lvOn())return;const ak='rt_lval_'+day()+sfx(),A=LS
   /* 5 · jogo quente (uma vez por jogo, mesmo com entrada; espera o horário silencioso) */
   if(cfg.tgHot!==false&&!A['hot:'+s.f.fixture.id]){const gr={id:s.f.fixture.id,f:s.f,ss:(sigs||[]).filter(q=>q.f.fixture.id===s.f.fixture.id)},ht=hotOf(gr);
    if(ht){A['hot:'+s.f.fixture.id]=now;ch=true;const W=ht.W,p10=p10Of(s.v,lv,W);
-    await info(k,'⚡ Jogo quente · '+gr.ss.map(q=>q.st.nome).join(' + ')+'\n'+jogo+' · '+pl+'\nÚltimos '+W.span+"': xG "+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+' · esc. '+W.h.ck+'–'+W.a.ck+'\n'+(ht.fx?ht.fx.t:'')+(p10!=null?' · chance de gol nos próximos 10\' '+Math.round(p10*100)+'%':''))}}
+    await info(k,'⚡ Jogo quente · '+gr.ss.map(q=>q.st.nome).join(' + ')+'\n'+jogo+' · '+pl+'\nÚltimos '+W.span+"': xG "+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+' · esc. '+W.h.ck+'–'+W.a.ck+(p10!=null?'\nChance de gol nos próximos 10\': '+Math.round(p10*100)+'%':''))}}
   /* 4 · risco do lay subindo pela pressão (com ou sem entrada anotada) */
   if(cfg.tgLvPr!==false&&lay&&r.tipo==='lay_placar'){const p=pLive(st,s.v,lv),p0=pPre(st,s.v);
    if(p!=null&&p0!=null&&p>=.22&&p>=p0*1.8&&(!a.p||p>=a.p+.08)&&now-(a.pt||0)>10*60e3){a.p=p;a.pt=now;ch=true;
@@ -1101,30 +1101,6 @@ function winAt(S,i,mins){const c=S[i];if(!c)return null;let j=i;while(j>0&&c[1]-
  let ls=null;const tot=q=>(+q[8][1]||0)+(+q[8][4]||0);for(let m=i;m>0;m--){if(S[i][1]-S[m][1]>45)break;if(tot(S[m])>tot(S[m-1])){ls=c[1]-S[m][1];break}}
  return{span,h:{xg:dx(4),sh:d(0),sog:d(1),ck:d(2)},a:{xg:dx(5),sh:d(3),sog:d(4),ck:d(5)},goals:(c[2]+c[3])-(b[2]+b[3]),lastSog:ls,el:c[1],ts:c[0]}}
 function lvWin(fid,mins){const S=lvSnaps(fid);if(!S.length)return null;const W=winAt(S,S.length-1,mins||10);if(!W||Date.now()/1000-W.ts>8*60)return null;return W}
-/* perigo de cada intervalo entre duas fotos: chute no gol 1 · chute para fora 0,4 · escanteio 0,5 (por minuto) */
-function momPts(S){const P=[];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],sp=b[1]-a[1];if(sp>6){P.push(null);continue}
-  const d=k=>Math.max(0,(+b[8][k]||0)-(+a[8][k]||0)),D=(o)=>d(o+1)+.4*Math.max(0,d(o)-d(o+1))+.5*d(o+2),m=Math.max(1,sp);if(sp<=0&&!D(0)&&!D(3))continue;
-  P.push({x0:a[1],x1:Math.max(b[1],a[1]+.5),h:D(0)/m,a:D(3)/m})}return P}
-const MX=el=>Math.max(0,Math.min(92,+el||0))/92*100;
-function momSvg(S,W,H,ymax,x0,xr){x0=x0||0;xr=xr||92;const P=momPts(S),mid=H/2,y=v=>Math.min(mid-1,v/ymax*(mid-1));let ph='',pa='',open=false,lastX=0;
- const X=el=>(Math.max(0,Math.min(1,((+el||0)-x0)/xr))*W).toFixed(1);
- P.forEach(p=>{if(!p){if(open){ph+=' L'+lastX+' '+mid+' Z';pa+=' L'+lastX+' '+mid+' Z';open=false}return}
-  const xm=X((p.x0+p.x1)/2);if(!open){const x0=X(p.x0);ph+=' M'+x0+' '+mid;pa+=' M'+x0+' '+mid;open=true}
-  ph+=' L'+xm+' '+(mid-y(p.h)).toFixed(1);pa+=' L'+xm+' '+(mid+y(p.a)).toFixed(1);lastX=X(p.x1)});
- if(open){ph+=' L'+lastX+' '+mid+' Z';pa+=' L'+lastX+' '+mid+' Z'}
- return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><rect class="mb-h" width="'+W+'" height="'+mid+'"/><rect class="mb-a" y="'+mid+'" width="'+W+'" height="'+mid+'"/>'+
-  (ph?'<path class="mh" d="'+ph+'"/><path class="ma" d="'+pa+'"/>':'')+'<line class="mz" x1="0" x2="'+W+'" y1="'+mid+'" y2="'+mid+'"/>'+(45>x0&&45<x0+xr?'<line class="mht" x1="'+X(45)+'" x2="'+X(45)+'" y1="0" y2="'+H+'"/>':'')+'</svg>'}
-function momYmax(S){let mx=0;momPts(S).forEach(p=>{if(p)mx=Math.max(mx,p.h,p.a)});return Math.max(1.5,mx)}
-/* gráfico de momento (lado de cima = mandante, de baixo = visitante), com gols, intervalo e o minuto atual */
-function momHtml(gr,big){const fid=gr.id,S=lvSnaps(fid),lv=LV[fid];if(S.length<2)return lv&&LIVE.includes(lv.st)?'<div class="mom wait"><span>Gráfico de momento: começa a aparecer depois de alguns minutos com o app acompanhando o jogo.</span></div>':'';
- const stm=stats(),x=stm[fid],live=lv&&LIVE.includes(lv.st),el=live?(lv.st==='HT'?45:+lv.el||0):null,f=gr.f,first=S[0][1];
- let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;
- return '<div class="mom'+(big?' big':'')+'" title="Momento do jogo: perigo criado por minuto (chute no gol, chute para fora e escanteio), calculado pelas atualizações que o app fez. Em cima o mandante, embaixo o visitante.">'+
-  '<div class="mom-cr">'+crest(f.teams.home,'sm')+crest(f.teams.away,'sm')+'</div><div class="mom-p">'+momSvg(S,920,big?96:64,momYmax(S))+
-  (first>2?'<i class="mom-gap" style="width:'+MX(first).toFixed(1)+'%" title="O app não estava acompanhando este trecho"></i>':'')+
-  (gl||[]).map(([m,sd])=>'<b class="mom-g '+sd+'" style="left:'+MX(m).toFixed(1)+'%" title="Gol '+esc(sd==='h'?f.teams.home.name:f.teams.away.name)+' aos '+m+'\'"></b>').join('')+
-  (live&&el?'<s class="mom-now" style="left:'+MX(el).toFixed(1)+'%"></s>':'')+'</div><div class="mom-ax"><span style="left:0">0\'</span><span style="left:'+MX(45).toFixed(1)+'%">Int.</span><span style="left:'+MX(90).toFixed(1)+'%">90\'</span></div></div>'}
-function momSpark(fid){const S=lvSnaps(fid);if(S.length<3)return'';const tail=S.filter(q=>q[1]>=S[S.length-1][1]-30);return tail.length<3?'':'<span class="mom-sp" title="Momento dos últimos 30 minutos (em cima o mandante)">'+momSvg(tail,120,22,momYmax(S),S[S.length-1][1]-30,30)+'</span>'}
 /* taxas de gol ao vivo (as mesmas da justa ao vivo) */
 function lvRates(v,lv){const L=lamPre(v||{});if(!L||!lv||lv.H==null)return null;const el=lv.st==='HT'?45:Math.max(0,Math.min(95,+lv.el||0)),f=goalF(el),K=1.2;let mh=L.h,ma=L.a;
  const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);if(xh!=null&&xa!=null&&f>0){mh=(L.h*K+xh)/(K+f);ma=(L.a*K+xa)/(K+f)}
@@ -1133,45 +1109,26 @@ function lvRates(v,lv){const L=lamPre(v||{});if(!L||!lv||lv.H==null)return null;
 function p10Of(v,lv,W){const R=lvRates(v,lv);if(!R)return null;const e0=R.el,fr=goalF(Math.min(95,e0+10))-goalF(e0);if(fr<=0)return null;let mult=1;
  if(W){const ex=(R.mh+R.ma)*(goalF(e0)-goalF(Math.max(0,e0-W.span))),xg=(W.h.xg||0)+(W.a.xg||0);if(ex>.02)mult=Math.max(.6,Math.min(1.8,.6+.4*xg/ex))}
  return Math.max(0,Math.min(.99,1-Math.exp(-(R.mh+R.ma)*fr*mult)))}
-/* o que o próximo gol faz com o sinal: +1 ajuda, −1 prejudica, 0 não muda (por lado) */
-function goalFx(st,lv){const r=st.resultado||{},H=+lv.H||0,A=+lv.A||0,o={h:0,a:0},both=v=>{o.h=v;o.a=v},need=Math.floor(+r.linha||0)+1;
- switch(r.tipo){case'over_ft':if(H+A<need)both(1);break;
-  case'over_ht':if((lv.st==='1H'||lv.st==='NS')&&H+A<need)both(1);break;
-  case'over_2t':if(lv.st!=='1H'&&lv.st!=='NS'){const g2=lv.hh!=null&&lv.st!=='HT'?H+A-lv.hh-lv.ha:0;if(g2<need)both(1)}break;
-  case'under_ft':if(H+A<=Math.ceil(+r.linha)-1)both(-1);break;
-  case'btts':if(!H)o.h=1;if(!A)o.a=1;break;
-  case'btts_nao':if(!(H&&A)){if(H)o.a=-1;else if(A)o.h=-1;else both(-1)}break;
-  case'casa_vence':o.h=1;o.a=-1;break;
-  case'lay_placar':{const[ph,pa]=r.placar||[];if(H>ph||A>pa)break;if(H===ph&&A===pa){both(1);break}
-   o.h=H+1===ph&&A===pa?-1:H+1>ph?1:0;o.a=A+1===pa&&H===ph?-1:A+1>pa?1:0;break}}
- return o}
 /* sinais do jogo ainda em aberto (sem resultado e sem "não entrei") */
 function openSigs(gr){const H=hist();return(gr.ss||[]).filter(s=>!s.past&&!(H[s.k]&&H[s.k].r)&&lvEntered(s.k)!=='n')}
-function fxOf(gr,lv){const O=openSigs(gr);if(!O.length||!lv)return null;const sv={h:new Set(),a:new Set()};O.forEach(s=>{const f=goalFx(s.st,lv);sv.h.add(f.h);sv.a.add(f.a)});
- const side=k=>sv[k].has(1)&&sv[k].has(-1)?'x':sv[k].has(1)?1:sv[k].has(-1)?-1:0,h=side('h'),a=side('a');
- if(h==='x'||a==='x')return{c:'o',t:'Gol ajuda um sinal e prejudica outro'};
- if(h===1&&a===1)return{c:'g',t:'Gol ajuda'};if(h===-1&&a===-1)return{c:'r',t:'Gol prejudica'};
- if(h===0&&a===0)return{c:'',t:'Gol não muda o sinal'};
- const nm=k=>k==='h'?'do mandante':'do visitante',w=v=>v===1?'ajuda':'prejudica';
- if(h&&a)return{c:'o',t:'Gol '+nm('h')+' '+w(h)+' · '+nm('a')+' '+w(a)};const k=h?'h':'a',v=h||a;return{c:v>0?'g':'r',t:'Gol '+nm(k)+' '+w(v)}}
 /* jogo quente: perigo dos últimos 10' acima do limite (Ajustes › Ao vivo), só em jogos com sinal em aberto */
 function hotRaw(W){if(!W)return false;const sc=10/W.span;return((W.h.xg||0)+(W.a.xg||0))*sc>=(+cfg.hotXg||.45)||((W.h.sog||0)+(W.a.sog||0))*sc>=(+cfg.hotSog||3)}
 function hotOf(gr){const lv=LV[gr.id];if(!lvOn()||!lv||!LIVE.includes(lv.st)||lv.st==='HT'||Date.now()-lv.t>8*60e3)return null;if(!openSigs(gr).length)return null;
- const W=lvWin(gr.id,10);if(!hotRaw(W))return null;const fx=fxOf(gr,lv);return{c:fx&&fx.c?fx.c:'o',W,fx}}
+ const W=lvWin(gr.id,10);if(!hotRaw(W))return null;return{c:'o',W}}
 function hotCls(gr){try{const h=hotOf(gr);return h?' hot hot-'+h.c:''}catch(e){return''}}
 const n1=x=>(+x||0).toFixed(1).replace('.',',');
-/* bloco ao vivo do card e da mesa */
+/* bloco ao vivo do card e da mesa (1.37: uma linha só; o jogo todo fica em "Jogo todo") */
+const lvdOpen=new Set();
 function lvBar(gr,big){const lv=LV[gr.id];if(!lv||!lv.S||!(LIVE.includes(lv.st)||FIN.includes(lv.st)))return'';const S=lv.S,g=(o,k)=>o[k]==null?'—':String(o[k]).replace('.',','),live=LIVE.includes(lv.st);
  const xh=xgOf(S.h),xa=xgOf(S.a),tot=(xh||0)+(xa||0),ph=tot>0?Math.round((xh||0)/tot*100):50,real=S.h.xg!=null;
- const it=[['Chutes',g(S.h,'sh')+'–'+g(S.a,'sh')],['No gol',g(S.h,'sog')+'–'+g(S.a,'sog')],['Esc.',g(S.h,'ck')+'–'+g(S.a,'ck')],[real?'xG':'xG est.',xh==null?'—':n1(xh)+'–'+n1(xa)]];
- const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red" title="Expulsão">'+(lv.red.h?'Expulsão no mandante ':'')+(lv.red.a?'Expulsão no visitante':'')+'</span>':'';
- const W=live?lvWin(gr.id,10):null,hot=live?hotOf(gr):null,O=live?openSigs(gr):[],s0=O[0]||gr.ss[0],p10=live?p10Of(s0&&s0.v,lv,W):null,fx=live?fxOf(gr,lv):null,age=Math.max(0,Math.round((Date.now()-lv.t)/60e3));
- const wl=W?'Últimos '+W.span+"'":'Últimos 10\'';
- const r10=live?(W?'<div class="lv-row lv-10"><em>'+wl+'</em><span><i>xG</i>'+n1(W.h.xg)+'–'+n1(W.a.xg)+'</span><span><i>Chutes</i>'+W.h.sh+'–'+W.a.sh+'</span><span><i>No gol</i>'+W.h.sog+'–'+W.a.sog+'</span><span><i>Esc.</i>'+W.h.ck+'–'+W.a.ck+'</span>'+(W.lastSog!=null?'<span class="dim">último chute no gol '+(W.lastSog<=1?'no último minuto':'há '+W.lastSog+'\'')+'</span>':'')+'</div>':
-  '<div class="lv-row lv-10"><em>Últimos 10\'</em><span class="dim">juntando dados: o app precisa acompanhar o jogo por uns 6 minutos</span></div>'):'';
- const dec=live&&(p10!=null||fx)?'<div class="lv-dec">'+(hot?'<span class="lv-hot '+hot.c+'">'+ICO.bolt+'Jogo quente</span>':'')+(p10!=null?'<span class="lv-p10" title="Estimativa do modelo ao vivo: ritmo do jogo todo, ajustado (com peso limitado) pelo que aconteceu nos últimos 10 minutos. Veja a conferência em Laboratório › Ao vivo.">Gol nos próximos 10\': <b>'+Math.round(p10*100)+'%</b></span>':'')+(fx?'<span class="lv-fx '+fx.c+'">'+esc(fx.t)+'</span>':'')+'<span class="lv-age'+(age>=4?' old':'')+'">dados de '+(age<1?'agora':age+' min atrás')+'</span></div>':'';
- return '<div class="lvx'+(big?' big':'')+'">'+dec+momHtml(gr,big)+r10+
-  '<div class="lvb" title="'+(real?'xG da própria API':'xG estimado pelos chutes e escanteios (esta liga não tem xG)')+' · atualizado às '+new Date(lv.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'"><span class="lv-row-l">Jogo todo</span><span class="lv-pl" title="Domínio no jogo: parte do xG do jogo inteiro que é de cada time. Mostra quem foi melhor até agora, não quem está apertando neste momento (para isso, veja os últimos 10\' e o gráfico).">Domínio <b>'+ph+'%</b><span class="lv-pr"><i style="width:'+ph+'%"></i></span>'+(100-ph)+'%</span>'+it.map(([a,b])=>'<span><em>'+a+'</em>'+b+'</span>').join('')+red+'</div></div>'}
+ const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red">'+(lv.red.h?'Expulsão no mandante':'')+(lv.red.h&&lv.red.a?' · ':'')+(lv.red.a?'Expulsão no visitante':'')+'</span>':'';
+ const W=live?lvWin(gr.id,10):null,hot=live?hotOf(gr):null,O=live?openSigs(gr):[],s0=O[0]||gr.ss[0],p10=live?p10Of(s0&&s0.v,lv,W):null,age=Math.max(0,Math.round((Date.now()-lv.t)/60e3));
+ const line=(hot?'<span class="lv-hot">'+ICO.bolt+'Jogo quente</span>':'')+
+  (live?(W?'<span>Últimos '+W.span+'\' <b>xG '+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+'</b></span>':'<span class="dim">Últimos 10\': juntando dados</span>'):'')+
+  (p10!=null?'<span title="Estimativa do modelo ao vivo: ritmo do jogo, ajustado (com peso limitado) pelos últimos 10 minutos.">Gol nos próximos 10\' <b class="lv-p10">'+Math.round(p10*100)+'%</b></span>':'')+red+
+  (live&&age>=4?'<span class="lv-age old">dados de '+age+' min atrás</span>':'');
+ const all='<span>Domínio <b>'+ph+'%</b> · '+(100-ph)+'%</span><span>Chutes <b>'+g(S.h,'sh')+'–'+g(S.a,'sh')+'</b></span><span>No gol <b>'+g(S.h,'sog')+'–'+g(S.a,'sog')+'</b></span><span>Escanteios <b>'+g(S.h,'ck')+'–'+g(S.a,'ck')+'</b></span><span>'+(real?'xG':'xG est.')+' <b>'+(xh==null?'—':n1(xh)+'–'+n1(xa))+'</b></span>';
+ return '<div class="lvx'+(big?' big':'')+'"><div class="lv-line">'+line+'<details class="lvd" data-lvd="'+gr.id+'"'+(lvdOpen.has(String(gr.id))?' open':'')+'><summary>Jogo todo</summary><div class="lv-all">'+all+'</div></details></div></div>'}
 /* conferência do jogo quente e da chance de gol em 10' (Laboratório › Ao vivo), com o ao vivo gravado */
 function hotCalUI(){const el=$('#hotB');if(!el)return;const L=LS.get('rt_lvlog',{}),H=hist(),V={};for(const k in H){const e=H[k];if(e&&e.v&&e.fid!=null&&!V[e.fid])V[e.fid]=e.v}
  const A={hot:{n:0,g:0},cold:{n:0,g:0}},B=[[0,.2],[.2,.3],[.3,.4],[.4,1.01]].map(b=>({lo:b[0],hi:b[1],n:0,g:0,p:0}));let ng=0;
@@ -1217,7 +1174,7 @@ function offRule(b){const st=strats.find(s=>s.id===b.sid);if(!st)return null;con
  if(mn&&b.oi>1&&(b.tipo==='lay'?b.oi>mn*1.001:b.oi<mn*.999))why.push(b.tipo==='lay'?'odd acima da máxima':'odd abaixo da mínima');
  const J=st.janela;if(J&&b.snap&&!b.snap.pre&&b.snap.el!=null&&(b.snap.el<+J[0]||b.snap.el>+J[1]))why.push('fora da janela de entrada');return why}
 /* você × sinal, CLV e disciplina, por estratégia (Desempenho) */
-function youUI(){const el=$('#youBox');if(!el)return;if(Date.now()-closeAt>120e3){closeLoad().then(()=>{if(location.hash==='#desempenho')youUI()});}
+function youUI(){const el=$('#youBox');if(!el)return;if(Date.now()-closeAt>120e3){closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')youUI()});}
  const H=hist(),B=bets(),inP=d=>inPer(d),S={};const row=id=>S[id]=S[id]||{n:0,seg:0,plS:0,plY:0,nY:0,clv:[],off:0,plOff:0,gY:0};
  for(const k in H){const e=H[k];if(e.sh||!e.r||!inP(e.d))continue;if(stF.length&&!stF.includes(e.s))continue;const o=row(e.s);o.n++;const q=sigPL(k,e,[]);if(q)o.plS+=q.pl;if(B.some(b=>b.k===k))o.seg++}
  B.forEach(b=>{if(!betDone(b)||b.res==='v'||!inP(b.d))return;const id=b.sid||'?';if(stF.length&&!stF.includes(id))return;const o=row(id),pl=betPL(b);o.nY++;o.plY+=pl;if(b.res==='g')o.gY++;const c=clvBet(b);if(c!=null)o.clv.push(c);const w=offRule(b);if(w&&w.length){o.off++;o.plOff+=pl}});
@@ -1325,7 +1282,7 @@ function fwdVerdict(S){const N=FWDN();if(!S||!S.n)return['Sem entradas ainda',''
  if(S.n>=60&&((S.u&&S.u.hi!=null&&S.u.hi<0)||(S.nec!=null&&S.w&&S.w[1]<S.nec)))return['Reprovada','bad',3];
  const ok=S.n>=N&&S.u&&S.u.lo>0&&S.clv&&S.clv.n>=30&&S.clv.lo>0&&S.nec!=null&&S.w[0]>=S.nec;if(ok)return['Aprovada','ok',2];
  return['Em teste · '+S.n+' de '+N,S.n>=N?'wa':'',1]}
-function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho')fwdUI()});
+function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')fwdUI()});
  const F=frzSync(true),act=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado),nSh=strats.filter(s=>s.ativo&&s.sombra&&s.resultado).length,N=FWDN();if(!act.length){el.innerHTML='<p class="dim" style="margin:0">Nenhuma estratégia ativa.</p>';return}
  const f2=x=>x==null?'—':pctBR(x*100,1),ci=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo*100,0)+' a '+pctBR(o.hi*100,0)+'</small>':'',ciC=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo,1)+' a '+pctBR(o.hi,1)+'</small>':'';
  const rows=act.map(st=>{const S=fwdStats(st),[sit,cls]=fwdVerdict(S),o=F[st.id]||{},pg=Math.min(100,(S?S.n:0)/N*100);
@@ -1421,7 +1378,7 @@ function alqStats(days,sid){const lim=ymd(new Date(Date.now()-(days-1)*864e5)),H
  for(const k in Q){if(Q[k].d<lim)continue;if(sid&&String(k).split(':')[1]!==sid)continue;Q[k].a.forEach(a=>{r.lv.n++;if(a[2]!=null)r.lv.age.push(a[2]);if(a[3]!=null){r.lv.n2++;if(a[3])r.lv.ok2++}});
   const b=B.find(x=>x.k===k);if(b&&b.t&&Q[k].a[0]&&b.t>=Q[k].a[0][0])r.lv.tta.push((b.t-Q[k].a[0][0])/1000)}
  return r}
-function alqUI(){const el=$('#alqBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho')alqUI()});
+function alqUI(){const el=$('#alqBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')alqUI()});
  const days=perF()==='all'?3650:+perF(),ids=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado).map(s=>s.id).filter(id=>!stF.length||stF.includes(id));
  const R=ids.map(id=>[id,alqStats(days,id)]).filter(([,x])=>x.pre.n||x.lv.n);if(!R.length){el.innerHTML='<p class="dim" style="margin:0">Sem sinais conferidos no período.</p>';return}
  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',md=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]},sec=x=>x==null?'—':x<90?Math.round(x)+' s':Math.round(x/60)+' min',f=x=>pctBR(x,2);
@@ -1499,12 +1456,6 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
  if(!A.length&&!X.length&&!W.length&&!P.length){const nx=(sigs||[]).map(s=>s.f.fixture.timestamp).filter(t=>t>now).sort((a,b)=>a-b)[0];el.innerHTML='<div class="agora calm"><b>Agora</b><span>Nada para fazer agora'+(nx?' · próximo jogo às '+hm(nx):'')+'</span>'+xp+'</div>';return}
  el.innerHTML='<div class="agora"><div class="ag-h"><b>Agora</b>'+xp+'</div><div class="ag-g">'+blk('Sair',X)+blk('Entrar'+(A.length&&!lvCalOk()?' <small class="dim" title="O modelo ao vivo ainda não foi conferido em '+LVN+' jogos gravados (Análises › Ao vivo). Até lá, use como informação.">· ao vivo em teste</small>':''),A)+blk('Mudou o cenário',W)+blk('Próximos 30 min',P)+'</div></div>'}
 /* linha do tempo do dia */
-function tlHtml(groups,h){if(!groups.length)return'';const ks=groups.map(g=>g.f.fixture.timestamp),t0=Math.min(...ks)-30*60,t1=Math.max(...ks)+125*60,W=t1-t0,pc=t=>((t-t0)/W*100).toFixed(2);
- const lanes=[],items=groups.slice().sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp).map(g=>{const a=g.f.fixture.timestamp,b=a+115*60;let li=lanes.findIndex(e=>e<=a-5*60);if(li<0){lanes.push(b);li=lanes.length-1}else lanes[li]=b;return{g,a,b,li}});
- const hrs=[];for(let t=Math.ceil(t0/3600)*3600;t<=t1;t+=3600)hrs.push('<i class="tl-h" style="left:'+pc(t)+'%"><em>'+hm(t)+'</em></i>');
- const now=Date.now()/1000,nl=now>t0&&now<t1?'<i class="tl-now" style="left:'+pc(now)+'%"></i>':'';
- return '<div class="tl" style="height:'+(lanes.length*46+34)+'px">'+hrs.join('')+nl+items.map(({g,a,b,li})=>{const rs=g.ss.map(s=>h[s.k]?.r).filter(Boolean),cl=g.st==='live'?'live':rs.length?(rs.every(r=>r==='g')?'g':rs.some(r=>r==='r')?'r':''):'';
-  return '<button type="button" class="tl-b '+cl+'" data-tlf="'+g.id+'" style="left:'+pc(a)+'%;width:'+((b-a)/W*100).toFixed(2)+'%;top:'+(li*46+26)+'px" title="'+esc(hm(a)+' · '+g.f.teams.home.name+' x '+g.f.teams.away.name+' · '+g.ss.map(s=>s.st.nome).join(', '))+'"><b>'+hm(a)+'</b> '+esc(g.f.teams.home.name+' x '+g.f.teams.away.name)+'<span>'+g.ss.map(s=>'<i style="background:'+scol(s.st)+'"></i>').join('')+'</span></button>'}).join('')+'</div>'}
 /* celular: o Radar serve uma página simples na rede de casa (Ajustes › Celular) */
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
  const L=(sigs||[]).map(s=>{const lv=LV[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
@@ -1774,9 +1725,9 @@ function bkUI(){diagUI();if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$(
   bar.querySelector('button').textContent=bkState==='paused'?'Reativar':'Escolher pasta'}}
 
 /* render */
-let sortO=LS.get('rt_sort','forca'),top10=LS.get('rt_top10',false);
+let sortO='hora',top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
-let rows=[],sigs=[],filt=[],busy=false,view=LS.get('rt_view','mesa');const openK=new Set();
+let rows=[],sigs=[],filt=[],busy=false,view=innerWidth<900?'cards':'mesa';const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
 const inPer=d=>{const p=perF();return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
 const histF=a=>histLg(a).filter(e=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&(!vF||histVal(e)===true));
@@ -1810,11 +1761,11 @@ function gstate(s,stm){const ko=s.f.fixture.timestamp,now=Date.now()/1000,x=stm[
  if(now<ko+115*60)return{g:'live',html:'<span class="stc live">Em andamento <small>'+(cfg.liveOn&&!demo()?'placar na próxima atualização':'começou '+esc(hm(ko)))+'</small></span>'};
  return{g:'fim',html:'<span class="stc fim">Encerrado <small>'+esc(hm(ko))+'</small></span>'}}
 /* 1.36 · escudo do time (baixado uma vez e guardado no computador) e bandeira da liga; sem imagem, ficam as iniciais */
-function crest(t,cls){if(!t||t.id==null)return'';const nm=String(t.name||''),W=nm.split(/[\s.\-]+/).filter(w=>w.length>2&&!/^(fc|cf|sc|ac|afc|ec|se|cr|ca|club|clube|de|do|da|del|the)$/i.test(w)),ini=((W.length>1?W[0][0]+W[1][0]:(W[0]||nm).slice(0,2))||'?').toUpperCase();
+function crest(t,cls){return'';const nm=String(t.name||''),W=nm.split(/[\s.\-]+/).filter(w=>w.length>2&&!/^(fc|cf|sc|ac|afc|ec|se|cr|ca|club|clube|de|do|da|del|the)$/i.test(w)),ini=((W.length>1?W[0][0]+W[1][0]:(W[0]||nm).slice(0,2))||'?').toUpperCase();
  const src=DESK?'escudo://t/'+t.id+'?n='+encodeURIComponent(nm):'https://media.api-sports.io/football/teams/'+t.id+'.png';
  return '<span class="crest'+(cls?' '+cls:'')+'" data-i="'+esc(ini)+'" aria-hidden="true"><img src="'+esc(src)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>'}
 const LGF=LS.get('rt_lgflag',{});
-function lgFlag(f){const L=f&&f.league||{};if(!L.id)return'';if(L.flag&&LGF[L.id]!==L.flag){LGF[L.id]=L.flag;try{LS.set('rt_lgflag',LGF)}catch(e){}}
+function lgFlag(f){return'';if(L.flag&&LGF[L.id]!==L.flag){LGF[L.id]=L.flag;try{LS.set('rt_lgflag',LGF)}catch(e){}}
  const u=LGF[L.id]||'https://media.api-sports.io/football/leagues/'+L.id+'.png';return '<img class="lgf'+(LGF[L.id]?'':' lgl')+'" src="'+esc(u)+'" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()">'}
 const nmHtml=t=>'<span class="nm">'+crest(t)+'<span class="nmt">'+esc(t.name)+'</span></span>';
 const cxHtml=c=>{if(!c)return'<span class="cx std"><i class="rk"></i><i class="ap"></i><span class="fm"></span></span>';
@@ -1871,7 +1822,7 @@ function sigRow(s,h,stm){const e=h[s.k],st=s.st,lay=isLay(st),fj=fairOf(s);
  const fz='<span class="o fzc'+(s.fz!=null&&s.fz>=70?' hi':'')+'" title="Força: folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><small>Força</small><b>'+(s.fz==null?'—':s.fz)+'</b></span>',vd=vdOf(s,e,m,ref,low,val,lay);
  return '<div class="sg sg2'+(e?.r?' r-'+e.r:'')+'" data-k="'+esc(s.k)+'" style="--sc:'+scol(st)+'">'+
   '<span class="nm" title="'+esc((st.mercado||'')+(saidaTxt(st)?' · Saída '+saidaTxt(st):''))+'">'+esc(st.nome)+(vd?'<small class="vd '+vd.c+'" title="'+esc(vd.w)+'">'+ICO[vd.c==='ok'?'ok':vd.c==='bad'?'stop':vd.c==='warn'?'warn':'clock']+esc(vd.t)+(vd.k?'<em>'+esc(vd.k)+'</em>':'')+'</small>':'')+'</span>'+fz+'<i class="sp"></i>'+
-  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?'Justa ao vivo':'Justa')+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
+  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?'Justa <i class="lvdot" title="ao vivo"></i>':'Justa')+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
   '<span class="o mn" title="'+(lay?'Odd máxima para layar':'Odd mínima para entrar')+', a odd média definida na aba Estratégias"><small>'+(lay?'Máxima':'Mínima')+'</small><b>'+(mn?oddBR(mn):'—')+'</b></span>'+
   '<span class="o" title="'+esc((m&&m.live?'Odd ao vivo (casa de apostas, referência) · ':'')+(low?(lay?'Acima da máxima · ':'Abaixo da mínima · '):'')+(val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+(m&&m.live?'Ao vivo':'Mercado')+'</small><b class="'+(val===true?'ok':low?'lo':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
   '<i class="sp"></i><span class="rsl">'+lvChip(s,e)+(bb||entBtn(s,e,m))+resBadge(s,e,stm)+'</span>'+menuHtml(s)+'</div>'+(lay?trHtml(s):'')+noteHtml(s)+(s.prev?'':'<div class="sg-why" data-wk="'+esc(s.k)+'"'+(whyOpen.has(s.k)?'':' hidden')+'>'+whyHtml(s,h)+'</div>')}
@@ -2015,8 +1966,7 @@ function renderCore(){
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
  else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
  else if(view==='mesa')$('#list').innerHTML=msHtml(groups,h,stm);
- else if(view==='tl')$('#list').innerHTML=tlHtml(groups,h);
- else $('#list').innerHTML=[['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']].map(([g,t])=>{let it=groups.filter(x=>x.st===g).sort((a,b)=>sortO==='melhor'?ord(a,b):(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
+  else $('#list').innerHTML=[['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']].map(([g,t])=>{let it=groups.filter(x=>x.st===g).sort((a,b)=>sortO==='melhor'?ord(a,b):(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
   const tot=it.length,cut=sortO==='melhor'&&top10&&g==='prox'&&tot>10;if(cut)it=it.filter(x=>x.rank<=10).slice(0,10);
   const tnote=sortO==='melhor'&&g==='prox'&&tot>10?'<button type="button" class="lnk topt" data-top="1">'+(top10?'mostrando os 10 melhores de '+tot+' · ver todos':'ver só os 10 melhores')+'</button>':'';
   const body=view==='list'?'<div class="lst">'+it.map(x=>item(x,h,stm)).join('')+'</div>':'<div class="grid">'+it.map(x=>card(x,h,stm)).join('')+'</div>';
@@ -2092,7 +2042,7 @@ const ICO={ok:IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>','i-ok'),warn:IC('<path d="
 /* valor vazio nos números do topo: traço discreto */
 function nilMark(){$$('.kpi b').forEach(b=>b.classList.toggle('nil',/^\s*—?\s*$/.test(b.textContent)))}
 /* ===== 1.35 · mesa de operação: lista do dia · sinal selecionado · alertas ===== */
-let msSel=LS.get('rt_mssel',null),msR=LS.get('rt_msr','auto');
+let msSel=LS.get('rt_mssel',null);
 /* estado de um sinal (o mesmo cálculo da linha do sinal, sem montar HTML) */
 function msState(s,h){const e=h[s.k],st=s.st,lay=isLay(st),fj=fairOf(s);let m=mktOf(s);
  if(s.past){const o=e&&e.oe!=null?e.oe:oddOfEntry({s:st.id,d:viewDay,fid:s.f.fixture.id});m=o>1?{o}:null}
@@ -2103,58 +2053,77 @@ function msPick(groups){const has=id=>groups.some(g=>String(g.id)===String(id));
  const now=Date.now()/1000,H=hist();
  const lv=groups.filter(g=>g.st==='live'),px=groups.filter(g=>g.st==='prox').sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp);
  return lv.find(g=>g.ss.some(s=>lvEntered(s.k)==='e'&&!H[s.k]?.r))||px.find(g=>g.f.fixture.timestamp>now)||lv[0]||px[0]||groups[0]}
+/* 1.37 · favoritos ("Acompanhando"): ficam no topo da lista; apagados depois de 3 dias */
+let favs=LS.get('rt_fav',{}),msFim=false;const msdOpen=new Set();
+const isFav=id=>!!favs[String(id)];
+function favToggle(id){id=String(id);if(favs[id])delete favs[id];else favs[id]=day();const lim=ymd(new Date(Date.now()-3*864e5));for(const k in favs)if(favs[k]<lim)delete favs[k];LS.set('rt_fav',favs)}
+const STAR='<svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
+const favBtn=(id,big)=>'<button type="button" class="fav'+(isFav(id)?' on':'')+(big?' big':'')+'" data-fav="'+id+'" aria-pressed="'+isFav(id)+'" aria-label="'+(isFav(id)?'Tirar dos acompanhados':'Acompanhar este jogo')+'" title="'+(isFav(id)?'Tirar dos acompanhados':'Acompanhar (fica no topo da lista)')+'">'+STAR+'</button>';
+/* palavra curta do veredito, para a lista */
+const VDS={'Odd abaixo da mínima':'Esperar','Odd acima da máxima':'Esperar','Entrar com atenção':'Atenção','Aguardando odd':'Sem odd','Não entrar':'Não entrar','Sem valor':'Sem valor','Entrar':'Entrar'};
+const vdCls=c=>c==='ok'?'go':c==='bad'?'bad':c==='warn'?'warn':'mute';
 function msRow(g,h,stm,sel){const s=g.ss[0],S=msState(s,h),x=stm[g.id],f=g.f,ko=f.fixture.timestamp,now=Date.now()/1000,lv=x&&LIVE.includes(x.s)&&Date.now()-x.t<3600e3;
  let t1,t2;if(g.st==='fim'){const e=g.ss.map(q=>h[q.k]).find(e=>e&&e.placar);t1=x&&FIN.includes(x.s)?x.h+'–'+x.a:e?String(e.placar).replace(/x/i,'–'):hm(ko);t2=''}
- else if(lv){t1='<span class="ms-min">'+(x.s==='HT'?'Int.':esc(x.e)+"'")+'</span>';t2=esc(x.h)+'–'+esc(x.a)}
+ else if(lv){t1=(x.s==='HT'?'Int.':esc(x.e)+"'");t2=esc(x.h)+'–'+esc(x.a)}
  else if(g.st==='live'){t1=esc(hm(ko));t2='em jogo'}
  else{t1=esc(hm(ko));t2=ko-now<=15*60?'<i data-cd="'+ko+'">'+cdTxt(ko)+'</i>':esc(until(ko-now))}
  let rt='',rs='';const B=bets();
  if(g.st==='fim'||g.ss.every(q=>h[q.k]?.r)){const pl=g.ss.reduce((a,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return a;const p=sigPL(q.k,e,B);return a+(p?p.pl:0)},0),r=gResult(g,h);
   rt='<b class="'+(pl>0?'pos':pl<0?'neg':'')+'">'+(g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v')?plTxt(pl):'—')+'</b>';rs='<small class="'+(r==='g'?'pos':r==='r'?'neg':'')+'">'+(r==='g'?'Green':r==='r'?'Red':g.ss.some(q=>h[q.k]?.r==='v')?'Anulado':'')+'</small>'}
- else{const bk=B.find(q=>q.k===s.k);rt='<b class="'+(S.val===true?'':S.low?'dim':'')+'">'+(bk&&bk.oi>1?oddBR(bk.oi):S.m?oddBR(S.m.o):'—')+'</b>';
-  rs=bk&&bk.oi>1?'<small class="ms-in">Entrou</small>':S.vd?'<small class="vdt '+S.vd.c+'">'+esc(S.vd.t)+'</small>':''}
- const ht=hotOf(g);if(ht)t1=ICO.bolt+t1;
- return '<button type="button" class="ms-row'+(sel?' on':'')+(lv?' lv':'')+(ht?' hot hot-'+ht.c:'')+'" data-msf="'+g.id+'" aria-pressed="'+sel+'"><span class="ms-t"><b>'+t1+'</b><small>'+t2+'</small></span>'+
-  '<span class="ms-g"><b>'+crest(f.teams.home,'sm')+'<span>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</span>'+crest(f.teams.away,'sm')+'</b><small>'+lgFlag(f)+esc(g.ss.map(q=>q.st.nome).join(' + '))+'</small>'+(lv?momSpark(g.id):'')+'</span><span class="ms-o">'+rt+rs+'</span></button>'}
-/* comparação dos dois times com os números que o app já calculou */
-function msCmp(g){const v=g.ss[0].v||{},hn=g.f.teams.home.name,an=g.f.teams.away.name,P=[['Aproveitamento','h_aprov_pct','a_aprov_pct','%'],['Marca (últ. 5)','h_ult5_gols_pro','a_ult5_gols_pro',''],['Sofre (últ. 5)','h_ult5_gols_contra','a_ult5_gols_contra',''],['Sem sofrer gol','h_clean_sheet_casa_pct','a_clean_sheet_fora_pct','%'],['Não marcou','h_falha_marcar_casa_pct','a_falha_marcar_fora_pct','%'],['Chance de vencer','prob_casa','prob_fora','%']].filter(p=>v[p[1]]!=null&&v[p[2]]!=null);
+ else{const bk=B.find(q=>q.k===s.k);rt='<b>'+(bk&&bk.oi>1?oddBR(bk.oi):S.m?oddBR(S.m.o):'—')+'</b>';
+  rs=bk&&bk.oi>1?'<small class="ms-in">Entrou</small>':S.vd?'<small class="ms-vd '+vdCls(S.vd.c)+'">'+esc(VDS[S.vd.t]||S.vd.t)+'</small>':''}
+ const ht=hotOf(g);
+ return '<div class="ms-row'+(sel?' on':'')+(lv?' lv':'')+(ht?' hot':'')+'"><button type="button" class="ms-hit" data-msf="'+g.id+'" aria-pressed="'+sel+'" aria-label="'+esc(f.teams.home.name+' × '+f.teams.away.name)+'"></button><span class="ms-t"><b>'+(ht?ICO.bolt:'')+t1+'</b><small>'+t2+'</small></span>'+
+  '<span class="ms-g"><b>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</b><small>'+esc(g.ss.map(q=>q.st.nome).join(' + '))+'</small></span><span class="ms-o">'+rt+rs+'</span>'+favBtn(g.id)+'</div>'}
+/* casa × fora: em cada linha, o lado melhor em laranja (onde menor é melhor, inverte) */
+function msCmp(g){const v=g.ss[0].v||{},P=[['Aproveitamento','h_aprov_pct','a_aprov_pct','%',1],['Marca (últ. 5)','h_ult5_gols_pro','a_ult5_gols_pro','',1],['Sofre (últ. 5)','h_ult5_gols_contra','a_ult5_gols_contra','',-1],['Sem sofrer gol','h_clean_sheet_casa_pct','a_clean_sheet_fora_pct','%',1],['Não marcou','h_falha_marcar_casa_pct','a_falha_marcar_fora_pct','%',-1],['Chance de vencer','prob_casa','prob_fora','%',1]].filter(p=>v[p[1]]!=null&&v[p[2]]!=null);
  const ctx=g.ctx||{},rk=ctx.h?.rank&&ctx.a?.rank;if(!P.length&&!rk)return'';
- const n=(x,u)=>u==='%'?Math.round(x)+'%':String((+x).toFixed(1)).replace('.',','),bar=(a,b,u,side)=>{const mx=u==='%'?100:Math.max(a,b,.1)*1.15,w=Math.max(2,Math.min(100,(side==='h'?a:b)/mx*100));return '<i class="ms-bar '+side+'"><u style="width:'+w.toFixed(0)+'%"></u></i>'};
- return '<section class="ms-p"><h3><span>'+esc(hn)+'</span><small>casa × fora</small><span>'+esc(an)+'</span></h3><div class="ms-cmp">'+
-  (rk?'<b>'+ctx.h.rank+'º</b><i></i><span>Posição</span><i></i><b>'+ctx.a.rank+'º</b>':'')+
-  P.map(([l,a,b,u])=>'<b>'+n(v[a],u)+'</b>'+bar(+v[a],+v[b],u,'h')+'<span>'+l+'</span>'+bar(+v[a],+v[b],u,'a')+'<b>'+n(v[b],u)+'</b>').join('')+'</div></section>'}
-/* desempenho da estratégia no período */
-function msStrat(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return'';const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
- const U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null),u=U.length?U.reduce((a,b)=>a+b,0)/U.length*100:null,F=typeof fwdStats==='function'?fwdStats(st):null,nec=needed(st),N=FWDN();
- return '<section class="ms-p"><h3><span>'+esc(st.nome)+'</span><small>90 dias</small></h3><div class="ms-k3">'+
-  '<div><small>Acerto</small><b>'+(E.length?Math.round(g/E.length*100)+'%':'—')+'</b><em>'+(nec!=null?'precisa '+Math.round(nec)+'%':'')+'</em></div>'+
+ const n=(x,u)=>u==='%'?Math.round(x)+'%':String((+x).toFixed(1)).replace('.',','),cl=(a,b,d,side)=>{const x=(side==='h'?a-b:b-a)*d;return Math.abs(a-b)<1e-9?'':x>0?' bt':' wr'};
+ const bar=(a,b,u,side,d)=>{const mx=u==='%'?100:Math.max(a,b,.1)*1.15,w=Math.max(2,Math.min(100,(side==='h'?a:b)/mx*100));return '<i class="ms-bar '+side+cl(a,b,d,side)+'"><u style="width:'+w.toFixed(0)+'%"></u></i>'};
+ return '<div class="ms-cmp">'+(rk?'<b class="'+cl(ctx.h.rank,ctx.a.rank,-1,'h')+'">'+ctx.h.rank+'º</b><i></i><span>Posição</span><i></i><b class="'+cl(ctx.h.rank,ctx.a.rank,-1,'a')+'">'+ctx.a.rank+'º</b>':'')+
+  P.map(([l,a,b,u,d])=>{const A=+v[a],Bv=+v[b];return '<b class="'+cl(A,Bv,d,'h')+'">'+n(A,u)+'</b>'+bar(A,Bv,u,'h',d)+'<span>'+l+'</span>'+bar(A,Bv,u,'a',d)+'<b class="'+cl(A,Bv,d,'a')+'">'+n(Bv,u)+'</b>'}).join('')+'</div>'}
+/* números da estratégia nos últimos 90 dias */
+function msStratD(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return null;const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
+ const U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null),u=U.length?U.reduce((a,b)=>a+b,0)/U.length*100:null,F=typeof fwdStats==='function'?fwdStats(st):null;
+ return{st,n:E.length,acc:E.length?Math.round(g/E.length*100):null,nec:needed(st),u,F,N:FWDN()}}
+function msStrat(s){const D=msStratD(s);if(!D)return'';const{acc,nec,u,F,N}=D;
+ return '<div class="ms-k3"><div><small>Acerto</small><b>'+(acc!=null?acc+'%':'—')+'</b><em>'+(nec!=null?'precisa '+Math.round(nec)+'%':'')+'</em></div>'+
   '<div><small>Por entrada</small><b class="'+(u>0?'pos':u<0?'neg':'')+'">'+(u==null?'—':(u>0?'+':u<0?'−':'')+Math.abs(u).toFixed(1).replace('.',',')+'%')+'</b><em>da stake</em></div>'+
-  '<div><small>Teste congelado</small><b>'+(F?F.n:0)+'<span class="dim">/'+N+'</span></b><i class="ms-prog"><u style="width:'+Math.min(100,(F?F.n:0)/N*100).toFixed(0)+'%"></u></i></div></div></section>'}
-function msMove(s){const mv=oddMove(s);if(!mv)return'';return '<span class="ms-mv '+(mv.fav?'pos':'neg')+'">Odd '+oddBR(mv.a)+' → '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) desde a abertura</span>'}
-function msCenter(g,h,stm){if(!g)return '<div class="ms-empty">Escolha um jogo na lista.</div>';const f=g.f,ko=f.fixture.timestamp,xd=xdParts(g),gl=glInner(g,stm),x=stm[g.id];
- const stTxt=g.st==='fim'?'Encerrado':g.st==='live'?(x&&LIVE.includes(x.s)?(x.s==='HT'?'Intervalo':x.e+"'")+' · '+x.h+'–'+x.a:'Em andamento'):hm(ko)+' · '+until(ko-Date.now()/1000);
- return '<div class="ms-hd"><div><small>'+lgFlag(f)+(isCupF(f)?'Copa · ':'')+esc(lgName(f))+' · '+esc(stTxt)+'</small><h2>'+crest(f.teams.home,'lg')+'<span>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</span>'+crest(f.teams.away,'lg')+'</h2></div>'+
-  '<div class="ms-tags">'+g.ss.map(s=>'<span class="ms-tag st" style="--sc:'+scol(s.st)+'">'+esc(s.st.nome)+'</span>').join('')+(xd&&/xdot ok/.test(xd.dot)?'<span class="ms-tag ok">Escalação confirmada</span>':xd&&/xdot w/.test(xd.dot)?'<span class="ms-tag wa">Escalação: algo a olhar</span>':'')+(g.ss[0].past?'':msMove(g.ss[0]))+sofaIco(f)+'</div></div>'+
-  '<div class="sgs ms-dec">'+g.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+
-  (x&&(LIVE.includes(x.s)||FIN.includes(x.s))?'<div class="ms-live'+hotCls(g)+'">'+tBar(g,stm)+lvBar(g,true)+(gl?'<div class="glr">'+gl+'</div>':'')+'</div>':gl?'<div class="ms-live"><div class="glr">'+gl+'</div></div>':'')+corrHtml(g)+
-  '<div class="ms-grid"><section class="ms-p"><h3><span>Por que é sinal</span></h3>'+g.ss.map(s=>whyHtml(s,h)).join('')+'</section>'+msCmp(g)+msStrat(g.ss[0])+
-  (xd?'<section class="ms-p"><h3><span>'+esc(xd.lab)+'</span>'+xd.dot+'</h3><div class="xd-b">'+xd.body+'</div></section>':'')+'</div>'}
-/* coluna de alertas: o que fazer agora + o que aconteceu no dia */
+  '<div><small>Teste congelado</small><b>'+(F?F.n:0)+'<span class="dim">/'+N+'</span></b><i class="ms-prog"><u style="width:'+Math.min(100,(F?F.n:0)/N*100).toFixed(0)+'%"></u></i></div></div>'}
+/* faixa de decisão: um veredito e quatro números */
+function msDec(s,h,stm){const S=msState(s,h),{e,lay,m,ref,mn,low,vd}=S;let w,sub,c;
+ if(e&&e.r){w=e.r==='g'?'Green':e.r==='r'?'Red':'Anulado';c=e.r==='g'?'pos':e.r==='r'?'neg':'mute';const q=e.r!=='v'?sigPL(s.k,e,bets()):null;sub=q?plTxt(q.pl)+' da banca':''}
+ else if(vd){w=VDS[vd.t]||vd.t;c=vdCls(vd.c);sub=VDS[vd.t]&&VDS[vd.t]!==vd.t?vd.t:vd.c==='ok'?(lay?'odd abaixo da justa':'odd acima da justa'):(vd.w||'').split(' · ')[0]}
+ else{w='—';c='mute';sub=''}
+ const sk=m&&!e?.r?stakeOf(s,m.o):null,N=(l,v,cl)=>'<div class="msd-n"><small>'+l+'</small><b class="'+(cl||'')+'">'+v+'</b></div>';
+ return '<div class="msd" data-k="'+esc(s.k)+'"><div class="msd-v '+c+'"><b>'+esc(w)+'</b>'+(g1=>g1?'<small>'+esc(g1)+'</small>':'')(sub)+(s.ss2?'':'<span class="msd-st">'+esc(s.st.nome)+'</span>')+'</div>'+
+  N(m&&m.live?'Odd ao vivo':'Odd agora',m?oddBR(m.o):'—',low?'neg':'')+N('Justa',ref!=null?oddBR(ref):'—')+N(lay?'Máxima':'Mínima',mn?oddBR(mn):'—')+N(lay?'Responsab.':'Stake',sk!=null?String(sk).replace('.',',')+'%':'—')+
+  '<div class="msd-m">'+menuHtml(s)+'</div></div>'+(lay?trHtml(s):'')+noteHtml(s)}
+/* detalhes recolhidos: uma linha cada, abre ao clicar */
+function msDet(g,h){const s=g.ss[0],xd=xdParts(g),D=msStratD(s),cmp=msCmp(g),row=(id,t,sum,body,warn)=>body?'<details class="msdt" data-msd="'+id+'"'+(msdOpen.has(id)||warn&&!msdOpen.has('!'+id)?' open':'')+'><summary><b>'+t+'</b><span class="'+(warn?'warn':'')+'">'+sum+'</span></summary><div class="msdt-b">'+body+'</div></details>':'';
+ const xw=xd&&/xdot w/.test(xd.dot);
+ return '<div class="msdts">'+row('why','Por que é sinal',g.ss.map(q=>'Força '+(q.fz==null?'—':q.fz)).join(' · '),g.ss.map(q=>whyHtml(q,h)).join(''))+
+  row('cmp','Casa × fora','laranja = quem está melhor',cmp)+
+  row('st','Estratégia · 90 dias',D?(D.acc!=null?'acerto '+D.acc+'%'+(D.nec!=null?' · precisa '+Math.round(D.nec)+'%':''):'sem resultados ainda'):'',msStrat(s))+
+  (xd?row('xd',esc(xd.lab),xw?'tem algo a olhar':/xdot ok/.test(xd.dot)?'confirmada':'sem novidade','<div class="xd-b">'+xd.body+'</div>',xw):'')+'</div>'}
+function msCenter(g,h,stm){if(!g)return '<div class="ms-empty">Escolha um jogo na lista.</div>';const f=g.f,ko=f.fixture.timestamp,x=stm[g.id];
+ const stTxt=g.st==='fim'?'Encerrado':g.st==='live'?(x&&LIVE.includes(x.s)?'<b class="lvc">'+(x.s==='HT'?'Intervalo':x.e+"'")+' · '+x.h+'–'+x.a+'</b>':'Em andamento'):hm(ko)+' · '+until(ko-Date.now()/1000);
+ return '<div class="ms-hd"><div><small>'+(isCupF(f)?'Copa · ':'')+esc(lgName(f))+' · '+stTxt+'</small><h2>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</h2></div>'+favBtn(g.id,true)+'</div>'+
+  '<div class="msds">'+g.ss.map(s=>msDec(s,h,stm)).join('')+'</div>'+
+  (x&&(LIVE.includes(x.s)||FIN.includes(x.s))?'<div class="ms-live'+hotCls(g)+'">'+tBar(g,stm)+lvBar(g,true)+'</div>':'')+corrHtml(g)+msDet(g,h)}
+/* coluna da direita: só o que ainda vai acontecer; some quando não há nada */
 let AG={A:[],X:[],W:[],P:[],xp:''};
-function msFeed(h){const out=[],Q=LS.get('rt_alq',{}),d=viewDay;
- Object.entries(h).forEach(([k,e])=>{if(e.d!==d||e.sh||!e.r||e.r==='v')return;const st=strats.find(x=>x.id===e.s),q=sigPL(k,e);out.push({t:(e.ts||0)+105*60,c:e.r==='g'?'g':'r',h:(e.r==='g'?'Green':'Red')+(q?' · '+plTxt(q.pl):''),b:(e.j||'')+' · '+(st?st.nome:e.n||e.s)})});
- Object.entries(Q).forEach(([k,q])=>{if(q.d!==d)return;const s=(sigs||[]).find(x=>x.k===k);q.a.forEach(a=>out.push({t:a[0]/1000,c:'o',h:'Odd boa ao vivo · '+oddBR(a[1]),b:(s?s.f.teams.home.name+' x '+s.f.teams.away.name+' · '+s.st.nome:k)+(a[3]===0?' · não durou':'')}))});
- return out.sort((a,b)=>b.t-a.t).slice(0,30)}
-function msRight(h){const blk=(t,L,c)=>L.length?'<div class="ms-ab '+c+'"><h4>'+t+'</h4><ul>'+L.join('')+'</ul></div>':'',F=today2()?msFeed(h):[],now=AG.A.length+AG.X.length+AG.W.length;
- const body=blk('Sair',AG.X,'x')+blk('Entrar',AG.A,'e')+blk('Mudou o cenário',AG.W,'w')+blk('Próximos 30 min',AG.P,'p')+
-  (F.length?'<div class="ms-ab f"><h4>Hoje</h4><ul>'+F.map(i=>'<li class="'+i.c+'"><i></i><div><b>'+esc(i.h)+'</b><span>'+esc(i.b)+'</span><small>'+(i.c==='o'?new Date(i.t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'fim do jogo')+'</small></div></li>').join('')+'</ul></div>':'');
- return '<div class="ms-rh"><b>Alertas</b>'+(now?'<em>'+now+'</em>':'')+AG.xp+'<button type="button" class="ms-rt" data-msr="1" title="Recolher ou abrir a coluna de alertas" aria-label="Recolher ou abrir a coluna de alertas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>'+
-  '<div class="ms-rb">'+(body||'<p class="ms-none">Nada pendente. Os avisos de entrada, saída e mudança de cenário aparecem aqui.</p>')+'</div>'}
+const msPend=()=>AG.A.length+AG.X.length+AG.W.length+AG.P.length;
+function msRight(h){const blk=(t,L,c)=>L.length?'<div class="ms-ab '+c+'"><h4>'+t+'</h4><ul>'+L.join('')+'</ul></div>':'',now=AG.A.length+AG.X.length+AG.W.length;
+ return '<div class="ms-rh"><b>Pendentes</b>'+(now?'<em>'+now+'</em>':'')+'</div><div class="ms-rb">'+blk('Sair',AG.X,'x')+blk('Entrar',AG.A,'e')+blk('Mudou o cenário',AG.W,'w')+blk('Próximos 30 min',AG.P,'p')+'</div>'}
 const today2=()=>viewDay===day();
-function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;
- const L=[['live','Ao vivo'],['prox','Próximos'],['fim','Encerrados']].map(([k,t])=>{const it=groups.filter(g=>g.st===k).sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp);return it.length?'<div class="ms-sec '+k+'">'+t+' <em>'+it.length+'</em></div>'+it.map(g=>msRow(g,h,stm,sel&&g.id===sel.id)).join(''):''}).join('');
- return '<div class="mesa ms-r-'+msR+'"><aside class="ms-l" aria-label="Sinais do dia">'+L+'</aside><section class="ms-c" aria-label="Sinal selecionado">'+msCenter(sel,h,stm)+'</section><aside class="ms-r" aria-label="Alertas">'+msRight(h)+'</aside></div>'}
-function msRefreshRight(){const el=$('.mesa .ms-r');if(el)el.innerHTML=msRight(hist())}
+function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;const byT=(a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp;
+ const fav=groups.filter(g=>g.st!=='fim'&&isFav(g.id)).sort(byT),rows=(it,t,k)=>it.length?'<div class="ms-sec '+k+'">'+t+' <em>'+it.length+'</em></div>'+it.map(g=>msRow(g,h,stm,sel&&g.id===sel.id)).join(''):'';
+ const L=rows(fav,'Acompanhando','fv')+[['live','Ao vivo'],['prox','Próximos']].map(([k,t])=>rows(groups.filter(g=>g.st===k&&!isFav(g.id)).sort(byT),t,k)).join('');
+ const fim=groups.filter(g=>g.st==='fim').sort(byT),B=bets(),fpl=fim.reduce((a,g)=>a+g.ss.reduce((b,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return b;const p=sigPL(q.k,e,B);return b+(p?p.pl:0)},0),0),sOpen=msFim||sel&&sel.st==='fim';
+ const F=fim.length?'<button type="button" class="ms-fim" data-msfim="1" aria-expanded="'+sOpen+'"><span>Encerrados <em>'+fim.length+'</em>'+(fim.some(g=>g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v'))?' · <b class="'+(fpl>0?'pos':fpl<0?'neg':'')+'">'+plTxt(fpl)+'</b>':'')+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(sOpen?fim.map(g=>msRow(g,h,stm,sel&&g.id===sel.id)).join(''):''):'';
+ return '<div class="mesa'+(msPend()&&today2()?'':' ms-r-none')+'"><aside class="ms-l" aria-label="Sinais do dia">'+L+F+'</aside><section class="ms-c" aria-label="Sinal selecionado">'+msCenter(sel,h,stm)+'</section><aside class="ms-r" aria-label="Pendentes">'+msRight(h)+'</aside></div>'}
+function msRefreshRight(){const m=$('.mesa');if(!m)return;const el=m.querySelector('.ms-r');if(el)el.innerHTML=msRight(hist());m.classList.toggle('ms-r-none',!(msPend()&&today2()))}
 /* ===== Desempenho ===== */
 function wil(g,n){if(!n)return null;const z=1.96,p=g/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,(c-m)*100),Math.min(100,(c+m)*100)]}
 const pc0=x=>x==null?'—':Math.round(x)+'%';
@@ -2979,30 +2948,36 @@ async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.lengt
   else{b.textContent=cur===q.t?'✓ '+q.t:'Sugerido '+q.t;b.className='fzs'+(cur===q.t?' ok':'');b.dataset.v=q.t;
    b.title=q.src.charAt(0).toUpperCase()+q.src.slice(1)+' ('+q.N+' sinais): os '+q.exn+' sinais com força abaixo de '+q.t+' deram '+nb(q.ex)+q.un+'. Com o corte ficam '+q.n+' sinais e '+nb(q.keep)+q.un+' (antes '+nb(q.tot)+q.un+').'+(cur===q.t?' Já em uso.':' Clique para usar.')}})}
  finally{fzSugBusy=false}}
+/* 1.37 · a regra da estratégia numa frase */
+let stMore=false;
+function ruleTxt(s){const r=s.resultado||{},n=(s.condicoes||[]).length,sx=saidaTxt(s),lay=isLay(s),od=+s.odd_media>1?oddBR(+s.odd_media):null;
+ return (s.mercado||s.nome)+' em jogos que passam em '+n+(n===1?' filtro':' filtros')+(od?' · '+(lay?'layar até ':'odd mínima ')+od:'')+(sx?' · saída: '+sx:'')+(s.janela?' · entrada do minuto '+s.janela[0]+' ao '+s.janela[1]:'')+'.'}
 function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;$('#fUm').checked=cfg.umPorJogo!==false;$('#fMov').checked=!!cfg.movCancel;
  {const card=(s,i)=>{const lay=isLay(s),r=s.resultado||{},S=Array.isArray(r.saidas)?r.saidas:[],F=LS.get('rt_frz',{})[s.id];
    const conds=(s.condicoes||[]).map(c=>'<li><span>'+esc(LBL[c.m]||c.m)+'</span><b>'+esc(cutTxt(c))+'</b>'+(c.opcional?'<em>opcional</em>':'')+'</li>').join('');
    const regra=[s.janela?'Entrada do minuto '+s.janela[0]+' ao '+s.janela[1]:'',s.dep==='h'?'depende do mandante':s.dep==='a'?'depende do visitante':'',s.copas===false?'sem copas':'com copas'].filter(Boolean).join(' · ');
-   return '<article class="stc'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+COLORS[i%COLORS.length]+'"><header class="stc-h"><label class="chk tg" title="Ligar ou desligar"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span></label><div class="stc-t"><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(F?' · versão '+F.v:'')+'</small></div><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></header>'+
-    '<div class="stc-b"><div class="stc-c"><h5>Sinal quando</h5><ul class="stc-l">'+(conds||'<li class="dim">Sem filtros</li>')+'</ul>'+(regra?'<p class="stc-r">'+esc(regra)+'</p>':'')+'</div>'+
+   return '<article class="stc'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+COLORS[i%COLORS.length]+'"><header class="stc-h"><label class="chk tg" title="Ligar ou desligar"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span></label><div class="stc-t"><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(F?' · versão '+F.v:'')+'</small></div><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button></span></header>'+
+    '<p class="stc-rule">'+esc(ruleTxt(s))+'</p>'+
+    '<details class="stc-more"'+(stMore?' open':'')+'><summary>Filtros, entrada e saída</summary><div class="stc-b"><div class="stc-c"><h5>Sinal quando</h5><ul class="stc-l">'+(conds||'<li class="dim">Sem filtros</li>')+'</ul>'+(regra?'<p class="stc-r">'+esc(regra)+'</p>':'')+'</div>'+
     '<div class="stc-p"><h5>Entrada e saída</h5>'+(lay?'<label class="mini" title="Odd máxima para layar esse placar">Odd máxima do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(S.length?S.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">Se '+e.placar.join('x')+(e.tipo==='ht'?' no intervalo':' aos '+e.min+"'")+', sair com <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini" title="Só entrar com odd igual ou acima desta">Odd mínima <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
     '<label class="mini fmin">Força mínima <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button>'+
     '<div class="stc-o"><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh" title="Analisa e confere, mas não mostra nem avisa"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label></div></div></div>'+
+    '<div class="stc-x"><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</div></details>'+
     (s.nota?'<p class="stc-n">'+esc(s.nota)+'</p>':'')+'<div class="sed" id="sed'+i+'"></div></article>'};
   /* 1.35: lista à esquerda, estratégia escolhida à direita */
   if(edI!=null&&strats[edI])stSel=strats[edI].id;if(!strats.some(s=>s.id===stSel))stSel=(strats.find(s=>s.ativo&&!s.sombra)||strats[0]||{}).id;
   const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),C=bkCfg(),B=bets(),sum=s=>{const E=Object.entries(H).filter(([k,e])=>e.s===s.id&&e.r&&e.r!=='v'&&e.d>=lim&&(s.sombra||!e.sh)),g=E.filter(([,e])=>e.r==='g').length,d0=isLay(s)?+C.lay||5:+C.stake||2,U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null);return{n:E.length,a:E.length?Math.round(g/E.length*100)+'%':'—',u:U.length?U.reduce((x,y)=>x+y,0)/U.length*100:null}};
   const row=(s,i)=>{const q=sum(s);return '<button type="button" class="stl-r'+(s.id===stSel?' on':'')+(s.ativo?'':' off')+'" data-stsel="'+esc(s.id)+'" aria-pressed="'+(s.id===stSel)+'"><i class="cd" style="background:'+COLORS[i%COLORS.length]+'"></i><span><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(s.ativo?'':' · desligada')+'</small></span><em>'+q.a+'</em><em class="'+(q.u>0?'pos':q.u<0?'neg':'')+'">'+(q.u==null?'—':(q.u>0?'+':q.u<0?'−':'')+Math.abs(q.u).toFixed(1).replace('.',',')+'%')+'</em></button>'};
   const A=[],Z=[];strats.forEach((s,i)=>(s.ativo&&!s.sombra?A:Z).push(row(s,i)));const si=strats.findIndex(s=>s.id===stSel),S=strats[si];
-  let top='';if(S){const F=typeof fwdStats==='function'?fwdStats(S):null,nec=needed(S),q=sum(S),N=FWDN();top='<div class="stl-k"><div><small>Acerto 90 dias</small><b>'+q.a+'</b></div><div><small>Necessário</small><b>'+(nec!=null?Math.round(nec)+'%':'—')+'</b></div><div><small>Por entrada</small><b class="'+(q.u>0?'pos':q.u<0?'neg':'')+'">'+(q.u==null?'—':(q.u>0?'+':q.u<0?'−':'')+Math.abs(q.u).toFixed(1).replace('.',',')+'%')+'</b></div><div><small>CLV</small><b>'+(F&&F.clv?pctBR(F.clv.m,1):'—')+'</b></div><div><small>Teste congelado</small><b>'+(F?F.n:0)+'<span class="dim">/'+N+'</span></b></div></div>'}
+  let top='';if(S){const F=typeof fwdStats==='function'?fwdStats(S):null,nec=needed(S),q=sum(S),N=FWDN();top='<div class="stl-k"><div><small>Acerto 90 dias</small><b>'+q.a+'</b></div><div><small>Necessário</small><b>'+(nec!=null?Math.round(nec)+'%':'—')+'</b></div><div><small>Por entrada</small><b class="'+(q.u>0?'pos':q.u<0?'neg':'')+'">'+(q.u==null?'—':(q.u>0?'+':q.u<0?'−':'')+Math.abs(q.u).toFixed(1).replace('.',',')+'%')+'</b></div></div>'}
   $('#sl').innerHTML='<div class="stl"><aside class="stl-l"><div class="stl-h"><span style="text-align:left">Ligadas <em>'+A.length+'</em></span><span>Acerto</span><span>Por entr.</span></div>'+(A.join('')||'<p class="dim" style="padding:12px 16px">Nenhuma ligada.</p>')+(Z.length?'<div class="stl-h z"><span style="text-align:left">Em sombra ou desligadas <em>'+Z.length+'</em></span></div>'+Z.join(''):'')+'</aside><div class="stl-c">'+(S?top+card(S,si):'')+'</div></div>'}
  $('#fJs').value=JSON.stringify(strats,null,1);$('#iJs').textContent='';edRender();fzSugUI();
  $('#gl').innerHTML='<p>Cada condição: <code>{"m": métrica, "op": operador, "v": valor}</code>. Operadores: '+OPS.map(o=>'<code>'+esc(o)+'</code>').join(' ')+' (<code>entre</code> usa <code>[min, max]</code>). <code>"opcional": true</code> ignora a condição quando faltar dado. <code>"prob"</code> define a métrica usada na odd justa.</p><p><code>"resultado"</code> define como o app confere Green/Red: <code>{"tipo":"btts"}</code>, <code>{"tipo":"over_ht","linha":0.5}</code>, <code>{"tipo":"over_ft","linha":2.5}</code> ou <code>{"tipo":"lay_placar","placar":[0,1]}</code> — no lay, Red se terminar nesse placar, e ainda <code>"red_se_placar_no_minuto":70</code> e/ou <code>"red_se_visitante_marcar_primeiro_ht":true</code>. Sem <code>resultado</code>, a marcação fica manual.</p>'+Object.entries(METRICS).map(([k,d])=>'<div><code>'+esc(k)+'</code> — '+esc(d)+'</div>').join('')}
 let secK=null;
 /* 1.34: Ajustes em 4 grupos em vez de 11 abas */
-const SHG={'Programa':'Geral','Celular':'Geral','Histórico':'Geral','Dados':'Dados e modelo','Ligas':'Dados e modelo','Modelo':'Dados e modelo','Telegram':'Avisos','Ao vivo':'Avisos','Backup':'Segurança','Confiabilidade':'Segurança','Diagnóstico':'Segurança'};
-function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x.querySelector('h4')?.textContent.replace(' automático','')||'',gr=x=>SHG[nm(x)]||'Geral';
- if(!secs.length)return;const G=[...new Set(secs.map(gr))];if(!G.includes(secK))secK=G[0];secs.forEach(x=>x.classList.toggle('off',gr(x)!==secK));
+const SHG={'Dados':'Essencial','Ligas':'Essencial','Telegram':'Essencial'};/* 1.37: o resto fica em Avançado */
+function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x.querySelector('h4')?.textContent.replace(' automático','')||'',gr=x=>SHG[nm(x)]||'Avançado';
+ if(!secs.length)return;const G=[...new Set(secs.map(gr))].sort((a,b)=>(a==='Essencial'?0:1)-(b==='Essencial'?0:1));if(!G.includes(secK))secK=G[0];secs.forEach(x=>x.classList.toggle('off',gr(x)!==secK));
  $('#shnav').innerHTML=G.map(g=>'<button type="button" data-sk="'+esc(g)+'" aria-pressed="'+(g===secK)+'">'+esc(g)+'</button>').join('');$('#ov .sheet').scrollTop=0}
 /* índice da página de Análises */
 function tocUI(){const el=$('#anaToc');if(!el||el.dataset.ok)return;const H=$$('#vAna h2');H.forEach((x,i)=>x.id=x.id||'ana'+i);el.innerHTML=H.map(x=>'<a href="#'+x.id+'" data-toc="'+x.id+'">'+esc(x.textContent)+'</a>').join('');el.dataset.ok=1;
@@ -3102,15 +3077,14 @@ $('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldL
 $('#bTg').addEventListener('click',async()=>{cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();
  const r=await telegram('✅ Radar de Sinais conectado. Os avisos de jogo vão chegar aqui.',true);
  toast(r.ok?(r.unsure?'Enviado — confira no Telegram':'Mensagem enviada'):'Não foi: '+(r.why||'confira token e chat_id'))});
-$('#list').addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('xd')||d.classList?.contains('xd2')){d.open?xdOpen.add(d.dataset.x):xdOpen.delete(d.dataset.x);return}if(d.classList?.contains('fimg')){fimOpen=d.open;return}if(d.classList?.contains('li')){d.open?openK.add(d.dataset.k):openK.delete(d.dataset.k)}},true);
+$('#list').addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('msdt')){const id=d.dataset.msd;if(d.open){msdOpen.add(id);msdOpen.delete('!'+id)}else{msdOpen.delete(id);msdOpen.add('!'+id)}return}if(d.classList?.contains('lvd')){d.open?lvdOpen.add(d.dataset.lvd):lvdOpen.delete(d.dataset.lvd);return}if(d.classList?.contains('xd')||d.classList?.contains('xd2')){d.open?xdOpen.add(d.dataset.x):xdOpen.delete(d.dataset.x);return}if(d.classList?.contains('fimg')){fimOpen=d.open;return}if(d.classList?.contains('li')){d.open?openK.add(d.dataset.k):openK.delete(d.dataset.k)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.closest('.menu')){const m=b.closest('details.more');if(m)m.open=false}if(b.closest('.tools,#seg,.daynav'))animNext=true;
  if(d.close!=null){const box=b.closest('.msg');if(box?.dataset.note){const a=LS.get('rt_dismiss',[]);if(!a.includes(box.dataset.note)){a.push(box.dataset.note);LS.set('rt_dismiss',a.slice(-50))}}box?.remove();return}
  if(d.lgall!=null){$$('#lgs input[data-lg],#extras input[data-lg],#cups input[data-lg]').forEach(i=>i.checked=d.lgall==='1'||(d.lgall==='t1'&&(i.dataset.lg.endsWith('1')||i.dataset.lg.startsWith('CUP'))));return}
  if(d.v){view=d.v;LS.set('rt_view',view);render()}
  if(d.msf){msSel=+d.msf||d.msf;LS.set('rt_mssel',msSel);render();const c=$('.ms-c');if(c)c.scrollTop=0;return}
- if(d.msr){const W=innerWidth<=1360;msR=msR==='auto'?(W?'open':'closed'):msR==='open'?'closed':'open';LS.set('rt_msr',msR);const m=$('.mesa');if(m)m.className='mesa ms-r-'+msR;return}
- if(d.tlf&&view==='mesa'){msSel=+d.tlf;render();return}
- if(d.tlf){view='cards';LS.set('rt_view',view);render();setTimeout(()=>{const a=document.querySelector('article[data-fid="'+d.tlf+'"]');if(a)a.scrollIntoView({behavior:'smooth',block:'center'})},60)}
+ if(d.fav){favToggle(d.fav);render();return}
+ if(d.msfim){msFim=!msFim;render();return}
  if(d.o){sortO=d.o;LS.set('rt_sort',sortO);render()}if(d.top){top10=!top10;LS.set('rt_top10',top10);render()}
  if(d.bkgo!=null){(bkState==='paused'?bkResume():bkChoose()).then(()=>{if(b.closest('#onb'))onbStep(3)});return}
  if(d.bknag!=null){LS.set('rt_bk_nag',true);bkUI();return}
@@ -3125,8 +3099,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.helpx){$('#help').classList.remove('on');return}
  if(d.valf){valF=!valF;LS.set('rt_valf',valF);render();return}
  if(d.sk){secK=d.sk;shnav();return}
- if(d.stsel){stSel=d.stsel;LS.set('rt_stsel',stSel);edI=null;edDraft=null;stratsUI();const c=$('.stl-c');if(c)c.scrollTop=0;return}
- if(d.ed!=null){edI=+d.ed;edDraft=JSON.parse(JSON.stringify(strats[edI]));edRender();setTimeout(()=>$('#sed'+edI)?.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
+ if(d.stsel){stMore=false;stSel=d.stsel;LS.set('rt_stsel',stSel);edI=null;edDraft=null;stratsUI();const c=$('.stl-c');if(c)c.scrollTop=0;return}
+ if(d.ed!=null){stMore=true}if(d.ed!=null){edI=+d.ed;edDraft=JSON.parse(JSON.stringify(strats[edI]));edRender();setTimeout(()=>$('#sed'+edI)?.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
  if(d.edadd){edDraft.condicoes.push({m:'media_gols_esperada',op:'>=',v:2.5});edRender();return}
  if(d.eddel!=null){edDraft.condicoes.splice(+d.eddel,1);edRender();return}
  if(d.edcancel){edI=null;edDraft=null;edRender();return}
@@ -3237,7 +3211,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='Escape'&&$('#help').classList.contains('on')){$('#help').classList.remove('on');return}
  if(e.key==='Escape'){if(typing&&t.id==='q'&&t.value){t.value='';qF='';render();return}if($('#ov').classList.contains('on')){close();return}$$('details.more[open]').forEach(m=>m.open=false);if(typing)t.blur();return}
  if(typing||ovOn||e.altKey||e.metaKey)return;
- if((e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='j'||e.key==='k')&&location.hash==='#hoje'&&view==='mesa'){const R=$$('.ms-row');if(R.length){let i=R.findIndex(r=>r.classList.contains('on'));i=Math.max(0,Math.min(R.length-1,i+((e.key==='ArrowDown'||e.key==='j')?1:-1)));R[i].click();R[i].focus();e.preventDefault()}return}
+ if((e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='j'||e.key==='k')&&location.hash==='#hoje'&&view==='mesa'){const R=$$('.ms-row');if(R.length){let i=R.findIndex(r=>r.classList.contains('on'));i=Math.max(0,Math.min(R.length-1,i+((e.key==='ArrowDown'||e.key==='j')?1:-1)));const hb=R[i].querySelector('.ms-hit');hb.click();setTimeout(()=>{const q=$('.ms-row.on .ms-hit');if(q)q.focus()},0);e.preventDefault()}return}
  if((e.key==='/'&&!e.ctrlKey)||(e.ctrlKey&&e.key.toLowerCase()==='f')){e.preventDefault();if(location.hash&&location.hash!=='#hoje')location.hash='#hoje';$('#q').focus();$('#q').select();return}
  if(e.ctrlKey)return;
  if(e.key==='?'){$('#help').classList.add('on');return}
@@ -3251,9 +3225,9 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
 const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
-function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
+function route(){if(location.hash==='#backtest'){foldOpen('ana:btH');history.replaceState(null,'','#analises')}const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
  {const hh=h==='#historico'?'#desempenho':h==='#backtest'?'#analises':h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();tocUI()}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#backtest')btUI();if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();youUI();alqUI();try{btUI()}catch(e){logErr('backtest',e)}}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}
@@ -3274,6 +3248,47 @@ let alarmAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);od
 setInterval(()=>{tgPoll()},20000);setTimeout(()=>tgPoll(),4000);
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
+/* ===== 1.37 · visual minimalista: menos coisa na tela, o resto recolhido =====
+   Nada deixa de ser calculado: as seções só mudam de lugar ou ficam fechadas até você abrir. */
+const FOLD=LS.get('rt_fold',{});
+/* junta cada título (h2) com o que vem depois dele numa linha que abre e fecha; o texto explicativo vira o resumo da linha */
+function foldGroup(root,key,title,nodes,sub){const d=document.createElement('details');d.className='fold';d.dataset.fold=key;if(FOLD[key])d.open=true;
+ const s=document.createElement('summary');s.innerHTML='<b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+ d.appendChild(s);const b=document.createElement('div');b.className='fold-b';nodes.forEach(n=>b.appendChild(n));d.appendChild(b);
+ d.addEventListener('toggle',()=>{FOLD[key]=d.open;try{LS.set('rt_fold',FOLD)}catch(e){}});return d}
+function foldH2(root,prefix){const kids=[...root.children],out=[];let cur=null;
+ kids.forEach(n=>{if(n.tagName==='H2'){cur={h:n,nodes:[]};out.push(cur);return}if(cur)cur.nodes.push(n)});
+ out.forEach((g,i)=>{const lead=g.nodes.find(n=>n.matches&&n.matches('p.note.lead')),sub=lead?lead.textContent.trim():'',nodes=g.nodes.filter(n=>n!==lead);
+  if(lead)lead.remove();const key=prefix+':'+(g.h.id||g.h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'));const d=foldGroup(root,key,g.h.textContent.trim(),nodes,sub);g.h.replaceWith(d)});}
+function foldOpen(k){const d=document.querySelector('details.fold[data-fold="'+k+'"]');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
+function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalista · '+n,e)}};try{
+ T('laboratório',()=>{const ana=$('#vAna'),des=$('#vDes'),bt=$('#vBt');
+ /* Laboratório: validação, você × sinal e qualidade dos alertas saem de Resultados e vêm para cá, junto com o Backtest */
+ const grab=h2txt=>{const H=[...des.querySelectorAll(':scope > h2')].find(h=>h.textContent.trim()===h2txt);if(!H)return[];const out=[H];let n=H.nextElementSibling;while(n&&n.tagName!=='H2'&&!n.matches('details.howto')){out.push(n);n=n.nextElementSibling}return out};
+ const anchor=$('#anaToc')||ana.querySelector('.hero');const moved=[...grab('Validação das estratégias'),...grab('Você × sinal'),...grab('Qualidade dos alertas')];
+ let at=anchor;moved.forEach(n=>{at.after(n);at=n});
+ const btBody=[...bt.children].filter(n=>!n.classList.contains('hero'));const bh=document.createElement('h2');bh.textContent='Backtest';bh.id='btH';const bp=document.createElement('p');bp.className='note lead';bp.textContent='Suas estratégias rodadas em temporadas inteiras baixadas da API, com a parte separada para conferência fora da amostra.';
+ const vs=moved.find(n=>n.tagName==='H2'&&n.textContent.trim()==='Você × sinal'),ins=[bh,bp,...btBody];
+ if(vs)ins.forEach(n=>vs.before(n));else{let a2=moved.length?moved[moved.length-1]:anchor;ins.forEach(n=>{a2.after(n);a2=n})}
+ foldH2(ana,'ana');foldH2(des,'des');
+ const toc=$('#anaToc');if(toc)toc.hidden=true;$$('#vAna .subnav,#vBt .subnav').forEach(x=>x.hidden=true);
+ /* Resultados: os blocos que ficaram (resultado e por estratégia) abertos de saída */
+ $$('#vDes details.fold').forEach(d=>{if(FOLD[d.dataset.fold]===undefined)d.open=true})});
+ /* Estratégias: regras gerais e simulador recolhidos */
+ T('estratégias',()=>{const est=$('#vEst'),estp=est.querySelector('.panel.estp');if(estp){const parts=[...estp.children].filter(n=>n.id!=='sl');const d=foldGroup(est,'est:regras','Regras gerais',parts,'comissão, copas, uma entrada por jogo, editar em JSON');estp.after(d);estp.classList.add('estp-min')}
+ foldH2(est,'est')});
+ /* Banca: configuração e simulador atrás de "Configurar"; o formulário atrás de "Anotar entrada" */
+ T('banca',()=>{const bk=$('#vBk'),cfgP=bk.querySelector(':scope > .panel.bk-cfg');if(cfgP){const nodes=[cfgP];let n=cfgP.nextElementSibling;while(n&&!(n.tagName==='H2'&&n.id==='bkForm')){nodes.push(n);n=n.nextElementSibling}
+  const d=foldGroup(bk,'bk:cfg','Configurar banca',nodes,'stake padrão, gestão de risco e simulador de sequências');(n||bk.lastElementChild).before(d)}
+ const bf=$('#bkForm');if(bf){const nodes=[];let n=bf.nextElementSibling;while(n&&n.id!=='bkBody'){nodes.push(n);n=n.nextElementSibling}const d=foldGroup(bk,'bk:form','Anotar entrada',nodes,'jogo, odd, stake e resultado');d.classList.add('fold-pri');bf.replaceWith(d);const body=$('#bkBody');if(body)body.before(d)}});
+ $$('#vBk .hero .sub,#vEst .hero .sub,#vAna .hero .sub,#vDes .hero .sub').forEach(x=>x.hidden=true);
+ /* Hoje: "Filtrar" mostra busca, competição e estratégias */
+ const fb=$('#bFilt');if(fb)fb.addEventListener('click',()=>{const on=!document.documentElement.classList.contains('filt-on');document.documentElement.classList.toggle('filt-on',on);fb.setAttribute('aria-expanded',on);if(on)setTimeout(()=>{const q=$('#q');if(q)q.focus()},30)});
+ /* cards só em tela estreita */
+ let lastW=innerWidth<900;addEventListener('resize',()=>{const n=innerWidth<900;if(n!==lastW){lastW=n;view=n?'cards':'mesa';render()}});
+ if(location.hash==='#backtest'||location.hash==='#analises')route();
+}catch(e){logErr('visual minimalista',e)}}
+minimalInit();
 }
 </script>
 </body>

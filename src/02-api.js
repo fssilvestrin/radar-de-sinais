@@ -16,7 +16,7 @@ function reserva(){if(demo())return 0;const now=Date.now()/1000,stm=stats(),hid=
  const lvm=cfg.liveOn&&lvOn()?Math.max(1,+cfg.lvMin||2):0,live=!cfg.liveOn?0:lvm?Math.min(Math.ceil(tot/60/lvm)*2,Math.max(0,(+cfg.lvCap||4000)-rc())+Math.ceil(tot/60/(+cfg.liveMin||10))):Math.ceil(tot/60/(+cfg.liveMin||10));
  return live+(sg.length?2:0)+pre}
 function meter(){const el=$('#req');if(demo()){el.innerHTML='<div class="rq-top"><span class="rq-l">Modo demonstração</span></div>';return}
- const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);
+ const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);el.classList.toggle('hi',n/L>.8&&n/L<=.95);el.classList.toggle('full',n/L>.95);
  el.innerHTML='<div class="rq-top"><span class="rq-l">Requisições hoje</span>'+(isPro()?'<span class="pl-mini">'+esc(planOf().nome||'Pro')+'</span>':'')+'</div><div class="rq-n"><b>'+n.toLocaleString('pt-BR')+'</b><span>de '+(+L).toLocaleString('pt-BR')+'</span></div><i><b style="width:'+Math.min(100,n/L*100)+'%"></b><u style="width:'+Math.min(100,rs/L*100)+'%"></u></i><div class="rq2">Sobram <b>'+sob.toLocaleString('pt-BR')+'</b>'+(rs?' · '+rs+' reservadas para conferir jogos':'')+'<br><span class="dim">Zera às '+rqResetTxt()+'</span></div>'}
 let RPM=Math.max(1,+LS.get('rt_rpm',9)||9);const sleep=ms=>new Promise(r=>setTimeout(r,ms));let callTs=[];
 /* plano da API: lê /status (não gasta requisição) e ajusta limites sozinho */

@@ -23,7 +23,7 @@ function fwdVerdict(S){const N=FWDN();if(!S||!S.n)return['Sem entradas ainda',''
  if(S.n>=60&&((S.u&&S.u.hi!=null&&S.u.hi<0)||(S.nec!=null&&S.w&&S.w[1]<S.nec)))return['Reprovada','bad',3];
  const ok=S.n>=N&&S.u&&S.u.lo>0&&S.clv&&S.clv.n>=30&&S.clv.lo>0&&S.nec!=null&&S.w[0]>=S.nec;if(ok)return['Aprovada','ok',2];
  return['Em teste · '+S.n+' de '+N,S.n>=N?'wa':'',1]}
-function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho')fwdUI()});
+function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')fwdUI()});
  const F=frzSync(true),act=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado),nSh=strats.filter(s=>s.ativo&&s.sombra&&s.resultado).length,N=FWDN();if(!act.length){el.innerHTML='<p class="dim" style="margin:0">Nenhuma estratégia ativa.</p>';return}
  const f2=x=>x==null?'—':pctBR(x*100,1),ci=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo*100,0)+' a '+pctBR(o.hi*100,0)+'</small>':'',ciC=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo,1)+' a '+pctBR(o.hi,1)+'</small>':'';
  const rows=act.map(st=>{const S=fwdStats(st),[sit,cls]=fwdVerdict(S),o=F[st.id]||{},pg=Math.min(100,(S?S.n:0)/N*100);
@@ -119,7 +119,7 @@ function alqStats(days,sid){const lim=ymd(new Date(Date.now()-(days-1)*864e5)),H
  for(const k in Q){if(Q[k].d<lim)continue;if(sid&&String(k).split(':')[1]!==sid)continue;Q[k].a.forEach(a=>{r.lv.n++;if(a[2]!=null)r.lv.age.push(a[2]);if(a[3]!=null){r.lv.n2++;if(a[3])r.lv.ok2++}});
   const b=B.find(x=>x.k===k);if(b&&b.t&&Q[k].a[0]&&b.t>=Q[k].a[0][0])r.lv.tta.push((b.t-Q[k].a[0][0])/1000)}
  return r}
-function alqUI(){const el=$('#alqBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho')alqUI()});
+function alqUI(){const el=$('#alqBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')alqUI()});
  const days=perF()==='all'?3650:+perF(),ids=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado).map(s=>s.id).filter(id=>!stF.length||stF.includes(id));
  const R=ids.map(id=>[id,alqStats(days,id)]).filter(([,x])=>x.pre.n||x.lv.n);if(!R.length){el.innerHTML='<p class="dim" style="margin:0">Sem sinais conferidos no período.</p>';return}
  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',md=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]},sec=x=>x==null?'—':x<90?Math.round(x)+' s':Math.round(x/60)+' min',f=x=>pctBR(x,2);

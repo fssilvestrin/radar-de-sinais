@@ -16,7 +16,7 @@ function offRule(b){const st=strats.find(s=>s.id===b.sid);if(!st)return null;con
  if(mn&&b.oi>1&&(b.tipo==='lay'?b.oi>mn*1.001:b.oi<mn*.999))why.push(b.tipo==='lay'?'odd acima da máxima':'odd abaixo da mínima');
  const J=st.janela;if(J&&b.snap&&!b.snap.pre&&b.snap.el!=null&&(b.snap.el<+J[0]||b.snap.el>+J[1]))why.push('fora da janela de entrada');return why}
 /* você × sinal, CLV e disciplina, por estratégia (Desempenho) */
-function youUI(){const el=$('#youBox');if(!el)return;if(Date.now()-closeAt>120e3){closeLoad().then(()=>{if(location.hash==='#desempenho')youUI()});}
+function youUI(){const el=$('#youBox');if(!el)return;if(Date.now()-closeAt>120e3){closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')youUI()});}
  const H=hist(),B=bets(),inP=d=>inPer(d),S={};const row=id=>S[id]=S[id]||{n:0,seg:0,plS:0,plY:0,nY:0,clv:[],off:0,plOff:0,gY:0};
  for(const k in H){const e=H[k];if(e.sh||!e.r||!inP(e.d))continue;if(stF.length&&!stF.includes(e.s))continue;const o=row(e.s);o.n++;const q=sigPL(k,e,[]);if(q)o.plS+=q.pl;if(B.some(b=>b.k===k))o.seg++}
  B.forEach(b=>{if(!betDone(b)||b.res==='v'||!inP(b.d))return;const id=b.sid||'?';if(stF.length&&!stF.includes(id))return;const o=row(id),pl=betPL(b);o.nY++;o.plY+=pl;if(b.res==='g')o.gY++;const c=clvBet(b);if(c!=null)o.clv.push(c);const w=offRule(b);if(w&&w.length){o.off++;o.plOff+=pl}});
