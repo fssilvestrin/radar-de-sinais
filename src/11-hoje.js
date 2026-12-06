@@ -23,7 +23,7 @@ function forca(s){const v=s.v,ms=s.st.condicoes.filter(c=>!c.opcional&&!NOFZ.has
  if(!ms.length)return null;const sc=ms.map(c=>{const d=(c.op[0]==='>'?v[c.m]-c.v:c.v-v[c.m])/Math.max(Math.abs(c.v),1);return Math.max(0,Math.min(.5,d))/.5});
  return Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*100)}
 const cutTxt=c=>c.op==='entre'?fmt(c.v[0],c.m)+'–'+fmt(c.v[1],c.m):(c.op[0]==='>'?'mín ':c.op[0]==='<'?'máx ':c.op+' ')+fmt(c.v,c.m);
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+const toast=t=>{const e=$('#toast');e.textContent=String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]\uFE0F?\s*/gu,'');e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const fmt=(v,m)=>v==null?'—':m==='api_over'?(v>0?'Over ':'Under ')+String(Math.abs(v)).replace('.',','):String(v).replace('.',',')+(m&&isP(m)?'%':'');
 const rate=(g,n)=>n?Math.round(g/n*100)+'%':'—';
 const until=sec=>{const m=Math.round(sec/60);return m<60?'em '+m+' min':'em '+Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -90,15 +90,15 @@ function sigRow(s,h,stm){const e=h[s.k],st=s.st,lay=isLay(st),fj=fairOf(s);
  const fjL=s.past?null:fairLive(s),lo=s.past?null:lvOdd(s);if(lo)m={o:lo,bk:'Ao vivo',live:true};
  const ref=fjL??fj,mn=+st.odd_media>1?+st.odd_media:null,low=m&&mn?(lay?m.o>mn:m.o<mn):false;
  const val=m&&ref!=null?(lay?null:m.o>=ref&&!low):null,mv=oddMove(s),okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
- const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
+ const tip=m?('Odd '+(m.live?'ao vivo':'do mercado')+(m.bk&&!m.live&&m.bk!=='Mercado'?' ('+m.bk+')':'')+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const w=mv?'<em class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</em>':'';
  const bk=bets().find(q=>q.k===s.k),bb=bk&&bk.oi>1?'<span class="ol-b" title="Entrada anotada na Minha banca">Entrou '+oddBR(bk.oi)+'</span>':'';
- const fz=s.fz==null?'<span class="fzb"></span>':'<span class="fzb '+(s.fz>=70?'hi':'')+'" title="Força '+s.fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green.">'+s.fz+'</span>';
+ const fz='<span class="o fzc'+(s.fz!=null&&s.fz>=70?' hi':'')+'" title="Força: folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><small>Força</small><b>'+(s.fz==null?'—':s.fz)+'</b></span>',vd=vdOf(s,e,m,ref,low,val,lay);
  return '<div class="sg sg2'+(e?.r?' r-'+e.r:'')+'" data-k="'+esc(s.k)+'" style="--sc:'+scol(st)+'">'+
-  '<span class="nm" title="'+esc((st.mercado||'')+(saidaTxt(st)?' · Saída '+saidaTxt(st):''))+'">'+esc(st.nome)+'</span>'+fz+'<i class="sp"></i>'+
-  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?(lay?'Layar até · vivo':'Justa · vivo'):(lay?'Layar até':'Justa'))+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
-  '<span class="o mn" title="'+(lay?'Odd máxima para layar':'Odd mínima para entrar')+', a odd média definida na aba Estratégias"><small>'+(lay?'Máx. lay':'Mínima')+'</small><b>'+(mn?oddBR(mn):'—')+'</b></span>'+
-  '<span class="o" title="'+esc((m&&m.live?'Odd ao vivo (casa de apostas, referência) · ':'')+(low?(lay?'Acima da máxima · ':'Abaixo da mínima · '):'')+(val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Mercado')+'</small><b class="'+(val===true?'ok':low?'lo':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
+  '<span class="nm" title="'+esc((st.mercado||'')+(saidaTxt(st)?' · Saída '+saidaTxt(st):''))+'">'+esc(st.nome)+(vd?'<small class="vd '+vd.c+'" title="'+esc(vd.w)+'">'+ICO[vd.c==='ok'?'ok':vd.c==='bad'?'stop':vd.c==='warn'?'warn':'clock']+esc(vd.t)+(vd.k?'<em>'+esc(vd.k)+'</em>':'')+'</small>':'')+'</span>'+fz+'<i class="sp"></i>'+
+  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?'Justa ao vivo':'Justa')+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
+  '<span class="o mn" title="'+(lay?'Odd máxima para layar':'Odd mínima para entrar')+', a odd média definida na aba Estratégias"><small>'+(lay?'Máxima':'Mínima')+'</small><b>'+(mn?oddBR(mn):'—')+'</b></span>'+
+  '<span class="o" title="'+esc((m&&m.live?'Odd ao vivo (casa de apostas, referência) · ':'')+(low?(lay?'Acima da máxima · ':'Abaixo da mínima · '):'')+(val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+(m&&m.live?'Ao vivo':'Mercado')+'</small><b class="'+(val===true?'ok':low?'lo':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
   '<i class="sp"></i><span class="rsl">'+lvChip(s,e)+(bb||entBtn(s,e,m))+resBadge(s,e,stm)+'</span>'+menuHtml(s)+'</div>'+(lay?trHtml(s):'')+noteHtml(s)+(s.prev?'':'<div class="sg-why" data-wk="'+esc(s.k)+'"'+(whyOpen.has(s.k)?'':' hidden')+'>'+whyHtml(s,h)+'</div>')}
 /* odd numa linha só: justa · exchange (colorida pelo valor) · selo de valor · movimento · força */
 function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
@@ -108,7 +108,7 @@ function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  if(s.past&&fj==null&&!m)return'';
  const val=m&&fj!=null?(lay?null:m.o>=fj):null,mv=oddMove(s);
  const okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
- const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
+ const tip=m?('Odd '+(m.live?'ao vivo':'do mercado')+(m.bk&&!m.live&&m.bk!=='Mercado'?' ('+m.bk+')':'')+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const j=fj!=null?'<span class="ol-j" title="Odd justa do modelo: '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(lay?'Layar até':'Justa')+'</small><b>'+oddBR(fj)+'</b></span>':'';
  const w=mv?'<i class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</i>':'';
  const x=s.past&&!m?'':'<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc((val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+(val===true?' <span class="ol-ck">✓</span>':'')+'</b>'+w+'</span>';
@@ -205,7 +205,7 @@ async function glBackfill(d){if(glBfBusy||demo()||d>=day())return;const tk='rt_g
 function dayList(){const h=hist(),pend=LS.get(PK(),{}),s=new Set([day()]);Object.values(h).forEach(e=>e?.d&&s.add(e.d));Object.values(pend).forEach(e=>e?.d&&s.add(e.d));return[...s].filter(d=>d<=day()).sort()}
 const qMatch=f=>!qF||deacc(f.teams.home.name+' '+f.teams.away.name+' '+lgName(f)).includes(deacc(qF));
 /* A5: durante um redesenho, histórico, banca e fila são lidos uma vez só (antes, uma vez por card) */
-function render(){const top=!RPC;if(top)RPC={};try{renderCore()}finally{if(top)RPC=null}}
+function render(){const top=!RPC;if(top)RPC={};try{renderCore()}finally{if(top)RPC=null}try{nilMark()}catch(e){}}
 function renderCore(){
  setTimeout(trayStatus,0);meter();try{agoraUI()}catch(e){logErr('agora',e)}setTimeout(mobPush,0);
  if(viewDay>day()&&viewDay!==tmrDay())viewDay=day();
@@ -298,3 +298,18 @@ function goDay(d){if(!d)return;animNext=true;viewDay=d>day()&&d!==tmrDay()?day()
 function goGame(fid){if(location.hash!=='#hoje')location.hash='#hoje';viewDay=day();filt=[];compF='all';qF='';const q=$('#q');if(q)q.value='';render();
  setTimeout(()=>{const el=$('[data-fid="'+(+fid)+'"]');if(!el)return;if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)},120)}
 
+
+/* 1.34 · veredito do sinal: a primeira coisa que se lê no card */
+function vdOf(s,e,m,ref,low,val,lay){if(s.past||s.prev||e&&e.r||viewDay!==day())return null;const S=lvStatus(s);
+ if(S&&S.lvl==='cancel')return{c:'bad',t:'Não entrar',w:S.why.join(' · ')||'o cenário mudou'};
+ if(!m)return{c:'mute',t:'Aguardando odd',w:'A odd do mercado é consultada cerca de 1 hora antes do jogo'};
+ if(low)return{c:'warn',t:lay?'Odd acima da máxima':'Odd abaixo da mínima',w:'Espere a odd chegar ao seu limite'};
+ if(ref!=null&&(lay?m.o>ref:val===false))return{c:'warn',t:'Sem valor',w:lay?'A odd do lay está acima da justa':'A odd do mercado está abaixo da justa'};
+ const sk=stakeOf(s,m.o),wa=S&&S.lvl==='warn';return{c:wa?'warn':'ok',t:wa?'Entrar com atenção':'Entrar',k:String(sk).replace('.',',')+'%',w:(lay?'Responsabilidade':'Stake')+' sugerida '+String(sk).replace('.',',')+'% da banca'+(wa?' · '+S.why.join(' · '):'')}}
+/* ícones de traço (no lugar de emojis dentro do app) */
+const IC=(d,c)=>'<svg class="ic'+(c?' '+c:'')+'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const ICO={ok:IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>','i-ok'),warn:IC('<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>','i-warn'),stop:IC('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>','i-stop'),clock:IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>','i-mute'),
+ enter:IC('<path d="M4 12h12M11 6l6 6-6 6"/><path d="M20 4v16"/>','i-ok'),exit:IC('<path d="M14 4h5v16h-5"/><path d="M3 12h11M8 7l-5 5 5 5"/>','i-warn'),fire:IC('<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-3 5-3 8a6 6 0 0 0 6 6z"/>','i-stop'),down:IC('<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>','i-stop')};
+
+/* valor vazio nos números do topo: traço discreto */
+function nilMark(){$$('.kpi b').forEach(b=>b.classList.toggle('nil',/^\s*—?\s*$/.test(b.textContent)))}

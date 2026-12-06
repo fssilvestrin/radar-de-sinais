@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Radar de Sinais</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="app.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https: escudo:; connect-src https://v3.football.api-sports.io https://api.telegram.org">
 </head>
 <body>
 <aside class="side">
- <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#2bff88" stroke-opacity=".28"/><circle cx="12" cy="12" r="6" fill="none" stroke="#2bff88" stroke-opacity=".55"/><path d="M12 12 L19.5 5.5" stroke="#2bff88" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#2bff88"/><circle cx="17" cy="15.5" r="1.3" fill="#8dffbd"/></svg></span><div><b>Radar de Sinais</b><small>Pré-live</small></div></div>
- <nav class="tabs" aria-label="Áreas"><div class="nl">Painel</div>
+ <div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-opacity=".28"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M12 12 L12 2.5 A9.5 9.5 0 0 1 20.2 7.2 Z" fill="currentColor" fill-opacity=".38"/><path d="M12 12 L20.2 7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="15.2" r="1.7" class="blip"/></svg></span><div><b>Radar de Sinais</b><small>Pré-jogo e ao vivo</small></div></div>
+ <nav class="tabs" aria-label="Áreas"><div class="nl">Operar</div>
   <a href="#hoje" id="tHoje" title="Hoje (1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5-5"/></svg><span>Hoje</span></a>
-  <a href="#desempenho" id="tDes" title="Desempenho (2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4.5-5 3.5 3 6-7"/></svg><span>Desempenho</span></a>
-  <a href="#analises" id="tAna" title="Análises (3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análises</span></a>
-  <a href="#historico" id="tHis" title="Histórico (4)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Histórico</span></a>
-  <a href="#backtest" id="tBt" title="Backtest (5)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg><span>Backtest</span></a>
   <a href="#banca" id="tBk" title="Minha banca (6)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg><span>Minha banca</span></a>
+  <div class="nl nl2">Resultados</div>
+  <a href="#desempenho" id="tDes" title="Desempenho (2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4.5-5 3.5 3 6-7"/></svg><span>Desempenho</span></a>
+  <a href="#historico" id="tHis" title="Histórico (4)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Histórico</span></a>
+  <div class="nl nl2">Laboratório</div>
+  <a href="#analises" id="tAna" title="Análises (3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análises</span></a>
+  <a href="#backtest" id="tBt" title="Backtest (5)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg><span>Backtest</span></a>
   <div class="nl nl2">Configurar</div>
   <a href="#estrategias" id="tEst" title="Estratégias (7)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="15" r="3"/><path d="M20.2 17.2 22 19"/></svg><span>Estratégias</span></a>
   <button type="button" id="bAj" title="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustes</span></button>
@@ -59,7 +60,7 @@
   <label class="sel"><span>Liga ou copa</span><select id="lgF"></select></label><div class="sel"><span>Estratégia</span><details class="msel" id="stFd"><summary id="stFs">Todas</summary><div class="msel-m" id="stFm"></div></details></div><button type="button" class="vtog" id="vF" aria-pressed="false" title="Só as entradas em que a odd do mercado antes do jogo estava a favor (acima da justa no back, abaixo no lay)">Só com valor</button><button type="button" class="sm" id="bCsvH">Exportar histórico (CSV)</button></div>
  </div>
  <section id="vDes" hidden>
- <div class="hero"><div><div class="eyebrow">Resultado</div><h1>Desempenho</h1><p class="sub">Cada estratégia comparada com a média do mercado nos mesmos campeonatos e com o acerto mínimo de que ela precisa.</p></div></div>
+ <div class="hero"><div><nav class="subnav" aria-label="Resultados"><a href="#desempenho">Desempenho</a><a href="#historico">Histórico</a></nav><h1>Desempenho</h1><p class="sub">Cada estratégia comparada com a média do mercado nos mesmos campeonatos e com o acerto mínimo de que ela precisa.</p></div></div>
  <div class="kpis">
   <div class="kpi main"><span id="kAt">Acerto</span><b id="kA">—</b><small id="kAl">nenhum resultado ainda</small></div>
   <div class="kpi"><span>Estratégias acima do necessário</span><b id="kOk">—</b><small id="kOkl">confirmadas pela margem de erro</small></div>
@@ -84,7 +85,8 @@
 
  </section>
  <section id="vAna" hidden>
- <div class="hero"><div><div class="eyebrow">Por que ganho ou perco</div><h1>Análises</h1><p class="sub">Força dos sinais, ligas, filtros que estão barrando jogos bons e a sua perda real na saída dos lays.</p></div></div>
+ <div class="hero"><div><nav class="subnav" aria-label="Laboratório"><a href="#analises">Análises</a><a href="#backtest">Backtest</a></nav><h1>Análises</h1><p class="sub">Por que você ganha ou perde: força dos sinais, ligas, filtros, modelo × mercado, ao vivo e saídas.</p></div></div>
+ <nav class="toc" id="anaToc" aria-label="Seções desta página"></nav>
  <h2>Acerto por força</h2>
  <p class="note lead">Os sinais com mais folga nos filtros acertam mais? Verde: acima do necessário · vermelho: abaixo · cinza: menos de 5 sinais.</p>
  <div class="panel scroll"><table class="pt mxt"><thead id="fzH"></thead><tbody id="fzB"></tbody></table></div>
@@ -120,7 +122,7 @@
  <div class="panel" id="trB" style="padding:14px 20px"></div>
  </section>
  <section id="vHis" hidden>
- <div class="hero"><div><div class="eyebrow">Dia a dia</div><h1>Histórico</h1><p class="sub">Como o acerto evoluiu e o resultado de cada dia. Clique num dia para ver os sinais.</p></div></div>
+ <div class="hero"><div><nav class="subnav" aria-label="Resultados"><a href="#desempenho">Desempenho</a><a href="#historico">Histórico</a></nav><h1>Histórico</h1><p class="sub">Como o acerto evoluiu e o resultado de cada dia. Clique num dia para ver os sinais.</p></div></div>
  <h2>Evolução do acerto</h2>
  <div class="panel"><div id="chartEmpty" class="chart-empty" hidden>O gráfico aparece a partir do segundo dia com resultados.</div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Acerto acumulado por estratégia, dia a dia"></svg></div><div class="legend" id="legend"></div></div>
  <div class="rep" data-desk hidden><div><b>Relatório do mês em PDF</b><span>Acerto por estratégia, liga e força, dia a dia e suas anotações.</span></div><label class="sel"><span>Mês</span><select id="repM"></select></label><button type="button" class="pri sm" id="bRep">Gerar PDF</button></div>
@@ -129,7 +131,7 @@
  
  </section>
  <section id="vBk" hidden>
- <div class="hero"><div><div class="eyebrow">Controle pessoal</div><h1>Minha banca</h1><p class="sub">Anote as entradas que você fez de verdade. Tudo aparece em % da banca, nunca em dinheiro.</p></div>
+ <div class="hero"><div><div class="eyebrow">Operar</div><h1>Minha banca</h1><p class="sub">Anote as entradas que você fez de verdade. Tudo aparece em % da banca, nunca em dinheiro.</p></div>
   <div class="chips bk-per" id="bkPerC"><button type="button" data-bp="all">Tudo</button><button type="button" data-bp="30">30 dias</button><button type="button" data-bp="mes">Este mês</button></div></div>
  <div class="panel bk-cfg"><div class="bk-cf">
   <div class="fld"><label for="bkV">Banca inicial (R$)</label><input type="number" id="bkV" min="0" step="1" placeholder="ex.: 1000"><small>Fica guardada, mas não aparece nas telas.</small></div>
@@ -164,14 +166,14 @@
  <div id="bkBody"></div>
  </section>
  <section id="vBt" hidden>
- <div class="hero"><div><div class="eyebrow">Temporadas passadas</div><h1>Backtest</h1><p class="sub">Suas estratégias rodadas em temporadas inteiras das ligas marcadas. Os números de cada jogo são recalculados só com o que se sabia antes dele, sem olhar o futuro.</p></div></div>
+ <div class="hero"><div><nav class="subnav" aria-label="Laboratório"><a href="#analises">Análises</a><a href="#backtest">Backtest</a></nav><h1>Backtest</h1><p class="sub">Suas estratégias rodadas em temporadas inteiras das ligas marcadas. Os números de cada jogo são recalculados só com o que se sabia antes dele, sem olhar o futuro.</p></div></div>
  <div class="panel bt"><div class="bt-top"><div class="bt-s" id="btS"></div><label class="sel"><span>Modelo</span><select id="btM"><option value="s">Simples</option><option value="dc">Avançado</option></select></label><span class="dim" id="btL"></span></div><p class="note" id="btCost" style="margin:8px 0 12px"></p>
   <div class="row-btn"><button type="button" class="pri" id="btRun">Baixar e testar</button><button type="button" class="ghost" id="btExp" title="Gera um arquivo .json.gz com todos os jogos baixados: métricas pré-jogo, placar, minuto dos gols e o resultado de cada estratégia. Não inclui sua chave da API nem o Telegram.">Exportar para análise</button></div><div class="bt-ev" id="btEv" hidden></div></div>
  <div id="btBody"></div>
  </section>
  <section id="vEst" hidden>
- <div class="hero"><div><div class="eyebrow">Configuração</div><h1>Estratégias</h1><p class="sub">Ligue, desligue, edite os filtros e teste mudanças no simulador antes de aplicar. As mudanças desta tela são salvas na hora.</p></div></div>
- <div class="panel estp"><p class="note" style="margin:0 0 6px"><b>Odd média</b> (back): a odd que você costuma pegar de verdade nessa entrada; com ela o app calcula o acerto mínimo para não perder e o lucro no Backtest. <b>Odd do lay</b> e <b>perda na saída</b> (lay): a odd em que você costuma layar e quanto da responsabilidade perde em média quando sai no Red. As duas juntas definem o acerto mínimo do lay. <b>Força mín.</b>: só gera sinal com força igual ou acima (vazio = sem corte). <b>Sombra</b>: analisa e confere, mas não mostra nem avisa — para testar uma estratégia antes de usar.</p>
+ <div class="hero"><div><div class="eyebrow">Configurar</div><h1>Estratégias</h1><p class="sub">Ligue, desligue, edite os filtros e teste mudanças no simulador antes de aplicar. As mudanças desta tela são salvas na hora.</p></div></div>
+ <div class="panel estp"><p class="note" style="margin:0 0 6px"><b>Odd mínima</b> (back) e <b>odd máxima</b> (lay): o seu limite de entrada; também é a odd usada no acerto necessário e no lucro do Backtest. <b>Saídas</b> (lay): quanto da responsabilidade você perde ao sair em cada situação. <b>Força mínima</b>: só gera sinal com folga igual ou acima (vazio = sem corte). <b>Sombra</b>: analisa e confere, mas não mostra nem avisa.</p>
 <div id="sl"></div>
    <div class="rules">
     <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
@@ -315,8 +317,21 @@
   <div class="row-btn"><button type="button" class="pri" data-onb="fim">Concluir</button><button type="button" class="ghost" data-onb="fim">Pular</button></div></div>
 </div></div>
 <div class="ov" id="help"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="hlT">
- <h3 id="hlT">Atalhos de teclado</h3>
- <dl class="keys"><dt><kbd>R</kbd></dt><dd>Analisar agora</dd><dt><kbd>/</kbd> ou <kbd>Ctrl F</kbd></dt><dd>Buscar time ou liga</dd><dt><kbd>1</kbd></dt><dd>Ir para Hoje</dd><dt><kbd>2</kbd> a <kbd>7</kbd></dt><dd>Desempenho, Análises, Histórico, Backtest, Minha banca, Estratégias</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Dia anterior / próximo</dd><dt><kbd>T</kbd></dt><dd>Tema claro / escuro</dd><dt><kbd>F</kbd></dt><dd>Janela flutuante</dd><dt><kbd>?</kbd></dt><dd>Mostrar esta ajuda</dd><dt><kbd>Esc</kbd></dt><dd>Fechar janelas, menus e a busca</dd></dl>
+ <h3 id="hlT">Atalhos e termos</h3>
+ <dl class="keys"><dt><kbd>R</kbd></dt><dd>Analisar agora</dd><dt><kbd>/</kbd> ou <kbd>Ctrl F</kbd></dt><dd>Buscar time ou liga</dd><dt><kbd>1</kbd> a <kbd>7</kbd></dt><dd>Hoje, Desempenho, Análises, Histórico, Backtest, Minha banca, Estratégias</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Dia anterior / próximo</dd><dt><kbd>T</kbd></dt><dd>Tema claro / escuro</dd><dt><kbd>F</kbd></dt><dd>Janela flutuante</dd><dt><kbd>Z</kbd></dt><dd>Modo foco</dd><dt><kbd>?</kbd></dt><dd>Mostrar esta ajuda</dd><dt><kbd>Esc</kbd></dt><dd>Fechar janelas, menus e a busca</dd></dl>
+ <h3 style="margin-top:20px">Glossário</h3>
+ <dl class="gls">
+  <dt>Justa</dt><dd>A odd que a chance prevista vale (modelo misturado com o mercado). No back, entre acima dela; no lay, lay abaixo dela.</dd>
+  <dt>Mínima / Máxima</dt><dd>O seu limite de odd para a estratégia (aba Estratégias): mínima no back, máxima no lay.</dd>
+  <dt>Mercado</dt><dd>A odd oferecida agora (antes do jogo, pela API; no ao vivo, a do momento).</dd>
+  <dt>Força</dt><dd>De 0 a 100: quanto o jogo passou com folga nos filtros. Não é a chance de Green.</dd>
+  <dt>Necessário</dt><dd>Acerto mínimo para não perder dinheiro, com a odd e a comissão.</dd>
+  <dt>Margem</dt><dd>Faixa onde o acerto verdadeiro está, com 95% de confiança.</dd>
+  <dt>CLV</dt><dd>A sua odd comparada com a de fechamento (perto do apito). Positivo de forma consistente = você pega preço melhor que o mercado.</dd>
+  <dt>Sombra</dt><dd>Estratégia analisada e conferida, mas sem sinal nem aviso — para testar antes de usar.</dd>
+  <dt>Responsabilidade</dt><dd>No lay, o quanto você perde se o placar sair.</dd>
+  <dt>Stake sugerida</dt><dd>Fração do Kelly sobre a chance combinada com a odd, com teto. Em % da banca.</dd>
+ </dl>
  <div class="row-btn"><button type="button" class="pri" data-helpx="1">Entendi</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -493,7 +508,7 @@ const METRICS={elo_dif:'Diferença de rating Elo: mandante (+60 de mando de camp
  p_btts_nao:'Prob. de pelo menos um time não marcar (BTTS Não), % — o inverso do Ambas Marcam estimado',p_gol_2t:'Prob. (modelo) de sair gol no 2º tempo, %',
  gols_1t_pct:'% dos gols dos jogos dos dois times que saíram no 1º tempo (temporada na liga, plano pago)',gols_pos75_pct:'% dos gols dos jogos dos dois times que saíram depois dos 75 minutos',h_gols_pos75_pct:'% dos gols dos jogos do mandante que saíram depois dos 75 minutos',a_gols_pos75_pct:'% dos gols dos jogos do visitante que saíram depois dos 75 minutos'
 };
-const LBL={elo_dif:'Elo',h_jogos_casa:'Jogos casa',a_jogos_fora:'Jogos fora',btts_est:'BTTS',h_falha_marcar_casa_pct:'Casa não marcou',a_falha_marcar_fora_pct:'Fora não marcou',media_gols_esperada:'Gols esp.',h2h_btts_pct:'H2H BTTS',p_gol_ht:'Gol HT',h2h_gol_ht_pct:'H2H gol HT',p_placar_01:'Placar 0x1',p_placar_03:'Placar 0x3',h_marcou_primeiro_casa_pct:'Mandante marcou 1º',prob_fora:'Fora vence',a_gols_pro_fora:'Visitante marca fora',h_gols_contra_casa:'Mandante sofre em casa',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',p_over25:'Over 2.5',h2h_over25_pct:'H2H over 2.5',h_posicao:'Posição mandante',h_ult5_gols_pro:'Mandante marca (últ. 5)',a_ult5_gols_pro:'Visitante marca (últ. 5)',h_ult5_gols_contra:'Mandante sofre (últ. 5)',a_ult5_gols_contra:'Visitante sofre (últ. 5)',ult5_media_gols:'Gols por jogo (últ. 5)',api_over:'Previsão API',a_posicao:'Posição visitante',h_sem_objetivo:'Mandante sem objetivo',a_sem_objetivo:'Visitante sem objetivo',h_aprov_pct:'Aprov. mandante',a_aprov_pct:'Aprov. visitante',dif_aprov:'Dif. de aproveitamento',dif_posicao:'Dif. de posições',liga_media_gols:'Gols/jogo da liga',liga_btts_pct:'BTTS da liga',liga_over25_pct:'Over 2.5 da liga',rel_gols_pct:'Gols vs. liga',rel_btts:'BTTS vs. liga',p_placar_00:'Placar 0x0',p_placar_11:'Placar 1x1',p_under25:'Under 2.5',p_under35:'Under 3.5',p_btts_nao:'BTTS Não',p_gol_2t:'Gol 2º tempo',gols_1t_pct:'Gols no 1º tempo',gols_pos75_pct:'Gols depois dos 75',h_gols_pos75_pct:'Mandante: gols pós-75',a_gols_pos75_pct:'Visitante: gols pós-75'};
+const LBL={elo_dif:'Elo',h_clean_sheet_casa_pct:'Casa sem sofrer gol',a_clean_sheet_fora_pct:'Fora sem sofrer gol',h_jogos_casa:'Jogos casa',a_jogos_fora:'Jogos fora',btts_est:'BTTS',h_falha_marcar_casa_pct:'Casa não marcou',a_falha_marcar_fora_pct:'Fora não marcou',media_gols_esperada:'Gols esp.',h2h_btts_pct:'H2H BTTS',p_gol_ht:'Gol HT',h2h_gol_ht_pct:'H2H gol HT',p_placar_01:'Placar 0x1',p_placar_03:'Placar 0x3',h_marcou_primeiro_casa_pct:'Mandante marcou 1º',prob_fora:'Fora vence',a_gols_pro_fora:'Visitante marca fora',h_gols_contra_casa:'Mandante sofre em casa',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',p_over25:'Over 2.5',h2h_over25_pct:'H2H over 2.5',h_posicao:'Posição mandante',h_ult5_gols_pro:'Mandante marca (últ. 5)',a_ult5_gols_pro:'Visitante marca (últ. 5)',h_ult5_gols_contra:'Mandante sofre (últ. 5)',a_ult5_gols_contra:'Visitante sofre (últ. 5)',ult5_media_gols:'Gols por jogo (últ. 5)',api_over:'Previsão API',a_posicao:'Posição visitante',h_sem_objetivo:'Mandante sem objetivo',a_sem_objetivo:'Visitante sem objetivo',h_aprov_pct:'Aprov. mandante',a_aprov_pct:'Aprov. visitante',dif_aprov:'Dif. de aproveitamento',dif_posicao:'Dif. de posições',liga_media_gols:'Gols/jogo da liga',liga_btts_pct:'BTTS da liga',liga_over25_pct:'Over 2.5 da liga',rel_gols_pct:'Gols vs. liga',rel_btts:'BTTS vs. liga',p_placar_00:'Placar 0x0',p_placar_11:'Placar 1x1',p_under25:'Under 2.5',p_under35:'Under 3.5',p_btts_nao:'BTTS Não',p_gol_2t:'Gol 2º tempo',gols_1t_pct:'Gols no 1º tempo',gols_pos75_pct:'Gols depois dos 75',h_gols_pos75_pct:'Mandante: gols pós-75',a_gols_pos75_pct:'Visitante: gols pós-75'};
 const OPS=['>=','<=','>','<','==','!=','entre'];
 Object.entries({p_over15:'Over 1,5',p_placar_10:'Placar 1x0',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',a_derrotas_fora_pct:'Derrotas fora',a_gols_pro_fora:'Gols do visitante fora',p_over25:'Over 2,5',ult5_media_gols:'Gols por jogo (últ. 5)'}).forEach(([k,v])=>{if(!LBL[k])LBL[k]=v});
 const isP=m=>/pct|_est|^p_|prob_/.test(m);
@@ -1103,7 +1118,7 @@ function youUI(){const el=$('#youBox');if(!el)return;if(Date.now()-closeAt>120e3
 /* alarme: estratégia ativa abaixo do necessário com confiança (90 dias, 30+ sinais) */
 function alarmList(){const lim=ymd(new Date(Date.now()-90*864e5)),H=Object.values(hist()),out=[];
  strats.filter(s=>s.ativo&&!s.sombra).forEach(st=>{const e=H.filter(x=>x.s===st.id&&!x.sh&&x.r&&x.d>=lim),n=e.length,g=e.filter(x=>x.r==='g').length,nec=needed(st);if(n<30||nec==null)return;const w=wil(g,n);if(w[1]<nec)out.push({st,n,g,acc:g/n*100,w,nec})});return out}
-function alarmUI(){const el=$('#alarmBox');if(!el)return;const L=alarmList();el.hidden=!L.length;el.innerHTML=L.map(a=>'<div class="alarm"><b>📉 '+esc(a.st.nome)+'</b> está abaixo do necessário com confiança: acerto '+Math.round(a.acc)+'% (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%) em '+a.n+' sinais; precisa de '+Math.round(a.nec)+'%. <button type="button" class="sm" data-sombra="'+esc(a.st.id)+'">Passar para sombra</button></div>').join('')}
+function alarmUI(){const el=$('#alarmBox');if(!el)return;const L=alarmList();el.hidden=!L.length;el.innerHTML=L.map(a=>'<div class="alarm">'+ICO.down+'<b>'+esc(a.st.nome)+'</b> está abaixo do necessário com confiança: acerto '+Math.round(a.acc)+'% (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%) em '+a.n+' sinais; precisa de '+Math.round(a.nec)+'%. <button type="button" class="sm" data-sombra="'+esc(a.st.id)+'">Passar para sombra</button></div>').join('')}
 async function alarmTick(){try{const L=alarmList(),A=LS.get('rt_alarm',{}),now=Date.now();for(const a of L){if(now-(A[a.st.id]||0)<7*864e5)continue;A[a.st.id]=now;const t='📉 '+a.st.nome+' abaixo do necessário: '+Math.round(a.acc)+'% em '+a.n+' sinais (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%), precisa de '+Math.round(a.nec)+'%. Sugestão: passar para sombra em Estratégias.';
   toast(t.slice(0,90));if(tgOk())await tgCall('sendMessage',{chat_id:cfg.tgChat,text:t})}LS.set('rt_alarm',A)}catch(e){logErr('alarme',e)}}
 /* revalidação no backtest: último ano contra o resto */
@@ -1360,14 +1375,14 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
  (sigs||[]).forEach(s=>{const k=s.k,e=H[k];if(e&&e.r)return;const st=s.st,lv=LV[s.f.fixture.id],live=lv&&LIVE.includes(lv.st),ent=lvEntered(k),jogo=esc(s.f.teams.home.name+' x '+s.f.teams.away.name),lay=isLay(st);
   if(live){const el2=lv.st==='HT'?45:+lv.el||0,pl=lv.H+'x'+lv.A+' '+el2+"'";
    if(!ent){const fj=fairLive(s),lo=lvOdd(s),mn=+st.odd_media>1?+st.odd_media:null,win=(st.resultado||{}).tipo==='over_ht'?el2<=38:el2<=80;
-    if(lo&&fj&&win&&(lay?lo<=fj&&(!mn||lo<=mn):lo>=fj&&(!mn||lo>=mn)))A.push('<li class="ag-e"><b>💰 '+esc(st.nome)+'</b><span>'+jogo+' · '+pl+' · '+oddBR(lo)+' (justa '+oddBR(fj)+')</span><button type="button" class="ent" data-ent="'+esc(k)+'">Entrei '+oddBR(lo)+' · '+String(stakeOf(s,lo)).replace('.',',')+'%</button></li>')}
-   if(ent==='e'&&lay){const r=st.resultado||{};(r.saidas||[]).forEach(x=>{if(x.tipo==='min'&&el2>=x.min-8&&el2<=x.min+5&&lv.H===x.placar[0]&&lv.A===x.placar[1])X.push('<li class="ag-x"><b>🚪 '+(el2>=x.min?'Sair agora':'Saída aos '+x.min+"'")+' · '+esc(st.nome)+'</b><span>'+jogo+' · '+pl+' · regra: '+x.res+'%</span></li>')});
-    if(r.tipo==='lay_placar'){const p=pLive(st,s.v,lv),p0=pPre(st,s.v);if(p!=null&&p0!=null&&p>=.22&&p>=p0*1.8)X.push('<li class="ag-x"><b>🔥 Risco subindo · '+esc(st.nome)+'</b><span>'+jogo+' · '+pl+' · chance do '+r.placar.join('x')+' '+Math.round(p*100)+'% (antes '+Math.round(p0*100)+'%)</span></li>')}}}
-  if(!ent){const S=lvStatus(s);if(S&&S.lvl!=='ok')W.push('<li class="ag-w '+S.lvl+'"><b>'+(S.lvl==='cancel'?'⛔ Cancelado':'⚠️ Atenção')+' · '+esc(st.nome)+'</b><span>'+jogo+' · '+esc(S.why.join(' · '))+'</span></li>')}
+    if(lo&&fj&&win&&(lay?lo<=fj&&(!mn||lo<=mn):lo>=fj&&(!mn||lo>=mn)))A.push('<li class="ag-e"><b>'+ICO.enter+esc(st.nome)+'</b><span>'+jogo+' · '+pl+' · '+oddBR(lo)+' (justa '+oddBR(fj)+')</span><button type="button" class="ent" data-ent="'+esc(k)+'">Entrei '+oddBR(lo)+' · '+String(stakeOf(s,lo)).replace('.',',')+'%</button></li>')}
+   if(ent==='e'&&lay){const r=st.resultado||{};(r.saidas||[]).forEach(x=>{if(x.tipo==='min'&&el2>=x.min-8&&el2<=x.min+5&&lv.H===x.placar[0]&&lv.A===x.placar[1])X.push('<li class="ag-x"><b>'+ICO.exit+(el2>=x.min?'Sair agora':'Saída aos '+x.min+"'")+' · '+esc(st.nome)+'</b><span>'+jogo+' · '+pl+' · regra: '+x.res+'%</span></li>')});
+    if(r.tipo==='lay_placar'){const p=pLive(st,s.v,lv),p0=pPre(st,s.v);if(p!=null&&p0!=null&&p>=.22&&p>=p0*1.8)X.push('<li class="ag-x"><b>'+ICO.fire+'Risco subindo · '+esc(st.nome)+'</b><span>'+jogo+' · '+pl+' · chance do '+r.placar.join('x')+' '+Math.round(p*100)+'% (antes '+Math.round(p0*100)+'%)</span></li>')}}}
+  if(!ent){const S=lvStatus(s);if(S&&S.lvl!=='ok')W.push('<li class="ag-w '+S.lvl+'"><b>'+(S.lvl==='cancel'?ICO.stop+'Cancelado':ICO.warn+'Atenção')+' · '+esc(st.nome)+'</b><span>'+jogo+' · '+esc(S.why.join(' · '))+'</span></li>')}
   const ko=s.f.fixture.timestamp;if(ko>now&&ko-now<=30*60&&!ent)P.push('<li><b>'+hm(ko)+' · '+esc(st.nome)+'</b><span>'+jogo+'</span></li>')});
  const E=expNow(),lt=+cfg.expDia||20,xp=E.tot>0?'<span class="ag-exp'+(E.tot>lt?' wa':'')+'">Aberto: '+String(+E.tot.toFixed(1)).replace('.',',')+'% de '+lt+'%</span>':'';
  const blk=(t,L)=>L.length?'<div class="ag-b"><h4>'+t+'</h4><ul>'+L.join('')+'</ul></div>':'';
- if(!A.length&&!X.length&&!W.length&&!P.length){const nx=(sigs||[]).map(s=>s.f.fixture.timestamp).filter(t=>t>now).sort((a,b)=>a-b)[0];el.innerHTML='<div class="agora calm"><b>Agora</b><span>Nada para fazer'+(nx?' · próximo jogo às '+hm(nx):'')+'</span>'+xp+'</div>';return}
+ if(!A.length&&!X.length&&!W.length&&!P.length){const nx=(sigs||[]).map(s=>s.f.fixture.timestamp).filter(t=>t>now).sort((a,b)=>a-b)[0];el.innerHTML='<div class="agora calm"><b>Agora</b><span>Nada para fazer agora'+(nx?' · próximo jogo às '+hm(nx):'')+'</span>'+xp+'</div>';return}
  el.innerHTML='<div class="agora"><div class="ag-h"><b>Agora</b>'+xp+'</div><div class="ag-g">'+blk('Sair',X)+blk('Entrar'+(A.length&&!lvCalOk()?' <small class="dim" title="O modelo ao vivo ainda não foi conferido em '+LVN+' jogos gravados (Análises › Ao vivo). Até lá, use como informação.">· ao vivo em teste</small>':''),A)+blk('Mudou o cenário',W)+blk('Próximos 30 min',P)+'</div></div>'}
 /* linha do tempo do dia */
 function tlHtml(groups,h){if(!groups.length)return'';const ks=groups.map(g=>g.f.fixture.timestamp),t0=Math.min(...ks)-30*60,t1=Math.max(...ks)+125*60,W=t1-t0,pc=t=>((t-t0)/W*100).toFixed(2);
@@ -1669,7 +1684,7 @@ function forca(s){const v=s.v,ms=s.st.condicoes.filter(c=>!c.opcional&&!NOFZ.has
  if(!ms.length)return null;const sc=ms.map(c=>{const d=(c.op[0]==='>'?v[c.m]-c.v:c.v-v[c.m])/Math.max(Math.abs(c.v),1);return Math.max(0,Math.min(.5,d))/.5});
  return Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*100)}
 const cutTxt=c=>c.op==='entre'?fmt(c.v[0],c.m)+'–'+fmt(c.v[1],c.m):(c.op[0]==='>'?'mín ':c.op[0]==='<'?'máx ':c.op+' ')+fmt(c.v,c.m);
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+const toast=t=>{const e=$('#toast');e.textContent=String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]\uFE0F?\s*/gu,'');e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const fmt=(v,m)=>v==null?'—':m==='api_over'?(v>0?'Over ':'Under ')+String(Math.abs(v)).replace('.',','):String(v).replace('.',',')+(m&&isP(m)?'%':'');
 const rate=(g,n)=>n?Math.round(g/n*100)+'%':'—';
 const until=sec=>{const m=Math.round(sec/60);return m<60?'em '+m+' min':'em '+Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -1736,15 +1751,15 @@ function sigRow(s,h,stm){const e=h[s.k],st=s.st,lay=isLay(st),fj=fairOf(s);
  const fjL=s.past?null:fairLive(s),lo=s.past?null:lvOdd(s);if(lo)m={o:lo,bk:'Ao vivo',live:true};
  const ref=fjL??fj,mn=+st.odd_media>1?+st.odd_media:null,low=m&&mn?(lay?m.o>mn:m.o<mn):false;
  const val=m&&ref!=null?(lay?null:m.o>=ref&&!low):null,mv=oddMove(s),okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
- const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
+ const tip=m?('Odd '+(m.live?'ao vivo':'do mercado')+(m.bk&&!m.live&&m.bk!=='Mercado'?' ('+m.bk+')':'')+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const w=mv?'<em class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</em>':'';
  const bk=bets().find(q=>q.k===s.k),bb=bk&&bk.oi>1?'<span class="ol-b" title="Entrada anotada na Minha banca">Entrou '+oddBR(bk.oi)+'</span>':'';
- const fz=s.fz==null?'<span class="fzb"></span>':'<span class="fzb '+(s.fz>=70?'hi':'')+'" title="Força '+s.fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green.">'+s.fz+'</span>';
+ const fz='<span class="o fzc'+(s.fz!=null&&s.fz>=70?' hi':'')+'" title="Força: folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><small>Força</small><b>'+(s.fz==null?'—':s.fz)+'</b></span>',vd=vdOf(s,e,m,ref,low,val,lay);
  return '<div class="sg sg2'+(e?.r?' r-'+e.r:'')+'" data-k="'+esc(s.k)+'" style="--sc:'+scol(st)+'">'+
-  '<span class="nm" title="'+esc((st.mercado||'')+(saidaTxt(st)?' · Saída '+saidaTxt(st):''))+'">'+esc(st.nome)+'</span>'+fz+'<i class="sp"></i>'+
-  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?(lay?'Layar até · vivo':'Justa · vivo'):(lay?'Layar até':'Justa'))+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
-  '<span class="o mn" title="'+(lay?'Odd máxima para layar':'Odd mínima para entrar')+', a odd média definida na aba Estratégias"><small>'+(lay?'Máx. lay':'Mínima')+'</small><b>'+(mn?oddBR(mn):'—')+'</b></span>'+
-  '<span class="o" title="'+esc((m&&m.live?'Odd ao vivo (casa de apostas, referência) · ':'')+(low?(lay?'Acima da máxima · ':'Abaixo da mínima · '):'')+(val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Mercado')+'</small><b class="'+(val===true?'ok':low?'lo':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
+  '<span class="nm" title="'+esc((st.mercado||'')+(saidaTxt(st)?' · Saída '+saidaTxt(st):''))+'">'+esc(st.nome)+(vd?'<small class="vd '+vd.c+'" title="'+esc(vd.w)+'">'+ICO[vd.c==='ok'?'ok':vd.c==='bad'?'stop':vd.c==='warn'?'warn':'clock']+esc(vd.t)+(vd.k?'<em>'+esc(vd.k)+'</em>':'')+'</small>':'')+'</span>'+fz+'<i class="sp"></i>'+
+  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?'Justa ao vivo':'Justa')+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
+  '<span class="o mn" title="'+(lay?'Odd máxima para layar':'Odd mínima para entrar')+', a odd média definida na aba Estratégias"><small>'+(lay?'Máxima':'Mínima')+'</small><b>'+(mn?oddBR(mn):'—')+'</b></span>'+
+  '<span class="o" title="'+esc((m&&m.live?'Odd ao vivo (casa de apostas, referência) · ':'')+(low?(lay?'Acima da máxima · ':'Abaixo da mínima · '):'')+(val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+(m&&m.live?'Ao vivo':'Mercado')+'</small><b class="'+(val===true?'ok':low?'lo':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
   '<i class="sp"></i><span class="rsl">'+lvChip(s,e)+(bb||entBtn(s,e,m))+resBadge(s,e,stm)+'</span>'+menuHtml(s)+'</div>'+(lay?trHtml(s):'')+noteHtml(s)+(s.prev?'':'<div class="sg-why" data-wk="'+esc(s.k)+'"'+(whyOpen.has(s.k)?'':' hidden')+'>'+whyHtml(s,h)+'</div>')}
 /* odd numa linha só: justa · exchange (colorida pelo valor) · selo de valor · movimento · força */
 function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
@@ -1754,7 +1769,7 @@ function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  if(s.past&&fj==null&&!m)return'';
  const val=m&&fj!=null?(lay?null:m.o>=fj):null,mv=oddMove(s);
  const okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
- const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
+ const tip=m?('Odd '+(m.live?'ao vivo':'do mercado')+(m.bk&&!m.live&&m.bk!=='Mercado'?' ('+m.bk+')':'')+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const j=fj!=null?'<span class="ol-j" title="Odd justa do modelo: '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(lay?'Layar até':'Justa')+'</small><b>'+oddBR(fj)+'</b></span>':'';
  const w=mv?'<i class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</i>':'';
  const x=s.past&&!m?'':'<span class="ol-m'+(val===true?' ok':val===false?' no':'')+'" title="'+esc((val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Exchange')+'</small><b>'+(m?oddBR(m.o):'—')+(val===true?' <span class="ol-ck">✓</span>':'')+'</b>'+w+'</span>';
@@ -1851,7 +1866,7 @@ async function glBackfill(d){if(glBfBusy||demo()||d>=day())return;const tk='rt_g
 function dayList(){const h=hist(),pend=LS.get(PK(),{}),s=new Set([day()]);Object.values(h).forEach(e=>e?.d&&s.add(e.d));Object.values(pend).forEach(e=>e?.d&&s.add(e.d));return[...s].filter(d=>d<=day()).sort()}
 const qMatch=f=>!qF||deacc(f.teams.home.name+' '+f.teams.away.name+' '+lgName(f)).includes(deacc(qF));
 /* A5: durante um redesenho, histórico, banca e fila são lidos uma vez só (antes, uma vez por card) */
-function render(){const top=!RPC;if(top)RPC={};try{renderCore()}finally{if(top)RPC=null}}
+function render(){const top=!RPC;if(top)RPC={};try{renderCore()}finally{if(top)RPC=null}try{nilMark()}catch(e){}}
 function renderCore(){
  setTimeout(trayStatus,0);meter();try{agoraUI()}catch(e){logErr('agora',e)}setTimeout(mobPush,0);
  if(viewDay>day()&&viewDay!==tmrDay())viewDay=day();
@@ -1944,6 +1959,21 @@ function goDay(d){if(!d)return;animNext=true;viewDay=d>day()&&d!==tmrDay()?day()
 function goGame(fid){if(location.hash!=='#hoje')location.hash='#hoje';viewDay=day();filt=[];compF='all';qF='';const q=$('#q');if(q)q.value='';render();
  setTimeout(()=>{const el=$('[data-fid="'+(+fid)+'"]');if(!el)return;if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)},120)}
 
+
+/* 1.34 · veredito do sinal: a primeira coisa que se lê no card */
+function vdOf(s,e,m,ref,low,val,lay){if(s.past||s.prev||e&&e.r||viewDay!==day())return null;const S=lvStatus(s);
+ if(S&&S.lvl==='cancel')return{c:'bad',t:'Não entrar',w:S.why.join(' · ')||'o cenário mudou'};
+ if(!m)return{c:'mute',t:'Aguardando odd',w:'A odd do mercado é consultada cerca de 1 hora antes do jogo'};
+ if(low)return{c:'warn',t:lay?'Odd acima da máxima':'Odd abaixo da mínima',w:'Espere a odd chegar ao seu limite'};
+ if(ref!=null&&(lay?m.o>ref:val===false))return{c:'warn',t:'Sem valor',w:lay?'A odd do lay está acima da justa':'A odd do mercado está abaixo da justa'};
+ const sk=stakeOf(s,m.o),wa=S&&S.lvl==='warn';return{c:wa?'warn':'ok',t:wa?'Entrar com atenção':'Entrar',k:String(sk).replace('.',',')+'%',w:(lay?'Responsabilidade':'Stake')+' sugerida '+String(sk).replace('.',',')+'% da banca'+(wa?' · '+S.why.join(' · '):'')}}
+/* ícones de traço (no lugar de emojis dentro do app) */
+const IC=(d,c)=>'<svg class="ic'+(c?' '+c:'')+'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const ICO={ok:IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>','i-ok'),warn:IC('<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>','i-warn'),stop:IC('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>','i-stop'),clock:IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>','i-mute'),
+ enter:IC('<path d="M4 12h12M11 6l6 6-6 6"/><path d="M20 4v16"/>','i-ok'),exit:IC('<path d="M14 4h5v16h-5"/><path d="M3 12h11M8 7l-5 5 5 5"/>','i-warn'),fire:IC('<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-3 5-3 8a6 6 0 0 0 6 6z"/>','i-stop'),down:IC('<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>','i-stop')};
+
+/* valor vazio nos números do topo: traço discreto */
+function nilMark(){$$('.kpi b').forEach(b=>b.classList.toggle('nil',/^\s*—?\s*$/.test(b.textContent)))}
 /* ===== Desempenho ===== */
 function wil(g,n){if(!n)return null;const z=1.96,p=g/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,(c-m)*100),Math.min(100,(c+m)*100)]}
 const pc0=x=>x==null?'—':Math.round(x)+'%';
@@ -2769,15 +2799,28 @@ async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.lengt
    b.title=q.src.charAt(0).toUpperCase()+q.src.slice(1)+' ('+q.N+' sinais): os '+q.exn+' sinais com força abaixo de '+q.t+' deram '+nb(q.ex)+q.un+'. Com o corte ficam '+q.n+' sinais e '+nb(q.keep)+q.un+' (antes '+nb(q.tot)+q.un+').'+(cur===q.t?' Já em uso.':' Clique para usar.')}})}
  finally{fzSugBusy=false}}
 function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;$('#fUm').checked=cfg.umPorJogo!==false;$('#fMov').checked=!!cfg.movCancel;
- $('#sl').innerHTML=strats.map((s,i)=>'<div class="srow"><label class="chk"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(s.nome)+'</label><span class="sprm">'+
-  (isLay(s)?'<label class="mini" title="Odd média em que você costuma layar esse placar">Odd do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(Array.isArray(s.resultado?.saidas)&&s.resultado.saidas.length?s.resultado.saidas.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">'+(e.tipo==='ht'?'HT':e.min+"'")+' '+e.placar.join('x')+' <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini">Odd média <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
-  '</span><span class="sright"><label class="mini fmin">Força mín. <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></span></div><div class="sed" id="sed'+i+'"></div>').join('');
+ {const card=(s,i)=>{const lay=isLay(s),r=s.resultado||{},S=Array.isArray(r.saidas)?r.saidas:[],F=LS.get('rt_frz',{})[s.id];
+   const conds=(s.condicoes||[]).map(c=>'<li><span>'+esc(LBL[c.m]||c.m)+'</span><b>'+esc(cutTxt(c))+'</b>'+(c.opcional?'<em>opcional</em>':'')+'</li>').join('');
+   const regra=[s.janela?'Entrada do minuto '+s.janela[0]+' ao '+s.janela[1]:'',s.dep==='h'?'depende do mandante':s.dep==='a'?'depende do visitante':'',s.copas===false?'sem copas':'com copas'].filter(Boolean).join(' · ');
+   return '<article class="stc'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+COLORS[i%COLORS.length]+'"><header class="stc-h"><label class="chk tg" title="Ligar ou desligar"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span></label><div class="stc-t"><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(F?' · versão '+F.v:'')+'</small></div><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></header>'+
+    '<div class="stc-b"><div class="stc-c"><h5>Sinal quando</h5><ul class="stc-l">'+(conds||'<li class="dim">Sem filtros</li>')+'</ul>'+(regra?'<p class="stc-r">'+esc(regra)+'</p>':'')+'</div>'+
+    '<div class="stc-p"><h5>Entrada e saída</h5>'+(lay?'<label class="mini" title="Odd máxima para layar esse placar">Odd máxima do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(S.length?S.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">Se '+e.placar.join('x')+(e.tipo==='ht'?' no intervalo':' aos '+e.min+"'")+', sair com <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini" title="Só entrar com odd igual ou acima desta">Odd mínima <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
+    '<label class="mini fmin">Força mínima <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button>'+
+    '<div class="stc-o"><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh" title="Analisa e confere, mas não mostra nem avisa"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label></div></div></div>'+
+    (s.nota?'<p class="stc-n">'+esc(s.nota)+'</p>':'')+'<div class="sed" id="sed'+i+'"></div></article>'};
+  const A=[],Z=[];strats.forEach((s,i)=>(s.ativo&&!s.sombra?A:Z).push(card(s,i)));
+  $('#sl').innerHTML='<div class="stc-g">'+(A.join('')||'<p class="dim">Nenhuma estratégia ligada e fora da sombra.</p>')+'</div>'+(Z.length?'<details class="stc-z"'+(edI!=null&&strats[edI]&&!(strats[edI].ativo&&!strats[edI].sombra)?' open':'')+'><summary>Em sombra ou desligadas <em>'+Z.length+'</em></summary><div class="stc-g">'+Z.join('')+'</div></details>':'')}
  $('#fJs').value=JSON.stringify(strats,null,1);$('#iJs').textContent='';edRender();fzSugUI();
  $('#gl').innerHTML='<p>Cada condição: <code>{"m": métrica, "op": operador, "v": valor}</code>. Operadores: '+OPS.map(o=>'<code>'+esc(o)+'</code>').join(' ')+' (<code>entre</code> usa <code>[min, max]</code>). <code>"opcional": true</code> ignora a condição quando faltar dado. <code>"prob"</code> define a métrica usada na odd justa.</p><p><code>"resultado"</code> define como o app confere Green/Red: <code>{"tipo":"btts"}</code>, <code>{"tipo":"over_ht","linha":0.5}</code>, <code>{"tipo":"over_ft","linha":2.5}</code> ou <code>{"tipo":"lay_placar","placar":[0,1]}</code> — no lay, Red se terminar nesse placar, e ainda <code>"red_se_placar_no_minuto":70</code> e/ou <code>"red_se_visitante_marcar_primeiro_ht":true</code>. Sem <code>resultado</code>, a marcação fica manual.</p>'+Object.entries(METRICS).map(([k,d])=>'<div><code>'+esc(k)+'</code> — '+esc(d)+'</div>').join('')}
 let secK=null;
-function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x.querySelector('h4')?.textContent.replace(' automático','')||'';
- if(!secs.length)return;if(!secs.some(x=>nm(x)===secK))secK=nm(secs[0]);secs.forEach(x=>x.classList.toggle('off',nm(x)!==secK));
- $('#shnav').innerHTML=secs.map(x=>'<button type="button" data-sk="'+esc(nm(x))+'" aria-pressed="'+(nm(x)===secK)+'">'+esc(nm(x))+'</button>').join('');$('#ov .sheet').scrollTop=0}
+/* 1.34: Ajustes em 4 grupos em vez de 11 abas */
+const SHG={'Programa':'Geral','Celular':'Geral','Histórico':'Geral','Dados':'Dados e modelo','Ligas':'Dados e modelo','Modelo':'Dados e modelo','Telegram':'Avisos','Ao vivo':'Avisos','Backup':'Segurança','Confiabilidade':'Segurança','Diagnóstico':'Segurança'};
+function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x.querySelector('h4')?.textContent.replace(' automático','')||'',gr=x=>SHG[nm(x)]||'Geral';
+ if(!secs.length)return;const G=[...new Set(secs.map(gr))];if(!G.includes(secK))secK=G[0];secs.forEach(x=>x.classList.toggle('off',gr(x)!==secK));
+ $('#shnav').innerHTML=G.map(g=>'<button type="button" data-sk="'+esc(g)+'" aria-pressed="'+(g===secK)+'">'+esc(g)+'</button>').join('');$('#ov .sheet').scrollTop=0}
+/* índice da página de Análises */
+function tocUI(){const el=$('#anaToc');if(!el||el.dataset.ok)return;const H=$$('#vAna h2');H.forEach((x,i)=>x.id=x.id||'ana'+i);el.innerHTML=H.map(x=>'<a href="#'+x.id+'" data-toc="'+x.id+'">'+esc(x.textContent)+'</a>').join('');el.dataset.ok=1;
+ el.addEventListener('click',e=>{const a=e.target.closest('[data-toc]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.toc)?.scrollIntoView({behavior:'smooth',block:'start'})})}
 const open=()=>{fill();shnav();$('#ov').classList.add('on');setTimeout(()=>$('#bX').focus(),50)},close=()=>$('#ov').classList.remove('on');
 /* editor de estratégias sem JSON */
 let edI=null,edDraft=null;
@@ -3018,8 +3061,8 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
 const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca';if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();corrUI()}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#backtest')btUI();if(h==='#banca')bankUI();window.scrollTo(0,0)}
+ $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();corrUI();tocUI()}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#backtest')btUI();if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}

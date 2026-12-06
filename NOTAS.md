@@ -1,3 +1,34 @@
+Versão 1.34.0 — visual profissional
+
+Sistema de design
+- Um arquivo de estilo só, com tokens: 9 tamanhos de letra (antes 30), 5 raios de borda (antes 17), espaçamento de 4 em 4.
+- Cor por função: azul é ação e item selecionado, verde é só resultado positivo, vermelho só negativo, âmbar ao vivo e atenção.
+
+Hoje
+- Cabeçalho e números do dia compactos: os cards sobem quase 200 px e aparecem sem rolar.
+- Cada sinal abre com o veredito: Entrar com a stake sugerida, Entrar com atenção, Sem valor, Odd fora do limite, Aguardando odd ou Não entrar. Passe o mouse para ver o motivo.
+- Rótulos claros: Justa, Mínima ou Máxima, Mercado e Força (antes um número solto).
+- Chips de estratégia numa linha só; as que não têm sinal no dia somem.
+- Janela estreita (até 560 px) vira um painel lateral só com os cards, para usar ao lado da Betfair.
+
+Navegação
+- Barra lateral em 4 áreas: Operar (Hoje, Minha banca), Resultados (Desempenho, Histórico), Laboratório (Análises, Backtest) e Configurar (Estratégias, Ajustes).
+- Subnavegação no topo de Resultados e Laboratório, e índice clicável das seções em Análises.
+- Ajustes em 4 grupos (Geral, Dados e modelo, Avisos, Segurança) no lugar de 11 abas.
+- A barra de período e filtros não aparece mais em Estratégias.
+
+Estratégias
+- Uma ficha por estratégia: filtros em português ("Aprov. mandante · mín 70%"), janela de entrada e lado de que depende, e as saídas escritas por extenso ("Se 0x0 aos 70', sair com −50%").
+- Ligadas em cima; em sombra ou desligadas, recolhidas embaixo.
+- Termos unificados: Odd mínima (back) e Odd máxima do lay.
+
+Detalhes
+- Ícones de traço no lugar de emojis dentro do app (o Telegram continua com emojis).
+- Avisos rápidos no canto inferior direito, sem cobrir os cards.
+- Números do topo sem valor aparecem como traço discreto.
+- Ajuda (tecla ?) com glossário: Justa, Mínima/Máxima, Mercado, Força, Necessário, Margem, CLV, Sombra, Responsabilidade, Stake sugerida.
+- Logo e ícones novos (app e bandeja): radar azul com o ponto de sinal verde; na bandeja o ponto fica âmbar ao vivo e vermelho em alerta.
+
 Versão 1.33.1
 
 - Lay 0x0 favorito: se o jogo estiver 0x0 aos 70 minutos, a saída é com −50% da responsabilidade. A regra vale no app, no Telegram (aviso de saída), na conferência de resultados e no backtest. Como a regra mudou, o teste de validação dessa estratégia recomeça (versão 2).
