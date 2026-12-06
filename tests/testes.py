@@ -24,6 +24,8 @@ async def abrir(p, largura=1340):
     return b, pg, ev, erros
 
 async def analisar(pg, ev):
+    # o pacote novo quase não passa nos 4 jogos simulados; o Lay 0x3 antigo volta a avisar só no teste
+    await ev("(()=>{const s=strats.find(x=>x.id==='lay03');if(s){s.sombra=false;LS.set('rt_strats2',strats)}})()")
     await ev("RPM=300"); await ev("run(false)")
     for _ in range(160):
         await asyncio.sleep(.5)
@@ -96,7 +98,10 @@ async def main():
           const o=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(k==='rt_bad')throw new Error('cheio');return o(k,v)};
           bkRestore();localStorage.setItem=o;return JSON.stringify(Object.keys(hist()))})()"""))
         confere('N15 · restauração que não cabe desfaz e mantém os dados', 'x1:o25' in r, r)
-        confere('N11 · contador da API pela data UTC', await ev("rk()===('rt_req_'+new Date().toISOString().slice(0,10))"))
+        r = J(await ev("""(()=>{const o=Date.now;LS.set('rt_req_rh',0);rcSet(3481,true);const a=rc();
+          LS.set(RQK,{n:3481,t:Date.now()-20*60e3});rcSet(15,true);const b=rc(),rh=LS.get('rt_req_rh',null);
+          LS.set(RQK,{n:500,t:rqReset()-60e3});const c=rc();return JSON.stringify({a,b,rh,c})})()"""))
+        confere('contador segue a API e aprende o horário em que ela zera', r['a'] == 3481 and r['b'] == 15 and r['rh'] is not None and r['c'] == 0, r)
 
         print('Backtest')
         await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(300); await ev("callTs=[];RPM=300;btRun()")
@@ -119,6 +124,11 @@ async def main():
           LS.set(HK(),h);location.hash='#hoje';const t=performance.now();for(let i=0;i<5;i++)render();return Math.round((performance.now()-t)/5)})()""")
         confere('A5 · redesenho com 60 dias (2.400 entradas) abaixo de 250 ms', ms < 250, str(ms) + ' ms')
 
+        print('Pacote novo de estratégias')
+        r = J(await ev("JSON.stringify({novas:strats.filter(s=>/^e_/.test(s.id)&&s.ativo&&!s.sombra).map(s=>s.id),antigasAtivas:strats.filter(s=>!/^e_/.test(s.id)&&s.id!=='lay03'&&s.ativo&&!s.sombra).length,um:cfg.umPorJogo})"))
+        confere('6 estratégias novas ativas, antigas em sombra, uma por jogo', len(r['novas']) == 6 and r['antigasAtivas'] == 0 and r['um'] is True, r)
+        r = await ev("""(()=>{const a=strats.find(s=>s.id==='e_casa'),b=strats.find(s=>s.id==='e_o15');return pickHits([b,a],{}).keep.map(s=>s.id).join(',')})()""")
+        confere('uma por jogo: fica a de maior prioridade', r == 'e_casa', r)
         print('Ao vivo (plano Pro simulado)')
         await ev("localStorage.setItem('__plan','pro');cfg.limite=7500")
         await ev("""(()=>{const now=Math.floor(Date.now()/1000);sigs.forEach(s=>{if(s.f.fixture.id===1)s.f.fixture.timestamp=now-35*60});const P=LS.get(PK(),{});for(const k in P)if(P[k].fid===1)P[k].ts=now-35*60;LS.set(PK(),P);

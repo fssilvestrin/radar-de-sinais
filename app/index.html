@@ -138,6 +138,7 @@
    <div class="rules">
     <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
     <div class="fld" style="max-width:260px"><label for="fCopaFz">Força mínima nas copas</label><input type="number" id="fCopaFz" min="0" max="100" step="5"><small>Jogos de copa só viram sinal com força igual ou acima (o backtest não testa copas). 0 = mesma regra das ligas.</small></div>
+    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só a de maior prioridade vira sinal (Back mandante forte → Lay 0x0 → Over 1.5 → Lay 1x0 → Over 0.5 HT → Lay 0x1). As outras aparecem no cartão como “também passou”. Ligado, substitui a regra de baixo.</small></span></label>
     <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>Over 0.5 HT, Over 1.5, Over 2.5, Ambas Marcam, Gol no 2º tempo e Lay 0x0 apostam no mesmo cenário (sair gol). Under e BTTS Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
    </div>
    <details class="js"><summary>Editar filtros em JSON</summary>
@@ -355,6 +356,19 @@ let _en=null,_enS='';const enabled=()=>{if(_enS!==cfg.leagues){_enS=cfg.leagues;
 const lgName=f=>f.league.label||f.league.name;
 const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,lvOn:true,lvMin:2,lvCap:4000,tgLvOdd:true,tgLvSt:true,tgLvPr:true,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
 const DEF_STRATS=[
+ /* ===== 1.31 · pacote validado fora da amostra (regras escolhidas em 2022–24, testadas em 2025–26; sem copas) ===== */
+ {id:'e_casa',nome:'Back mandante forte',mercado:'Mandante vence (back)',ativo:true,prio:1,copas:false,odd_media:1.30,resultado:{tipo:'casa_vence'},prob:'prob_casa',nota:'Teste 2025–26: 82% de acerto. Empata a 1,23.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'h_aprov_pct',op:'>=',v:70},{m:'dif_aprov',op:'>=',v:40},{m:'h_gols_contra_casa',op:'<=',v:0.9}]},
+ {id:'e_lay00',nome:'Lay 0x0 favorito',mercado:'Lay placar 0x0',ativo:true,prio:2,copas:false,perda_saida:50,odd_media:20,resultado:{tipo:'lay_placar',placar:[0,0]},prob:'p_placar_00',nota:'Teste 2025–26: 98,5% sem 0x0. Layar até 20.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'p_placar_01',op:'<=',v:4.8},{m:'h_aprov_pct',op:'>=',v:70},{m:'a_falha_marcar_fora_pct',op:'>=',v:14}]},
+ {id:'e_o15',nome:'Over 1.5 favorito',mercado:'Over 1.5 FT (back)',ativo:true,prio:3,copas:false,odd_media:1.20,resultado:{tipo:'over_ft',linha:1.5},prob:'p_over15',nota:'Teste 2025–26: 86,9% de acerto. Empata a 1,15.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'p_placar_01',op:'<=',v:4.8},{m:'h_clean_sheet_casa_pct',op:'>=',v:50},{m:'h_falha_marcar_casa_pct',op:'<=',v:25}]},
+ {id:'e_lay10',nome:'Lay 1x0 visitante forte',mercado:'Lay placar 1x0',ativo:true,prio:4,copas:false,perda_saida:50,odd_media:20,resultado:{tipo:'lay_placar',placar:[1,0]},prob:'p_placar_10',nota:'Teste 2025–26: 96,6% sem 1x0. Layar até 20.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'a_gols_pro_fora',op:'>=',v:2},{m:'liga_over25_pct',op:'>=',v:56},{m:'a_aprov_pct',op:'>=',v:65}]},
+ {id:'e_o05ht',nome:'Over 0.5 HT favorito',mercado:'Over 0.5 1º tempo',ativo:true,prio:5,copas:false,odd_media:1.25,resultado:{tipo:'over_ht',linha:0.5},prob:'p_gol_ht',nota:'Teste 2025–26: 81,6% de acerto. Empata a 1,23.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'p_placar_01',op:'<=',v:4.8},{m:'h_gols_contra_casa',op:'<=',v:0.9},{m:'liga_media_gols',op:'>=',v:2.7}]},
+ {id:'e_lay01',nome:'Lay 0x1 favorito',mercado:'Lay placar 0x1',ativo:true,prio:6,copas:false,perda_saida:50,odd_media:30,resultado:{tipo:'lay_placar',placar:[0,1]},prob:'p_placar_01',nota:'Teste 2025–26: 98,6% sem 0x1. Layar até 30.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'h_aprov_pct',op:'>=',v:70},{m:'dif_aprov',op:'>=',v:33},{m:'rel_gols_pct',op:'>=',v:97}]},
  {id:'btts_sim',nome:'Ambas Marcam',mercado:'BTTS Sim (back)',ativo:true,odd_media:1.85,resultado:{tipo:'btts'},prob:'btts_est',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'btts_est',op:'>=',v:55},
   {m:'h_falha_marcar_casa_pct',op:'<=',v:25},{m:'a_falha_marcar_fora_pct',op:'<=',v:35},
@@ -443,6 +457,14 @@ if(!LS.get('rt_mig8',false)){strats=strats.map(s=>{const d=DEF_STRATS.find(x=>x.
 if(!LS.get('rt_mig9',false)){strats.forEach(s=>{const d=DEF_STRATS.find(x=>x.id===s.id);if(d){if(d.odd_media&&!s.odd_media)s.odd_media=d.odd_media;if(d.perda_saida&&!s.perda_saida)s.perda_saida=d.perda_saida}});LS.set('rt_mig9',true)}
 if(!LS.get('rt_mig13',false)){const cur=new Set(String(cfg.leagues||'').split(',').filter(Boolean));['SCO','KSA','JPN','KOR','SWE','CHI'].forEach(k=>{cur.add(k+'1');cur.add(k+'2')});['ENG4','ENG5','GER3','AUS1','URU1','PAR1','CUP_UECL','CUP_SUD','CUP_FA','CUP_EFL','CUP_ITA','CUP_FRA','CUP_POR','CUP_NED'].forEach(k=>cur.add(k));cfg.leagues=[...cur].join(',');if(+cfg.maxPre===400)cfg.maxPre=700;LS.set('rt_cfg',cfg);LS.set('rt_mig13',true)}
 /* Lay 1x0 passa a ter as mesmas saídas do Lay 0x1 (0x0 aos 70' = −10%, 1x0 aos 70' = −30%) */
+/* 1.31: entra o pacote novo; as estratégias antigas viram sombra (continuam registradas, sem aviso); saídas dos lays novos copiam as suas */
+if(!LS.get('rt_mig15',false)){const neu=DEF_STRATS.filter(d=>/^e_/.test(d.id));
+ strats.forEach(st=>{if(!/^e_/.test(st.id)&&st.ativo&&!st.sombra){st.sombra=true;st._eraAtiva=true}});
+ neu.forEach(d=>{const ex=strats.find(x=>x.id===d.id),n=ex||JSON.parse(JSON.stringify(d));
+  if(n.resultado.tipo==='lay_placar'&&!n.resultado.saidas&&!n.resultado.red_se_placar_no_minuto){const old=strats.find(x=>x.resultado&&x.resultado.tipo==='lay_placar'&&String(x.resultado.placar)===String(n.resultado.placar)&&!/^e_/.test(x.id));
+   if(old){const r=JSON.parse(JSON.stringify(old.resultado));if(r.saidas)n.resultado.saidas=r.saidas;/* só as saídas parciais; a regra de Red no minuto mudaria a conta validada */if(old.perda_saida)n.perda_saida=old.perda_saida}}
+  if(!ex)strats.unshift(n)});
+ cfg.umPorJogo=true;LS.set('rt_cfg',cfg);LS.set('rt_strats2',strats);LS.set('rt_mig15',true)}
 if(!LS.get('rt_mig14',false)){const S10=DEF_STRATS.find(x=>x.id==='lay10').resultado.saidas;let ids=[];
  strats.forEach(s=>{const r=s.resultado;if(!r||r.tipo!=='lay_placar'||String(r.placar)!=='1,0'||(Array.isArray(r.saidas)&&r.saidas.length))return;delete r.red_se_placar_no_minuto;r.saidas=JSON.parse(JSON.stringify(S10));ids.push(s.id)});
  if(ids.length){LS.set('rt_strats2',strats);/* os de hoje voltam para conferir de novo com a regra nova */
@@ -458,7 +480,15 @@ const sfx=()=>demo()?'_demo':'';
 
 /* requisições */
 /* a API zera o limite à meia-noite UTC (21h em Brasília): o contador segue o mesmo relógio */
-const rk=()=>'rt_req_'+new Date().toISOString().slice(0,10),rc=()=>LS.get(rk(),0);
+/* contador de requisições: quem manda é a própria API (cabeçalho de cada resposta e o /status, que não gasta cota).
+   O horário em que a API zera é aprendido quando o número dela cai; até lá, vale 00:00 UTC (21h em Brasília). */
+const RQK='rt_reqc',rqReset=()=>{const m=+LS.get('rt_req_rh',0)||0,now=new Date(),b=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),0,m);return b>now.getTime()?b-864e5:b};
+const rk=()=>RQK,rc=()=>{const o=LS.get(RQK,null);if(!o||typeof o!=='object')return 0;return o.t<rqReset()?0:(+o.n||0)};
+function rcSet(n,fromApi){const o=LS.get(RQK,null)||{n:0,t:0},prev=o.t>=rqReset()?+o.n||0:0;
+ if(fromApi&&o.t&&n<prev-20&&Date.now()-o.t<6*3600e3){/* a API zerou entre a última leitura e agora: guarda esse horário (UTC, em minutos, de 5 em 5) */
+  const mid=new Date((o.t+Date.now())/2),mm=Math.round((mid.getUTCHours()*60+mid.getUTCMinutes())/5)*5%1440;if(Date.now()-o.t<90*60e3)LS.set('rt_req_rh',mm)}
+ LS.set(RQK,{n:Math.max(0,Math.round(n)),t:Date.now()})}
+const rqResetTxt=()=>{const d=new Date(rqReset()+864e5);return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 function reserva(){if(demo())return 0;const now=Date.now()/1000,stm=stats(),hid=new Set(LS.get('rt_hide_'+day(),[]));
  const sg=sigs.filter(s=>!hid.has(s.k)).map(s=>{const ko=s.f.fixture.timestamp,x=stm[s.f.fixture.id];if(x&&(FIN.includes(x.s)||VOID.includes(x.s)))return null;return[Math.max(now,ko-120),ko+150*60]}).filter(x=>x&&x[1]>x[0]).sort((a,b)=>a[0]-b[0]);
  let tot=0,cur=null;for(const q of sg){if(!cur)cur=q.slice();else if(q[0]<=cur[1])cur[1]=Math.max(cur[1],q[1]);else{tot+=cur[1]-cur[0];cur=q.slice()}}if(cur)tot+=cur[1]-cur[0];
@@ -467,7 +497,7 @@ function reserva(){if(demo())return 0;const now=Date.now()/1000,stm=stats(),hid=
  return live+(sg.length?2:0)+pre}
 function meter(){const el=$('#req');if(demo()){el.innerHTML='<div class="rq-top"><span class="rq-l">Modo demonstração</span></div>';return}
  const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);
- el.innerHTML='<div class="rq-top"><span class="rq-l">Requisições hoje</span>'+(isPro()?'<span class="pl-mini">'+esc(planOf().nome||'Pro')+'</span>':'')+'</div><div class="rq-n"><b>'+n.toLocaleString('pt-BR')+'</b><span>de '+(+L).toLocaleString('pt-BR')+'</span></div><i><b style="width:'+Math.min(100,n/L*100)+'%"></b><u style="width:'+Math.min(100,rs/L*100)+'%"></u></i><div class="rq2">Sobram <b>'+sob.toLocaleString('pt-BR')+'</b>'+(rs?' · '+rs+' reservadas para conferir jogos':'')+'</div>'}
+ el.innerHTML='<div class="rq-top"><span class="rq-l">Requisições hoje</span>'+(isPro()?'<span class="pl-mini">'+esc(planOf().nome||'Pro')+'</span>':'')+'</div><div class="rq-n"><b>'+n.toLocaleString('pt-BR')+'</b><span>de '+(+L).toLocaleString('pt-BR')+'</span></div><i><b style="width:'+Math.min(100,n/L*100)+'%"></b><u style="width:'+Math.min(100,rs/L*100)+'%"></u></i><div class="rq2">Sobram <b>'+sob.toLocaleString('pt-BR')+'</b>'+(rs?' · '+rs+' reservadas para conferir jogos':'')+'<br><span class="dim">Zera às '+rqResetTxt()+'</span></div>'}
 let RPM=Math.max(1,+LS.get('rt_rpm',9)||9);const sleep=ms=>new Promise(r=>setTimeout(r,ms));let callTs=[];
 /* plano da API: lê /status (não gasta requisição) e ajusta limites sozinho */
 const planOf=()=>LS.get('rt_plan',null),isPro=()=>{const p=planOf();return!!p&&p.lim>100&&!demo()};
@@ -476,7 +506,7 @@ async function planCheck(manual){if(demo()||planBusy)return null;if(!manual&&Dat
  try{const r=await fetch(API+'status',{headers:{'x-apisports-key':cfg.key}});const j=await r.json(),R=j&&j.response&&!Array.isArray(j.response)?j.response:null;
   if(!R||!R.subscription){if(manual)toast('Não consegui ler o plano'+(j&&j.errors&&Object.keys(j.errors).length?': '+Object.values(j.errors).join(' '):''));return null}
   const old=planOf(),p={nome:String(R.subscription.plan||''),fim:R.subscription.end||'',ativo:R.subscription.active!==false,lim:+(R.requests&&R.requests.limit_day)||100,cur:+(R.requests&&R.requests.current)||0,t:Date.now()};
-  LS.set('rt_plan',p);if(p.cur>rc()){LS.set(rk(),p.cur)}planApply(old,p,manual);planUI();meter();sideStatus();return p}
+  LS.set('rt_plan',p);rcSet(p.cur,true);planApply(old,p,manual);planUI();meter();sideStatus();return p}
  catch(e){if(manual)toast('Não consegui verificar o plano: '+e.message);return null}finally{planBusy=false}}
 function planApply(old,p,manual){const pro=p.lim>100,was=!!old&&old.lim>100;let ch=false;
  RPM=pro?Math.max(RPM,270):Math.min(RPM,9);LS.set('rt_rpm',RPM);
@@ -499,14 +529,14 @@ async function waitUntil(ms,msg,done){const el=$('#info'),prev=el.textContent,en
 async function throttle(){for(;;){const now=Date.now();callTs=callTs.filter(t=>now-t<60000);if(callTs.length<RPM)break;await waitUntil(60000-(now-callTs[0])+500,'Respeitando o limite por minuto da API, continuo em',()=>callTs.filter(t=>Date.now()-t<60000).length<RPM)}callTs.push(Date.now())}
 async function api(path,retry){
  if(rc()>=cfg.limite){apiAlert('limit');throw new Error('Limite de '+cfg.limite+' requisições de hoje atingido. A API zera à meia-noite UTC (21h em Brasília).')}
- await throttle();LS.set(rk(),rc()+1);meter();
+ await throttle();rcSet(rc()+1);meter();
  let r;try{r=await fetch(API+path,{headers:{'x-apisports-key':cfg.key}})}catch(e){
   if(!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true)}
   throw new Error('Não consegui falar com a API-Football — sem internet ou o navegador bloqueou a chamada.')}
  {const ml=+r.headers.get('x-ratelimit-limit'),dl=+r.headers.get('x-ratelimit-requests-limit');
   if(ml>0){const nr=Math.max(1,ml>=30?Math.floor(ml*.9):ml-1);if(nr!==RPM){RPM=nr;LS.set('rt_rpm',nr)}}
   if(dl>0&&dl!==+cfg.limite)planCheck(false);
-  const rem=r.headers.get('x-ratelimit-requests-remaining');if(rem!=null&&isFinite(+rem)){LS.set(rk(),Math.max(rc(),(dl>0?dl:cfg.limite)-(+rem)));meter()}}
+  const rem=r.headers.get('x-ratelimit-requests-remaining');if(rem!=null&&isFinite(+rem)){rcSet((dl>0?dl:cfg.limite)-(+rem),true);meter()}}
  if(r.status===429&&!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true)}
  if(!r.ok){if(r.status===401||r.status===403)apiAlert('key');logErr('API',r.status+' em '+path.split('?')[0]);throw new Error('A API respondeu com erro '+r.status+'.')}
  const j=await r.json(),er=j.errors;
@@ -566,12 +596,13 @@ const passes=(s,v)=>s.condicoes.every(c=>test(c,v));
 const fzMinOf=(st,v)=>{const b=+st.forca_min||0;return v&&v._cup?Math.max(b,+cfg.copaFz||0):b};
 function okSt(st,v){if(v&&v._cup&&st.copas===false)return false;if(!passes(st,v))return false;const m=fzMinOf(st,v);return!m||(forca({st,v})??0)>=m}
 /* mercados que são, na prática, a mesma aposta dentro do jogo */
-function corrGrp(st){const r=st.resultado||{};if(['over_ht','over_ft','btts','over_2t'].includes(r.tipo))return'gols';if(r.tipo==='lay_placar'&&(r.placar||[]).join('x')==='0x0')return'gols';
+function corrGrp(st){if(cfg.umPorJogo!==false)return'jogo';const r=st.resultado||{};if(['over_ht','over_ft','btts','over_2t'].includes(r.tipo))return'gols';if(r.tipo==='lay_placar'&&(r.placar||[]).join('x')==='0x0')return'gols';
  if(['under_ft','btts_nao'].includes(r.tipo))return'poucos';return st.id}
-const CORR_NOME={gols:'gols no jogo',poucos:'poucos gols'};
+const CORR_NOME={gols:'gols no jogo',poucos:'poucos gols',jogo:'o mesmo jogo'};
 /* fica só o sinal mais forte de cada grupo; devolve {keep, drop:[{st,por}]} */
-function pickHits(hits,v){if(!cfg.corrOn||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1;
- hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||fz(st)>fz(best[g]))best[g]=st});
+/* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
+function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,better=(a,b)=>pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
+ hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||better(st,best[g]))best[g]=st});
  const keep=hits.filter(st=>st.sombra||best[corrGrp(st)]===st),drop=hits.filter(st=>!keep.includes(st)).map(st=>({st,por:best[corrGrp(st)],g:corrGrp(st)}));return{keep,drop}}
 
 
@@ -2330,7 +2361,7 @@ async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.lengt
   else{b.textContent=cur===q.t?'✓ '+q.t:'Sugerido '+q.t;b.className='fzs'+(cur===q.t?' ok':'');b.dataset.v=q.t;
    b.title=q.src.charAt(0).toUpperCase()+q.src.slice(1)+' ('+q.N+' sinais): os '+q.exn+' sinais com força abaixo de '+q.t+' deram '+nb(q.ex)+q.un+'. Com o corte ficam '+q.n+' sinais e '+nb(q.keep)+q.un+' (antes '+nb(q.tot)+q.un+').'+(cur===q.t?' Já em uso.':' Clique para usar.')}})}
  finally{fzSugBusy=false}}
-function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;
+function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;$('#fUm').checked=cfg.umPorJogo!==false;
  $('#sl').innerHTML=strats.map((s,i)=>'<div class="srow"><label class="chk"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span>'+esc(s.nome)+'</label><span class="sprm">'+
   (isLay(s)?'<label class="mini" title="Odd média em que você costuma layar esse placar">Odd do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(Array.isArray(s.resultado?.saidas)&&s.resultado.saidas.length?s.resultado.saidas.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">'+(e.tipo==='ht'?'HT':e.min+"'")+' '+e.placar.join('x')+' <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini">Odd média <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
   '</span><span class="sright"><label class="mini fmin">Força mín. <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></span></div><div class="sed" id="sed'+i+'"></div>').join('');
@@ -2376,6 +2407,7 @@ $('#bAj').addEventListener('click',open);$('#bKey').addEventListener('click',ope
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#sl').addEventListener('input',e=>edField(e.target));
 $('#fCopaFz').addEventListener('change',e=>{cfg.copaFz=Math.max(0,Math.min(100,parseFloat(String(e.target.value).replace(',','.'))||0));LS.set('rt_cfg',cfg);toast('Força mínima nas copas: '+cfg.copaFz+' · vale na próxima análise');refresh()});
+$('#fUm').addEventListener('change',e=>{cfg.umPorJogo=e.target.checked;LS.set('rt_cfg',cfg);toast(cfg.umPorJogo?'Uma entrada por jogo':'Uma entrada por tipo de aposta');rows.length&&setup()});
 $('#fCorr').addEventListener('change',e=>{cfg.corrOn=e.target.checked;LS.set('rt_cfg',cfg);toast(cfg.corrOn?'Uma entrada por tipo de aposta em cada jogo':'Todas as estratégias que passarem viram sinal');refresh()});
 $('#fCom').addEventListener('change',e=>{cfg.comissao=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);LS.set('rt_cfg',cfg);toast('Comissão salva');render()});
 $('#sl').addEventListener('change',e=>{if(e.target.closest('.sed')){edField(e.target);return}
@@ -2581,7 +2613,7 @@ if(cfg.key&&!LS.get('rt_onb',false))LS.set('rt_onb',true);
 if(!LS.get('rt_onb',false)){$('#onb').classList.add('on');onbStep(1)}
 route();setup();render();bkInit();
 setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
-setInterval(()=>{if(!busy){tgTick();liveTick(false);oddsCollect();calTick()}},30000);
+setInterval(()=>{if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false)}},30000);
 setInterval(()=>{tgPoll()},20000);setTimeout(()=>tgPoll(),4000);
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);

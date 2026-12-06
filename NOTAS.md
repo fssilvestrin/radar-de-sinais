@@ -1,12 +1,15 @@
-Versão 1.30.0 — dados ao vivo (plano Pro)
+Versão 1.31.0 — pacote de estratégias validado e contador de requisições
 
-O sinal continua nascendo no pré-jogo. O ao vivo ajuda a decidir a hora e a odd de entrar e de sair.
+Estratégias novas (regras escolhidas com 2022–2024 e testadas em 2025–2026, sem copas)
+- Back mandante forte: mandante com aproveitamento ≥ 70%, 40+ pontos acima do visitante e sofrendo ≤ 0,9 gol em casa. Odd mínima 1,30.
+- Lay 0x0 favorito: chance do 0x1 ≤ 4,8%, mandante com aproveitamento ≥ 70% e visitante que não marca fora em ≥ 14% dos jogos. Layar até 20.
+- Over 1.5 favorito: chance do 0x1 ≤ 4,8%, mandante sem sofrer gol em casa em ≥ 50% e que deixa de marcar em casa em ≤ 25%. Odd mínima 1,20.
+- Lay 1x0 visitante forte: visitante marca ≥ 2 gols fora, liga com ≥ 56% de Over 2.5 e aproveitamento do visitante ≥ 65%. Layar até 20.
+- Over 0.5 HT favorito: chance do 0x1 ≤ 4,8%, mandante sofre ≤ 0,9 gol em casa e liga com média ≥ 2,7 gols. Odd mínima 1,25.
+- Lay 0x1 favorito: mandante com aproveitamento ≥ 70%, 33+ pontos acima do visitante e jogo com gols acima da média da liga. Layar até 30.
+- Os Lays 0x1 e 1x0 novos usam as mesmas saídas dos seus lays antigos. O Lay 0x0 novo vai até o fim.
+- As estratégias antigas viraram sombra: continuam registradas e aparecem no Desempenho, mas não avisam. Dá para religar qualquer uma em Estratégias.
+- Uma entrada por jogo: quando mais de uma passa, fica a de maior prioridade (na ordem acima). Liga e desliga em Estratégias.
 
-- Justa ao vivo: enquanto o jogo rola, a odd justa é recalculada com o placar, o tempo que falta, a pressão (xG da API ou, sem ele, uma estimativa pelos chutes e escanteios) e as expulsões. No card aparece como "Justa · vivo".
-- Odd ao vivo e aviso de odd boa: o card mostra a odd do momento, e o Telegram avisa quando ela passa da justa ao vivo e respeita a mínima da estratégia. A odd vem de uma casa de apostas e serve de referência.
-- Confirmado, Atenção ou Cancelado: cada sinal ganha uma etiqueta ao vivo (expulsão, gol que muda o cenário, placar do lay em campo, artilheiro fora, chance que despencou), com aviso no Telegram antes de você entrar.
-- Risco subindo nos lays: aviso quando a pressão deixa o placar do lay bem mais provável do que antes do jogo.
-- Retrato da entrada: cada entrada anotada (Telegram ou Minha banca) guarda o minuto, o placar, a odd e o ritmo do jogo. Em Análises, a nova seção "Janela de entrada" mostra como vão as entradas por minuto e por ritmo.
-- Linha de estatísticas no card: pressão, chutes, chutes no gol, escanteios, xG e expulsões.
-- Nova coluna no card: Mínima (backs) ou Máx. lay (lays), a odd média definida em Estratégias. A odd do mercado fica vermelha quando está fora desse limite.
-- Ajustes › Ao vivo: ligar/desligar, intervalo (padrão 2 min, só com jogo seu rolando) e teto de requisições por dia (padrão 4.000; perto dele, o intervalo fica 3x maior).
+Contador de requisições
+- Agora segue o número da própria API (a cada resposta e pelo /status a cada 10 min, que não gasta cota) e aprende sozinho o horário em que ela zera. O horário aparece embaixo do contador.
