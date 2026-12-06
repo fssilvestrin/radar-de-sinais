@@ -104,18 +104,113 @@ async function lvAlerts(){if(!lvOn())return;const ak='rt_lval_'+day()+sfx(),A=LS
   /* 3 · atenção / cancelado (antes de entrar) */
   const S=lvStatus(s);if(cfg.tgLvSt!==false&&!ent&&S&&S.lvl!=='ok'){const sig=S.lvl+'|'+S.why.join('|');if(a.s!==sig){a.s=sig;ch=true;
    const tx=(S.lvl==='cancel'?'⛔ Cancelado · ':'⚠️ Atenção · ')+st.nome+'\n'+jogo+' · '+pl+'\n'+S.why.join(' · ');S.lvl==='cancel'?await send(k,tx):await info(k,tx)}}
+  /* 5 · jogo quente (uma vez por jogo, mesmo com entrada; espera o horário silencioso) */
+  if(cfg.tgHot!==false&&!A['hot:'+s.f.fixture.id]){const gr={id:s.f.fixture.id,f:s.f,ss:(sigs||[]).filter(q=>q.f.fixture.id===s.f.fixture.id)},ht=hotOf(gr);
+   if(ht){A['hot:'+s.f.fixture.id]=now;ch=true;const W=ht.W,p10=p10Of(s.v,lv,W);
+    await info(k,'⚡ Jogo quente · '+gr.ss.map(q=>q.st.nome).join(' + ')+'\n'+jogo+' · '+pl+'\nÚltimos '+W.span+"': xG "+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+' · esc. '+W.h.ck+'–'+W.a.ck+'\n'+(ht.fx?ht.fx.t:'')+(p10!=null?' · chance de gol nos próximos 10\' '+Math.round(p10*100)+'%':''))}}
   /* 4 · risco do lay subindo pela pressão (com ou sem entrada anotada) */
   if(cfg.tgLvPr!==false&&lay&&r.tipo==='lay_placar'){const p=pLive(st,s.v,lv),p0=pPre(st,s.v);
    if(p!=null&&p0!=null&&p>=.22&&p>=p0*1.8&&(!a.p||p>=a.p+.08)&&now-(a.pt||0)>10*60e3){a.p=p;a.pt=now;ch=true;
     const xs=lv.S?' · xG '+[xgOf(lv.S.h),xgOf(lv.S.a)].map(x=>x==null?'—':x.toFixed(1).replace('.',',')).join('–'):'';
     await send(k,'🔥 Risco subindo · '+st.nome+'\n'+jogo+' · '+pl+xs+'\nChance do '+r.placar.join('x')+' agora '+Math.round(p*100)+'% (antes do jogo '+Math.round(p0*100)+'%)'+(ent?' · considere sair':''))}}}
  if(qch)LS.set('rt_qbuf',Q.slice(-40));if(ch)LS.set(ak,A)}
-/* uma linha de estatísticas no card */
-function lvBar(gr){const lv=LV[gr.id];if(!lv||!lv.S||!(LIVE.includes(lv.st)||FIN.includes(lv.st)))return'';const S=lv.S,g=(o,k)=>o[k]==null?'—':String(o[k]).replace('.',',');
+/* ===== 1.36 · momento do jogo, últimos 10', chance de gol, o que um gol faz com a sua entrada e jogo quente =====
+   A API só entrega totais acumulados; o "agora" sai da diferença entre as fotos que o próprio app grava a cada atualização. */
+const lvSide=lv=>{const S=lv&&lv.S;if(!S)return null;const n=x=>x==null?null:+x;return[n(S.h.sh),n(S.h.sog),n(S.h.ck),n(S.a.sh),n(S.a.sog),n(S.a.ck)]};
+/* fotos do jogo com estatísticas por lado: [ts, minuto, gols casa, gols fora, xG casa, xG fora, odds, expulsões, [chutes, no gol, esc. (casa), idem (fora)]] */
+function lvSnaps(fid){const e=LS.get('rt_lvlog',{})[fid];return e&&Array.isArray(e.s)?e.s.filter(q=>Array.isArray(q[8])):[]}
+/* janela que termina na foto i: volta até ~mins minutos, sem atravessar buraco de mais de 6 min (app fechado); precisa de 6+ min */
+function winAt(S,i,mins){const c=S[i];if(!c)return null;let j=i;while(j>0&&c[1]-S[j][1]<mins){if(S[j][1]-S[j-1][1]>6)break;j--}
+ const b=S[j],span=c[1]-b[1];if(span<6)return null;const d=k=>Math.max(0,(+c[8][k]||0)-(+b[8][k]||0)),dx=k=>c[k]!=null&&b[k]!=null?Math.max(0,c[k]-b[k]):0;
+ let ls=null;const tot=q=>(+q[8][1]||0)+(+q[8][4]||0);for(let m=i;m>0;m--){if(S[i][1]-S[m][1]>45)break;if(tot(S[m])>tot(S[m-1])){ls=c[1]-S[m][1];break}}
+ return{span,h:{xg:dx(4),sh:d(0),sog:d(1),ck:d(2)},a:{xg:dx(5),sh:d(3),sog:d(4),ck:d(5)},goals:(c[2]+c[3])-(b[2]+b[3]),lastSog:ls,el:c[1],ts:c[0]}}
+function lvWin(fid,mins){const S=lvSnaps(fid);if(!S.length)return null;const W=winAt(S,S.length-1,mins||10);if(!W||Date.now()/1000-W.ts>8*60)return null;return W}
+/* perigo de cada intervalo entre duas fotos: chute no gol 1 · chute para fora 0,4 · escanteio 0,5 (por minuto) */
+function momPts(S){const P=[];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],sp=b[1]-a[1];if(sp>6){P.push(null);continue}
+  const d=k=>Math.max(0,(+b[8][k]||0)-(+a[8][k]||0)),D=(o)=>d(o+1)+.4*Math.max(0,d(o)-d(o+1))+.5*d(o+2),m=Math.max(1,sp);if(sp<=0&&!D(0)&&!D(3))continue;
+  P.push({x0:a[1],x1:Math.max(b[1],a[1]+.5),h:D(0)/m,a:D(3)/m})}return P}
+const MX=el=>Math.max(0,Math.min(92,+el||0))/92*100;
+function momSvg(S,W,H,ymax,x0,xr){x0=x0||0;xr=xr||92;const P=momPts(S),mid=H/2,y=v=>Math.min(mid-1,v/ymax*(mid-1));let ph='',pa='',open=false,lastX=0;
+ const X=el=>(Math.max(0,Math.min(1,((+el||0)-x0)/xr))*W).toFixed(1);
+ P.forEach(p=>{if(!p){if(open){ph+=' L'+lastX+' '+mid+' Z';pa+=' L'+lastX+' '+mid+' Z';open=false}return}
+  const xm=X((p.x0+p.x1)/2);if(!open){const x0=X(p.x0);ph+=' M'+x0+' '+mid;pa+=' M'+x0+' '+mid;open=true}
+  ph+=' L'+xm+' '+(mid-y(p.h)).toFixed(1);pa+=' L'+xm+' '+(mid+y(p.a)).toFixed(1);lastX=X(p.x1)});
+ if(open){ph+=' L'+lastX+' '+mid+' Z';pa+=' L'+lastX+' '+mid+' Z'}
+ return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><rect class="mb-h" width="'+W+'" height="'+mid+'"/><rect class="mb-a" y="'+mid+'" width="'+W+'" height="'+mid+'"/>'+
+  (ph?'<path class="mh" d="'+ph+'"/><path class="ma" d="'+pa+'"/>':'')+'<line class="mz" x1="0" x2="'+W+'" y1="'+mid+'" y2="'+mid+'"/>'+(45>x0&&45<x0+xr?'<line class="mht" x1="'+X(45)+'" x2="'+X(45)+'" y1="0" y2="'+H+'"/>':'')+'</svg>'}
+function momYmax(S){let mx=0;momPts(S).forEach(p=>{if(p)mx=Math.max(mx,p.h,p.a)});return Math.max(1.5,mx)}
+/* gráfico de momento (lado de cima = mandante, de baixo = visitante), com gols, intervalo e o minuto atual */
+function momHtml(gr,big){const fid=gr.id,S=lvSnaps(fid),lv=LV[fid];if(S.length<2)return lv&&LIVE.includes(lv.st)?'<div class="mom wait"><span>Gráfico de momento: começa a aparecer depois de alguns minutos com o app acompanhando o jogo.</span></div>':'';
+ const stm=stats(),x=stm[fid],live=lv&&LIVE.includes(lv.st),el=live?(lv.st==='HT'?45:+lv.el||0):null,f=gr.f,first=S[0][1];
+ let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;
+ return '<div class="mom'+(big?' big':'')+'" title="Momento do jogo: perigo criado por minuto (chute no gol, chute para fora e escanteio), calculado pelas atualizações que o app fez. Em cima o mandante, embaixo o visitante.">'+
+  '<div class="mom-cr">'+crest(f.teams.home,'sm')+crest(f.teams.away,'sm')+'</div><div class="mom-p">'+momSvg(S,920,big?96:64,momYmax(S))+
+  (first>2?'<i class="mom-gap" style="width:'+MX(first).toFixed(1)+'%" title="O app não estava acompanhando este trecho"></i>':'')+
+  (gl||[]).map(([m,sd])=>'<b class="mom-g '+sd+'" style="left:'+MX(m).toFixed(1)+'%" title="Gol '+esc(sd==='h'?f.teams.home.name:f.teams.away.name)+' aos '+m+'\'"></b>').join('')+
+  (live&&el?'<s class="mom-now" style="left:'+MX(el).toFixed(1)+'%"></s>':'')+'</div><div class="mom-ax"><span style="left:0">0\'</span><span style="left:'+MX(45).toFixed(1)+'%">Int.</span><span style="left:'+MX(90).toFixed(1)+'%">90\'</span></div></div>'}
+function momSpark(fid){const S=lvSnaps(fid);if(S.length<3)return'';const tail=S.filter(q=>q[1]>=S[S.length-1][1]-30);return tail.length<3?'':'<span class="mom-sp" title="Momento dos últimos 30 minutos (em cima o mandante)">'+momSvg(tail,120,22,momYmax(S),S[S.length-1][1]-30,30)+'</span>'}
+/* taxas de gol ao vivo (as mesmas da justa ao vivo) */
+function lvRates(v,lv){const L=lamPre(v||{});if(!L||!lv||lv.H==null)return null;const el=lv.st==='HT'?45:Math.max(0,Math.min(95,+lv.el||0)),f=goalF(el),K=1.2;let mh=L.h,ma=L.a;
+ const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);if(xh!=null&&xa!=null&&f>0){mh=(L.h*K+xh)/(K+f);ma=(L.a*K+xa)/(K+f)}
+ const nr=(lv.red?.h||0)-(lv.red?.a||0);if(nr>0){mh*=Math.pow(.72,nr);ma*=Math.pow(1.22,nr)}else if(nr<0){ma*=Math.pow(.72,-nr);mh*=Math.pow(1.22,-nr)}return{mh,ma,el}}
+/* chance de sair gol nos próximos 10 min: ritmo do jogo + quanto os últimos 10' estão acima ou abaixo do esperado (peso limitado) */
+function p10Of(v,lv,W){const R=lvRates(v,lv);if(!R)return null;const e0=R.el,fr=goalF(Math.min(95,e0+10))-goalF(e0);if(fr<=0)return null;let mult=1;
+ if(W){const ex=(R.mh+R.ma)*(goalF(e0)-goalF(Math.max(0,e0-W.span))),xg=(W.h.xg||0)+(W.a.xg||0);if(ex>.02)mult=Math.max(.6,Math.min(1.8,.6+.4*xg/ex))}
+ return Math.max(0,Math.min(.99,1-Math.exp(-(R.mh+R.ma)*fr*mult)))}
+/* o que o próximo gol faz com o sinal: +1 ajuda, −1 prejudica, 0 não muda (por lado) */
+function goalFx(st,lv){const r=st.resultado||{},H=+lv.H||0,A=+lv.A||0,o={h:0,a:0},both=v=>{o.h=v;o.a=v},need=Math.floor(+r.linha||0)+1;
+ switch(r.tipo){case'over_ft':if(H+A<need)both(1);break;
+  case'over_ht':if((lv.st==='1H'||lv.st==='NS')&&H+A<need)both(1);break;
+  case'over_2t':if(lv.st!=='1H'&&lv.st!=='NS'){const g2=lv.hh!=null&&lv.st!=='HT'?H+A-lv.hh-lv.ha:0;if(g2<need)both(1)}break;
+  case'under_ft':if(H+A<=Math.ceil(+r.linha)-1)both(-1);break;
+  case'btts':if(!H)o.h=1;if(!A)o.a=1;break;
+  case'btts_nao':if(!(H&&A)){if(H)o.a=-1;else if(A)o.h=-1;else both(-1)}break;
+  case'casa_vence':o.h=1;o.a=-1;break;
+  case'lay_placar':{const[ph,pa]=r.placar||[];if(H>ph||A>pa)break;if(H===ph&&A===pa){both(1);break}
+   o.h=H+1===ph&&A===pa?-1:H+1>ph?1:0;o.a=A+1===pa&&H===ph?-1:A+1>pa?1:0;break}}
+ return o}
+/* sinais do jogo ainda em aberto (sem resultado e sem "não entrei") */
+function openSigs(gr){const H=hist();return(gr.ss||[]).filter(s=>!s.past&&!(H[s.k]&&H[s.k].r)&&lvEntered(s.k)!=='n')}
+function fxOf(gr,lv){const O=openSigs(gr);if(!O.length||!lv)return null;const sv={h:new Set(),a:new Set()};O.forEach(s=>{const f=goalFx(s.st,lv);sv.h.add(f.h);sv.a.add(f.a)});
+ const side=k=>sv[k].has(1)&&sv[k].has(-1)?'x':sv[k].has(1)?1:sv[k].has(-1)?-1:0,h=side('h'),a=side('a');
+ if(h==='x'||a==='x')return{c:'o',t:'Gol ajuda um sinal e prejudica outro'};
+ if(h===1&&a===1)return{c:'g',t:'Gol ajuda'};if(h===-1&&a===-1)return{c:'r',t:'Gol prejudica'};
+ if(h===0&&a===0)return{c:'',t:'Gol não muda o sinal'};
+ const nm=k=>k==='h'?'do mandante':'do visitante',w=v=>v===1?'ajuda':'prejudica';
+ if(h&&a)return{c:'o',t:'Gol '+nm('h')+' '+w(h)+' · '+nm('a')+' '+w(a)};const k=h?'h':'a',v=h||a;return{c:v>0?'g':'r',t:'Gol '+nm(k)+' '+w(v)}}
+/* jogo quente: perigo dos últimos 10' acima do limite (Ajustes › Ao vivo), só em jogos com sinal em aberto */
+function hotRaw(W){if(!W)return false;const sc=10/W.span;return((W.h.xg||0)+(W.a.xg||0))*sc>=(+cfg.hotXg||.45)||((W.h.sog||0)+(W.a.sog||0))*sc>=(+cfg.hotSog||3)}
+function hotOf(gr){const lv=LV[gr.id];if(!lvOn()||!lv||!LIVE.includes(lv.st)||lv.st==='HT'||Date.now()-lv.t>8*60e3)return null;if(!openSigs(gr).length)return null;
+ const W=lvWin(gr.id,10);if(!hotRaw(W))return null;const fx=fxOf(gr,lv);return{c:fx&&fx.c?fx.c:'o',W,fx}}
+function hotCls(gr){try{const h=hotOf(gr);return h?' hot hot-'+h.c:''}catch(e){return''}}
+const n1=x=>(+x||0).toFixed(1).replace('.',',');
+/* bloco ao vivo do card e da mesa */
+function lvBar(gr,big){const lv=LV[gr.id];if(!lv||!lv.S||!(LIVE.includes(lv.st)||FIN.includes(lv.st)))return'';const S=lv.S,g=(o,k)=>o[k]==null?'—':String(o[k]).replace('.',','),live=LIVE.includes(lv.st);
  const xh=xgOf(S.h),xa=xgOf(S.a),tot=(xh||0)+(xa||0),ph=tot>0?Math.round((xh||0)/tot*100):50,real=S.h.xg!=null;
- const it=[['Chutes',g(S.h,'sh')+'–'+g(S.a,'sh')],['No gol',g(S.h,'sog')+'–'+g(S.a,'sog')],['Esc.',g(S.h,'ck')+'–'+g(S.a,'ck')],[real?'xG':'xG est.',xh==null?'—':xh.toFixed(1).replace('.',',')+'–'+xa.toFixed(1).replace('.',',')]];
- const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red" title="Expulsão">'+(lv.red.h?'🟥 mandante ':'')+(lv.red.a?'🟥 visitante':'')+'</span>':'';
- return '<div class="lvb" title="'+(real?'xG da própria API':'xG estimado pelos chutes e escanteios (esta liga não tem xG)')+' · atualizado às '+new Date(lv.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'"><span class="lv-pr"><i style="width:'+ph+'%"></i></span><span class="lv-pl">Pressão <b>'+ph+'%</b> · '+(100-ph)+'%</span>'+it.map(([a,b])=>'<span><em>'+a+'</em>'+b+'</span>').join('')+red+'</div>'}
+ const it=[['Chutes',g(S.h,'sh')+'–'+g(S.a,'sh')],['No gol',g(S.h,'sog')+'–'+g(S.a,'sog')],['Esc.',g(S.h,'ck')+'–'+g(S.a,'ck')],[real?'xG':'xG est.',xh==null?'—':n1(xh)+'–'+n1(xa)]];
+ const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red" title="Expulsão">'+(lv.red.h?'Expulsão no mandante ':'')+(lv.red.a?'Expulsão no visitante':'')+'</span>':'';
+ const W=live?lvWin(gr.id,10):null,hot=live?hotOf(gr):null,O=live?openSigs(gr):[],s0=O[0]||gr.ss[0],p10=live?p10Of(s0&&s0.v,lv,W):null,fx=live?fxOf(gr,lv):null,age=Math.max(0,Math.round((Date.now()-lv.t)/60e3));
+ const wl=W?'Últimos '+W.span+"'":'Últimos 10\'';
+ const r10=live?(W?'<div class="lv-row lv-10"><em>'+wl+'</em><span><i>xG</i>'+n1(W.h.xg)+'–'+n1(W.a.xg)+'</span><span><i>Chutes</i>'+W.h.sh+'–'+W.a.sh+'</span><span><i>No gol</i>'+W.h.sog+'–'+W.a.sog+'</span><span><i>Esc.</i>'+W.h.ck+'–'+W.a.ck+'</span>'+(W.lastSog!=null?'<span class="dim">último chute no gol '+(W.lastSog<=1?'no último minuto':'há '+W.lastSog+'\'')+'</span>':'')+'</div>':
+  '<div class="lv-row lv-10"><em>Últimos 10\'</em><span class="dim">juntando dados: o app precisa acompanhar o jogo por uns 6 minutos</span></div>'):'';
+ const dec=live&&(p10!=null||fx)?'<div class="lv-dec">'+(hot?'<span class="lv-hot '+hot.c+'">'+ICO.bolt+'Jogo quente</span>':'')+(p10!=null?'<span class="lv-p10" title="Estimativa do modelo ao vivo: ritmo do jogo todo, ajustado (com peso limitado) pelo que aconteceu nos últimos 10 minutos. Veja a conferência em Laboratório › Ao vivo.">Gol nos próximos 10\': <b>'+Math.round(p10*100)+'%</b></span>':'')+(fx?'<span class="lv-fx '+fx.c+'">'+esc(fx.t)+'</span>':'')+'<span class="lv-age'+(age>=4?' old':'')+'">dados de '+(age<1?'agora':age+' min atrás')+'</span></div>':'';
+ return '<div class="lvx'+(big?' big':'')+'">'+dec+momHtml(gr,big)+r10+
+  '<div class="lvb" title="'+(real?'xG da própria API':'xG estimado pelos chutes e escanteios (esta liga não tem xG)')+' · atualizado às '+new Date(lv.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'"><span class="lv-row-l">Jogo todo</span><span class="lv-pl" title="Domínio no jogo: parte do xG do jogo inteiro que é de cada time. Mostra quem foi melhor até agora, não quem está apertando neste momento (para isso, veja os últimos 10\' e o gráfico).">Domínio <b>'+ph+'%</b><span class="lv-pr"><i style="width:'+ph+'%"></i></span>'+(100-ph)+'%</span>'+it.map(([a,b])=>'<span><em>'+a+'</em>'+b+'</span>').join('')+red+'</div></div>'}
+/* conferência do jogo quente e da chance de gol em 10' (Laboratório › Ao vivo), com o ao vivo gravado */
+function hotCalUI(){const el=$('#hotB');if(!el)return;const L=LS.get('rt_lvlog',{}),H=hist(),V={};for(const k in H){const e=H[k];if(e&&e.v&&e.fid!=null&&!V[e.fid])V[e.fid]=e.v}
+ const A={hot:{n:0,g:0},cold:{n:0,g:0}},B=[[0,.2],[.2,.3],[.3,.4],[.4,1.01]].map(b=>({lo:b[0],hi:b[1],n:0,g:0,p:0}));let ng=0;
+ for(const fid in L){const S=(L[fid].s||[]).filter(q=>Array.isArray(q[8]));if(S.length<8)continue;let used=false,lastT=-99;
+  for(let i=1;i<S.length;i++){const c=S[i];if(c[1]<10||c[1]>80||c[1]-lastT<5)continue;const fut=S.find(q=>q[1]>=c[1]+10);if(!fut)break;const W=winAt(S,i,10);if(!W)continue;lastT=c[1];used=true;
+   const goal=(fut[2]+fut[3])>(c[2]+c[3])?1:0,hot=hotRaw(W),q=A[hot?'hot':'cold'];q.n++;q.g+=goal;
+   const v=V[fid];if(v){const lv={H:c[2],A:c[3],el:c[1],st:c[1]>45?'2H':'1H',S:{h:{xg:c[4]},a:{xg:c[5]}},red:{h:Math.floor((c[7]||0)/10),a:(c[7]||0)%10}},p=p10Of(v,lv,W);if(p!=null){const b=B.find(b=>p>=b.lo&&p<b.hi);b.n++;b.g+=goal;b.p+=p}}}
+  if(used)ng++}
+ if(!A.hot.n&&!A.cold.n){el.innerHTML='<p class="dim" style="margin:0">Ainda sem dados. A partir da 1.36, cada jogo com sinal acompanhado ao vivo grava chutes e escanteios de cada lado a cada atualização. Com umas 30 partidas esta conferência passa a dizer se o raio e a chance de gol em 10\' acertam.</p>';return}
+ const pc=(g,n)=>n?Math.round(g/n*100)+'%':'—';
+ el.innerHTML='<table class="pt"><thead><tr><th>Momento do jogo</th><th class="num">Amostras</th><th class="num">Saiu gol nos 10\' seguintes</th></tr></thead><tbody>'+
+  '<tr><td>'+ICO.bolt+' Jogo quente</td><td class="num">'+A.hot.n+'</td><td class="num">'+pc(A.hot.g,A.hot.n)+'</td></tr><tr><td>Normal</td><td class="num">'+A.cold.n+'</td><td class="num">'+pc(A.cold.g,A.cold.n)+'</td></tr></tbody></table>'+
+  (B.some(b=>b.n)?'<div style="height:12px"></div><table class="pt"><thead><tr><th>Chance de gol em 10\' que o app mostrou</th><th class="num">Amostras</th><th class="num">Média mostrada</th><th class="num">Aconteceu</th></tr></thead><tbody>'+
+   B.filter(b=>b.n).map(b=>'<tr><td>'+Math.round(b.lo*100)+'% a '+Math.min(100,Math.round(b.hi*100))+'%</td><td class="num">'+b.n+'</td><td class="num">'+pc(b.p,b.n)+'</td><td class="num">'+pc(b.g,b.n)+'</td></tr>').join('')+'</tbody></table>':'')+
+  '<p class="note" style="margin:10px 0 0">'+ng+' jogos · uma amostra a cada 5 minutos de cada jogo, entre 10\' e 80\'. O raio só vale a pena se o "jogo quente" tiver bem mais gol que o "normal". Com poucas amostras (menos de ~100 em cada linha) a diferença ainda é sorte.</p>'}
 /* janela de entrada (Análises): como foram as entradas por minuto e ritmo do jogo no momento */
 function entUI(){const el=$('#entB');if(!el)return;const B=bets().filter(b=>b.snap&&betDone(b)&&b.res!=='v');
  if(!B.length){el.innerHTML='<p class="dim" style="margin:0">Ainda sem entradas com retrato. A partir de agora, cada entrada anotada (no Telegram ou na Minha banca) guarda o minuto, o placar, a odd e o ritmo do jogo naquele momento. Com umas 20 entradas por estratégia esta tabela começa a dizer algo.</p>';return}

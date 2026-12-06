@@ -89,7 +89,7 @@ function lgOf(L){if(!L||BAD.test(L.name||''))return null;const c=normC(L.country
  const on=enabled();return LEAGUES.find(l=>on.has(l.key)&&l.cs.includes(c)&&(l.id===L.id||l.re.test(n)))||null}
 let _en=null,_enS='';const enabled=()=>{if(_enS!==cfg.leagues){_enS=cfg.leagues;_en=new Set(String(cfg.leagues||'').split(',').filter(Boolean))}return _en};
 const lgName=f=>f.league.label||f.league.name;
-const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,lvOn:true,lvMin:2,lvCap:4000,tgLvOdd:true,tgLvSt:true,tgLvPr:true,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
+const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,lvOn:true,lvMin:1,hotXg:.45,hotSog:3,tgHot:true,lvCap:4000,tgLvOdd:true,tgLvSt:true,tgLvPr:true,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
 const DEF_STRATS=[
  /* ===== 1.31 · pacote validado fora da amostra (regras escolhidas em 2022–24, testadas em 2025–26; sem copas) ===== */
  {id:'e_casa',dep:'h',janela:[0,25],nome:'Back mandante forte',mercado:'Mandante vence (back)',ativo:true,prio:1,copas:false,odd_media:1.30,resultado:{tipo:'casa_vence'},prob:'prob_casa',nota:'Teste 2025–26: 82% de acerto. Empata a 1,23.',condicoes:[
@@ -202,6 +202,8 @@ if(!LS.get('rt_mig15',false)){const neu=DEF_STRATS.filter(d=>/^e_/.test(d.id));
  cfg.umPorJogo=true;LS.set('rt_cfg',cfg);LS.set('rt_strats2',strats);LS.set('rt_mig15',true)}
 /* 1.33.1: Lay 0x0 favorito sai com −50% se estiver 0x0 aos 70 min */
 if(!LS.get('rt_mig18',false)){LS.set('rt_view','mesa');LS.set('rt_mig18',true)}
+/* 1.36: ao vivo a cada 1 min (gráfico de momento e últimos 10' com mais detalhe); quem tinha mudado o padrão fica como estava */
+if(!LS.get('rt_mig19',false)){if(!cfg.lvMin||+cfg.lvMin===2)cfg.lvMin=1;LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
 if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}
 if(!LS.get('rt_mig16',false)){strats.forEach(st=>{const d=DEF_STRATS.find(x=>x.id===st.id&&/^e_/.test(x.id));if(d){if(!st.dep)st.dep=d.dep;if(!st.janela)st.janela=d.janela}});
  if(cfg.kOn==null)cfg.kOn=true;LS.set('rt_cfg',cfg);LS.set('rt_strats2',strats);LS.set('rt_mig16',true)}

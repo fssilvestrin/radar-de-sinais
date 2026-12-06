@@ -1,3 +1,24 @@
+Versão 1.36.0 — ao vivo para decidir rápido
+
+Ao vivo
+- Gráfico de momento no card e na mesa: perigo criado por minuto (chute no gol, chute para fora e escanteio), mandante em cima em laranja e visitante embaixo em azul, com os gols, o intervalo e o minuto atual. Na lista da mesa, um mini gráfico dos últimos 30 minutos.
+- Novo "Últimos 10'": xG, chutes, chutes no gol e escanteios de cada time só nos últimos 10 minutos, e há quanto tempo saiu o último chute no gol.
+- Chance de gol nos próximos 10 minutos, pelo modelo ao vivo, ajustada (com peso limitado) pelos últimos 10'.
+- O que um gol faz com o seu sinal: "Gol ajuda", "Gol prejudica" ou "Gol do mandante ajuda · do visitante prejudica".
+- "Pressão" passou a se chamar "Domínio": é a parte do xG do jogo inteiro de cada time, não o que está acontecendo agora.
+- Idade do dado ("dados de 3 min atrás"), em amarelo quando passa de 4 minutos.
+- O gráfico e os últimos 10' saem das atualizações que o app faz; só existem para os minutos em que o app acompanhou o jogo. O trecho não acompanhado aparece hachurado.
+- Atualização ao vivo a cada 1 minuto (antes 2), para o gráfico ter mais detalhe. O teto de requisições por dia continua valendo.
+
+Jogo quente
+- Raio e borda pulsando devagar em todo jogo com sinal em aberto quando os últimos 10' passam do limite (padrão: xG somado de 0,45 ou 3 chutes no gol). Verde se um gol ajuda o seu sinal, vermelho se prejudica, laranja se depende de quem marcar. Com "reduzir animações" do Windows, a borda fica fixa.
+- Limites editáveis em Ajustes › Ao vivo.
+- Aviso no Telegram "⚡ Jogo quente", uma vez por jogo, com os últimos 10', o que o gol faz com o sinal e a chance de gol em 10'. Respeita o horário silencioso.
+- Laboratório › "Ao vivo: jogo quente e gol em 10'": confere se sai mais gol depois do raio do que no resto do tempo e se a chance de gol em 10' bate com o que aconteceu.
+
+Escudos e bandeiras
+- Escudo dos times no card, na lista e na mesa, e bandeira do país da liga (logo da competição nas copas internacionais). Cada imagem é baixada uma vez e fica guardada no computador; sem imagem, aparecem as iniciais do time.
+
 Versão 1.35.0 — mesa de operação (preto e laranja)
 
 Hoje

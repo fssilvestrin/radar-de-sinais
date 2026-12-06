@@ -58,8 +58,8 @@ function eloLive(hid,aid,H,A){try{const E=LS.get('rt_elo',null);if(!E||!E.r||E.r
  const ks=Object.keys(D);if(ks.length>400)ks.slice(0,ks.length-300).forEach(x=>delete D[x]);LS.set(k,D)}catch(e){}}
 /* gravação do ao vivo de todos os jogos com sinal (para calibrar a justa ao vivo e testar as saídas) */
 function lvLog(){try{const L=LS.get('rt_lvlog',{}),now=Date.now(),lim=ymd(new Date(now-45*864e5));for(const fid in L)if(L[fid].d<lim)delete L[fid];
- for(const fid in LV){const lv=LV[fid];if(!lv||!LIVE.includes(lv.st)||now-lv.t>90e3)continue;const o=LVO[fid],e=L[fid]=L[fid]||{d:day(),s:[]},last=e.s[e.s.length-1],el=lv.st==='HT'?45:+lv.el||0;if(last&&last[1]===el&&last[2]===lv.H&&last[3]===lv.A)continue;
-  const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);e.s.push([Math.round(now/1000),el,lv.H,lv.A,xh==null?null:+xh.toFixed(2),xa==null?null:+xa.toFixed(2),o&&now-o.t<6*60e3?o.m:null,(lv.red?.h||0)*10+(lv.red?.a||0)])}
+ for(const fid in LV){const lv=LV[fid];if(!lv||!LIVE.includes(lv.st)||now-lv.t>90e3)continue;const o=LVO[fid],e=L[fid]=L[fid]||{d:day(),s:[]},last=e.s[e.s.length-1],el=lv.st==='HT'?45:+lv.el||0,ps=lvSide(lv);if(last&&last[1]===el&&last[2]===lv.H&&last[3]===lv.A&&String(last[8])===String(ps))continue;
+  const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);e.s.push([Math.round(now/1000),el,lv.H,lv.A,xh==null?null:+xh.toFixed(2),xa==null?null:+xa.toFixed(2),o&&now-o.t<6*60e3?o.m:null,(lv.red?.h||0)*10+(lv.red?.a||0),ps])}
  LS.set('rt_lvlog',L)}catch(e){logErr('gravação ao vivo',e)}}
 /* saídas dos lays: segurar até o fim × regra fixa × regra com pressão, nos lays que têm o ao vivo gravado */
 function exUI(){const el=$('#exB');if(!el)return;const L=LS.get('rt_lvlog',{}),H=hist(),c=(+cfg.comissao||0)/100,by={};
