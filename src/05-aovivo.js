@@ -107,7 +107,7 @@ async function lvAlerts(){if(!lvOn())return;const ak='rt_lval_'+day()+sfx(),A=LS
   /* 5 · jogo quente (uma vez por jogo, mesmo com entrada; espera o horário silencioso) */
   if(cfg.tgHot!==false&&!A['hot:'+s.f.fixture.id]){const gr={id:s.f.fixture.id,f:s.f,ss:(sigs||[]).filter(q=>q.f.fixture.id===s.f.fixture.id)},ht=hotOf(gr);
    if(ht){A['hot:'+s.f.fixture.id]=now;ch=true;const W=ht.W,p10=p10Of(s.v,lv,W);
-    await info(k,'⚡ Jogo quente · '+gr.ss.map(q=>q.st.nome).join(' + ')+'\n'+jogo+' · '+pl+'\nÚltimos '+W.span+"': xG "+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+' · esc. '+W.h.ck+'–'+W.a.ck+(p10!=null?'\nChance de gol nos próximos 10\': '+Math.round(p10*100)+'%':''))}}
+    await info(k,'⚡ Hot · '+gr.ss.map(q=>q.st.nome).join(' + ')+'\n'+jogo+' · '+pl+'\nÚltimos '+W.span+"': xG "+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+' · esc. '+W.h.ck+'–'+W.a.ck+(p10!=null?'\nChance de gol nos próximos 10\': '+Math.round(p10*100)+'%':''))}}
   /* 4 · risco do lay subindo pela pressão (com ou sem entrada anotada) */
   if(cfg.tgLvPr!==false&&lay&&r.tipo==='lay_placar'){const p=pLive(st,s.v,lv),p0=pPre(st,s.v);
    if(p!=null&&p0!=null&&p>=.22&&p>=p0*1.8&&(!a.p||p>=a.p+.08)&&now-(a.pt||0)>10*60e3){a.p=p;a.pt=now;ch=true;
@@ -147,7 +147,7 @@ function lvBar(gr,big){const lv=LV[gr.id];if(!lv||!lv.S||!(LIVE.includes(lv.st)|
  const xh=xgOf(S.h),xa=xgOf(S.a),tot=(xh||0)+(xa||0),ph=tot>0?Math.round((xh||0)/tot*100):50,real=S.h.xg!=null;
  const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red">'+(lv.red.h?'Expulsão no mandante':'')+(lv.red.h&&lv.red.a?' · ':'')+(lv.red.a?'Expulsão no visitante':'')+'</span>':'';
  const W=live?lvWin(gr.id,10):null,hot=live?hotOf(gr):null,O=live?openSigs(gr):[],s0=O[0]||gr.ss[0],p10=live?p10Of(s0&&s0.v,lv,W):null,age=Math.max(0,Math.round((Date.now()-lv.t)/60e3));
- const line=(hot?'<span class="lv-hot">'+ICO.bolt+'Jogo quente</span>':'')+
+ const line=(hot?'<span class="lv-hot">'+ICO.bolt+'Hot</span>':'')+
   (live?(W?'<span>Últimos '+W.span+'\' <b>xG '+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+'</b></span>':'<span class="dim">Últimos 10\': juntando dados</span>'):'')+
   (p10!=null?'<span title="Estimativa do modelo ao vivo: ritmo do jogo, ajustado (com peso limitado) pelos últimos 10 minutos.">Gol nos próximos 10\' <b class="lv-p10">'+Math.round(p10*100)+'%</b></span>':'')+red+
   (live&&age>=4?'<span class="lv-age old">dados de '+age+' min atrás</span>':'');
@@ -164,7 +164,7 @@ function hotCalUI(){const el=$('#hotB');if(!el)return;const L=LS.get('rt_lvlog',
  if(!A.hot.n&&!A.cold.n){el.innerHTML='<p class="dim" style="margin:0">Ainda sem dados. A partir da 1.36, cada jogo com sinal acompanhado ao vivo grava chutes e escanteios de cada lado a cada atualização. Com umas 30 partidas esta conferência passa a dizer se o raio e a chance de gol em 10\' acertam.</p>';return}
  const pc=(g,n)=>n?Math.round(g/n*100)+'%':'—';
  el.innerHTML='<table class="pt"><thead><tr><th>Momento do jogo</th><th class="num">Amostras</th><th class="num">Saiu gol nos 10\' seguintes</th></tr></thead><tbody>'+
-  '<tr><td>'+ICO.bolt+' Jogo quente</td><td class="num">'+A.hot.n+'</td><td class="num">'+pc(A.hot.g,A.hot.n)+'</td></tr><tr><td>Normal</td><td class="num">'+A.cold.n+'</td><td class="num">'+pc(A.cold.g,A.cold.n)+'</td></tr></tbody></table>'+
+  '<tr><td>'+ICO.bolt+' Hot</td><td class="num">'+A.hot.n+'</td><td class="num">'+pc(A.hot.g,A.hot.n)+'</td></tr><tr><td>Normal</td><td class="num">'+A.cold.n+'</td><td class="num">'+pc(A.cold.g,A.cold.n)+'</td></tr></tbody></table>'+
   (B.some(b=>b.n)?'<div style="height:12px"></div><table class="pt"><thead><tr><th>Chance de gol em 10\' que o app mostrou</th><th class="num">Amostras</th><th class="num">Média mostrada</th><th class="num">Aconteceu</th></tr></thead><tbody>'+
    B.filter(b=>b.n).map(b=>'<tr><td>'+Math.round(b.lo*100)+'% a '+Math.min(100,Math.round(b.hi*100))+'%</td><td class="num">'+b.n+'</td><td class="num">'+pc(b.p,b.n)+'</td><td class="num">'+pc(b.g,b.n)+'</td></tr>').join('')+'</tbody></table>':'')+
   '<p class="note" style="margin:10px 0 0">'+ng+' jogos · uma amostra a cada 5 minutos de cada jogo, entre 10\' e 80\'. O raio só vale a pena se o "jogo quente" tiver bem mais gol que o "normal". Com poucas amostras (menos de ~100 em cada linha) a diferença ainda é sorte.</p>'}

@@ -1,3 +1,31 @@
+Versão 1.41.0 — preto e verde neon, padrão único do ao vivo e revisão geral
+
+Visual
+- Sai todo o magenta: o app fica preto com verde neon (marca, ações, seleção, Entrada e Green), dourado só para o Hot, vermelho para Red e amarelo para o minuto do ao vivo. Sem laranja e sem azul.
+- Ícone novo em verde neon no preto: instalador, barra de tarefas, área de trabalho, bandeja, janela flutuante e página do celular.
+- Números do topo em caixas separadas com ícone (Hoje, Desempenho, Minha banca e Backtest). No Hoje, "Exposição agora" deu lugar a "Acerto do dia" (ex.: 89% · 8 Green · 1 Red). A exposição continua calculada por trás.
+- Bolinha da estratégia sem o brilho neon, ainda colorida. Chips de estratégia menores, alinhados à largura do conteúdo.
+
+Ao vivo, um padrão só (card, lista, mesa e janela flutuante)
+- Placar em branco e o minuto num selo amarelo ("68' · 2º tempo", "Intervalo"). O grupo "Ao vivo" também em amarelo.
+- Linha do tempo minimalista de 0' a 90', com o intervalo, o minuto atual e os gols.
+- Faixa de informações: chance de gol nos próximos 10' numa linha só, gols com minuto e time, expulsão com minuto e time.
+- Hot: a tag "⚡ Hot" saiu do cabeçalho (sobrepunha Pos./Aprov.) e foi para a linha do tempo; na lista, ao lado do minuto. A borda dourada pisca sempre, mesmo com as animações do Windows desligadas.
+
+Odds
+- Quatro odds lado a lado, separadas por linhas finas: Justa, Entrada (≥ 1,30 no back, ≤ 20,00 no lay), Mercado (verde com fundo quando está dentro da entrada, vermelho quando está fora) e Inicial. Mesmos nomes em todo o app, nas Estratégias e no Telegram.
+
+Hoje
+- Cards: Pos. / Aprov. / Forma com linhas finas entre colunas e entre os times.
+- Lista mais compacta: linhas mais baixas, "Gol em 10' X%" em texto pequeno, odds menores numa linha e sem "atualizado às" em cada jogo (fica no grupo).
+- Mesa: o jogo aberto virou um card maior (times com a tabela, placar, linha do tempo, faixa de informações, estratégia com as 4 odds e detalhes recolhidos), com a borda do Hot. Detalhes só com o título; o texto fica dentro: "Por que é sinal" explica a Força, "Casa × fora" marca em verde o lado melhor, "Estratégia · 90 dias" traz o acerto e o necessário.
+
+Janela flutuante
+- Só placar ou horário, minuto, times, estratégia com a bolinha e "Gol em 10'" no ao vivo. Hot com raio e borda dourada piscando; jogos ao vivo normais com borda discreta. Saíram "layar <", "entrar >" e "no placar".
+
+Revisão geral
+- Corrigido: odds sobrepostas na lista, nomes cortados e odds encavaladas no jogo aberto em telas estreitas, barras do "Casa × fora" altas demais (conflito de estilo com o Backtest), borda do Hot que não aparecia no jogo aberto da Mesa, textos "Jogo quente", "Entrar até" e "a partir de" fora do padrão, cores laranja, azul e magenta que sobravam (tema claro incluído).
+
 Versão 1.40.0 — preto, verde neon e magenta; Hoje focado em estratégia e odds
 
 Visual

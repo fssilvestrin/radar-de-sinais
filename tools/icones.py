@@ -1,10 +1,10 @@
 """Gera o ícone do app e da bandeja (1.34): radar azul com um ponto de sinal verde."""
 from PIL import Image,ImageDraw
 import math
-BRAND=(255,122,26);BG=(18,20,23);GREEN=(47,214,123);AMBER=(245,185,74);RED=(255,93,108)
+BRAND=(43,255,136);BG=(7,9,10);GREEN=(235,245,240);AMBER=(245,197,66);RED=(255,77,94)
 def draw(size,blip=GREEN,bg=True,ring2=True):
     S=size*8;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
-    if bg:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=BG+(255,),outline=BRAND+(110,),width=max(1,int(S*.012)))
+    if bg:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=BG+(255,),outline=BRAND+(60,),width=max(1,int(S*.012)))
     c=S/2;R=S*(.36 if bg else .46);w=max(2,int(S*(.03 if bg else .07)))
     # varredura
     sw=Image.new('RGBA',(S,S),(0,0,0,0));sd=ImageDraw.Draw(sw)

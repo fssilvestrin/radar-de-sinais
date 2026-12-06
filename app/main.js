@@ -125,6 +125,7 @@ function mobStart(port) {
       if (u.pathname === '/e' && req.method === 'POST') { const k = u.searchParams.get('k'), o = parseFloat(u.searchParams.get('o'));
         if (k && o > 1 && win && !win.isDestroyed()) win.webContents.send('mob:enter', { k, o });
         res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":true}'); return; }
+      if (u.pathname === '/icon.png') { res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'max-age=86400' }); res.end(fs.readFileSync(path.join(__dirname, 'icons', 'icon.png'))); return; }
       if (u.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" }); res.end(fs.readFileSync(path.join(__dirname, 'mobile.html'), 'utf8')); return; }
       res.writeHead(404); res.end();
     } catch (e) { try { res.writeHead(500); res.end(); } catch (_) {} }
@@ -166,7 +167,7 @@ function createWindow() {
   const sb = savedBounds();
   win = new BrowserWindow({
     width: sb ? sb.width : 1340, height: sb ? sb.height : 880, x: sb ? sb.x : undefined, y: sb ? sb.y : undefined, minWidth: 1040, minHeight: 660,
-    show: false, backgroundColor: '#0e0f11', title: 'Radar de Sinais', icon: ICO,
+    show: false, backgroundColor: '#07090A', title: 'Radar de Sinais', icon: ICO,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#0e0f11', symbolColor: '#a0a5af', height: 40 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false, contextIsolation: true, sandbox: true, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' }
