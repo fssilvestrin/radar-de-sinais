@@ -205,6 +205,8 @@ if(!LS.get('rt_mig18',false)){LS.set('rt_view','mesa');LS.set('rt_mig18',true)}
 /* 1.36: ao vivo a cada 1 min (gráfico de momento e últimos 10' com mais detalhe); quem tinha mudado o padrão fica como estava */
 /* 1.37 · visual minimalista: uma visão só (mesa; cards em tela estreita), sem botões de Entrei no Telegram, ao vivo de volta a cada 2 min */
 if(!LS.get('rt_mig20',false)){LS.set('rt_view','mesa');cfg.tgBtn=false;if(+cfg.lvMin===1)cfg.lvMin=2;LS.set('rt_cfg',cfg);LS.set('rt_mig20',true)}
+/* 1.40 · sem "Mudou o cenário" no Telegram e sem modo foco */
+if(!LS.get('rt_mig21',false)){cfg.tgLvSt=false;LS.set('rt_cfg',cfg);LS.set('rt_focus',false);LS.set('rt_mig21',true)}
 if(!LS.get('rt_mig19',false)){LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
 if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}
 if(!LS.get('rt_mig16',false)){strats.forEach(st=>{const d=DEF_STRATS.find(x=>x.id===st.id&&/^e_/.test(x.id));if(d){if(!st.dep)st.dep=d.dep;if(!st.janela)st.janela=d.janela}});

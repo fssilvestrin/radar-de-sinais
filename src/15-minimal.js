@@ -17,13 +17,12 @@ function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalis
  const grab=h2txt=>{const H=[...des.querySelectorAll(':scope > h2')].find(h=>h.textContent.trim()===h2txt);if(!H)return[];const out=[H];let n=H.nextElementSibling;while(n&&n.tagName!=='H2'&&!n.matches('details.howto')){out.push(n);n=n.nextElementSibling}return out};
  const anchor=$('#anaToc')||ana.querySelector('.hero');const moved=[...grab('Validação das estratégias'),...grab('Você × sinal'),...grab('Qualidade dos alertas')];
  let at=anchor;moved.forEach(n=>{at.after(n);at=n});
- const btBody=[...bt.children].filter(n=>!n.classList.contains('hero'));const bh=document.createElement('h2');bh.textContent='Backtest';bh.id='btH';const bp=document.createElement('p');bp.className='note lead';bp.textContent='Suas estratégias rodadas em temporadas inteiras baixadas da API, com a parte separada para conferência fora da amostra.';
- const vs=moved.find(n=>n.tagName==='H2'&&n.textContent.trim()==='Você × sinal'),ins=[bh,bp,...btBody];
- if(vs)ins.forEach(n=>vs.before(n));else{let a2=moved.length?moved[moved.length-1]:anchor;ins.forEach(n=>{a2.after(n);a2=n})}
  foldH2(ana,'ana');
- const toc=$('#anaToc');if(toc)toc.hidden=true;$$('#vAna .subnav,#vBt .subnav').forEach(x=>x.hidden=true);
+ const toc=$('#anaToc');if(toc)toc.hidden=true;$$('.subnav').forEach(x=>x.hidden=true);
  /* Resultados: os blocos que ficaram (resultado e por estratégia) abertos de saída */
 });
+ /* Estratégias: o texto explicativo do topo vira "Como funciona?" */
+ T('estratégias',()=>{const p=$('#vEst .panel.estp > p.note');if(p){const d=document.createElement('details');d.className='how-st';d.innerHTML='<summary>Como funciona?</summary>';p.replaceWith(d);d.appendChild(p)}});
  /* Banca: configuração e simulador atrás de "Configurar"; o formulário atrás de "Anotar entrada" */
  T('banca',()=>{const bk=$('#vBk'),cfgP=bk.querySelector(':scope > .panel.bk-cfg');if(cfgP){const nodes=[cfgP];let n=cfgP.nextElementSibling;while(n&&!(n.tagName==='H2'&&n.id==='bkForm')){nodes.push(n);n=n.nextElementSibling}
   const d=foldGroup(bk,'bk:cfg','Configurar banca',nodes,'stake padrão, gestão de risco e simulador de sequências');(n||bk.lastElementChild).before(d)}

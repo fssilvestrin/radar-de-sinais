@@ -43,7 +43,7 @@ async function tmrRun(manual){if(tmrBusy||busy||demo())return;const D=tmrDay();t
 
 try{tmrBuild()}catch(e){}
 /* atualização automática */
-function updUI(u){if(!DESK)return;u=u||{};const bar=$('#updBar');if(!bar)return;bar.hidden=u.state!=='ready';
+function updUI(u){if(!DESK)return;u=u||{};const bar=$('#updBar');if(!bar)return;bar.hidden=u.state!=='ready';{const b=$('#bAj');if(b)b.classList.toggle('has-upd',u.state==='ready'||u.state==='available'||u.state==='downloading')}
  if(u.state==='ready')$('#updTx').innerHTML='<b>Versão '+esc(u.ver)+' pronta.</b> Reinicie para atualizar — leva alguns segundos e seus dados continuam iguais.';
  const st=$('#updSt');if(st)st.textContent='Versão atual '+(u.cur||'')+' · '+({checking:'procurando…',downloading:'baixando a '+u.ver+' ('+(u.pct||0)+'%)',ready:'versão '+u.ver+' pronta para instalar',none:'você está na versão mais recente',error:'não consegui verificar ('+(u.err||'')+')',idle:'ainda não verificado'}[u.state]||'');
  const b=$('#updChk');if(b)b.disabled=u.state==='checking'||u.state==='downloading'}
@@ -367,7 +367,13 @@ function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz
  {const card=(s,i)=>{const lay=isLay(s),r=s.resultado||{},S=Array.isArray(r.saidas)?r.saidas:[],F=LS.get('rt_frz',{})[s.id];
    const conds=(s.condicoes||[]).map(c=>'<li><span>'+esc(LBL[c.m]||c.m)+'</span><b>'+esc(cutTxt(c))+'</b>'+(c.opcional?'<em>opcional</em>':'')+'</li>').join('');
    const regra=[s.janela?'Entrada do minuto '+s.janela[0]+' ao '+s.janela[1]:'',s.dep==='h'?'depende do mandante':s.dep==='a'?'depende do visitante':'',s.copas===false?'sem copas':'com copas'].filter(Boolean).join(' · ');
-   return '<article class="stc'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+COLORS[i%COLORS.length]+'"><header class="stc-h"><label class="chk tg" title="Ligar ou desligar"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span></label><div class="stc-t"><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(F?' · versão '+F.v:'')+'</small></div><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></header>'+
+   const op=stOpen===s.id||edI===i,D=msStratD({st:s}),lim=+s.odd_media>1?+s.odd_media:(lay?layOdd(s):null),pc=x=>x==null?'—':Math.round(x)+'%',uu=D&&D.u!=null?(D.u>0?'+':D.u<0?'−':'')+Math.abs(D.u).toFixed(1).replace('.',',')+'%':'—';
+   const head='<div class="str-top"><label class="chk tg" title="Ligar ou desligar"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span></label>'+
+    '<button type="button" class="str-h" data-stx="'+esc(s.id)+'" aria-expanded="'+op+'"><span class="str-n"><i style="background:'+COLORS[i%COLORS.length]+'"></i><span><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(F?' · versão '+F.v:'')+'</small></span></span>'+
+    '<span class="str-c"><small>Entrada</small><b>'+(lim?(lay?'até ':'a partir de ')+oddBR(lim):'—')+'</b></span><span class="str-c"><small>Acerto 90 dias</small><b>'+pc(D&&D.acc)+'</b><em>'+(D&&D.nec!=null?'precisa '+Math.round(D.nec)+'%':'')+'</em></span><span class="str-c"><small>Por entrada</small><b class="'+(D&&D.u>0?'pos':D&&D.u<0?'neg':'')+'">'+uu+'</b><em>'+(D?D.n+(D.n===1?' sinal':' sinais'):'')+'</em></span>'+
+    '<svg class="str-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>';
+   if(!op)return '<article class="stc str'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+COLORS[i%COLORS.length]+'">'+head+'</article>';
+   return '<article class="stc str open'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+COLORS[i%COLORS.length]+'">'+head+'<header class="stc-h str-act"><span class="sbtns"><button type="button" class="sm ghost" data-ed="'+i+'" title="Editar os filtros desta estratégia">Editar</button><button type="button" class="sm ghost" data-dup="'+i+'">Duplicar</button>'+(DEF_STRATS.some(d=>d.id===s.id)?'':'<button type="button" class="sm ghost" data-sdel="'+i+'">Excluir</button>')+'</span></header>'+
     '<div class="stc-b"><div class="stc-c"><h5>Sinal quando</h5><ul class="stc-l">'+(conds||'<li class="dim">Sem filtros</li>')+'</ul>'+(regra?'<p class="stc-r">'+esc(regra)+'</p>':'')+'</div>'+
     '<div class="stc-p"><h5>Entrada e saída</h5>'+(lay?'<label class="mini" title="Odd máxima para layar esse placar">Odd máxima do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(S.length?S.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">Se '+e.placar.join('x')+(e.tipo==='ht'?' no intervalo':' aos '+e.min+"'")+', sair com <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini" title="Só entrar com odd igual ou acima desta">Odd mínima <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
     '<label class="mini fmin">Força mínima <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button>'+
@@ -388,7 +394,7 @@ function tocUI(){const el=$('#anaToc');if(!el||el.dataset.ok)return;const H=$$('
  el.addEventListener('click',e=>{const a=e.target.closest('[data-toc]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.toc)?.scrollIntoView({behavior:'smooth',block:'start'})})}
 const open=()=>{fill();shnav();$('#ov').classList.add('on');setTimeout(()=>$('#bX').focus(),50)},close=()=>$('#ov').classList.remove('on');
 /* editor de estratégias sem JSON */
-let edI=null,edDraft=null,stSel=LS.get('rt_stsel',null);
+let edI=null,edDraft=null,stSel=LS.get('rt_stsel',null),stOpen=LS.get('rt_stopen',null);
 const OPL={'>=':'mínimo (≥)','<=':'máximo (≤)','>':'maior que','<':'menor que','==':'igual a','!=':'diferente de','entre':'entre'};
 function edRender(){$$('.sed').forEach(x=>x.innerHTML='');if(edI==null||!edDraft)return;const el=$('#sed'+edI);if(!el)return;const d=edDraft;
  const mopts=sel=>Object.keys(METRICS).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+' title="'+esc(METRICS[k])+'">'+esc(LBL[k]||k)+'</option>').join('');
@@ -488,6 +494,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.v){view=d.v;LS.set('rt_view',view);render();return}
  if(d.msf){msSel=+d.msf||d.msf;LS.set('rt_mssel',msSel);render();const c=$('.ms-c');if(c)c.scrollTop=0;return}
  if(d.fav){e.preventDefault();favToggle(d.fav);render();return}
+ if(d.stx){stOpen=stOpen===d.stx?null:d.stx;LS.set('rt_stopen',stOpen);stratsUI();return}
  if(d.msfim){msFim=!msFim;render();return}
  if(d.o){sortO=d.o;LS.set('rt_sort',sortO);render()}if(d.top){top10=!top10;LS.set('rt_top10',top10);render()}
  if(d.bkgo!=null){(bkState==='paused'?bkResume():bkChoose()).then(()=>{if(b.closest('#onb'))onbStep(3)});return}
@@ -621,7 +628,6 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='?'){$('#help').classList.add('on');return}
  if(e.key==='t'||e.key==='T'){$('#bTheme').click();return}
  if((e.key==='f'||e.key==='F')&&DESK){$('#bMini').click();return}
- if(e.key==='z'||e.key==='Z'){$('#bFocus').click();return}
  const go={'1':'#hoje','2':'#desempenho','3':'#analises','4':'#historico','5':'#backtest','6':'#banca','7':'#estrategias'}[e.key];if(go){location.hash=go;return}
  if(location.hash&&location.hash!=='#hoje')return;
  if(e.key==='r'||e.key==='R'){if(isToday()&&!$('#bRun').disabled)$('#bRun').click();return}
@@ -629,9 +635,9 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
 const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
-function route(){if(location.hash==='#backtest'){foldOpen('ana:btH');history.replaceState(null,'','#analises')}const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- {const hh=h==='#historico'?'#desempenho':h==='#backtest'?'#analises':h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();youUI();alqUI();try{btUI()}catch(e){logErr('backtest',e)}}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
+function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
+ {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();youUI();alqUI()}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}
@@ -645,7 +651,7 @@ function setup(){$('#demo').style.display=demo()?'flex':'none';meter();
  if(!demo()&&!rows.length&&!DESK)$('#info').textContent='Custa 1 requisição pela lista + 1 por jogo novo (até '+cfg.maxPre+') + 1 por liga (tabela).'}
 if(cfg.key&&!LS.get('rt_onb',false))LS.set('rt_onb',true);
 if(!LS.get('rt_onb',false)){$('#onb').classList.add('on');onbStep(1)}
-window.__frz=frzLater;frzSync(true);if(LS.get('rt_focus',false))focusSet(true);
+window.__frz=frzLater;frzSync(true);document.documentElement.classList.remove('focus');
 route();setup();render();bkInit();
 setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
 let alarmAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false);closeCollect();quietDigest().catch(()=>{});if(Date.now()-alarmAt>6*3600e3){alarmAt=Date.now();alarmTick();closeLoad().then(()=>{mktCalNow();lvCalNow()})}}},30000);setTimeout(revalRemind,8000);setTimeout(aliveTick,5000);

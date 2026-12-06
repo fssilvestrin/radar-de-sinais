@@ -1,3 +1,27 @@
+Versão 1.40.0 — preto, verde neon e magenta; Hoje focado em estratégia e odds
+
+Visual
+- Nova paleta: preto com verde neon (marca, ações, seleção e Green) e magenta nos detalhes (odd para entrar, chance de gol, abas e filtros ativos). Cantos mais arredondados, bordas finas e brilho sutil nos elementos ativos.
+- Jogo quente: borda dourada que pisca e brilha enquanto o jogo estiver quente, e a tag "⚡ Jogo quente" na Lista, nos Cards e na Mesa.
+
+Hoje
+- Sem o painel "Agora", sem as mensagens de "Mudou o cenário" (Cancelado, Atenção), sem "Entrar / Esperar / Não entrar" e sem a coluna de pendentes na Mesa.
+- Cada sinal mostra a estratégia em destaque e quatro odds: justa, para entrar (até ou a partir de), mercado (com seta de subiu ou caiu) e inicial (a primeira odd vista para o sinal). A odd do mercado fica verde quando está dentro do limite de entrada e vermelha quando não está.
+- Ao vivo: só a chance de gol nos próximos 10' em destaque, a tag de jogo quente e a expulsão quando houver. Últimos 10', chutes e barra do tempo continuam calculados por trás.
+- Mesa: jogo aberto refeito — estratégia e odds, chance de gol em 10' grande, os dois times lado a lado com posição, aproveitamento e últimos 5 jogos, e os detalhes recolhidos. "Escalação e calendário" sem o "tem algo a olhar".
+
+Telegram
+- Não manda mais "Mudou o cenário" (Cancelado e Atenção).
+
+Navegação
+- Backtest e Histórico com página própria; o menu marca o item certo e saíram as abas repetidas no topo das páginas.
+- Sem o modo Foco.
+- Ajustes › Geral começa por "Atualizações"; quando há versão nova, aparece um ponto verde em "Ajustes" no menu.
+- Página do celular sem o botão "Entrei".
+
+Estratégias
+- Uma linha por estratégia com entrada, acerto em 90 dias e resultado por entrada; clicar abre filtros, entrada e saída (uma por vez). O texto explicativo do topo virou "Como funciona?".
+
 Versão 1.39.0 — volta o visual da 1.34, em preto e laranja
 
 - O visual volta a ser o da 1.34: barra lateral em 4 grupos (Operar, Resultados, Laboratório, Configurar), cards com o contexto dos times, veredito e Força, lista compacta, Estratégias em fichas com os filtros à vista e Ajustes em 4 grupos. As cores continuam preto e laranja.

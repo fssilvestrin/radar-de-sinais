@@ -26,7 +26,7 @@ function draw(j){const L=j.L||[];$('#sub').textContent=L.length+' sinais · atua
  if(!L.length){$('#L').innerHTML='<div class="empty">Nenhum sinal hoje (ainda).</div>';return}
  $('#L').innerHTML=L.map(x=>{const val=!x.lay&&x.o&&x.fj&&x.o>=x.fj&&(!x.mn||x.o>=x.mn);
   const chip=x.r?'<span class="chip '+x.r+'">'+(x.r==='g'?'✓ Green':'✕ Red')+'</span>':x.stt?'<span class="chip '+x.stt+'">'+(x.stt==='cancel'?'Cancelado':'Atenção')+'</span>':x.ent==='e'?'<span class="chip">Entrou</span>':'';
-  const btn=!x.r&&!x.ent&&x.o?'<button data-k="'+esc(x.k)+'" data-o="'+x.o+'">Entrei a '+br(x.o)+'</button>':'';
+  const btn=false&&!x.r&&!x.ent&&x.o?'<button data-k="'+esc(x.k)+'" data-o="'+x.o+'">Entrei a '+br(x.o)+'</button>':'';
   return '<div class="c"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+hm(x.ko)+' · '+esc(x.lg)+'</div></div><div class="pl'+(x.pl&&/'|INT/.test(x.pl)?' live':'')+'">'+esc(x.pl||'')+'</div></div>'+
    '<div class="st"><b>'+esc(x.st)+'</b>'+chip+'</div><div class="od"><div><small>'+(x.lay?'Layar até':'Justa')+'</small><b>'+br(x.fj)+'</b></div><div><small>'+(x.lay?'Máx. lay':'Mínima')+'</small><b>'+br(x.mn)+'</b></div><div><small>'+(x.ol?'Ao vivo':'Mercado')+'</small><b class="'+(val?'ok':'')+'">'+br(x.o)+'</b></div></div>'+
    (x.why?'<div class="why">'+esc(x.why)+'</div>':'')+btn+'</div>'}).join('')}
