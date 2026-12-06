@@ -86,6 +86,9 @@
  <h2>Calibração do modelo</h2>
  <p class="note lead">Quando o modelo diz 70%, acontece mesmo 70% das vezes? Quanto mais perto da diagonal, mais confiável. Compara o modelo simples com o avançado nas temporadas baixadas no teste do histórico e nos seus jogos conferidos.</p>
  <div class="panel cal"><div class="sim-top"><label class="sel"><span>Mercado</span><select id="calM"></select></label><span class="dim" id="calN"></span></div><div class="cal-body"><div id="calC"></div><div id="calT"></div></div></div>
+ <h2>Janela de entrada</h2>
+ <p class="note lead">Como foram as suas entradas conforme o minuto em que você entrou e o ritmo do jogo naquele momento. Usa o retrato gravado a cada entrada anotada.</p>
+ <div class="panel scroll" id="entB" style="padding:14px 20px"></div>
  <h2>Perda real na saída dos lays</h2>
  <p class="note lead">Anote as odds dos seus trades de lay e use a sua perda média real no cálculo do necessário.</p>
  <div class="panel" id="trB" style="padding:14px 20px"></div>
@@ -202,6 +205,17 @@
    <div class="lgh" style="margin-top:16px">Copas</div>
    <div class="cups" id="cups"></div>
    <p class="lgh" style="margin-top:10px">Nas copas, o mínimo de jogos em casa/fora se ajusta sozinho à fase da competição: começa em 1 e sobe até 4, o mesmo das ligas, conforme os times acumulam jogos nela.</p>
+  </section>
+  <section class="sec"><h4>Ao vivo</h4><p>Só no plano Pro. Enquanto um jogo com sinal estiver rolando, o app busca estatísticas (chutes, escanteios, xG, expulsões) e as odds ao vivo para recalcular a justa e avisar a hora de entrar. O sinal continua sendo do pré-jogo.</p>
+   <label class="chk"><input type="checkbox" id="fLvOn"><span>Usar dados ao vivo</span></label>
+   <div class="two" style="max-width:520px">
+    <div class="fld"><label for="fLvMin">Atualizar a cada (min)</label><input type="number" id="fLvMin" min="1" max="10"><small>Só enquanto houver jogo seu rolando.</small></div>
+    <div class="fld"><label for="fLvCap">Teto de requisições por dia</label><input type="number" id="fLvCap" min="500" max="7500" step="100"><small>Perto do teto, a atualização fica 3x mais espaçada; no teto, volta ao normal (10 min).</small></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="fTgLvOdd"><span>Avisar odd boa ao vivo <small class="dim">quando a odd do momento passa da justa ao vivo e respeita a mínima da estratégia</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgLvSt"><span>Avisar atenção e cancelamento <small class="dim">expulsão, gol que muda o cenário, artilheiro fora, chance que despencou (só antes de você entrar)</small></span></label>
+   <label class="chk"><input type="checkbox" id="fTgLvPr"><span>Avisar risco subindo nos lays <small class="dim">quando a pressão deixa o placar do lay bem mais provável que antes do jogo</small></span></label>
+   <p class="bks" id="lvMk"></p>
   </section>
   <section class="sec"><h4>Telegram</h4><p>Receba os sinais no celular. O programa manda as mensagens mesmo minimizado na bandeja; só precisa do computador ligado.</p>
    <div class="two">
@@ -339,7 +353,7 @@ function lgOf(L){if(!L||BAD.test(L.name||''))return null;const c=normC(L.country
  const on=enabled();return LEAGUES.find(l=>on.has(l.key)&&l.cs.includes(c)&&(l.id===L.id||l.re.test(n)))||null}
 let _en=null,_enS='';const enabled=()=>{if(_enS!==cfg.leagues){_enS=cfg.leagues;_en=new Set(String(cfg.leagues||'').split(',').filter(Boolean))}return _en};
 const lgName=f=>f.league.label||f.league.name;
-const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
+const DEF_CFG={luOn:true,modelo:'simples',oddsAll:true,key:'',leagues:DEF_LEAGUES,maxPre:90,limite:100,tgToken:'',tgChat:'',tgAntes:true,tgMin:10,tgLista:false,comissao:2.8,liveOn:true,liveMin:10,lvOn:true,lvMin:2,lvCap:4000,tgLvOdd:true,tgLvSt:true,tgLvPr:true,agOn:true,agHora:'10:00',ntOn:true,oddsOn:true,tgResumo:true,ag2On:true,ag2Hora:'15:00',somOn:true,copaFz:40,corrOn:true,tgSoValor:false,tgBtn:true,tgSaida:true,tgResEdit:true,tgResMsg:false,tgPerdeu:true};
 const DEF_STRATS=[
  {id:'btts_sim',nome:'Ambas Marcam',mercado:'BTTS Sim (back)',ativo:true,odd_media:1.85,resultado:{tipo:'btts'},prob:'btts_est',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'btts_est',op:'>=',v:55},
@@ -449,7 +463,8 @@ function reserva(){if(demo())return 0;const now=Date.now()/1000,stm=stats(),hid=
  const sg=sigs.filter(s=>!hid.has(s.k)).map(s=>{const ko=s.f.fixture.timestamp,x=stm[s.f.fixture.id];if(x&&(FIN.includes(x.s)||VOID.includes(x.s)))return null;return[Math.max(now,ko-120),ko+150*60]}).filter(x=>x&&x[1]>x[0]).sort((a,b)=>a[0]-b[0]);
  let tot=0,cur=null;for(const q of sg){if(!cur)cur=q.slice();else if(q[0]<=cur[1])cur[1]=Math.max(cur[1],q[1]);else{tot+=cur[1]-cur[0];cur=q.slice()}}if(cur)tot+=cur[1]-cur[0];
  const pre=cfg.oddsOn?[...new Set(sigs.filter(s=>!hid.has(s.k)&&s.f.fixture.timestamp-now>5*60&&!LS.get('rt_prechk_'+day()+sfx(),[]).includes(s.f.fixture.id)).map(s=>s.f.fixture.id))].length*(isPro()?5:3):0;
- return (cfg.liveOn?Math.ceil(tot/60/(+cfg.liveMin||10)):0)+(sg.length?2:0)+pre}
+ const lvm=cfg.liveOn&&lvOn()?Math.max(1,+cfg.lvMin||2):0,live=!cfg.liveOn?0:lvm?Math.min(Math.ceil(tot/60/lvm)*2,Math.max(0,(+cfg.lvCap||4000)-rc())+Math.ceil(tot/60/(+cfg.liveMin||10))):Math.ceil(tot/60/(+cfg.liveMin||10));
+ return live+(sg.length?2:0)+pre}
 function meter(){const el=$('#req');if(demo()){el.innerHTML='<div class="rq-top"><span class="rq-l">Modo demonstração</span></div>';return}
  const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);
  el.innerHTML='<div class="rq-top"><span class="rq-l">Requisições hoje</span>'+(isPro()?'<span class="pl-mini">'+esc(planOf().nome||'Pro')+'</span>':'')+'</div><div class="rq-n"><b>'+n.toLocaleString('pt-BR')+'</b><span>de '+(+L).toLocaleString('pt-BR')+'</span></div><i><b style="width:'+Math.min(100,n/L*100)+'%"></b><u style="width:'+Math.min(100,rs/L*100)+'%"></u></i><div class="rq2">Sobram <b>'+sob.toLocaleString('pt-BR')+'</b>'+(rs?' · '+rs+' reservadas para conferir jogos':'')+'</div>'}
@@ -808,7 +823,7 @@ function pruneDaily(){try{const now=Date.now(),cut=n=>ymd(new Date(now-n*864e5))
 pruneDaily();
 /* ao vivo: atualiza placar e status dos jogos com sinal enquanto acontecem */
 let liveLast=0;
-async function liveTick(force){if(demo()||(!force&&busy)||!cfg.liveOn)return;
+async function liveTick(force){if(demo()||(!force&&busy)||!cfg.liveOn)return;lvLoad();
  const now=Date.now()/1000,stm=stats(),hid=new Set(LS.get('rt_hide_'+day(),[])),P=LS.get(PK(),{}),open=x=>!(x&&(FIN.includes(x.s)||VOID.includes(x.s)));
  /* jogos com sinal de hoje + os de ontem que ainda estão rolando depois da meia-noite */
  const items=sigs.filter(s=>!hid.has(s.k)).map(s=>({fid:s.f.fixture.id,ko:s.f.fixture.timestamp,st:s.st,d:day()}));
@@ -816,12 +831,132 @@ async function liveTick(force){if(demo()||(!force&&busy)||!cfg.liveOn)return;
  const act=items.filter(o=>now>=o.ko-120&&now<=o.ko+150*60&&open(stm[o.fid])),ids=[...new Set(act.map(o=>o.fid))];
  if(!ids.length)return;
 const MKs=s=>{const a=[49,88,110,120];if(cfg.tgSaida&&tgOk())exitsOf(s.st).forEach(e=>{if(e.tipo==='ht')a.push(53);else if(+e.min>45){a.push(+e.min+12,+e.min+16)}else a.push(+e.min-4,+e.min+1)});return a.map(x=>x*60)},hot=act.some(o=>MKs(o).some(mk=>{const t=(o.ko+mk)*1000;return t>liveLast&&t<=Date.now()}));
- if(!force&&!hot&&Date.now()-liveLast<(+cfg.liveMin||10)*60000)return;if(rc()>=cfg.limite-8)return;
+ /* com os dados ao vivo ligados (plano Pro), atualiza a cada lvMin minutos enquanto houver jogo seu rolando; perto do teto do dia, espaça */
+ const rolling=act.some(o=>now>=o.ko),cap=+cfg.lvCap||4000;let iv=+cfg.liveMin||10;
+ if(lvOn()&&rolling&&rc()<cap)iv=Math.max(1,+cfg.lvMin||2)*(rc()>cap*.8?3:1);
+ if(!force&&!hot&&Date.now()-liveLast<iv*60000)return;if(rc()>=cfg.limite-8)return;
  liveLast=Date.now();
  try{const map=new Map(),want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'))).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
   if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
-  tgExits(map).catch(e=>logErr('telegram saída',e));const n=applyFixtures(map);LS.set('rt_live_at',Date.now());render();if(n)toast(n+' resultado(s) definido(s) ao vivo')}catch(e){logErr('ao vivo',e)}}
+  map.forEach((x,fid)=>{LV[fid]=lvParse(x)});{const d=day(),keep={};Object.keys(LV).forEach(fid=>{if(act.some(o=>o.fid==fid&&o.d===d))keep[fid]=LV[fid]});LS.set(lvK(),Object.assign(LS.get(lvK(),{}),keep))}
+  if(lvOn()&&rc()<cap&&LS.get('rt_lvodds_blk','')!==day()){const inp=ids.filter(id=>LV[id]&&LIVE.includes(LV[id].st));
+   if(inp.length){try{const resp=inp.length<=2?(await Promise.all(inp.map(id=>api('odds/live?fixture='+id)))).flat():(await api('odds/live')).filter(g=>inp.includes(g.fixture?.id));Object.assign(LVO,lvOddsParse(resp))}
+    catch(e){if(planBlocked(e))LS.set('rt_lvodds_blk',day());logErr('odds ao vivo',e)}}}
+  tgExits(map).catch(e=>logErr('telegram saída',e));const n=applyFixtures(map);lvAlerts().catch(e=>logErr('avisos ao vivo',e));LS.set('rt_live_at',Date.now());render();if(n)toast(n+' resultado(s) definido(s) ao vivo')}catch(e){logErr('ao vivo',e)}}
+
+/* ===== 1.30 · dados ao vivo: estatísticas, justa ao vivo, odds ao vivo, avisos e retrato da entrada =====
+   O sinal continua nascendo no pré-jogo; o ao vivo só ajuda a decidir a hora e a odd de entrar e sair. */
+const LV={},LVO={};let lvLoadedD='';
+const lvK=d=>'rt_lv_'+(d||day())+sfx();
+function lvLoad(){const d=day();if(lvLoadedD===d)return;lvLoadedD=d;[yDay(),d].forEach(x=>{try{Object.assign(LV,LS.get(lvK(x),{}))}catch(e){}})}
+const lvOn=()=>!demo()&&cfg.lvOn!==false&&isPro();
+/* lê estatísticas, expulsões e placar do intervalo que já vêm na busca por ids */
+function lvParse(x){const hid=x.teams?.home?.id,S={h:{},a:{}},num=q=>{const v=parseFloat(String(q??'').replace('%',''));return isFinite(v)?v:null};
+ (x.statistics||[]).forEach(t=>{const sd=t.team?.id===hid?'h':'a';(t.statistics||[]).forEach(q=>{const n=String(q.type||'').toLowerCase(),v=num(q.value);if(v==null)return;
+  if(n==='shots on goal')S[sd].sog=v;else if(n==='total shots')S[sd].sh=v;else if(n==='corner kicks')S[sd].ck=v;else if(n==='expected_goals')S[sd].xg=v;else if(n==='ball possession')S[sd].pos=v;else if(n==='dangerous attacks')S[sd].da=v})});
+ const red={h:0,a:0},rm=[];(x.events||[]).forEach(e=>{if(e.type==='Card'&&/red/i.test(e.detail||'')){const sd=e.team?.id===hid?'h':'a';red[sd]++;rm.push([e.time?.elapsed||0,sd])}});
+ const has=Object.keys(S.h).length+Object.keys(S.a).length>0;
+ return{t:Date.now(),el:x.fixture?.status?.elapsed??null,st:x.fixture?.status?.short||'',H:x.goals?.home,A:x.goals?.away,hh:x.score?.halftime?.home,ha:x.score?.halftime?.away,S:has?S:null,red,rm}}
+/* gols esperados até agora (xG quando a liga tem; senão uma estimativa pelos chutes e escanteios) */
+function xgOf(s){if(!s)return null;if(s.xg!=null)return s.xg;if(s.sog==null&&s.sh==null)return null;return .30*(s.sog||0)+.06*Math.max(0,(s.sh||0)-(s.sog||0))+.02*(s.ck||0)}
+/* parte dos gols de um jogo que costuma sair até o minuto t (45% no 1º tempo, 55% no 2º, com acréscimos) */
+const goalF=t=>t<=45?.45*t/45:Math.min(1,.45+.55*(t-45)/50);
+function lamPre(v){const p00=v.p_placar_00,p10=v.p_placar_10,p01=v.p_placar_01;if(p00>0&&p10>0&&p01>0)return{h:p10/p00,a:p01/p00};const lt=+v.media_gols_esperada;return lt>0?{h:lt*.55,a:lt*.45}:null}
+/* chance do evento da estratégia daqui até o fim, com placar, tempo, pressão e expulsões */
+function pLive(st,v,lv){const r=st.resultado||{},L=lamPre(v||{});if(!L||!lv||lv.H==null)return null;
+ const H=lv.H,A=lv.A,inHT=lv.st==='HT',el=inHT?45:Math.max(0,Math.min(95,+lv.el||0)),f=goalF(el),K=1.2;
+ let mh=L.h,ma=L.a;const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);
+ if(xh!=null&&xa!=null&&f>0){mh=(L.h*K+xh)/(K+f);ma=(L.a*K+xa)/(K+f)}
+ const nr=(lv.red?.h||0)-(lv.red?.a||0);if(nr>0){mh*=Math.pow(.72,nr);ma*=Math.pow(1.22,nr)}else if(nr<0){ma*=Math.pow(.72,-nr);mh*=Math.pow(1.22,-nr)}
+ const rest=Math.max(0,1-f),r1=lv.st==='1H'?Math.max(0,.45-f)+.02:0,r2=el<45?.55:rest;
+ const P=(l,k)=>{let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p},cdf=(l,k)=>{let s=0;for(let i=0;i<=k;i++)s+=P(l,i);return s};
+ const lt=(mh+ma)*rest;let p=null;
+ switch(r.tipo){
+  case'over_ft':{const need=Math.floor(r.linha)+1-(H+A);p=need<=0?1:1-cdf(lt,need-1);break}
+  case'under_ft':{const room=Math.ceil(r.linha)-1-(H+A);p=room<0?0:cdf(lt,room);break}
+  case'btts':p=(H>0?1:1-Math.exp(-mh*rest))*(A>0?1:1-Math.exp(-ma*rest));break;
+  case'btts_nao':p=1-(H>0?1:1-Math.exp(-mh*rest))*(A>0?1:1-Math.exp(-ma*rest));break;
+  case'over_ht':{if(lv.st!=='1H'&&lv.st!=='NS')return null;const need=Math.floor(r.linha)+1-(H+A);p=need<=0?1:1-cdf((mh+ma)*r1,need-1);break}
+  case'over_2t':{const g2=el>45&&lv.hh!=null?H+A-lv.hh-lv.ha:0,need=Math.floor(r.linha)+1-g2;p=need<=0?1:1-cdf((mh+ma)*r2,need-1);break}
+  case'casa_vence':{let s=0;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++)if(H+i>A+j)s+=P(mh*rest,i)*P(ma*rest,j);p=s;break}
+  case'lay_placar':{const[ph,pa]=r.placar||[];p=ph>=H&&pa>=A?P(mh*rest,ph-H)*P(ma*rest,pa-A):0;break}
+  default:return null}
+ return Math.max(0,Math.min(1,p))}
+/* chance pré-jogo do mesmo evento (para comparar) */
+function pPre(st,v){const r=st.resultado||{},L=lamPre(v||{});if(!L)return null;return pLive(st,v,{H:0,A:0,el:0,st:'NS',red:{h:0,a:0}})}
+function fairLive(s){const lv=LV[s.f.fixture.id];if(!lv||!LIVE.includes(lv.st))return null;const p=pLive(s.st,s.v,lv);if(p==null||p>=.995)return null;return 1/Math.max(p,.005)}
+/* odds ao vivo: lê os nomes de mercado com folga, porque variam por casa */
+const lvMkSeen=new Set(LS.get('rt_lvmk',[]));
+function lvOddsParse(resp){const out={};(resp||[]).forEach(g=>{const fid=g.fixture?.id;if(!fid)return;const m={};
+ (g.odds||[]).forEach(b=>{const n=String(b.name||'').toLowerCase();lvMkSeen.add(b.name);
+  const half1=/1st half|first half/.test(n),half2=/2nd half|second half/.test(n);
+  (b.values||[]).forEach(o=>{if(o.suspended)return;const odd=parseFloat(o.odd);if(!(odd>1))return;const val=String(o.value||''),vl=val.toLowerCase(),hc=o.handicap!=null&&o.handicap!==''?parseFloat(o.handicap):parseFloat((val.match(/[\d.]+/)||[])[0]);let k=null;
+   if((/over\/under|goals over|match goals|total goals/.test(n)||(half1||half2)&&/goals/.test(n))&&!/team|asian|corner|card|exact|odd\/even/.test(n)&&isFinite(hc)){if(/^over/.test(vl))k=(half1?'ht':half2?'st':'ft')+hc;else if(/^under/.test(vl)&&!half1&&!half2)k='fu'+hc}
+   else if(/both teams to score|both teams score/.test(n)&&!half1&&!half2){if(vl==='yes')k='btts';else if(vl==='no')k='bttsno'}
+   else if(/fulltime result|match winner|^1x2$|full time result/.test(n)){if(vl==='home'||vl==='1')k='home'}
+   else if(/final score|correct score|exact score/.test(n)&&!half1&&!half2){const q=val.match(/^(\d+)\s*[:\-]\s*(\d+)$/);if(q)k='cs'+q[1]+':'+q[2]}
+   if(k&&(m[k]==null||o.main))m[k]=odd})});out[fid]={t:Date.now(),m}});
+ try{LS.set('rt_lvmk',[...lvMkSeen].filter(Boolean).slice(0,80))}catch(e){}return out}
+function lvOdd(s){const o=LVO[s.f.fixture.id],k=mktKey(s.st);return o&&k&&o.m[k]>1&&Date.now()-o.t<6*60e3?o.m[k]:null}
+/* estado do sinal ao vivo: confirmado, atenção ou cancelado (antes de você entrar) */
+function lvStatus(s){const f=s.f,lv=LV[f.fixture.id],st=s.st,r=st.resultado||{},why=[];let lvl='ok';const up=x=>{if(x==='cancel'||lvl==='ok')lvl=x};
+ const K=typeof keyOut==='function'?keyOut(f).filter(k=>!k.duv):[];if(K.length){up('warn');why.push('artilheiro fora: '+K.map(k=>k.n).join(', '))}
+ if(!lv||!(LIVE.includes(lv.st)))return K.length?{lvl,why}:null;
+ const H=lv.H,A=lv.A,el=lv.st==='HT'?45:+lv.el||0;
+ if(lv.red&&(lv.red.h||lv.red.a)){up('warn');why.push('expulsão '+(lv.red.h?'do mandante':'do visitante')+(lv.rm&&lv.rm.length?' aos '+lv.rm[lv.rm.length-1][0]+"'":''))}
+ if(r.tipo==='lay_placar'){const[ph,pa]=r.placar||[];if(H===ph&&A===pa){up('cancel');why.push('o placar do lay ('+H+'x'+A+') já está em campo')}else if(H<=ph&&A<=pa&&(ph-H)+(pa-A)===1){up('warn');why.push('a um gol do placar do lay')}}
+ if(r.tipo==='under_ft'&&H+A===Math.ceil(r.linha)-1){up('warn');why.push('a um gol do Red')}
+ if(r.tipo==='btts_nao'&&(H>0)!==(A>0)){up('warn');why.push('um time já marcou')}
+ if(r.tipo==='casa_vence'&&A>H){up(el<=30?'warn':'cancel');why.push('mandante perdendo')}
+ const p=pLive(st,s.v,lv),p0=pPre(st,s.v);
+ if(p!=null&&p0!=null&&!isLay(st)&&p<p0*.6&&p<.6){up('warn');why.push('chance caiu de '+Math.round(p0*100)+'% para '+Math.round(p*100)+'%')}
+ return{lvl,why,p,p0}}
+/* retrato do momento da entrada, guardado na entrada da banca */
+function entrySnap(k){try{const fid=+String(k).split(':')[0],lv=LV[fid],s=(sigs||[]).find(x=>x.k===k)||null,P=LS.get(PK(),{})[k],st=s?s.st:P&&strats.find(x=>x.id===P.s),v=s?s.v:P&&P.v;
+ const o={t:Date.now(),el:null,pre:true};if(lv&&LIVE.includes(lv.st)){Object.assign(o,{pre:false,el:lv.st==='HT'?45:lv.el,H:lv.H,A:lv.A});const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);if(xh!=null){o.xh=+xh.toFixed(2);o.xa=+xa.toFixed(2)}
+  if(st&&v){const L=lamPre(v),f=goalF(o.el||0);if(L&&xh!=null&&f>0)o.ritmo=+((xh+xa)/((L.h+L.a)*f)).toFixed(2);const p=pLive(st,v,lv);if(p!=null)o.p=+p.toFixed(3)}}
+ else if(st&&v){const p=pPre(st,v);if(p!=null)o.p=+p.toFixed(3)}return o}catch(e){logErr('retrato da entrada',e);return null}}
+function lvChip(s,e){if(s.past||e&&e.r||!LV[s.f.fixture.id])return'';const S=lvStatus(s);if(!S)return'';const t={ok:'Confirmado',warn:'Atenção',cancel:'Cancelado'}[S.lvl];
+ return '<span class="lvs '+S.lvl+'" title="'+esc(S.why.length?S.why.join(' · '):'Nada mudou o cenário do sinal até agora')+(S.p!=null?' · chance agora '+Math.round(S.p*100)+'%'+(S.p0!=null?' (antes '+Math.round(S.p0*100)+'%)':''):'')+'">'+t+'</span>'}
+function lvEntered(k){const F=tgFind(k),a=F&&F.G&&(F.G.ans||{})[k];if(a==='e')return'e';if(a==='n')return'n';return bets().some(b=>b.k===k)?'e':''}
+/* avisos ao vivo no Telegram e no app: odd boa, atenção/cancelado e risco do lay */
+async function lvAlerts(){if(!lvOn())return;const ak='rt_lval_'+day()+sfx(),A=LS.get(ak,{}),now=Date.now(),tg=tgOk();let ch=false;
+ const send=async(k,txt)=>{if(tg){const F=tgFind(k),j=await tgCall('sendMessage',Object.assign({chat_id:cfg.tgChat,text:txt},F&&F.G&&F.G.mid?{reply_to_message_id:F.G.mid,allow_sending_without_reply:true}:{}));if(!(j&&j.ok))logErr('telegram ao vivo',j&&j.description||'falhou')}toast(txt.split('\n')[0])};
+ for(const s of sigs||[]){const lv=LV[s.f.fixture.id];if(!lv||!LIVE.includes(lv.st))continue;const k=s.k,st=s.st,r=st.resultado||{},ent=lvEntered(k);if(ent==='n')continue;
+  const h=hist()[k];if(h&&h.r)continue;const el=lv.st==='HT'?45:+lv.el||0,a=A[k]=A[k]||{},jogo=s.f.teams.home.name+' x '+s.f.teams.away.name,pl=lv.H+'x'+lv.A+' aos '+el+"'";
+  const lay=isLay(st),fj=fairLive(s),lo=lvOdd(s),mn=+st.odd_media||null;
+  /* 2 · odd boa (só antes de entrar e dentro da janela do mercado) */
+  const win=r.tipo==='over_ht'?el<=38:el<=80;
+  if(cfg.tgLvOdd!==false&&!ent&&win&&lo&&fj){const good=lay?lo<=fj&&(!mn||lo<=mn):lo>=fj&&(!mn||lo>=mn);
+   if(good&&(!a.o||(lay?lo<=a.o*.92:lo>=a.o*1.08))&&now-(a.ot||0)>5*60e3){a.o=lo;a.ot=now;ch=true;
+    await send(k,'💰 '+st.nome+' · '+(lay?'lay a ':'odd ')+oddBR(lo)+'\n'+jogo+' · '+pl+'\nJusta ao vivo '+oddBR(fj)+(mn?' · '+(lay?'máx. ':'mínima ')+oddBR(mn):''))}}
+  /* 3 · atenção / cancelado (antes de entrar) */
+  const S=lvStatus(s);if(cfg.tgLvSt!==false&&!ent&&S&&S.lvl!=='ok'){const sig=S.lvl+'|'+S.why.join('|');if(a.s!==sig){a.s=sig;ch=true;
+   await send(k,(S.lvl==='cancel'?'⛔ Cancelado · ':'⚠️ Atenção · ')+st.nome+'\n'+jogo+' · '+pl+'\n'+S.why.join(' · '))}}
+  /* 4 · risco do lay subindo pela pressão (com ou sem entrada anotada) */
+  if(cfg.tgLvPr!==false&&lay&&r.tipo==='lay_placar'){const p=pLive(st,s.v,lv),p0=pPre(st,s.v);
+   if(p!=null&&p0!=null&&p>=.22&&p>=p0*1.8&&(!a.p||p>=a.p+.08)&&now-(a.pt||0)>10*60e3){a.p=p;a.pt=now;ch=true;
+    const xs=lv.S?' · xG '+[xgOf(lv.S.h),xgOf(lv.S.a)].map(x=>x==null?'—':x.toFixed(1).replace('.',',')).join('–'):'';
+    await send(k,'🔥 Risco subindo · '+st.nome+'\n'+jogo+' · '+pl+xs+'\nChance do '+r.placar.join('x')+' agora '+Math.round(p*100)+'% (antes do jogo '+Math.round(p0*100)+'%)'+(ent?' · considere sair':''))}}}
+ if(ch)LS.set(ak,A)}
+/* uma linha de estatísticas no card */
+function lvBar(gr){const lv=LV[gr.id];if(!lv||!lv.S||!(LIVE.includes(lv.st)||FIN.includes(lv.st)))return'';const S=lv.S,g=(o,k)=>o[k]==null?'—':String(o[k]).replace('.',',');
+ const xh=xgOf(S.h),xa=xgOf(S.a),tot=(xh||0)+(xa||0),ph=tot>0?Math.round((xh||0)/tot*100):50,real=S.h.xg!=null;
+ const it=[['Chutes',g(S.h,'sh')+'–'+g(S.a,'sh')],['No gol',g(S.h,'sog')+'–'+g(S.a,'sog')],['Esc.',g(S.h,'ck')+'–'+g(S.a,'ck')],[real?'xG':'xG est.',xh==null?'—':xh.toFixed(1).replace('.',',')+'–'+xa.toFixed(1).replace('.',',')]];
+ const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red" title="Expulsão">'+(lv.red.h?'🟥 mandante ':'')+(lv.red.a?'🟥 visitante':'')+'</span>':'';
+ return '<div class="lvb" title="'+(real?'xG da própria API':'xG estimado pelos chutes e escanteios (esta liga não tem xG)')+' · atualizado às '+new Date(lv.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'"><span class="lv-pr"><i style="width:'+ph+'%"></i></span><span class="lv-pl">Pressão <b>'+ph+'%</b> · '+(100-ph)+'%</span>'+it.map(([a,b])=>'<span><em>'+a+'</em>'+b+'</span>').join('')+red+'</div>'}
+/* janela de entrada (Análises): como foram as entradas por minuto e ritmo do jogo no momento */
+function entUI(){const el=$('#entB');if(!el)return;const B=bets().filter(b=>b.snap&&betDone(b)&&b.res!=='v');
+ if(!B.length){el.innerHTML='<p class="dim" style="margin:0">Ainda sem entradas com retrato. A partir de agora, cada entrada anotada (no Telegram ou na Minha banca) guarda o minuto, o placar, a odd e o ritmo do jogo naquele momento. Com umas 20 entradas por estratégia esta tabela começa a dizer algo.</p>';return}
+ const band=s=>s.pre||s.el==null?'Pré-jogo':s.el<=15?"1'–15'":s.el<=30?"16'–30'":s.el<=45?"31'–45'":'2º tempo',BANDS=['Pré-jogo',"1'–15'","16'–30'","31'–45'",'2º tempo'];
+ const rit=s=>s.ritmo==null?null:s.ritmo>=1.1?'Movimentado':s.ritmo<=.9?'Travado':'No esperado';
+ const by={};B.forEach(b=>{const n=b.snome||b.sid||'—';const o=by[n]=by[n]||{};[band(b.snap),'r:'+(rit(b.snap)||'')].forEach(c=>{const q=o[c]=o[c]||{n:0,g:0,pl:0};q.n++;if(b.res==='g')q.g++;q.pl+=betPL(b)})});
+ const cell=q=>q?'<td class="num'+(q.n>=5?(q.pl>=0?' pos':' neg'):' dim')+'" title="'+q.n+' entradas · '+q.g+' green">'+q.n+' · '+Math.round(q.g/q.n*100)+'% · '+pctBR(q.pl/q.n,2)+'</td>':'<td class="num dim">—</td>';
+ const R=['Travado','No esperado','Movimentado'];
+ const tb=(cols,pre,tit)=>'<table class="pt ent"><thead><tr><th>'+tit+'</th>'+cols.map(x=>'<th class="num">'+x+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(by).map(([n,o])=>'<tr><td>'+esc(n)+'</td>'+cols.map(x=>cell(o[pre+x])).join('')+'</tr>').join('')+'</tbody></table>';
+ el.innerHTML=tb(BANDS,'','Minuto da entrada')+'<div style="height:14px"></div>'+tb(R,'r:','Ritmo do jogo na entrada')+
+  '<p class="note" style="margin:10px 0 0">Cada célula: entradas · acerto · resultado médio por entrada (% da banca). Ritmo = gols esperados até o minuto da entrada ÷ o que o modelo previa para aquele minuto. Verde/vermelho só com 5+ entradas.</p>'}
 
 /* odds do mercado e desfalques (só jogos com sinal) */
 const OK=()=>'rt_odds_'+day()+sfx(),IK=()=>'rt_inj_'+day()+sfx();
@@ -1007,7 +1142,7 @@ async function tgUpdate(u){const cq=u.callback_query;
  const k=ask[rp].k,F=tgFind(k),odd=parseFloat(String(m.text||'').replace(',','.').replace(/[^\d.]/g,''));
  if(!(odd>1)){await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'Não entendi a odd. Responda com um número maior que 1, ex.: 1,62.',reply_to_message_id:m.message_id});return}
  const e0=hist()[k]||LS.get(PK(),{})[k]||{},st=strats.find(s=>s.id===(e0.s||String(k).split(':')[1])),lay=st?isLay(st):!!F?.x?.lay,C=bkCfg(),B=bets();
- let b=B.find(x=>x.k===k);if(!b){b={id:'b'+Date.now().toString(36),t:Date.now(),d:e0.d||F?.d||day(),jogo:e0.j||F?.G?.j||'',sid:st?st.id:'',snome:st?st.nome:'',tipo:lay?'lay':'back',oi:odd,oo:null,st:lay?+C.lay||5:+C.stake||2,res:'a',nota:'via Telegram',k};B.push(b)}else b.oi=odd;
+ let b=B.find(x=>x.k===k);if(!b){b={id:'b'+Date.now().toString(36),t:Date.now(),d:e0.d||F?.d||day(),jogo:e0.j||F?.G?.j||'',sid:st?st.id:'',snome:st?st.nome:'',tipo:lay?'lay':'back',oi:odd,oo:null,st:lay?+C.lay||5:+C.stake||2,res:'a',nota:'via Telegram',k};{const sn=entrySnap(k);if(sn)b.snap=sn}B.push(b)}else b.oi=odd;
  if(e0.r){b.res=e0.r;b.sync=1;if(lay&&e0.pl!=null)b.plp=e0.pl}LS.set(BTK,B);delete ask[rp];LS.set('rt_tgask',ask);
  if(F){F.G.ans=F.G.ans||{};F.G.odd=F.G.odd||{};F.G.ans[k]='e';F.G.odd[k]=odd;tgSaveFound(F);if(!F.d)await tgEdit(F.fid)}
  await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'✔ Anotado na Minha banca: '+(st?st.nome:'entrada')+' a '+brOdd(odd)+' · '+(lay?'responsabilidade ':'stake ')+String(b.st).replace('.',',')+'% da banca.',reply_to_message_id:m.message_id});render()}
@@ -1170,16 +1305,20 @@ function sigRow(s,h,stm){const e=h[s.k],st=s.st,lay=isLay(st),fj=fairOf(s);
  let m=mktOf(s),at='';
  if(s.past){const o=e&&e.oe!=null?e.oe:oddOfEntry({s:st.id,d:viewDay,fid:s.f.fixture.id});if(o>1)m={o,bk:'Mercado'}}
  else{const ok=LS.get(OK(),{})[s.f.fixture.id];at=ok&&ok.t?new Date(ok.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}
- const val=m&&fj!=null?(lay?null:m.o>=fj):null,mv=oddMove(s),okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
+ /* ao vivo: justa recalculada e odd do momento, quando houver */
+ const fjL=s.past?null:fairLive(s),lo=s.past?null:lvOdd(s);if(lo)m={o:lo,bk:'Ao vivo',live:true};
+ const ref=fjL??fj,mn=+st.odd_media>1?+st.odd_media:null,low=m&&mn?(lay?m.o>mn:m.o<mn):false;
+ const val=m&&ref!=null?(lay?null:m.o>=ref&&!low):null,mv=oddMove(s),okR=s.past||s.prev?null:LS.get(OK(),{})[s.f.fixture.id];
  const tip=m?('Odd '+m.bk+(s.past?' registrada antes do jogo':at?' consultada às '+at:'')+(m.avg?' · média de '+m.n+' casas '+oddBR(m.avg):'')):(s.past?'Sem odd de mercado registrada':okR?'Mercado não oferecido para esta entrada':'A odd da exchange é consultada cerca de 1h antes do jogo');
  const w=mv?'<em class="ol-a '+(mv.fav?'fav':'contra')+'" title="Abriu '+oddBR(mv.a)+' → agora '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) · '+(mv.fav?'o mercado foi a favor da entrada':'o mercado foi contra a entrada')+'">'+(mv.pct>0?'↑':'↓')+'</em>':'';
  const bk=bets().find(q=>q.k===s.k),bb=bk&&bk.oi>1?'<span class="ol-b" title="Entrada anotada na Minha banca">Entrou '+oddBR(bk.oi)+'</span>':'';
  const fz=s.fz==null?'<span class="fzb"></span>':'<span class="fzb '+(s.fz>=70?'hi':'')+'" title="Força '+s.fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green.">'+s.fz+'</span>';
  return '<div class="sg sg2'+(e?.r?' r-'+e.r:'')+'" data-k="'+esc(s.k)+'" style="--sc:'+scol(st)+'">'+
   '<span class="nm" title="'+esc((st.mercado||'')+(saidaTxt(st)?' · Saída '+saidaTxt(st):''))+'">'+esc(st.nome)+'</span>'+fz+'<i class="sp"></i>'+
-  '<span class="o" title="Odd justa do modelo: '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(lay?'Layar até':'Justa')+'</small><b>'+(fj!=null?oddBR(fj):'—')+'</b></span>'+
-  '<span class="o" title="'+esc((val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Mercado')+'</small><b class="'+(val===true?'ok':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
-  '<i class="sp"></i><span class="rsl">'+bb+resBadge(s,e,stm)+'</span>'+menuHtml(s)+'</div>'+(lay?trHtml(s):'')+noteHtml(s)+(s.prev?'':'<div class="sg-why" data-wk="'+esc(s.k)+'"'+(whyOpen.has(s.k)?'':' hidden')+'>'+whyHtml(s,h)+'</div>')}
+  '<span class="o'+(fjL?' lvj':'')+'" title="'+(fjL?'Justa recalculada agora com placar, tempo, pressão e expulsões · antes do jogo era '+(fj!=null?oddBR(fj):'—'):'Odd justa do modelo')+': '+(lay?'layar até este valor':'entrar acima deste valor')+'"><small>'+(fjL?(lay?'Layar até · vivo':'Justa · vivo'):(lay?'Layar até':'Justa'))+'</small><b>'+(ref!=null?oddBR(ref):'—')+'</b></span>'+
+  '<span class="o mn" title="'+(lay?'Odd máxima para layar':'Odd mínima para entrar')+', a odd média definida na aba Estratégias"><small>'+(lay?'Máx. lay':'Mínima')+'</small><b>'+(mn?oddBR(mn):'—')+'</b></span>'+
+  '<span class="o" title="'+esc((m&&m.live?'Odd ao vivo (casa de apostas, referência) · ':'')+(low?(lay?'Acima da máxima · ':'Abaixo da mínima · '):'')+(val===true?'Tem valor · ':val===false?'Sem valor · ':'')+tip)+'"><small>'+esc(m?m.bk:'Mercado')+'</small><b class="'+(val===true?'ok':low?'lo':'')+'">'+(m?oddBR(m.o):'—')+w+'</b></span>'+
+  '<i class="sp"></i><span class="rsl">'+lvChip(s,e)+bb+resBadge(s,e,stm)+'</span>'+menuHtml(s)+'</div>'+(lay?trHtml(s):'')+noteHtml(s)+(s.prev?'':'<div class="sg-why" data-wk="'+esc(s.k)+'"'+(whyOpen.has(s.k)?'':' hidden')+'>'+whyHtml(s,h)+'</div>')}
 /* odd numa linha só: justa · exchange (colorida pelo valor) · selo de valor · movimento · força */
 function oddLine(s,e){const st=s.st,fj=fairOf(s),lay=isLay(st);
  let m=mktOf(s),at='';
@@ -1252,7 +1391,7 @@ function xdHtml(gr){const f=gr.f,k=keyHtml(f),c=calHtml(f),i=injHtml(f),l=luHtml
 function card2(gr,h,stm,one,r){const xd=xdParts(gr),gl=glInner(gr,stm),row=gl||xd?(xd?'<details class="xd2" data-x="'+gr.id+'"'+(xdOpen.has(String(gr.id))?' open':'')+'><summary class="glr">'+(gl||'<span></span>')+'<span class="xl">'+xd.lab+xd.dot+'<i class="chev"></i></span></summary><div class="xd-b">'+xd.body+'</div></details>':'<div class="glr">'+gl+'</div>'):'';
  return '<article class="card c2'+(r?' r-'+r:'')+(gr.soon?' soon':'')+'" data-fid="'+gr.id+'">'+
   '<div class="c2-hd"><div class="c2-l">'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div></div>'+scoreBox(gr,stm)+'</div>'+
-  tBar(gr,stm)+row+'<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+'</article>'}
+  tBar(gr,stm)+lvBar(gr)+row+'<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+'</article>'}
 function glInner(gr,stm){const fid=gr.f.fixture.id,x=stm[fid];let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;if(!gl){const H=hist();for(const k in H){const e=H[k];if(String(e.fid)===String(fid)&&e.gl){gl=e.gl;break}}}
  if(!gl)return'';return '<span class="gls2"><em>Gols</em>'+(gl.length?glTxt(gl,gr.f.teams.home.name,gr.f.teams.away.name):'<span class="dim">sem gols</span>')+'</span>'}
 function xdParts(gr){const f=gr.f,k=keyHtml(f),c=calHtml(f),i=injHtml(f),l=luHtml(f),body=l+c+i+k;if(!body)return null;
@@ -1820,7 +1959,7 @@ function bkSave(){const num=id=>{const v=parseFloat(String($(id).value).replace(
  if(!e.jogo){toast('Escreva o jogo');$('#bkJ').focus();return}if(!(e.oi>1)){toast('Coloque a odd de entrada');$('#bkOi').focus();return}if(!(e.st>0)){toast('Coloque a stake em %');$('#bkSt').focus();return}
  if(e.res==='s'&&!(e.oo>1)){toast('Coloque a odd em que você saiu');$('#bkOo').focus();return}
  const B=bets(),i=B.findIndex(x=>x.id===e.id);{const hk=e.k&&hist()[e.k];if(hk&&hk.r&&e.res===hk.r&&(i<0||B[i].sync||B[i].res==='a'))e.sync=1;if(e.tipo==='lay'&&hk&&hk.pl!=null&&e.res===hk.r)e.plp=hk.pl;else if(i>=0&&B[i].plp!=null&&B[i].res===e.res&&B[i].tipo===e.tipo)e.plp=B[i].plp}
- if(i>=0){e.t=B[i].t;B[i]=e}else B.push(e);LS.set(BTK,B);
+ if(i>=0){e.t=B[i].t;if(B[i].snap)e.snap=B[i].snap;B[i]=e}else{if(e.k){const sn=entrySnap(e.k);if(sn)e.snap=sn}B.push(e)}LS.set(BTK,B);
  toast(bkEdit?'Entrada atualizada':'Entrada anotada');bkEdit=null;bkFormFill(null);bankUI()}
 function bkFromSignal(k){const s=sigs.find(x=>x.k===k);const h=hist()[k],p=LS.get(PK(),{})[k];
  const st=s?s.st:strats.find(x=>x.id===(h||p||{}).s),jogo=s?s.f.teams.home.name+' x '+s.f.teams.away.name:(h||p||{}).j||'';
@@ -2169,7 +2308,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
  finally{busy=false;prog(null);$('#bRun').disabled=$('#bRe').disabled=false;meter()}}
 
 /* ajustes */
-function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgB').checked=cfg.tgBtn!==false;$('#fTgS').checked=cfg.tgSaida!==false;$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){}}
+function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgB').checked=cfg.tgBtn!==false;$('#fTgS').checked=cfg.tgSaida!==false;$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||2;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){}}
  const ls=leagueSet();
  $('#lgs').innerHTML='<div class="lgr lgh2"><span>País</span><span>1ª divisão</span><span>2ª divisão</span></div>'+CAT.map(([k,pais])=>{const a=LEAGUES.find(l=>l.key===k+'1'),b=LEAGUES.find(l=>l.key===k+'2');
   return '<div class="lgr"><span class="pa">'+esc(pais)+'</span>'+[a,b].map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+'</span></label>').join('')+'</div>'}).join('');
@@ -2276,7 +2415,7 @@ $('#bJs').addEventListener('click',()=>{let a;try{a=JSON.parse($('#fJs').value)}
 $('#bJsR').addEventListener('click',()=>{strats=JSON.parse(JSON.stringify(DEF_STRATS));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
 $('#bClr').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){LS.set(HK(),{});b.textContent='Apagar histórico';delete b.dataset.c;render();toast('Histórico apagado')}else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}});
 $('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldLg=cfg.leagues;const oldMax=cfg.maxPre;cfg.key=$('#fKey').value.trim();cfg.maxPre=Math.max(1,+$('#fMax').value||90);cfg.limite=Math.max(1,+$('#fLim').value||100);
- cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;cfg.tgSoValor=$('#fTgV').checked;cfg.tgBtn=$('#fTgB').checked;cfg.tgSaida=$('#fTgS').checked;cfg.tgResEdit=$('#fTgE').checked;cfg.tgResMsg=$('#fTgRm').checked;cfg.tgPerdeu=$('#fTgP').checked;if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
+ cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;cfg.tgSoValor=$('#fTgV').checked;cfg.tgBtn=$('#fTgB').checked;cfg.tgSaida=$('#fTgS').checked;cfg.lvOn=$('#fLvOn').checked;cfg.lvMin=Math.max(1,Math.min(10,+$('#fLvMin').value||2));cfg.lvCap=Math.max(500,Math.min(7500,+$('#fLvCap').value||4000));cfg.tgLvOdd=$('#fTgLvOdd').checked;cfg.tgLvSt=$('#fTgLvSt').checked;cfg.tgLvPr=$('#fTgLvPr').checked;cfg.tgResEdit=$('#fTgE').checked;cfg.tgResMsg=$('#fTgRm').checked;cfg.tgPerdeu=$('#fTgP').checked;if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
  LS.set('rt_cfg',cfg);close();toast('Ajustes salvos');setup();if(cfg.key&&cfg.key!==oldKey){LS.set('rt_plan',null);planCheck(true)}
  if(was!==demo()){rows=[];sigs=[];render();if(demo())run(false)}else if(oldLg!==cfg.leagues||oldMax!==cfg.maxPre)refresh();else render()});
 $('#bTg').addEventListener('click',async()=>{cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();
@@ -2426,7 +2565,7 @@ $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').class
 const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
  $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca';if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises')calUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#backtest')btUI();if(h==='#banca')bankUI();window.scrollTo(0,0)}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI()}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#backtest')btUI();if(h==='#banca')bankUI();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}

@@ -119,6 +119,51 @@ async def main():
           LS.set(HK(),h);location.hash='#hoje';const t=performance.now();for(let i=0;i<5;i++)render();return Math.round((performance.now()-t)/5)})()""")
         confere('A5 · redesenho com 60 dias (2.400 entradas) abaixo de 250 ms', ms < 250, str(ms) + ' ms')
 
+        print('Ao vivo (plano Pro simulado)')
+        await ev("localStorage.setItem('__plan','pro');cfg.limite=7500")
+        await ev("""(()=>{const now=Math.floor(Date.now()/1000);sigs.forEach(s=>{if(s.f.fixture.id===1)s.f.fixture.timestamp=now-35*60});const P=LS.get(PK(),{});for(const k in P)if(P[k].fid===1)P[k].ts=now-35*60;LS.set(PK(),P);
+          window.__lvFx={1:f=>Object.assign(f,{fixture:Object.assign(f.fixture,{status:{short:'1H',elapsed:30}}),goals:{home:0,away:0},score:{halftime:{home:null,away:null}},
+            statistics:[{team:{id:10},statistics:[{type:'Shots on Goal',value:5},{type:'Total Shots',value:11},{type:'Corner Kicks',value:6},{type:'expected_goals',value:'1.35'}]},{team:{id:11},statistics:[{type:'Shots on Goal',value:1},{type:'Total Shots',value:3},{type:'Corner Kicks',value:1},{type:'expected_goals',value:'0.21'}]}],
+            events:[{type:'Card',detail:'Red Card',time:{elapsed:22},team:{id:11}}]})};
+          window.__lvOdds=[{fixture:{id:1},odds:[{name:'Over/Under Line',values:[{value:'Over',odd:'1.95',handicap:'2.5',main:true}]},{name:'Final Score',values:[{value:'0-1',odd:'21.0'}]},{name:'1st Half Goals',values:[{value:'Over',odd:'1.60',handicap:'0.5'}]}]}];
+          cfg.tgLvOdd=true;cfg.tgLvSt=true;cfg.tgLvPr=true;window.__tg=[];liveLast=0})()""")
+        await ev("liveTick(true)"); await asyncio.sleep(1.5)
+        lv = J(await ev("JSON.stringify(LV[1]||{})"))
+        confere('lê estatísticas e expulsão da busca por ids', lv.get('S', {}).get('h', {}).get('xg') == 1.35 and lv.get('red', {}).get('a') == 1, lv)
+        o = J(await ev("JSON.stringify((LVO[1]||{}).m||{})"))
+        confere('lê odds ao vivo (gols, placar exato, 1º tempo)', o.get('ft2.5') == 1.95 and o.get('cs0:1') == 21 and o.get('ht0.5') == 1.6, o)
+        r = J(await ev("""JSON.stringify((()=>{const st={resultado:{tipo:'over_ft',linha:2.5}},v={p_placar_00:8.2,p_placar_10:12,p_placar_01:9,media_gols_esperada:2.5},n={h:0,a:0};
+          return [pPre(st,v),pLive(st,v,{H:0,A:0,el:80,st:'2H',red:n}),pLive(st,v,{H:0,A:0,el:30,st:'1H',red:n,S:{h:{xg:1.5},a:{xg:.6}}}),pLive(st,v,{H:0,A:0,el:30,st:'1H',red:n,S:{h:{xg:.1},a:{xg:.05}}}),pLive(st,v,{H:2,A:1,el:50,st:'2H',red:n})]})())"""))
+        confere('1 · justa ao vivo: tempo, pressão e placar mexem na chance', r[1] < .05 and r[2] > r[3] and r[4] == 1 and .3 < r[0] < .65, r)
+        t = J(await ev("JSON.stringify(window.__tg.map(x=>x[1].text||''))"))
+        confere('3 · aviso de atenção por expulsão no Telegram', any('Atenção' in x and 'expulsão' in x for x in t), t)
+        n0 = len(t); await ev("liveLast=0"); await ev("liveTick(true)"); await asyncio.sleep(1.2)
+        t2 = J(await ev("JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(x=>/Atenção/.test(x)))"))
+        confere('3 · o mesmo aviso não se repete', len(t2) == 1, t2)
+        r = J(await ev("""JSON.stringify((()=>{const s=sigs.find(x=>x.f.fixture.id===1),lv=LV[1];const st={nome:'Lay 0x1',odd_media:25,resultado:{tipo:'lay_placar',placar:[0,1]}};
+          const s2=Object.assign({},s,{st,k:'1:lay01x'});const a=lvStatus(Object.assign({},s2,{}));LV[1]=Object.assign({},lv,{A:1});const b=lvStatus(s2);LV[1]=lv;return [a.lvl,b.lvl,b.why]})())"""))
+        confere('3 · lay vira "cancelado" com o placar do lay em campo', r[1] == 'cancel', r)
+        r = J(await ev("""JSON.stringify((()=>{const s=sigs.find(x=>x.f.fixture.id===1),st={nome:'Lay 0x1',odd_media:25,resultado:{tipo:'lay_placar',placar:[0,1]}};
+          const v=Object.assign({},s.v,{p_placar_00:9,p_placar_10:10,p_placar_01:8}),lv={H:0,A:0,el:55,st:'2H',red:{h:0,a:0},S:{h:{xg:.1},a:{xg:2.4}}};
+          return [pPre(st,v),pLive(st,v,lv)]})())"""))
+        confere('4 · pressão do visitante aumenta a chance do placar do lay', r[1] > r[0], r)
+        r = J(await ev("""(async()=>{const s=sigs.find(x=>x.f.fixture.id===1),st={id:'o25x',nome:'Over 2.5 teste',odd_media:1.7,resultado:{tipo:'over_ft',linha:2.5}};
+          const fake=Object.assign({},s,{st,k:'1:o25x',v:Object.assign({},s.v,{p_placar_00:8,p_placar_10:13,p_placar_01:9})});sigs.push(fake);const o0=LVO[1].m['ft2.5'];LVO[1].m['ft2.5']=2.6;LVO[1].t=Date.now();window.__tg=[];await lvAlerts();await lvAlerts();const msgs=window.__tg.map(x=>x[1].text||'').filter(t=>/💰/.test(t));LVO[1].m['ft2.5']=1.95;const semValor=(window.__tg=[],await lvAlerts(),window.__tg.length);LVO[1].m['ft2.5']=o0;sigs.pop();
+          return JSON.stringify({semValor,fj:fairLive(fake),msgs})})()"""))
+        confere('2 · aviso de odd boa ao vivo (uma vez só) e nada abaixo da justa', len(r['msgs']) == 1 and 'mínima 1,70' in r['msgs'][0] and r['semValor'] == 0, r)
+        sn = J(await ev("JSON.stringify(entrySnap(sigs.find(x=>x.f.fixture.id===1).k))"))
+        confere('5 · retrato da entrada guarda minuto, placar e ritmo', sn.get('el') == 30 and sn.get('ritmo') is not None, sn)
+        await ev("""(()=>{const B=bets();for(let i=0;i<6;i++)B.push({id:'en'+i,t:i,d:yDay(),jogo:'X',sid:'o25',snome:'Over 2.5',tipo:'back',oi:1.9,st:2,res:i%2?'g':'r',snap:{el:i*12,pre:i===0,ritmo:i%3?1.2:.8}});LS.set(BTK,B)})()""")
+        await ev("location.hash='#analises'"); await pg.wait_for_timeout(600)
+        tx = await ev("document.querySelector('#entB').textContent")
+        confere('5 · Análises mostra a janela de entrada', 'Over 2.5' in tx and 'Movimentado' in tx, tx[:120])
+        await ev("location.hash='#hoje';render()"); await pg.wait_for_timeout(500)
+        tx = await ev("document.querySelector('article[data-fid=\"1\"]').textContent")
+        confere('card mostra justa ao vivo, odd mínima/máxima e estatísticas', 'vivo' in tx and ('Mínima' in tx or 'Máx. lay' in tx) and 'Pressão' in tx, tx[:160])
+        q = await ev("(()=>{cfg.lvCap=10;liveLast=Date.now()-90e3;const c=window.__calls.length;return liveTick(false).then(()=>window.__calls.length-c)})()")
+        confere('acima do teto do dia, não atualiza a cada minuto', q == 0, q)
+        await ev("cfg.lvCap=4000")
+
         print('Telas')
         for h in ['#hoje', '#desempenho', '#analises', '#historico', '#estrategias', '#banca', '#ajustes']:
             await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(500)
