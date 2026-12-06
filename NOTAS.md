@@ -1,3 +1,22 @@
+Versão 1.42.0 — três odds, bolinha de resultado e curva do Desempenho
+
+Hoje
+- Odds: sai o Mercado. Ficam Justa, Entrada e Inicial na mesma linha, em card, lista, mesa e Telegram.
+- Gols no formato do placar: 21' 0-1 · 38' 1-1 · 49' 1-2.
+- "Ao vivo / em andamento" em verde. O amarelo fica só no selo do minuto.
+- Chance de gol com ícone próprio (relógio); o raio fica só para o Hot.
+- Ao lado da chance de gol aparece um aviso quando há algo a olhar (artilheiro fora, time mexido, desfalques, pouco descanso). Clicar abre o jogo na Mesa com "Escalação e calendário" aberto.
+- Chips de estratégia quebram linha dentro da largura do conteúdo.
+- Lista: o selo "Red · −1,00%" virou uma bolinha verde ou vermelha ao lado da estrela (o % aparece ao passar o mouse); o Hot fica na mesma linha do placar.
+- Mesa: linhas sem odds; nos jogos ao vivo e próximos, o resultado é a bolinha ao lado da estrela; o % com Green/Red escrito fica só nos encerrados.
+
+Desempenho
+- Sem os textos explicativos embaixo de "Resultado em % da banca".
+- A curva do resultado acumulado aparece desde o primeiro dia, com o valor de cada dia ao passar o mouse. "Pior dia" só aparece quando houve dia negativo.
+
+Correção
+- A tabela "Todos os jogos analisados" podia dar erro com jogos sem a lista de estratégias aprovadas.
+
 Versão 1.41.1 — atualização numa pasta fixa
 
 - As atualizações agora são baixadas sempre em %LOCALAPPDATA%\Radar de Sinais\atualizacoes, e não mais na pasta temporária do Windows. Assim dá para pôr uma exceção só nessa pasta no antivírus (no Avast: Configurações › Geral › Exceções) e ele para de analisar cada versão nova. O caminho aparece em Ajustes › Atualizações.

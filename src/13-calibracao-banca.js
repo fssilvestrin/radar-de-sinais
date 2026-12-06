@@ -178,7 +178,9 @@ function svgMulti(series,yFmt,fixed,Wd,xl){series=series.map(x=>Object.assign({}
  o+='<text x="'+L+'" y="'+(H-8)+'">'+(xl?xl[0]:'1ª entrada')+'</text><text x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end">'+(xl?xl[1]:N+'ª')+'</text>';
  series.forEach(s=>{if(s.pts.length<1)return;const pts=s.pts.map((p,i)=>X(i).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
   if(s.fill)o+='<polygon points="'+X(0)+','+Y(Math.max(mn,0))+' '+pts+' '+X(s.pts.length-1)+','+Y(Math.max(mn,0))+'" fill="'+s.col+'" opacity=".09"/>';
-  o+='<polyline points="'+pts+'" fill="none" stroke="'+s.col+'" stroke-width="2" stroke-linejoin="round"><title>'+esc(s.nome)+'</title></polyline><circle cx="'+X(s.pts.length-1)+'" cy="'+Y(s.pts[s.pts.length-1][1])+'" r="3.5" fill="'+s.col+'"/>'});
+  o+='<polyline points="'+pts+'" fill="none" stroke="'+s.col+'" stroke-width="2" stroke-linejoin="round"><title>'+esc(s.nome)+'</title></polyline><circle cx="'+X(s.pts.length-1)+'" cy="'+Y(s.pts[s.pts.length-1][1])+'" r="3.5" fill="'+s.col+'"/>';
+  /* pontos com o valor ao passar o mouse */
+  if(s.dots)s.pts.forEach((p,i)=>{o+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="'+(N>40?2:3)+'" fill="'+s.col+'" class="pdot"><title>'+esc(String(p[0]))+' · '+yFmt(p[1],2)+'</title></circle>'})});
  return '<svg viewBox="0 0 '+W+' '+H+'" class="btsvg" role="img">'+o+'</svg>'+(series.length>1?'<div class="callg">'+series.map(s=>'<span><i style="background:'+s.col+'"></i>'+esc(s.nome)+'</span>').join('')+'</div>':'')}
 function bkFormFill(e){const C=bkCfg();e=e||{};$('#bkD').value=e.d||day();$('#bkJ').value=e.jogo||'';$('#bkS').value=e.sid&&strats.some(s=>s.id===e.sid)?e.sid:'';$('#bkT').value=e.tipo||'back';
  $('#bkOi').value=e.oi??'';$('#bkOo').value=e.oo??'';$('#bkSt').value=e.st??(e.tipo==='lay'?C.lay:C.stake);$('#bkR').value=e.res||'a';$('#bkN').value=e.nota||'';$('#bkJ').dataset.k=e.k||'';

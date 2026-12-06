@@ -2457,3 +2457,36 @@ html.light #vHoje .kpis>.kpi,html.light #vDes .kpis>.kpi,html.light #vBk .bk-k>d
  .odr{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:12px!important}
  .oc:nth-child(3){border-left:0!important;padding-left:0!important}
  .istrip{flex-direction:column;align-items:flex-start}.is-x{justify-content:flex-start}}
+
+/* ===== 1.42 ===== */
+#vHoje #seg{flex-wrap:wrap!important;overflow:visible!important;max-width:100%}
+.grp.live{color:var(--brand)!important}.grp.live>i{background:var(--brand)!important}
+.ms-sec.live{color:var(--brand)!important}
+/* 3 odds na mesma linha */
+.odr{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.l3-r .odr{display:flex!important}
+.l3-r .oc.fj{width:110px}.l3-r .oc.en{width:130px}.l3-r .oc.ini{width:100px}
+@container (max-width:520px){.odr{grid-template-columns:repeat(3,minmax(0,1fr))!important}.oc:nth-child(3){border-left:1px solid var(--line)!important;padding-left:14px!important}.odr.big .oc b{font-size:17px!important}}
+/* chance de gol com ícone próprio; aviso de escalação ao lado */
+.is-l{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-width:0}
+.is-p .ic-g10{width:14px;height:14px;color:var(--brand);fill:none!important;stroke:currentColor!important;flex:none}
+.is-n{display:inline-flex;align-items:center;gap:5px;min-height:0!important;height:auto;padding:2px 8px!important;border-radius:999px!important;border:1px solid var(--line2)!important;background:none!important;color:var(--ink)!important;font-size:11.5px!important;font-weight:600;cursor:pointer;box-shadow:none!important}
+.is-n svg{width:12px;height:12px;color:var(--r)}
+.is-n:hover{border-color:var(--line3)!important;background:var(--s2)!important}
+.is-g{font-variant-numeric:tabular-nums}
+/* bolinha do resultado ao lado da estrela */
+.rdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.rdot.g{background:var(--g)}.rdot.r{background:var(--r)}
+.l3-e{display:flex;align-items:center;gap:10px;justify-self:end}
+.li3>.l3-e{grid-column:auto}
+@media(max-width:1280px){.li3>.l3-e{grid-column:3;grid-row:1}}
+.ms-o:has(>.rdot){display:flex;align-items:center;justify-content:flex-end}
+/* lista: Hot na mesma linha do placar */
+.li3{grid-template-columns:168px minmax(170px,1fr) auto auto!important}
+@media(max-width:1280px){.li3{grid-template-columns:168px minmax(0,1fr) auto!important}}
+.scc{flex-wrap:nowrap}.scc.live>b{width:auto}
+.scc:not(.live){flex-wrap:wrap}
+.pl-ch{margin-top:12px}
+.btsvg .pdot{cursor:default}.btsvg .pdot:hover{r:5}
+.pl-note,#vDes .note.lead:has(+#plBox){display:none!important}
+.l3-e{width:52px;justify-content:flex-end}

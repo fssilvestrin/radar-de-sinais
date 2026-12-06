@@ -17,10 +17,10 @@ def confere(nome, cond, info=''):
 async def abrir(p, largura=1340, vista='cards'):
     b = await p.chromium.launch(executable_path=CHROME, args=['--allow-file-access-from-files']) if CHROME else await p.chromium.launch(args=['--allow-file-access-from-files'])
     pg = await b.new_page(viewport={'width': largura, 'height': 950}); erros = []
-    pg.on('pageerror', lambda e: erros.append(str(e)))
+    pg.on('pageerror', lambda e: erros.append(str(e.stack or e)[:600]))
     pg.on('console', lambda m: m.type == 'error' and not m.text.startswith('Failed to load resource') and erros.append('console: ' + m.text))
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
-    ev = lambda x: pg.evaluate("x=>window.__ev(x)", x)
+    ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
     # os testes antigos conferem o card completo; a mesa tem testes próprios
     await ev(f"view='{vista}';LS.set('rt_view','{vista}')")
     return b, pg, ev, erros
@@ -171,7 +171,7 @@ async def main():
         confere('5 · Análises mostra a janela de entrada', 'Over 2.5' in tx and 'Movimentado' in tx, tx[:120])
         await ev("location.hash='#hoje';render()"); await pg.wait_for_timeout(500)
         tx = await ev("document.querySelector('article[data-fid=\"1\"]').textContent")
-        confere('card ao vivo: estratégia com justa, entrada, mercado e inicial, e chance de gol em 10\'', 'Justa' in tx and 'Entrada' in tx and 'Entrar' not in tx and 'Mercado' in tx and 'Inicial' in tx and 'próximos 10' in tx and 'Domínio' not in tx, tx[:200])
+        confere('card ao vivo: estratégia com justa, entrada e inicial (sem mercado), e chance de gol em 10\'', 'Justa' in tx and 'Entrada' in tx and 'Entrar' not in tx and 'Mercado' not in tx and 'Inicial' in tx and 'próximos 10' in tx and 'Domínio' not in tx, tx[:200])
         q = await ev("(()=>{cfg.lvCap=10;liveLast=Date.now()-90e3;const c=window.__calls.length;return liveTick(false).then(()=>window.__calls.length-c)})()")
         confere('acima do teto do dia, não atualiza a cada minuto', q == 0, q)
         await ev("cfg.lvCap=4000")
@@ -269,7 +269,7 @@ async def main():
         print('1.34 · visual e navegação')
         await ev("location.hash='#hoje';view='cards';render()"); await pg.wait_for_timeout(400)
         r = J(await ev("""JSON.stringify({sg:document.querySelectorAll('#list .sgb').length,oc:document.querySelectorAll('#list .sgb .oc').length,vd:/Não entrar|Esperar|Entrar com atenção|Cancelado|Atenção ·/.test(document.querySelector('#list').textContent),ag:getComputedStyle(document.querySelector('#agora')).display})"""))
-        confere('cards sem veredito nem "cancelado", com 4 odds por sinal e sem o painel Agora', r['sg'] > 0 and r['oc'] == 4 * r['sg'] and not r['vd'] and r['ag'] == 'none', r)
+        confere('cards sem veredito nem "cancelado", com 3 odds por sinal e sem o painel Agora', r['sg'] > 0 and r['oc'] == 3 * r['sg'] and not r['vd'] and r['ag'] == 'none', r)
         await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(600)
         r = J(await ev("""(()=>{stOpen=null;stratsUI();const n0=document.querySelectorAll('#sl .stc.str').length,o0=document.querySelectorAll('#sl .stc.str .stc-b').length;document.querySelector('[data-stx="e_lay00"]').click();const o1=document.querySelectorAll('#sl .stc.str .stc-b').length;document.querySelector('[data-stx="e_o15"]').click();const o2=document.querySelectorAll('#sl .stc.str.open').length,on=document.querySelector('#sl .stc.str.open [data-stx]').dataset.stx;return JSON.stringify({n0,o0,o1,o2,on,fbar:document.querySelector('#fbar').hidden,sombra:document.querySelectorAll('#sl .stc-z .stc').length})})()"""))
         confere('Estratégias em linhas: abre uma por vez, sombra recolhida, sem filtros de período', r['n0'] >= 6 and r['o0'] == 0 and r['o1'] == 1 and r['o2'] == 1 and r['on'] == 'e_o15' and r['fbar'] and r['sombra'] > 0, r)
@@ -294,7 +294,7 @@ async def main():
         print('1.35 · mesa de operação')
         await ev("location.hash='#hoje';view='mesa';render()"); await pg.wait_for_timeout(500)
         r = J(await ev("""JSON.stringify({rows:document.querySelectorAll('.mesa .ms-row').length,on:document.querySelectorAll('.mesa .ms-row.on').length,sg:document.querySelectorAll('.mesa .ms-c .sgb').length,oc:document.querySelectorAll('.mesa .ms-c .sgb .oc').length,mts:document.querySelectorAll('.mesa .ms-c .tms .tm:not(.tmh)').length,why:!!document.querySelector('.mesa details.msdt[data-msd^="why"] .kvs'),r:!!document.querySelector('.mesa .ms-r'),vd:/Não entrar|Esperar|Entrar com atenção/.test(document.querySelector('.mesa').textContent)})"""))
-        confere('mesa: estratégia com 4 odds, os dois times, detalhes recolhidos, sem veredito nem pendentes', r['rows'] >= 2 and r['on'] == 1 and r['sg'] >= 1 and r['oc'] == 4 * r['sg'] and r['mts'] == 2 and r['why'] and not r['r'] and not r['vd'], r)
+        confere('mesa: estratégia com 3 odds, os dois times, detalhes recolhidos, sem veredito nem pendentes', r['rows'] >= 2 and r['on'] == 1 and r['sg'] >= 1 and r['oc'] == 3 * r['sg'] and r['mts'] == 2 and r['why'] and not r['r'] and not r['vd'], r)
         r = J(await ev("""(()=>{const R=[...document.querySelectorAll('.mesa .ms-row')],b=R.find(x=>!x.classList.contains('on')).querySelector('.ms-hit');const f=b.dataset.msf;b.click();const t=document.querySelector('.mesa .ms-c .tms').textContent,s=sigs.find(x=>String(x.f.fixture.id)===f);return JSON.stringify({ok:t.includes(s.f.teams.home.name),sel:document.querySelector('.mesa .ms-row.on .ms-hit').dataset.msf===f})})()"""))
         confere('clicar num jogo da lista abre ele no centro', r['ok'] and r['sel'], r)
         r = J(await ev("JSON.stringify({r:!!document.querySelector('.mesa .ms-r'),pend:/Pendentes/.test(document.querySelector('.mesa').textContent)})"))
@@ -327,6 +327,8 @@ async def main():
         confere('Hot pisca mesmo com animações desligadas no sistema', r['ms'] == 'hotGold' and r['row'] == 'hotRow', r)
         r = J(await ev("(()=>{const x=document.querySelector('.ms-row:has([data-msf=\"1\"]) .ms-t');return JSON.stringify({b:x.querySelector('b').textContent,chip:!!x.querySelector('.mnc'),col:getComputedStyle(x.querySelector('b')).color})})()"))
         confere('mesa: placar branco e minuto no selo amarelo', r['chip'] and '–' in r['b'] and r['col'] != 'rgb(76, 180, 255)', r)
+        r = J(await ev("(()=>{const H=hist(),row=document.querySelector('.ms-l .ms-row:not(.fim) .ms-o');return JSON.stringify({odds:/\\d,\\d\\d/.test(row?row.textContent:''),glf:glScore([[38,'h'],[21,'a'],[49,'a']]),live:(()=>{const e=document.createElement('div');e.className='ms-sec live';document.querySelector('.ms-l').appendChild(e);const c=getComputedStyle(e).color;e.remove();return c})()})})()"))
+        confere('mesa: linhas sem odds; gols no formato 21\' 0-1 · 38\' 1-1; Ao vivo em verde', not r['odds'] and r['glf'] == "21' 0-1 · 38' 1-1 · 49' 1-2" and r['live'] == 'rgb(43, 255, 136)', r)
         r = J(await ev("""(async()=>{window.__tg=[];const A=LS.get('rt_lval_'+day()+sfx(),{});delete A['hot:1'];LS.set('rt_lval_'+day()+sfx(),A);await lvAlerts();await lvAlerts();return JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(t=>/Hot/.test(t)))})()"""))
         confere('aviso "jogo quente" no Telegram, uma vez por jogo, sem "gol ajuda"', len(r) == 1 and 'Últimos 10' in r[0] and 'ajuda' not in r[0] and 'prejudica' not in r[0], r)
         await ev("""(()=>{const L=LS.get('rt_lvlog',{}),now=Math.floor(Date.now()/1000)-86400;for(let g=0;g<3;g++){const s=[];let H=0;for(let el=1;el<=92;el++){const hot=el%30>20;if(hot&&el%7===0)H++;s.push([now+el*60,el,H,0,+(el*.02+(hot?el*.01:0)).toFixed(2),.1,null,0,[el,(el/3|0)+(hot?el%30-20:0),el/9|0,2,1,1]])}L[777000+g]={d:yDay(),s}}LS.set('rt_lvlog',L)})()""")

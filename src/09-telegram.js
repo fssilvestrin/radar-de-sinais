@@ -25,8 +25,8 @@ const brOdd=x=>oddBR(x);
 /* linhas de uma estratégia: decisão primeiro */
 function tgSigLines(s){const st=s.st,lay=isLay(st),fj=fairOf(s),m=mktOf(s);let O={};try{O=oddsOf(s,hist())}catch(e){}
  /* mesmos nomes e números do app: Justa, Entrada, Mercado, Inicial */
- const head='▶ '+st.nome.toUpperCase()+(fj!=null?' — Justa '+brOdd(fj):'')+(O.lim?' · Entrada '+(lay?'≤ ':'≥ ')+brOdd(O.lim):'');
- const l2=m?'   Mercado '+brOdd(m.o)+(O.inLim===true?' ✅ dentro da entrada':O.inLim===false?' · fora da entrada':'')+(O.ini&&Math.abs(O.ini-m.o)>.001?' · Inicial '+brOdd(O.ini):''):'   Mercado: consulta perto do jogo';
+ const head='▶ '+st.nome.toUpperCase();
+ const l2='   Justa '+(fj!=null?brOdd(fj):'—')+' · Entrada '+(O.lim?(lay?'≤ ':'≥ ')+brOdd(O.lim):'—')+' · Inicial '+(O.ini?brOdd(O.ini):'—');
  const sx=saidaTxt(st),l3=sx?'   Saída: '+sx.replace(/: sair se /g,' → '):'';
  return{k:s.k,nome:st.nome,lay,head,l2:l2+(s.fz!=null?' · força '+s.fz:''),l3}}
 function tgGameText(G){const S=G.ans||{},R=G.res||{},O=G.odd||{},now=Date.now()/1000,mn=Math.round((G.ko-now)/60);

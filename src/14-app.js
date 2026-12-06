@@ -76,9 +76,10 @@ function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.fil
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
  {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');$('#kPrl').textContent='em % da banca · '+R.length+(R.length===1?' dia':' dias');K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
- el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span><span>Pior dia <b class="'+(worst.pl>=0?'pos':'neg')+'">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span></div>'+
-  (pts.length>=2?'<div style="margin-top:14px">'+svgMulti([{nome:'Acumulado',col:cum>=0?'#2bff88':'#ff5d6c',fill:1,pts}],(t,dc)=>(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(dc).replace('.',',')+'%',null,null,[dd(R[0].d),dd(R[R.length-1].d)])+'</div>':'')+
-  '<p class="note pl-note">Stake de '+String(+C.stake||2).replace('.',',')+'% no back e responsabilidade de '+String(+C.lay||5).replace('.',',')+'% no lay (ajuste em Minha banca). Usa a sua entrada anotada quando existe; senão, a odd do mercado consultada antes do jogo; senão, a odd justa. Lays com saída usam o resultado do cenário (ex.: 0x0 aos 70\' = −10%).</p>'}
+ /* curva desde o primeiro dia: começa em 0% na véspera; "Pior dia" só quando houve dia negativo */
+ const P=[['início',0]].concat(pts.map(([d,v])=>[dd(d),v])),lab=[dd(R[0].d),dd(R[R.length-1].d)],sh=worst.pl<0&&worst.d!==best.d;
+ el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span>'+(sh?'<span>Pior dia <b class="neg">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span>':'')+'</div>'+
+  '<div class="pl-ch">'+svgMulti([{nome:'Acumulado',col:cum>=0?'#2bff88':'#ff5d6c',fill:1,dots:1,pts:P}],(t,dc)=>(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(dc).replace('.',',')+'%',null,null,R.length===1?['início',dd(R[0].d)]:lab)+'</div>'}
 /* ===== calendário: descanso, jogos recentes e próximo compromisso (só jogos com sinal) ===== */
 const CK=()=>'rt_cal_'+day()+sfx();
 async function fetchCal(tid){const all=LS.get(CK(),{});if(all[tid])return all[tid];
@@ -494,6 +495,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.v){view=d.v;LS.set('rt_view',view);render();return}
  if(d.msf){msSel=+d.msf||d.msf;LS.set('rt_mssel',msSel);render();const c=$('.ms-c');if(c)c.scrollTop=0;return}
  if(d.fav){e.preventDefault();favToggle(d.fav);render();return}
+ /* aviso de escalação: abre o jogo na Mesa com "Escalação e calendário" aberto */
+ if(d.xdgo){e.preventDefault();const id=+d.xdgo||d.xdgo;if(innerWidth>=900&&view!=='mesa'){view='mesa';LS.set('rt_view',view)}msSel=id;LS.set('rt_mssel',id);msdOpen.add('xd:'+id);msdOpen.delete('!xd:'+id);render();
+  setTimeout(()=>{const x=document.querySelector('details.msdt[data-msd="xd:'+id+'"]');if(x){x.open=true;x.scrollIntoView({block:'center',behavior:'smooth'})}},60);return}
  if(d.stx){stOpen=stOpen===d.stx?null:d.stx;LS.set('rt_stopen',stOpen);stratsUI();return}
  if(d.msfim){msFim=!msFim;render();return}
  if(d.o){sortO=d.o;LS.set('rt_sort',sortO);render()}if(d.top){top10=!top10;LS.set('rt_top10',top10);render()}
