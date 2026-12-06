@@ -259,6 +259,9 @@ async def main():
         await ev("focusSet(false)")
         confere('modo foco esconde números e abas de análise e mantém os cards', r[0] == 'none' and r[1] == 'none' and r[2], r)
 
+        r = J(await ev("""(()=>{const st=strats.find(s=>s.id==='e_lay00'),R=st.resultado,mk=(H,A,gl)=>({fixture:{status:{short:'FT',elapsed:90}},teams:{home:{id:1},away:{id:2}},goals:{home:H,away:A},score:{halftime:{home:0,away:0},fulltime:{home:H,away:A}},events:gl.map(([m,sd])=>({type:'Goal',detail:'Normal Goal',time:{elapsed:m},team:{id:sd==='h'?1:2}}))});
+          return JSON.stringify({sa:R.saidas,a:judge(R,mk(1,0,[[80,'h']])),b:judge(R,mk(1,0,[[60,'h']])),c:judge(R,mk(0,0,[]))})})()"""))
+        confere('Lay 0x0 favorito: 0x0 aos 70 min sai com −50%', len(r['sa']) == 1 and r['sa'][0]['min'] == 70 and r['sa'][0]['res'] == -50 and r['a'].get('pl') == -50 and r['b']['r'] == 'g' and r['c'].get('pl') == -50, r)
         print('Telas')
         for h in ['#hoje', '#desempenho', '#analises', '#historico', '#estrategias', '#banca', '#ajustes']:
             await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(500)

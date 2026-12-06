@@ -1,3 +1,7 @@
+Versão 1.33.1
+
+- Lay 0x0 favorito: se o jogo estiver 0x0 aos 70 minutos, a saída é com −50% da responsabilidade. A regra vale no app, no Telegram (aviso de saída), na conferência de resultados e no backtest. Como a regra mudou, o teste de validação dessa estratégia recomeça (versão 2).
+
 Versão 1.33.0 — validação, modelo × mercado e confiabilidade
 
 Validação

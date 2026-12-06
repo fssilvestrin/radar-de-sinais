@@ -418,7 +418,7 @@ const DEF_STRATS=[
  /* ===== 1.31 · pacote validado fora da amostra (regras escolhidas em 2022–24, testadas em 2025–26; sem copas) ===== */
  {id:'e_casa',dep:'h',janela:[0,25],nome:'Back mandante forte',mercado:'Mandante vence (back)',ativo:true,prio:1,copas:false,odd_media:1.30,resultado:{tipo:'casa_vence'},prob:'prob_casa',nota:'Teste 2025–26: 82% de acerto. Empata a 1,23.',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'h_aprov_pct',op:'>=',v:70},{m:'dif_aprov',op:'>=',v:40},{m:'h_gols_contra_casa',op:'<=',v:0.9}]},
- {id:'e_lay00',dep:'h',janela:[0,15],nome:'Lay 0x0 favorito',mercado:'Lay placar 0x0',ativo:true,prio:2,copas:false,perda_saida:50,odd_media:20,resultado:{tipo:'lay_placar',placar:[0,0]},prob:'p_placar_00',nota:'Teste 2025–26: 98,5% sem 0x0. Layar até 20.',condicoes:[
+ {id:'e_lay00',dep:'h',janela:[0,15],nome:'Lay 0x0 favorito',mercado:'Lay placar 0x0',ativo:true,prio:2,copas:false,perda_saida:50,odd_media:20,resultado:{tipo:'lay_placar',placar:[0,0],saidas:[{tipo:'min',min:70,placar:[0,0],res:-50}]},prob:'p_placar_00',nota:'Teste 2025–26: 98,5% sem 0x0. Layar até 20. Se estiver 0x0 aos 70 min, sai com −50%.',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'p_placar_01',op:'<=',v:4.8},{m:'h_aprov_pct',op:'>=',v:70},{m:'a_falha_marcar_fora_pct',op:'>=',v:14}]},
  {id:'e_o15',dep:'h',janela:[0,30],nome:'Over 1.5 favorito',mercado:'Over 1.5 FT (back)',ativo:true,prio:3,copas:false,odd_media:1.20,resultado:{tipo:'over_ft',linha:1.5},prob:'p_over15',nota:'Teste 2025–26: 86,9% de acerto. Empata a 1,15.',condicoes:[
   {m:'h_jogos_casa',op:'>=',v:5},{m:'a_jogos_fora',op:'>=',v:5},{m:'p_placar_01',op:'<=',v:4.8},{m:'h_clean_sheet_casa_pct',op:'>=',v:50},{m:'h_falha_marcar_casa_pct',op:'<=',v:25}]},
@@ -524,6 +524,8 @@ if(!LS.get('rt_mig15',false)){const neu=DEF_STRATS.filter(d=>/^e_/.test(d.id));
    if(old){const r=JSON.parse(JSON.stringify(old.resultado));if(r.saidas)n.resultado.saidas=r.saidas;/* só as saídas parciais; a regra de Red no minuto mudaria a conta validada */if(old.perda_saida)n.perda_saida=old.perda_saida}}
   if(!ex)strats.unshift(n)});
  cfg.umPorJogo=true;LS.set('rt_cfg',cfg);LS.set('rt_strats2',strats);LS.set('rt_mig15',true)}
+/* 1.33.1: Lay 0x0 favorito sai com −50% se estiver 0x0 aos 70 min */
+if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}
 if(!LS.get('rt_mig16',false)){strats.forEach(st=>{const d=DEF_STRATS.find(x=>x.id===st.id&&/^e_/.test(x.id));if(d){if(!st.dep)st.dep=d.dep;if(!st.janela)st.janela=d.janela}});
  if(cfg.kOn==null)cfg.kOn=true;LS.set('rt_cfg',cfg);LS.set('rt_strats2',strats);LS.set('rt_mig16',true)}
 if(!LS.get('rt_mig14',false)){const S10=DEF_STRATS.find(x=>x.id==='lay10').resultado.saidas;let ids=[];
