@@ -328,6 +328,8 @@ ipcMain.handle('cloud:pick', async () => {
 ipcMain.on('cloud:clear', () => { delete prefs.cloudDir; savePrefs(); });
 
 /* ===== atualização automática (GitHub Releases) ===== */
+/* pasta fixa das atualizações: dá para pôr uma exceção só nela no antivírus */
+function updDir() { const base = process.env.LOCALAPPDATA || app.getPath('userData'), d = path.join(base, 'Radar de Sinais', 'atualizacoes'); try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} return d; }
 const UPD_REPO = 'fssilvestrin/radar-de-sinais';
 let upd = { state: 'idle', ver: null, file: null, notes: '', err: '', pct: 0, cur: app.getVersion(), at: 0 };
 const vnum = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -346,7 +348,7 @@ async function updCheck(manual) {
     const j = await r.json(), ver = String(j.tag_name || '').replace(/^v/, ''), a = (j.assets || []).find(x => /\.exe$/i.test(x.name));
     if (!ver || !a || !newer(ver, app.getVersion())) { upd.state = 'none'; upd.err = ''; updSend(); return; }
     if (upd.state === 'ready' && upd.ver === ver) { updSend(); return; }
-    const tmp = path.join(app.getPath('temp'), 'radar-atualizacao-' + ver + '.exe'), notes = String(j.body || '').slice(0, 1500);
+    const tmp = path.join(updDir(), 'radar-atualizacao-' + ver + '.exe'), notes = String(j.body || '').slice(0, 1500);
     /* hash publicado junto (arquivo .sha256 na release ou o digest do GitHub): sem ele, não instala */
     let want = /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') ? a.digest.slice(7).toLowerCase() : null;
     if (!want) { const sa = (j.assets || []).find(x => x.name === a.name + '.sha256');
@@ -376,7 +378,7 @@ function updInstall() {
   quitting = true; setTimeout(() => app.quit(), 400);
 }
 function updCleanup() {
-  try { const T = app.getPath('temp'); for (const f of fs.readdirSync(T)) { const m = /^radar-atualizacao-([\d.]+)\.exe(\.part)?$/.exec(f); if (m && !newer(m[1], app.getVersion())) fs.unlinkSync(path.join(T, f)); } } catch (e) {}
+  for (const T of [app.getPath('temp'), updDir()]) try { for (const f of fs.readdirSync(T)) { const m = /^radar-atualizacao-([\d.]+)\.exe(\.part)?$/.exec(f); if (m && (T !== updDir() || !newer(m[1], app.getVersion()))) fs.unlinkSync(path.join(T, f)); } } catch (e) {}
 }
 ipcMain.on('upd:check', () => updCheck(true));
 ipcMain.on('upd:install', updInstall);

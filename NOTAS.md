@@ -1,3 +1,7 @@
+Versão 1.41.1 — atualização numa pasta fixa
+
+- As atualizações agora são baixadas sempre em %LOCALAPPDATA%\Radar de Sinais\atualizacoes, e não mais na pasta temporária do Windows. Assim dá para pôr uma exceção só nessa pasta no antivírus (no Avast: Configurações › Geral › Exceções) e ele para de analisar cada versão nova. O caminho aparece em Ajustes › Atualizações.
+
 Versão 1.41.0 — preto e verde neon, padrão único do ao vivo e revisão geral
 
 Visual
