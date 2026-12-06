@@ -1,3 +1,22 @@
+Versão 1.38.0 — três formas de ver o Hoje e revisão geral
+
+Hoje
+- Quatro números grandes no topo: sinais do dia (com quantos ao vivo, próximos e encerrados), resultado do dia, mês e exposição.
+- Três formas de ver, num seletor discreto ao lado de "Filtrar": Mesa, Lista e Cards. O app lembra a escolha.
+  - Lista: uma linha por jogo; clicar abre o veredito, os 4 números, o ao vivo e os detalhes na própria linha.
+  - Cards: grade de cartões com o veredito, os 4 números, a linha do ao vivo e os detalhes recolhidos.
+- Corrigido: o contador "começa em…" invadia o nome da estratégia na lista; agora é "em 3 min" e a coluna é mais larga.
+
+Resultados
+- Uma faixa com 5 números: sinais no período, acerto, resultado, dias positivos e média por dia.
+- "Evolução da banca" com melhor e pior dia numa linha e o gráfico; a nota de cálculo ficou menor.
+
+Estratégias
+- Filtros, entrada e saída já aparecem abertos ao escolher a estratégia.
+
+Revisão geral
+- Rótulos de número sem quebrar linha nos cartões, frase da regra que não corta em telas menores, linhas dos filtros mais espaçadas, cabeçalho da lista de estratégias numa linha, barra de filtros alinhada às margens, seletores do Ajustes no mesmo tamanho dos campos, títulos dos números da Banca no mesmo estilo das outras telas, "1 resultado no mês" no singular e o painel "Agora" vazio escondido.
+
 Versão 1.37.0 — minimalista
 
 Geral

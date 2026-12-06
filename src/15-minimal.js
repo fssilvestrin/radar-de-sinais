@@ -20,10 +20,10 @@ function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalis
  const btBody=[...bt.children].filter(n=>!n.classList.contains('hero'));const bh=document.createElement('h2');bh.textContent='Backtest';bh.id='btH';const bp=document.createElement('p');bp.className='note lead';bp.textContent='Suas estratégias rodadas em temporadas inteiras baixadas da API, com a parte separada para conferência fora da amostra.';
  const vs=moved.find(n=>n.tagName==='H2'&&n.textContent.trim()==='Você × sinal'),ins=[bh,bp,...btBody];
  if(vs)ins.forEach(n=>vs.before(n));else{let a2=moved.length?moved[moved.length-1]:anchor;ins.forEach(n=>{a2.after(n);a2=n})}
- foldH2(ana,'ana');foldH2(des,'des');
+ foldH2(ana,'ana');
  const toc=$('#anaToc');if(toc)toc.hidden=true;$$('#vAna .subnav,#vBt .subnav').forEach(x=>x.hidden=true);
  /* Resultados: os blocos que ficaram (resultado e por estratégia) abertos de saída */
- $$('#vDes details.fold').forEach(d=>{if(FOLD[d.dataset.fold]===undefined)d.open=true})});
+ $$('#vDes > p.note.lead').forEach(p=>p.hidden=true);const h2=[...des.querySelectorAll(':scope > h2')].find(h=>/Resultado em %/.test(h.textContent));if(h2)h2.textContent='Evolução da banca'});
  /* Estratégias: regras gerais e simulador recolhidos */
  T('estratégias',()=>{const est=$('#vEst'),estp=est.querySelector('.panel.estp');if(estp){const parts=[...estp.children].filter(n=>n.id!=='sl');const d=foldGroup(est,'est:regras','Regras gerais',parts,'comissão, copas, uma entrada por jogo, editar em JSON');estp.after(d);estp.classList.add('estp-min')}
  foldH2(est,'est')});
@@ -35,7 +35,7 @@ function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalis
  /* Hoje: "Filtrar" mostra busca, competição e estratégias */
  const fb=$('#bFilt');if(fb)fb.addEventListener('click',()=>{const on=!document.documentElement.classList.contains('filt-on');document.documentElement.classList.toggle('filt-on',on);fb.setAttribute('aria-expanded',on);if(on)setTimeout(()=>{const q=$('#q');if(q)q.focus()},30)});
  /* cards só em tela estreita */
- let lastW=innerWidth<900;addEventListener('resize',()=>{const n=innerWidth<900;if(n!==lastW){lastW=n;view=n?'cards':'mesa';render()}});
+ let lastW=innerWidth<900;addEventListener('resize',()=>{const n=innerWidth<900;if(n!==lastW){lastW=n;view=n?'cards':LS.get('rt_view','mesa');render()}});
  if(location.hash==='#backtest'||location.hash==='#analises')route();
 }catch(e){logErr('visual minimalista',e)}}
 minimalInit();

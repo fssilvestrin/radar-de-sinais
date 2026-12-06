@@ -1,7 +1,7 @@
 /* render */
 let sortO='hora',top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
-let rows=[],sigs=[],filt=[],busy=false,view=innerWidth<900?'cards':'mesa';const openK=new Set();
+let rows=[],sigs=[],filt=[],busy=false,view=innerWidth<900?'cards':LS.get('rt_view','mesa');const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
 const inPer=d=>{const p=perF();return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
 const histF=a=>histLg(a).filter(e=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&(!vF||histVal(e)===true));
@@ -240,20 +240,13 @@ function renderCore(){
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
  else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
  else if(view==='mesa')$('#list').innerHTML=msHtml(groups,h,stm);
-  else $('#list').innerHTML=[['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']].map(([g,t])=>{let it=groups.filter(x=>x.st===g).sort((a,b)=>sortO==='melhor'?ord(a,b):(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
-  const tot=it.length,cut=sortO==='melhor'&&top10&&g==='prox'&&tot>10;if(cut)it=it.filter(x=>x.rank<=10).slice(0,10);
-  const tnote=sortO==='melhor'&&g==='prox'&&tot>10?'<button type="button" class="lnk topt" data-top="1">'+(top10?'mostrando os 10 melhores de '+tot+' · ver todos':'ver só os 10 melhores')+'</button>':'';
-  const body=view==='list'?'<div class="lst">'+it.map(x=>item(x,h,stm)).join('')+'</div>':'<div class="grid">'+it.map(x=>card(x,h,stm)).join('')+'</div>';
-  if(g==='fim'&&today){const rs=it.flatMap(x=>x.ss.map(q=>h[q.k]?.r)),gg=rs.filter(r=>r==='g').length,rr=rs.filter(r=>r==='r').length;
-   return '<details class="fimg"'+(fimOpen?' open':'')+'><summary class="grp fim"><i></i>Encerrados <em>'+it.length+(it.length===1?' jogo':' jogos')+(gg+rr?' · '+gg+' Green · '+rr+' Red':'')+'</em><span class="fimt"></span></summary>'+body+'</details>'}
-  const la=g==='live'?'<span class="grp-up">'+(LS.get('rt_live_at',0)?'Atualizado às '+new Date(LS.get('rt_live_at',0)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+(cfg.liveOn&&!demo()?'<button type="button" class="grp-rf" data-liverf="1" title="Atualizar placares agora" aria-label="Atualizar placares agora"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>':'')+'</span>':'';
-  const ns=it.reduce((a,x)=>a+x.ss.length,0);
-  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+tnote+'</div>'+body}).join('');
+  else if(view==='list')$('#list').innerHTML=lsHtml(groups,h,stm);
+ else $('#list').innerHTML=mcHtml(groups,h,stm);
  /* KPIs */
  $('#kSt').textContent=today?'Sinais hoje':tmr?'Sinais previstos':'Sinais do dia';
  $('#kJ').textContent=rows.length;$('#kJl').textContent=rows.length?(n=>'em '+n+(n===1?' liga':' ligas'))([...new Set(rows.map(r=>r.f.league.id))].length):'';
  setNum($('#kS'),String(sel.length));
- $('#kSl').textContent=(groups.length?'em '+groups.length+(groups.length===1?' jogo':' jogos'):'passaram nos filtros')+(compF!=='all'?' · só '+(compF==='copa'?'copas':'ligas'):'');
+ $('#kSl').textContent=(groups.length?(n=>[n.live?n.live+' ao vivo':'',n.prox?n.prox+(n.prox===1?' próximo':' próximos'):'',n.fim?n.fim+(n.fim===1?' encerrado':' encerrados'):''].filter(Boolean).join(' · '))(groups.reduce((o,g)=>(o[g.st]=(o[g.st]||0)+1,o),{})):'passaram nos filtros')+(compF!=='all'?' · só '+(compF==='copa'?'copas':'ligas'):'');
  const all=Object.values(h),fs=filt.length?{nome:fNames()}:null,selK=new Set(sel.map(s=>s.k));
  $('#kPt').textContent=(today?'Acerto hoje':'Acerto do dia')+(fs?' · filtrado':'');
  const hj=Object.entries(h).filter(([k,x])=>x.d===viewDay&&!x.sh&&selK.has(k)).map(e=>e[1]),gh=hj.filter(x=>x.r==='g').length;
@@ -267,7 +260,7 @@ function renderCore(){
  {const k=$('#kR');if(k){if(tmr){k.textContent='—';k.className='';$('#kRt').textContent='Resultado do dia';$('#kRl').textContent='prévia, ainda sem jogos';$('#kRes').title=''}else{const fs2=filt.length?{nome:fNames()}:null,D=dayPL(viewDay,null,'none',selK);$('#kRt').textContent='Resultado do dia'+(fs2||valF?' · filtrado':'');$('#kRes').dataset.f=fs2?fs2.nome:'';k.textContent=D.n?plTxt(D.pl):'—';k.className=D.n?(D.pl>0?'pos':D.pl<0?'neg':''):'';
    $('#kRl').textContent=D.n||D.ab?'% da banca · '+(D.n?D.n+(D.n===1?' fechado':' fechados'):'')+(D.n&&D.ab?' · ':'')+(D.ab?D.ab+' em aberto':''):'nenhum resultado ainda';
    $('#kRes').title=Object.entries(D.src).map(([s,n])=>n+' pela '+s).join(' · ')||''}}}
- {const km=$('#kM');if(km){const mo=viewDay.slice(0,7);let pl=0,n=0;dayList().filter(d=>d.startsWith(mo)&&d<=viewDay).forEach(d=>{const D=dayPL(d,null,'none');pl+=D.pl;n+=D.n});km.textContent=n?plTxt(pl):'—';km.className=n?(pl>0?'pos':pl<0?'neg':''):'';$('#kMl').textContent=n?n+' resultados no mês':'nenhum resultado no mês'}
+ {const km=$('#kM');if(km){const mo=viewDay.slice(0,7);let pl=0,n=0;dayList().filter(d=>d.startsWith(mo)&&d<=viewDay).forEach(d=>{const D=dayPL(d,null,'none');pl+=D.pl;n+=D.n});km.textContent=n?plTxt(pl):'—';km.className=n?(pl>0?'pos':pl<0?'neg':''):'';$('#kMl').textContent=n?n+(n===1?' resultado no mês':' resultados no mês'):'nenhum resultado no mês'}
   const ke=$('#kE');if(ke){const E=expNow(),lt=+cfg.expDia||20;ke.textContent=String(+E.tot.toFixed(1)).replace('.',',')+'%';ke.className=E.tot>lt?'neg':'';$('#kEl').textContent='limite '+lt+'%'}}
  $('#tb').innerHTML=rows.length?rows.map(r=>{const nm=Object.entries(r.nm||{}).map(([sid,m])=>(strats.find(s=>s.id===sid)?.nome||sid)+' (barrou: '+(LBL[m]||m)+')');
   return '<tr><td class="num">'+esc(hm(r.f.fixture.timestamp))+'</td><td>'+esc(r.f.teams.home.name)+' × '+esc(r.f.teams.away.name)+'<span class="lg">'+(isCupF(r.f)?'Copa · ':'')+esc(lgName(r.f))+'</span></td><td class="num">'+(r.ctx?.h?.rank&&r.ctx?.a?.rank?r.ctx.h.rank+'º × '+r.ctx.a.rank+'º':'—')+'</td>'+
@@ -340,7 +333,7 @@ function msRow(g,h,stm,sel){const s=g.ss[0],S=msState(s,h),x=stm[g.id],f=g.f,ko=
  let t1,t2;if(g.st==='fim'){const e=g.ss.map(q=>h[q.k]).find(e=>e&&e.placar);t1=x&&FIN.includes(x.s)?x.h+'–'+x.a:e?String(e.placar).replace(/x/i,'–'):hm(ko);t2=''}
  else if(lv){t1=(x.s==='HT'?'Int.':esc(x.e)+"'");t2=esc(x.h)+'–'+esc(x.a)}
  else if(g.st==='live'){t1=esc(hm(ko));t2='em jogo'}
- else{t1=esc(hm(ko));t2=ko-now<=15*60?'<i data-cd="'+ko+'">'+cdTxt(ko)+'</i>':esc(until(ko-now))}
+ else{t1=esc(hm(ko));t2=ko<=now?'agora':esc(until(ko-now))}
  let rt='',rs='';const B=bets();
  if(g.st==='fim'||g.ss.every(q=>h[q.k]?.r)){const pl=g.ss.reduce((a,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return a;const p=sigPL(q.k,e,B);return a+(p?p.pl:0)},0),r=gResult(g,h);
   rt='<b class="'+(pl>0?'pos':pl<0?'neg':'')+'">'+(g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v')?plTxt(pl):'—')+'</b>';rs='<small class="'+(r==='g'?'pos':r==='r'?'neg':'')+'">'+(r==='g'?'Green':r==='r'?'Red':g.ss.some(q=>h[q.k]?.r==='v')?'Anulado':'')+'</small>'}
@@ -348,7 +341,7 @@ function msRow(g,h,stm,sel){const s=g.ss[0],S=msState(s,h),x=stm[g.id],f=g.f,ko=
   rs=bk&&bk.oi>1?'<small class="ms-in">Entrou</small>':S.vd?'<small class="ms-vd '+vdCls(S.vd.c)+'">'+esc(VDS[S.vd.t]||S.vd.t)+'</small>':''}
  const ht=hotOf(g);
  return '<div class="ms-row'+(sel?' on':'')+(lv?' lv':'')+(ht?' hot':'')+'"><button type="button" class="ms-hit" data-msf="'+g.id+'" aria-pressed="'+sel+'" aria-label="'+esc(f.teams.home.name+' × '+f.teams.away.name)+'"></button><span class="ms-t"><b>'+(ht?ICO.bolt:'')+t1+'</b><small>'+t2+'</small></span>'+
-  '<span class="ms-g"><b>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</b><small>'+esc(g.ss.map(q=>q.st.nome).join(' + '))+'</small></span><span class="ms-o">'+rt+rs+'</span>'+favBtn(g.id)+'</div>'}
+  '<span class="ms-g" title="'+esc(f.teams.home.name+' × '+f.teams.away.name)+'"><b>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</b><small>'+esc(g.ss.map(q=>q.st.nome).join(' + '))+'</small></span><span class="ms-o">'+rt+rs+'</span>'+favBtn(g.id)+'</div>'}
 /* casa × fora: em cada linha, o lado melhor em laranja (onde menor é melhor, inverte) */
 function msCmp(g){const v=g.ss[0].v||{},P=[['Aproveitamento','h_aprov_pct','a_aprov_pct','%',1],['Marca (últ. 5)','h_ult5_gols_pro','a_ult5_gols_pro','',1],['Sofre (últ. 5)','h_ult5_gols_contra','a_ult5_gols_contra','',-1],['Sem sofrer gol','h_clean_sheet_casa_pct','a_clean_sheet_fora_pct','%',1],['Não marcou','h_falha_marcar_casa_pct','a_falha_marcar_fora_pct','%',-1],['Chance de vencer','prob_casa','prob_fora','%',1]].filter(p=>v[p[1]]!=null&&v[p[2]]!=null);
  const ctx=g.ctx||{},rk=ctx.h?.rank&&ctx.a?.rank;if(!P.length&&!rk)return'';
@@ -371,10 +364,10 @@ function msDec(s,h,stm){const S=msState(s,h),{e,lay,m,ref,mn,low,vd}=S;let w,sub
  else{w='—';c='mute';sub=''}
  const sk=m&&!e?.r?stakeOf(s,m.o):null,N=(l,v,cl)=>'<div class="msd-n"><small>'+l+'</small><b class="'+(cl||'')+'">'+v+'</b></div>';
  return '<div class="msd" data-k="'+esc(s.k)+'"><div class="msd-v '+c+'"><b>'+esc(w)+'</b>'+(g1=>g1?'<small>'+esc(g1)+'</small>':'')(sub)+(s.ss2?'':'<span class="msd-st">'+esc(s.st.nome)+'</span>')+'</div>'+
-  N(m&&m.live?'Odd ao vivo':'Odd agora',m?oddBR(m.o):'—',low?'neg':'')+N('Justa',ref!=null?oddBR(ref):'—')+N(lay?'Máxima':'Mínima',mn?oddBR(mn):'—')+N(lay?'Responsab.':'Stake',sk!=null?String(sk).replace('.',',')+'%':'—')+
+  N(m&&m.live?'Odd ao vivo':'Odd',m?oddBR(m.o):'—',low?'neg':'')+N('Justa',ref!=null?oddBR(ref):'—')+N(lay?'Máxima':'Mínima',mn?oddBR(mn):'—')+N(lay?'Responsab.':'Stake',sk!=null?String(sk).replace('.',',')+'%':'—')+
   '<div class="msd-m">'+menuHtml(s)+'</div></div>'+(lay?trHtml(s):'')+noteHtml(s)}
 /* detalhes recolhidos: uma linha cada, abre ao clicar */
-function msDet(g,h){const s=g.ss[0],xd=xdParts(g),D=msStratD(s),cmp=msCmp(g),row=(id,t,sum,body,warn)=>body?'<details class="msdt" data-msd="'+id+'"'+(msdOpen.has(id)||warn&&!msdOpen.has('!'+id)?' open':'')+'><summary><b>'+t+'</b><span class="'+(warn?'warn':'')+'">'+sum+'</span></summary><div class="msdt-b">'+body+'</div></details>':'';
+function msDet(g,h){const s=g.ss[0],xd=xdParts(g),D=msStratD(s),cmp=msCmp(g),row=(id0,t,sum,body,warn)=>{const id=id0+':'+g.id;return body?'<details class="msdt" data-msd="'+id+'"'+(msdOpen.has(id)||warn&&!msdOpen.has('!'+id)?' open':'')+'><summary><b>'+t+'</b><span class="'+(warn?'warn':'')+'">'+sum+'</span></summary><div class="msdt-b">'+body+'</div></details>':''};
  const xw=xd&&/xdot w/.test(xd.dot);
  return '<div class="msdts">'+row('why','Por que é sinal',g.ss.map(q=>'Força '+(q.fz==null?'—':q.fz)).join(' · '),g.ss.map(q=>whyHtml(q,h)).join(''))+
   row('cmp','Casa × fora','laranja = quem está melhor',cmp)+
@@ -391,10 +384,24 @@ const msPend=()=>AG.A.length+AG.X.length+AG.W.length+AG.P.length;
 function msRight(h){const blk=(t,L,c)=>L.length?'<div class="ms-ab '+c+'"><h4>'+t+'</h4><ul>'+L.join('')+'</ul></div>':'',now=AG.A.length+AG.X.length+AG.W.length;
  return '<div class="ms-rh"><b>Pendentes</b>'+(now?'<em>'+now+'</em>':'')+'</div><div class="ms-rb">'+blk('Sair',AG.X,'x')+blk('Entrar',AG.A,'e')+blk('Mudou o cenário',AG.W,'w')+blk('Próximos 30 min',AG.P,'p')+'</div>'}
 const today2=()=>viewDay===day();
-function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;const byT=(a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp;
- const fav=groups.filter(g=>g.st!=='fim'&&isFav(g.id)).sort(byT),rows=(it,t,k)=>it.length?'<div class="ms-sec '+k+'">'+t+' <em>'+it.length+'</em></div>'+it.map(g=>msRow(g,h,stm,sel&&g.id===sel.id)).join(''):'';
- const L=rows(fav,'Acompanhando','fv')+[['live','Ao vivo'],['prox','Próximos']].map(([k,t])=>rows(groups.filter(g=>g.st===k&&!isFav(g.id)).sort(byT),t,k)).join('');
- const fim=groups.filter(g=>g.st==='fim').sort(byT),B=bets(),fpl=fim.reduce((a,g)=>a+g.ss.reduce((b,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return b;const p=sigPL(q.k,e,B);return b+(p?p.pl:0)},0),0),sOpen=msFim||sel&&sel.st==='fim';
- const F=fim.length?'<button type="button" class="ms-fim" data-msfim="1" aria-expanded="'+sOpen+'"><span>Encerrados <em>'+fim.length+'</em>'+(fim.some(g=>g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v'))?' · <b class="'+(fpl>0?'pos':fpl<0?'neg':'')+'">'+plTxt(fpl)+'</b>':'')+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(sOpen?fim.map(g=>msRow(g,h,stm,sel&&g.id===sel.id)).join(''):''):'';
- return '<div class="mesa'+(msPend()&&today2()?'':' ms-r-none')+'"><aside class="ms-l" aria-label="Sinais do dia">'+L+F+'</aside><section class="ms-c" aria-label="Sinal selecionado">'+msCenter(sel,h,stm)+'</section><aside class="ms-r" aria-label="Pendentes">'+msRight(h)+'</aside></div>'}
+/* seções do dia (as mesmas nas três formas): acompanhando, ao vivo, próximos e encerrados recolhidos */
+function hojeSecs(groups,h,stm,rowFn,wrap,fimOpen){const byT=(a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp,W=x=>wrap?'<div class="'+wrap+'">'+x+'</div>':x;
+ const fav=groups.filter(g=>g.st!=='fim'&&isFav(g.id)).sort(byT),sec=(it,t,k)=>it.length?'<div class="ms-sec '+k+'">'+t+' <em>'+it.length+'</em></div>'+W(it.map(rowFn).join('')):'';
+ const L=sec(fav,'Acompanhando','fv')+[['live','Ao vivo'],['prox','Próximos']].map(([k,t])=>sec(groups.filter(g=>g.st===k&&!isFav(g.id)).sort(byT),t,k)).join('');
+ const fim=groups.filter(g=>g.st==='fim').sort(byT),B=bets(),fpl=fim.reduce((a,g)=>a+g.ss.reduce((b,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return b;const p=sigPL(q.k,e,B);return b+(p?p.pl:0)},0),0),o=msFim||fimOpen;
+ const F=fim.length?'<button type="button" class="ms-fim" data-msfim="1" aria-expanded="'+o+'"><span>Encerrados <em>'+fim.length+'</em>'+(fim.some(g=>g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v'))?' · <b class="'+(fpl>0?'pos':fpl<0?'neg':'')+'">'+plTxt(fpl)+'</b>':'')+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(o?W(fim.map(rowFn).join('')):''):'';
+ return L+F}
+function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;
+ const L=hojeSecs(groups,h,stm,g=>msRow(g,h,stm,sel&&g.id===sel.id),'',sel&&sel.st==='fim');
+ return '<div class="mesa'+(msPend()&&today2()?'':' ms-r-none')+'"><aside class="ms-l" aria-label="Sinais do dia">'+L+'</aside><section class="ms-c" aria-label="Sinal selecionado">'+msCenter(sel,h,stm)+'</section><aside class="ms-r" aria-label="Pendentes">'+msRight(h)+'</aside></div>'}
+/* lista: uma linha por jogo; clicar abre o jogo ali mesmo */
+const lsOpen=new Set(LS.get('rt_lsopen',[]).map(String));
+function lsBody(g,h,stm){const x=stm[g.id];return '<div class="ls-x">'+g.ss.map(s=>msDec(s,h,stm)).join('')+(x&&(LIVE.includes(x.s)||FIN.includes(x.s))?'<div class="ms-live'+hotCls(g)+'">'+tBar(g,stm)+lvBar(g,true)+'</div>':'')+corrHtml(g)+msDet(g,h)+'</div>'}
+function lsHtml(groups,h,stm){return '<div class="lsv">'+hojeSecs(groups,h,stm,g=>{const o=lsOpen.has(String(g.id));return '<div class="ls-i'+(o?' open':'')+'">'+msRow(g,h,stm,o)+(o?lsBody(g,h,stm):'')+'</div>'},'',false)+'</div>'}
+/* cards: grade de cartões, cada um com o veredito, os 4 números e a linha do ao vivo */
+function mcard(g,h,stm){const f=g.f,ko=f.fixture.timestamp,x=stm[g.id],now=Date.now()/1000,lv=x&&LIVE.includes(x.s),fin=x&&FIN.includes(x.s);
+ const e0=g.ss.map(q=>h[q.k]).find(e=>e&&e.placar),sc=lv?'<b class="lvc">'+esc(x.h)+'–'+esc(x.a)+'</b><small class="lvc">'+(x.s==='HT'?'Intervalo':esc(x.e)+"'")+'</small>':fin||g.st==='fim'?'<b>'+(fin?esc(x.h)+'–'+esc(x.a):e0?esc(String(e0.placar).replace(/x/i,'–')):'—')+'</b><small>Encerrado</small>':'<b>'+esc(hm(ko))+'</b><small>'+(ko<=now?'em jogo':esc(until(ko-now)))+'</small>';
+ return '<article class="mc'+hotCls(g)+'" data-fid="'+g.id+'"><header class="mc-h"><div class="mc-t"><small>'+(isCupF(f)?'Copa · ':'')+esc(lgName(f))+'</small><b title="'+esc(f.teams.home.name+' × '+f.teams.away.name)+'">'+esc(f.teams.home.name)+'<br>'+esc(f.teams.away.name)+'</b></div><div class="mc-s">'+sc+'</div>'+favBtn(g.id)+'</header>'+
+  '<div class="msds">'+g.ss.map(s=>msDec(s,h,stm)).join('')+'</div>'+(lv||fin?'<div class="ms-live'+(hotCls(g)?' hot':'')+'">'+tBar(g,stm)+lvBar(g,false)+'</div>':'')+corrHtml(g)+msDet(g,h)+'</article>'}
+function mcHtml(groups,h,stm){return '<div class="mcv">'+hojeSecs(groups,h,stm,g=>mcard(g,h,stm),'mc-g',false)+'</div>'}
 function msRefreshRight(){const m=$('.mesa');if(!m)return;const el=m.querySelector('.ms-r');if(el)el.innerHTML=msRight(hist());m.classList.toggle('ms-r-none',!(msPend()&&today2()))}
