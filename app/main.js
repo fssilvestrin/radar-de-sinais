@@ -109,6 +109,36 @@ function applyAutostart() {
 }
 
 let win = null, tray = null, quitting = false, status = 'Radar de Sinais';
+/* ---------- celular: página simples servida pelo próprio Radar na rede de casa (link com chave secreta) ---------- */
+const http = require('http'), os = require('os');
+let mobSrv = null, mobState = '{"L":[]}', mobTok = null;
+const mobTokGet = () => { if (!mobTok) { mobTok = prefs.mobTok || crypto.randomBytes(12).toString('hex'); if (!prefs.mobTok) { prefs.mobTok = mobTok; savePrefs(); } } return mobTok; };
+const mobIps = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
+function mobStart(port) {
+  if (mobSrv) return true;
+  const tok = mobTokGet();
+  mobSrv = http.createServer((req, res) => {
+    try {
+      const u = new URL(req.url, 'http://x'), ok = u.searchParams.get('t') === tok;
+      if (!ok) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Link inválido. Abra o link mostrado em Ajustes › Celular.'); return; }
+      if (u.pathname === '/s.json') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(mobState); return; }
+      if (u.pathname === '/e' && req.method === 'POST') { const k = u.searchParams.get('k'), o = parseFloat(u.searchParams.get('o'));
+        if (k && o > 1 && win && !win.isDestroyed()) win.webContents.send('mob:enter', { k, o });
+        res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":true}'); return; }
+      if (u.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" }); res.end(fs.readFileSync(path.join(__dirname, 'mobile.html'), 'utf8')); return; }
+      res.writeHead(404); res.end();
+    } catch (e) { try { res.writeHead(500); res.end(); } catch (_) {} }
+  });
+  mobSrv.on('error', () => { mobSrv = null; });
+  mobSrv.listen(port || 8787, '0.0.0.0');
+  return true;
+}
+function mobStop() { if (mobSrv) { try { mobSrv.close(); } catch (e) {} mobSrv = null; } }
+ipcMain.on('mob:push', (e, s) => { if (typeof s === 'string' && s.length < 2e6) mobState = s; });
+ipcMain.on('mob:set', (e, on, port) => { if (on) mobStart(port); else mobStop(); });
+ipcMain.on('mob:info', e => { e.returnValue = { on: !!mobSrv, tok: mobTokGet(), ips: mobIps() }; });
+ipcMain.on('mob:newtok', e => { prefs.mobTok = crypto.randomBytes(12).toString('hex'); mobTok = prefs.mobTok; savePrefs(); mobStop(); e.returnValue = mobTok; });
+
 
 function show() {
   if (!win) return;

@@ -774,3 +774,53 @@ html.light #vHoje .kpi.main,html.light #vHoje .kpi{background:none!important;box
 }
 .lvb{gap:6px 14px}
 #entB table.ent th:first-child,#entB table.ent td:first-child{width:200px}
+
+/* ===== 1.32 ===== */
+/* botão Entrei no card */
+.ent{font:600 11.5px/1 var(--sans,Inter,sans-serif);padding:6px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--g) 45%,transparent);background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g);cursor:pointer;white-space:nowrap;min-height:0}
+.ent:hover{background:color-mix(in srgb,var(--g) 22%,transparent)}
+html.light .ent{color:#0b8a4a}
+#toast .undo{margin-left:10px;background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:3px 10px;font:600 12px var(--sans,Inter,sans-serif);cursor:pointer;min-height:0}
+/* painel Agora */
+.agora{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:18px 0 4px;background:var(--s1)}
+.agora.calm{display:flex;align-items:center;gap:14px;padding:10px 18px;color:var(--mute);font-size:13px}
+.agora.calm b,.ag-h b{color:var(--ink);font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+.ag-h{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ag-exp{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.ag-exp.wa{color:var(--y,#e0a93b);border-color:color-mix(in srgb,var(--y,#e0a93b) 45%,transparent)}
+.agora.calm .ag-exp{margin-left:auto}
+.ag-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ag-b h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:650}
+.ag-b ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ag-b li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--s2);border-radius:9px;padding:8px 10px;font-size:12.5px}
+.ag-b li b{font-weight:650;color:var(--ink)}.ag-b li span{color:var(--mute)}.ag-b li .ent{margin-left:auto}
+.ag-b li.ag-x{border-left:3px solid var(--r)}.ag-b li.ag-e{border-left:3px solid var(--g)}.ag-b li.ag-w.warn{border-left:3px solid var(--y,#e0a93b)}.ag-b li.ag-w.cancel{border-left:3px solid var(--r)}
+/* linha do tempo */
+.tl{position:relative;margin:14px 0 24px;border-top:1px solid var(--line)}
+.tl-h{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line2,var(--line))}
+.tl-h em{position:absolute;top:4px;left:4px;font-style:normal;font-size:10.5px;color:var(--dim)}
+.tl-now{position:absolute;top:0;bottom:0;border-left:2px solid var(--g)}
+.tl-b{position:absolute;height:36px;border-radius:8px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:500 12px/1 var(--sans,Inter,sans-serif);text-align:left;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:0}
+.tl-b b{font-weight:650}.tl-b span{margin-left:auto;display:inline-flex;gap:3px}.tl-b span i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.tl-b.live{border-color:var(--y,#e0a93b)}.tl-b.g{border-color:color-mix(in srgb,var(--g) 50%,transparent)}.tl-b.r{border-color:color-mix(in srgb,var(--r) 50%,transparent)}
+/* alarme de estratégia */
+.alarm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid color-mix(in srgb,var(--r) 40%,transparent);background:color-mix(in srgb,var(--r) 7%,transparent);border-radius:12px;padding:10px 14px;margin:14px 0 0;font-size:13px}
+.alarm button{margin-left:auto}
+/* tabelas novas */
+#youBox tr.tot td{font-weight:650;border-top:1px solid var(--line)}
+td.warn{color:var(--y,#e0a93b)}
+/* não depender só de cor */
+.sg2 .o b.ok::after{content:" ▲";font-size:9px;vertical-align:2px}
+.sg2 .o b.lo::after{content:" ▼";font-size:9px;vertical-align:2px}
+
+.lvs.cancel::before{content:"⛔ "}.lvs.warn::before{content:"⚠ "}
+#bkSim .sim-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+#bkSim .sim-top input{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--s2);color:var(--ink);padding:0 10px;font:inherit;width:90px}
+#bkSim .sm-out{margin-top:14px}
+#bkSim .bt-k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1100px){#bkSim .bt-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+main section .kpis .kpi.main:first-child{padding-left:0}
+#toast:has(.undo){pointer-events:auto;z-index:200}
+#bkSim .sim-top{justify-content:flex-start}#bkSim #smGo{margin-left:auto}
+@media(max-width:1500px){#vHoje .tools .view button{padding-left:9px;padding-right:9px}#vHoje .tools{column-gap:12px}}
+#vHoje .tools .srch{flex:0 1 250px;min-width:180px;width:auto}
