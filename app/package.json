@@ -1,7 +1,7 @@
 {
   "name": "radar-de-sinais",
   "productName": "Radar de Sinais",
-  "version": "1.38.0",
+  "version": "1.38.1",
   "description": "Radar de Sinais — sinais pré-live de trade esportivo",
   "author": "Felipe",
   "main": "main.js"

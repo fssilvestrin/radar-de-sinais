@@ -350,7 +350,9 @@ function msCmp(g){const v=g.ss[0].v||{},P=[['Aproveitamento','h_aprov_pct','a_ap
  return '<div class="ms-cmp">'+(rk?'<b class="'+cl(ctx.h.rank,ctx.a.rank,-1,'h')+'">'+ctx.h.rank+'º</b><i></i><span>Posição</span><i></i><b class="'+cl(ctx.h.rank,ctx.a.rank,-1,'a')+'">'+ctx.a.rank+'º</b>':'')+
   P.map(([l,a,b,u,d])=>{const A=+v[a],Bv=+v[b];return '<b class="'+cl(A,Bv,d,'h')+'">'+n(A,u)+'</b>'+bar(A,Bv,u,'h',d)+'<span>'+l+'</span>'+bar(A,Bv,u,'a',d)+'<b class="'+cl(A,Bv,d,'a')+'">'+n(Bv,u)+'</b>'}).join('')+'</div>'}
 /* números da estratégia nos últimos 90 dias */
-function msStratD(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return null;const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
+let _msdC={t:0,m:{}};
+function msStratD(s){if(Date.now()-_msdC.t>800)_msdC={t:Date.now(),m:{}};const ck=s.st.id;if(ck in _msdC.m)return _msdC.m[ck];return(_msdC.m[ck]=msStratD0(s))}
+function msStratD0(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return null;const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
  const U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null),u=U.length?U.reduce((a,b)=>a+b,0)/U.length*100:null,F=typeof fwdStats==='function'?fwdStats(st):null;
  return{st,n:E.length,acc:E.length?Math.round(g/E.length*100):null,nec:needed(st),u,F,N:FWDN()}}
 function msStrat(s){const D=msStratD(s);if(!D)return'';const{acc,nec,u,F,N}=D;

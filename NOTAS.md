@@ -1,3 +1,7 @@
+Versão 1.38.1
+
+- A tela Hoje redesenha mais rápido com histórico grande: os números de cada estratégia são calculados uma vez por atualização, não uma vez por cartão.
+
 Versão 1.38.0 — três formas de ver o Hoje e revisão geral
 
 Hoje
