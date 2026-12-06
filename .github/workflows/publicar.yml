@@ -28,6 +28,8 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
+      - name: Conferir se app/index.html está em dia com src/
+        run: node tools/build.js --check
       - name: Rodar os testes
         run: python tests/testes.py
 

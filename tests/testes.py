@@ -208,6 +208,57 @@ async def main():
         await ev("view='cards';LS.set('rt_view','cards');render()")
         confere('painel Agora aparece na tela Hoje', await ev("!!document.querySelector('#agora .agora')"))
 
+        print('1.33 · validação, modelo × mercado, alertas, confiabilidade')
+        r = J(await ev("""(()=>{const st=strats.find(s=>s.id==='e_o15'),F0=frzSync(true)[st.id],v0=F0.v,h0=F0.h,om=st.odd_media;const H=hist(),d=ymd(new Date(Date.now()-2*864e5));
+          H['8000:e_o15']={s:'e_o15',d,fid:8000,r:'g',hv:h0,oe:1.4,v:{}};H['8001:e_o15']={s:'e_o15',d:'2020-01-01',fid:8001,r:'g',oe:1.4,v:{}};LS.set(HK(),H);const n1=fwdEntries(st).length;
+          st.odd_media=1.31;LS.set('rt_strats2',strats);const F1=frzSync(true)[st.id];const n2=fwdEntries(st).length;st.odd_media=om;LS.set('rt_strats2',strats);frzSync(true);
+          const H2=hist();delete H2['8000:e_o15'];delete H2['8001:e_o15'];LS.set(HK(),H2);return JSON.stringify({n1,n2,v0,v1:F1.v})})()"""))
+        confere('regras congeladas: mudar a regra abre versão nova e zera o teste', r['n1'] == 1 and r['n2'] == 0 and r['v1'] == r['v0'] + 1, r)
+        r = J(await ev("""(()=>{const st=strats.find(s=>s.id==='e_o15'),h=frzSync(true)[st.id].h,H=hist(),d=ymd(new Date(Date.now()-3*864e5));
+          for(let i=0;i<170;i++){const fid=81000+i;H[fid+':e_o15']={s:'e_o15',d,fid,r:i%20<19?'g':'r',hv:h,oe:1.40,v:{},placar:'2x0'};CLOSE.set(fid,{t:Date.now(),o:{'ft1.5':1.33}})}LS.set(HK(),H);closeAt=Date.now();
+          const S=fwdStats(st),V=fwdVerdict(S);const H2=hist();for(let i=0;i<170;i++)delete H2[(81000+i)+':e_o15'];LS.set(HK(),H2);
+          return JSON.stringify({n:S.n,u:S.u.lo,clv:S.clv.lo,v:V[0]})})()"""))
+        confere('teste congelado: aprova com amostra, lucro e CLV acima de zero', r['n'] == 170 and r['u'] > 0 and r['clv'] > 0 and r['v'] == 'Aprovada', r)
+        r = J(await ev("""(()=>{const st=strats.find(s=>s.id==='e_o15'),pm=.80,a=pMix(st,pm,1.60),mk=1/(1.60*1.05);cfg.mixOn=false;const b=pMix(st,pm,1.60);cfg.mixOn=true;
+          const s=sigs[0],fm=fairModel(s),fo=fairOf(s),m=mktOf(s);return JSON.stringify({a,mk,b,fm,fo,m:m&&m.o})})()"""))
+        confere('justa combinada fica entre o modelo e o mercado; desligada = só o modelo', r['mk'] < r['a'] < .80 and r['b'] == .80 and (r['m'] is None or r['fm'] is None or min(r['fm'], r['m']*1.05) - 1e-9 <= r['fo'] <= max(r['fm'], r['m']*1.05) + 1e-9), r)
+        r = J(await ev("""(()=>{const H=hist(),d=ymd(new Date(Date.now()-3*864e5));let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+          for(let i=0;i<300;i++){const fid=82000+i,p=.55+.35*rnd(),y=rnd()<p;H[fid+':e_o15']={s:'e_o15',d,fid,r:y?'g':'r',pj:Math.round(Math.min(97,Math.max(3,(p+(rnd()-.5)*.6)*100))),oe:1/(p*1.05),v:{}}}LS.set(HK(),H);
+          const M=mktCalNow();const H2=hist();for(let i=0;i<300;i++)delete H2[(82000+i)+':e_o15'];LS.set(HK(),H2);mktCalNow();return JSON.stringify(M.back)})()"""))
+        confere('modelo × mercado: mercado certeiro e modelo ruidoso puxam o peso do modelo para baixo', r['n'] == 300 and r['wHat'] <= .3 and r['llK'] < r['llM'] and r['w'] < .35, {k: r.get(k) for k in ('n', 'wHat', 'w', 'llK', 'llM')})
+        r = J(await ev("""JSON.stringify((()=>{const C=corrMat(['a','b','c'],{a:{1:1,2:-1,3:1,4:-1,5:1,6:2,7:-1,8:1,9:0,10:1},b:{1:1,2:-1,3:1,4:-1,5:1,6:2,7:-1,8:1,9:0,10:1},c:{1:-1,2:1,3:-1,4:1,5:-1,6:-2,7:1,8:-1,9:0,10:-1}});return[C.M.a.b,C.M.a.c]})())"""))
+        confere('correlação: iguais = 1, opostas = −1', abs(r[0] - 1) < 1e-9 and abs(r[1] + 1) < 1e-9, r)
+        r = J(await ev("""JSON.stringify((()=>{let h=0;for(let i=1;i<=5000;i++)if(btHold({fid:i}))h++;return h})())"""))
+        confere('holdout separa 1 em cada 5 jogos', 900 < r < 1100, r)
+        r = J(await ev("""(()=>{const s=sigs.find(x=>x.f.fixture.id===1);LS.set('rt_alq',{});LVO[1]=LVO[1]||{t:Date.now(),m:{}};const k=mktKey(s.st);LVO[1].m[k]=2.2;LVO[1].t=Date.now()-1000;
+          alqLog(s.k,null,2.2,null,isLay(s.st));const Q=LS.get('rt_alq',{});Q[s.k].a[0][0]-=60e3;LS.set('rt_alq',Q);LVO[1].m[k]=isLay(s.st)?3.5:1.5;LVO[1].t=Date.now();alqCheck();const a=LS.get('rt_alq',{})[s.k].a[0];LS.set('rt_alq',{});return JSON.stringify({ok2:a[3]})})()"""))
+        confere('qualidade dos alertas: aviso cuja odd sumiu na atualização seguinte conta como perdido', r['ok2'] == 0, r)
+        r = J(await ev("""(()=>{window.__tg=[];LS.set('rt_down',[]);localStorage.setItem('rt_alive',String(Date.now()-40*60e3));aliveTick();const D=LS.get('rt_down',[]);return JSON.stringify({n:D.length,tg:window.__tg.filter(x=>/parado/.test(x[1]&&x[1].text||'')).length,st:downStats(30)})})()"""))
+        await pg.wait_for_timeout(300)
+        r2 = await ev("window.__tg.filter(x=>/parado/.test(x[1]&&x[1].text||'')).length")
+        confere('volta de parada: registra o período e avisa no Telegram', r['n'] == 1 and r2 >= 1 and r['st']['n'] == 1, [r, r2])
+        r = await ev("""(async()=>{window.__tg=[];LS.set('rt_apialert_net','');apiFails=[];apiNetFail();apiNetFail();apiNetFail();await new Promise(r=>setTimeout(r,300));return window.__tg.filter(x=>/Sem conexão/.test(x[1]&&x[1].text||'')).length})()""")
+        confere('3 falhas da API em 15 min avisam no Telegram', r == 1, r)
+        r = J(await ev("""(()=>{const H=hist();H['9301:e_o15']={s:'e_o15',d:day(),fid:9301,r:'g',v:{}};LS.set(HK(),H);const B=bets();B.push({id:'lq1',t:Date.now(),d:day(),jogo:'Q x R',sid:'e_o15',snome:'Over 1.5',tipo:'back',oi:1.4,st:2,res:'a',k:'9301:e_o15'});LS.set(BTK,B);
+          const L=liqAudit();LS.set(BTK,bets().filter(b=>b.id!=='lq1'));const H2=hist();delete H2['9301:e_o15'];LS.set(HK(),H2);return JSON.stringify(L.map(x=>x[0]))})()"""))
+        confere('conferência da banca acha entrada em aberto que já tem resultado', 'Em aberto com resultado no histórico' in r, r)
+        r = J(await ev("""(()=>{const s=sigs.find(x=>x.f.fixture.id===1);const H=hist(),k='1:e_o15';H[k]={s:'e_o15',d:yDay(),fid:1,r:'g',placar:'2x0',v:s.v};LS.set(HK(),H);LS.set('rt_lvcal',null);_lvc={t:0,c:null};
+          LS.set('rt_lvlog',{'1':{d:yDay(),s:[[1,10,0,0,.2,.1,null,0],[2,30,0,0,.5,.3,null,0],[3,55,1,0,.9,.4,null,0],[4,80,2,0,1.3,.5,null,0]]}});const C=lvCalNow();const H2=hist();delete H2[k];LS.set(HK(),H2);LS.set('rt_lvlog',{});
+          return JSON.stringify({ng:C.ng,n:C.g.back?C.g.back.n:0,cal:lvCalOk()})})()"""))
+        confere('ao vivo: jogo gravado entra na calibragem e o ao vivo segue "em teste" até 60 jogos', r['ng'] == 1 and r['n'] >= 3 and r['cal'] is False, r)
+        await ev("location.hash='#desempenho';render()"); await pg.wait_for_timeout(700)
+        tx = await ev("document.querySelector('#fwdBox').textContent+'|'+document.querySelector('#alqBox').textContent")
+        confere('Desempenho mostra validação, critérios e qualidade dos alertas', 'Critérios da versão final' in tx and 'versão' in tx and ('Odd ok no apito' in tx or 'Sem sinais' in tx), tx[:160])
+        await ev("location.hash='#analises'"); await pg.wait_for_timeout(700)
+        tx = await ev("['#mcB','#lvcB','#crB'].map(q=>document.querySelector(q).textContent.length).join(',')")
+        confere('Análises mostra modelo × mercado, calibragem ao vivo e correlação', all(int(x) > 20 for x in tx.split(',')), tx)
+        r = J(await ev("""(async()=>{if(!btRecs.length){try{await btLoad(false)}catch(e){}}location.hash='#backtest';await new Promise(r=>setTimeout(r,500));btPage();const t=document.querySelector('#btBody').textContent;location.hash='#hoje';return JSON.stringify({n:btRecs.length,v:t.includes('Validação fora da amostra'),c:t.includes('Correlação entre as estratégias')})})()"""))
+        confere('Backtest mostra a validação fora da amostra e a correlação', r['n'] == 0 or (r['v'] and r['c']), r)
+        await ev("location.hash='#hoje';focusSet(true);render()"); await pg.wait_for_timeout(300)
+        r = await ev("[getComputedStyle(document.querySelector('#vHoje .kpis')).display,getComputedStyle(document.querySelector('#tAna')).display,!!document.querySelector('#list .card,#list article')]")
+        await ev("focusSet(false)")
+        confere('modo foco esconde números e abas de análise e mantém os cards', r[0] == 'none' and r[1] == 'none' and r[2], r)
+
         print('Telas')
         for h in ['#hoje', '#desempenho', '#analises', '#historico', '#estrategias', '#banca', '#ajustes']:
             await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(500)

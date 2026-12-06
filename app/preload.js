@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('radar', {
   secGet: () => ipcRenderer.sendSync('sec:get'),
   secSet: o => ipcRenderer.send('sec:set', o),
   mobPush: s => ipcRenderer.send('mob:push', s),
+  pwrKeep: on => ipcRenderer.send('pwr:keep', !!on),
+  hbPing: url => ipcRenderer.invoke('hb:ping', url),
   mobSet: (on, port) => ipcRenderer.send('mob:set', on, port),
   mobInfo: () => ipcRenderer.sendSync('mob:info'),
   mobNewTok: () => ipcRenderer.sendSync('mob:newtok'),

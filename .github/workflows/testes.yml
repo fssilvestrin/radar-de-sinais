@@ -3,7 +3,7 @@ name: Testes
 # Roda os testes automáticos a cada mudança no programa ou nos testes.
 on:
   push:
-    paths: ['app/**', 'tests/**']
+    paths: ['app/**', 'tests/**', 'src/**', 'tools/**']
   workflow_dispatch:
 
 jobs:
@@ -18,5 +18,7 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
+      - name: Conferir se app/index.html está em dia com src/
+        run: node tools/build.js --check
       - name: Rodar os testes
         run: python tests/testes.py

@@ -824,3 +824,26 @@ main section .kpis .kpi.main:first-child{padding-left:0}
 #bkSim .sim-top{justify-content:flex-start}#bkSim #smGo{margin-left:auto}
 @media(max-width:1500px){#vHoje .tools .view button{padding-left:9px;padding-right:9px}#vHoje .tools{column-gap:12px}}
 #vHoje .tools .srch{flex:0 1 250px;min-width:180px;width:auto}
+
+/* ===== 1.33 ===== */
+/* validação das estratégias */
+.fwt .fwv{display:block;font-size:11px;margin-top:3px}
+.fwp{display:inline-block;width:46px;height:5px;border-radius:3px;background:var(--s3);margin-right:8px;vertical-align:middle;overflow:hidden}
+.fwp i{display:block;height:100%;background:var(--g)}
+.fwt small.ci,#alqBox small.ci{display:block}
+.crit-h{margin:18px 0 8px;font-size:13px;font-weight:650}
+.crit{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.crit li{display:grid;grid-template-columns:22px minmax(180px,260px) 1fr;gap:4px 10px;align-items:baseline;font-size:12.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.crit li::before{content:"…";color:var(--dim);font-weight:700}
+.crit li.on::before{content:"✓";color:var(--g)}
+.crit li.off::before{content:"✗";color:var(--r)}
+.crit li span{color:var(--mute)}
+@media(max-width:900px){.crit li{grid-template-columns:22px 1fr}.crit li span{grid-column:2}}
+.mc-h{margin:4px 0 8px;font-size:13px;font-weight:650}
+.mc-h small{font-weight:500}
+.crt td,.crt th{min-width:74px}
+/* modo foco: Hoje só com o que decide a entrada */
+html.focus #tAna,html.focus #tHis,html.focus #tBt{display:none}
+html.focus #vHoje .kpis,html.focus #vHoje #allG,html.focus #vHoje #seg,html.focus #vHoje #info,html.focus #vHoje .corr,html.focus #vHoje details.xd,html.focus #vHoje details.xd2{display:none}
+html.focus #bFocus{color:var(--g)}
+@media(min-width:901px){.side-foot .sbtn{flex-wrap:wrap}.side-foot .sbtn .iconb{flex:1 1 calc(50% - 3px)}}

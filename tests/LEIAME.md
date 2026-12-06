@@ -10,6 +10,6 @@
 - desempenho com 60 dias de histórico;
 - todas as telas sem erro no console, e a tela Hoje em 1024 e 820 px.
 
-Os testes rodam no GitHub a cada mudança (`testes.yml`), e a publicação de uma versão só acontece se eles passarem (`publicar.yml`).
+Antes, `node tools/build.js --check` confere se o `app/index.html` está em dia com os módulos de `src/`. Os testes rodam no GitHub a cada mudança (`testes.yml`), e a publicação de uma versão só acontece se eles passarem (`publicar.yml`).
 
 Preparação: `pip install playwright && python -m playwright install chromium`.

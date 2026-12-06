@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, protocol, net, dialog, safeStorage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, powerSaveBlocker, protocol, net, dialog, safeStorage } = require('electron');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
@@ -299,6 +299,24 @@ ipcMain.on('esc:open', () => shell.openPath(ESC));
 ipcMain.on('esc:teams', (e, l) => addTeams(l));
 ipcMain.on('esc:info', e => { e.returnValue = escInfo(); });
 ipcMain.on('esc:retry', e => { escRetry(); e.returnValue = true; });
+/* 1.33 · confiabilidade: computador acordado quando há jogo com sinal e aviso de queda (ping para um serviço externo) */
+let pwrId = null;
+ipcMain.on('pwr:keep', (e, on) => {
+  try {
+    if (on && pwrId == null) pwrId = powerSaveBlocker.start('prevent-app-suspension');
+    else if (!on && pwrId != null) { if (powerSaveBlocker.isStarted(pwrId)) powerSaveBlocker.stop(pwrId); pwrId = null; }
+  } catch (er) {}
+});
+ipcMain.handle('hb:ping', async (e, url) => {
+  try {
+    const u = new URL(String(url || ''));
+    if (u.protocol !== 'https:') return false;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 10000);
+    const r = await net.fetch(u.toString(), { method: 'GET', headers: { 'User-Agent': 'RadarDeSinais' }, signal: ac.signal });
+    clearTimeout(t);
+    return r.ok;
+  } catch (er) { return false; }
+});
 ipcMain.on('status', (e, t) => { status = String(t || 'Radar de Sinais').slice(0, 120); if (tray) tray.setToolTip(status); });
 ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), dataDir: DATA, backupDir: BK, cloudDir: prefs.cloudDir || '' }; });
 ipcMain.handle('cloud:pick', async () => {

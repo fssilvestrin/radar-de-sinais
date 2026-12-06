@@ -1,0 +1,55 @@
+/* backup automático */
+const BK_SKIP=/^rt_(alive|snd_|pre_|tab_|req_|first_|bk_|tgat_|live_at|ag_|nt_|apialert_|prechk_|odds_|inj_|ag2_)/;
+const idb=(()=>{let pr;const db=()=>pr||(pr=new Promise((res,rej)=>{const r=indexedDB.open('radar-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ return{get:async k=>{const d=await db();return new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})},
+  set:async(k,v)=>{const d=await db();return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}}})();
+let bkDir=null,bkState='off',bkTimer=null;
+const fsOk=()=>typeof window.showDirectoryPicker==='function';
+function allKeys(){const S=new Set(Object.keys(localStorage));if(KVON){try{window.radar.kvKeys().forEach(k=>S.add(k))}catch(e){}Object.keys(KVM).forEach(k=>{if(KVM[k]!=null)S.add(k);else S.delete(k)})}return[...S]}
+function rawPlain(k){return KVON&&HEAVY.test(k)?kvRaw(k):localStorage.getItem(k)}/* rt_cfg sai sem a chave e o token (ficam no cofre) */
+function snapshotAll(){const o={};allKeys().forEach(k=>{if(k&&k.startsWith('rt_')&&!BK_SKIP.test(k)){const v=rawPlain(k);if(v!=null)o[k]=v}});
+ if(o.rt_cfg&&!KVON){try{const c=JSON.parse(o.rt_cfg);delete c.key;delete c.tgToken;o.rt_cfg=JSON.stringify(c)}catch(e){}}
+ return{app:'radar-de-sinais',versao:2,salvo:new Date().toISOString(),dados:o}}
+function setBk(st){bkState=st;bkUI()}
+async function bkInit(){if(DESK){setBk('desk');bkWrite();return}if(!fsOk()){setBk('nosupport');return}try{bkDir=await idb.get('dir')}catch(e){bkDir=null}
+ if(!bkDir){setBk('off');return}let p='prompt';try{p=await bkDir.queryPermission({mode:'readwrite'})}catch(e){}setBk(p==='granted'?'on':'paused');if(p==='granted')bkSchedule()}
+async function bkChoose(){try{bkDir=await window.showDirectoryPicker({id:'radar-backup',mode:'readwrite'});await idb.set('dir',bkDir);setBk('on');await bkWrite();toast('Backup ativado na pasta '+bkDir.name)}catch(e){if(e.name!=='AbortError')toast('Não deu para usar essa pasta')}}
+async function bkResume(){if(!bkDir)return bkChoose();try{const p=await bkDir.requestPermission({mode:'readwrite'});setBk(p==='granted'?'on':'paused');if(p==='granted'){await bkWrite();toast('Backup reativado')}}catch(e){setBk('paused')}}
+async function bkWrite(){if(bkState==='desk'){try{window.radar.save(JSON.stringify(snapshotAll()));LS.set('rt_bk_last',Date.now());bkUI()}catch(e){}return}
+ if(bkState!=='on'||!bkDir)return;
+ try{const data=JSON.stringify(snapshotAll()),last=LS.get('rt_bk_day','');
+  if(last&&last!==day()){try{const old=await(await(await bkDir.getFileHandle('radar-backup.json')).getFile()).text();const w0=await(await bkDir.getFileHandle('radar-backup-dia-anterior.json',{create:true})).createWritable();await w0.write(old);await w0.close()}catch(e){}}
+  const w=await(await bkDir.getFileHandle('radar-backup.json',{create:true})).createWritable();await w.write(data);await w.close();
+  LS.set('rt_bk_last',Date.now());LS.set('rt_bk_day',day());bkUI()}catch(e){setBk('paused')}}
+/* backup completo no máximo a cada 1 min (antes era a cada gravação, inclusive o placar ao vivo) */
+function bkSchedule(){if(bkState!=='on'&&bkState!=='desk')return;if(bkTimer)return;bkTimer=setTimeout(()=>{bkTimer=null;bkWrite()},bkState==='desk'?60000:30000)}
+window.__bkHook=k=>{if(!BK_SKIP.test(k)&&!/^rt_(stat|errlog)/.test(k))bkSchedule()};
+window.addEventListener('beforeunload',()=>{if(bkTimer&&bkState==='desk'){clearTimeout(bkTimer);bkTimer=null;try{window.radar.save(JSON.stringify(snapshotAll()))}catch(e){}}});
+function bkDownload(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshotAll())],{type:'application/json'}));a.download='radar-backup-'+day()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+let bkPending=null;
+async function bkPick(file,box){box=box||(DESK?'#bkInfo2':'#bkInfo');try{const j=JSON.parse(await file.text());if(j.app!=='radar-de-sinais'||!j.dados)throw 0;bkPending=j;
+  const n=Object.keys(j.dados).filter(k=>/^rt_hist/.test(k)).reduce((a,k)=>a+Object.keys(JSON.parse(j.dados[k]||'{}')).length,0);
+  $(box).innerHTML='<p>Backup de <b>'+esc(new Date(j.salvo).toLocaleString('pt-BR'))+'</b> com <b>'+n+'</b> resultados no histórico. Restaurar substitui todos os dados atuais.</p><div class="row-btn"><button type="button" class="pri" data-bkok>Restaurar este backup</button><button type="button" data-bkno>Cancelar</button></div>'}
+ catch(e){$(box).innerHTML='<p class="neg">Esse arquivo não é um backup do Radar de Sinais.</p>'}}
+function bkRestore(){if(!bkPending)return;const cur=JSON.parse(rawGet('rt_cfg')||'{}'),own=k=>k.startsWith('rt_')&&!/^rt_(pre_|tab_|req_|errlog)/.test(k);
+ const before={};allKeys().filter(own).forEach(k=>{const v=rawPlain(k);if(v!=null)before[k]=v});
+ const wipe=()=>allKeys().filter(own).forEach(k=>{try{rawSet(k,null)}catch(e){}});
+ const put=D=>{let bad=0;Object.entries(D).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){bad++}});if(!kvFlush(true))bad++;return bad};
+ wipe();const bad=put(bkPending.dados);
+ if(bad){wipe();put(before);logErr('restaurar backup',bad+' itens não couberam');bkPending=null;toast('Não consegui restaurar tudo, então mantive os seus dados como estavam');return}
+ try{const c=JSON.parse(rawGet('rt_cfg')||'{}');let ch=false;['key','tgToken','tgChat'].forEach(f=>{if(!c[f]&&cur[f]){c[f]=cur[f];ch=true}});if(ch)rawSet('rt_cfg',JSON.stringify(c))}catch(e){}
+ location.reload()}
+function diagUI(){const el=$('#diagL');if(!el)return;let ls=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}
+ let kv=0;if(KVON)try{window.radar.kvKeys().forEach(k=>kv+=(kvRaw(k)||'').length)}catch(e){}const mb=x=>(x/1048576).toFixed(1).replace('.',',')+' MB';
+ $('#diagSp').innerHTML='<span class="dot ok"></span>Histórico, banca e base: <b>'+mb(kv)+'</b> em arquivos (sem limite) · memória interna: <b>'+mb(ls*2)+'</b> de 10 MB';
+ el.innerHTML=ERRS.length?ERRS.slice(0,15).map(x=>'<li><time>'+new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time><b>'+esc(x.onde)+'</b><span>'+esc(x.msg)+'</span></li>').join(''):'<li class="dim">Nenhum erro registrado.</li>'}
+function bkUI(){diagUI();if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2');if(e2)e2.innerHTML='<span class="dot ok"></span>Salvando sozinho'+(l?' · último às '+new Date(l).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+  try{const inf=window.radar.info();$('#bkPath').textContent=inf.backupDir}catch(e){}$('#bkBar').hidden=true;return}
+ const el=$('#bkSt');if(!el)return;const last=LS.get('rt_bk_last',0),t=last?new Date(last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+ const M={on:'<span class="dot ok"></span>Salvando sozinho na pasta <b>'+esc(bkDir?.name||'')+'</b>'+(t?' · último às '+t:''),paused:'<span class="dot wa"></span>Pausado: o navegador pede sua permissão de novo nesta sessão.',off:'<span class="dot"></span>Desligado.',nosupport:'<span class="dot"></span>Este navegador não deixa salvar sozinho numa pasta. Use “Baixar backup agora” de vez em quando.'};
+ el.innerHTML=M[bkState]||'';
+ $('#bkPick').textContent=bkState==='on'?'Trocar pasta':bkState==='paused'?'Reativar backup':'Escolher pasta';$('#bkPick').hidden=bkState==='nosupport';
+ const bar=$('#bkBar');if(bar){bar.hidden=!(bkState==='paused'||(bkState==='off'&&!demo()&&!LS.get('rt_bk_nag',false)));
+  bar.querySelector('span').textContent=bkState==='paused'?'Backup automático pausado. O navegador pede sua permissão uma vez por sessão.':'Ative o backup automático para não perder o histórico se o navegador for limpo.';
+  bar.querySelector('button').textContent=bkState==='paused'?'Reativar':'Escolher pasta'}}
+
