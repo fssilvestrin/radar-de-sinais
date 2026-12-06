@@ -23,17 +23,11 @@ function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalis
  foldH2(ana,'ana');
  const toc=$('#anaToc');if(toc)toc.hidden=true;$$('#vAna .subnav,#vBt .subnav').forEach(x=>x.hidden=true);
  /* Resultados: os blocos que ficaram (resultado e por estratégia) abertos de saída */
- $$('#vDes > p.note.lead').forEach(p=>p.hidden=true);const h2=[...des.querySelectorAll(':scope > h2')].find(h=>/Resultado em %/.test(h.textContent));if(h2)h2.textContent='Evolução da banca'});
- /* Estratégias: regras gerais e simulador recolhidos */
- T('estratégias',()=>{const est=$('#vEst'),estp=est.querySelector('.panel.estp');if(estp){const parts=[...estp.children].filter(n=>n.id!=='sl');const d=foldGroup(est,'est:regras','Regras gerais',parts,'comissão, copas, uma entrada por jogo, editar em JSON');estp.after(d);estp.classList.add('estp-min')}
- foldH2(est,'est')});
+});
  /* Banca: configuração e simulador atrás de "Configurar"; o formulário atrás de "Anotar entrada" */
  T('banca',()=>{const bk=$('#vBk'),cfgP=bk.querySelector(':scope > .panel.bk-cfg');if(cfgP){const nodes=[cfgP];let n=cfgP.nextElementSibling;while(n&&!(n.tagName==='H2'&&n.id==='bkForm')){nodes.push(n);n=n.nextElementSibling}
   const d=foldGroup(bk,'bk:cfg','Configurar banca',nodes,'stake padrão, gestão de risco e simulador de sequências');(n||bk.lastElementChild).before(d)}
  const bf=$('#bkForm');if(bf){const nodes=[];let n=bf.nextElementSibling;while(n&&n.id!=='bkBody'){nodes.push(n);n=n.nextElementSibling}const d=foldGroup(bk,'bk:form','Anotar entrada',nodes,'jogo, odd, stake e resultado');d.classList.add('fold-pri');bf.replaceWith(d);const body=$('#bkBody');if(body)body.before(d)}});
- $$('#vBk .hero .sub,#vEst .hero .sub,#vAna .hero .sub,#vDes .hero .sub').forEach(x=>x.hidden=true);
- /* Hoje: "Filtrar" mostra busca, competição e estratégias */
- const fb=$('#bFilt');if(fb)fb.addEventListener('click',()=>{const on=!document.documentElement.classList.contains('filt-on');document.documentElement.classList.toggle('filt-on',on);fb.setAttribute('aria-expanded',on);if(on)setTimeout(()=>{const q=$('#q');if(q)q.focus()},30)});
  /* cards só em tela estreita */
  let lastW=innerWidth<900;addEventListener('resize',()=>{const n=innerWidth<900;if(n!==lastW){lastW=n;view=n?'cards':LS.get('rt_view','mesa');render()}});
  if(location.hash==='#backtest'||location.hash==='#analises')route();

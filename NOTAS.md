@@ -1,3 +1,11 @@
+Versão 1.39.0 — volta o visual da 1.34, em preto e laranja
+
+- O visual volta a ser o da 1.34: barra lateral em 4 grupos (Operar, Resultados, Laboratório, Configurar), cards com o contexto dos times, veredito e Força, lista compacta, Estratégias em fichas com os filtros à vista e Ajustes em 4 grupos. As cores continuam preto e laranja.
+- Tudo o que não é visual continua: jogo quente (raio, borda e aviso no Telegram), últimos 10', chance de gol em 10', Domínio, favoritos, contagem de sinais, API com barrinha, sem botão Entrei, sem gráfico de momento, escudos, linha do tempo e ordenação.
+- Hoje: quatro números grandes no topo (sinais, resultado do dia, mês e exposição) e três formas de ver na barra de ferramentas: Mesa, Lista e Cards, todas no desenho da 1.34. A estrela de favorito aparece no card e na lista; os favoritos sobem para "Acompanhando".
+- Desempenho: cinco números (sinais no período, acerto, resultado, dias positivos e média por dia).
+- Análises e Minha banca mantêm as linhas recolhidas, agora em painéis no estilo da 1.34. O Backtest continua dentro de Análises (o atalho na barra lateral abre a linha dele).
+
 Versão 1.38.1
 
 - A tela Hoje redesenha mais rápido com histórico grande: os números de cada estratégia são calculados uma vez por atualização, não uma vez por cartão.

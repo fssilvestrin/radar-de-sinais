@@ -171,7 +171,7 @@ function xdHtml(gr){const f=gr.f,k=keyHtml(f),c=calHtml(f),i=injHtml(f),l=luHtml
  return '<details class="xd" data-x="'+gr.id+'"'+(xdOpen.has(String(gr.id))?' open':'')+'><summary>'+(lu?'Escalação e calendário':'Calendário e desfalques')+dot+'</summary><div class="xd-b">'+l+c+i+k+'</div></details>'}
 function card2(gr,h,stm,one,r){const xd=xdParts(gr),gl=glInner(gr,stm),row=gl||xd?(xd?'<details class="xd2" data-x="'+gr.id+'"'+(xdOpen.has(String(gr.id))?' open':'')+'><summary class="glr">'+(gl||'<span></span>')+'<span class="xl">'+xd.lab+xd.dot+'<i class="chev"></i></span></summary><div class="xd-b">'+xd.body+'</div></details>':'<div class="glr">'+gl+'</div>'):'';
  return '<article class="card c2'+(r?' r-'+r:'')+(gr.soon?' soon':'')+hotCls(gr)+'" data-fid="'+gr.id+'">'+
-  '<div class="c2-hd"><div class="c2-l">'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div></div>'+scoreBox(gr,stm)+'</div>'+
+  '<div class="c2-hd"><div class="c2-l"><div class="c2-top">'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+favBtn(gr.id)+'</div>'+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div></div>'+scoreBox(gr,stm)+'</div>'+
   tBar(gr,stm)+lvBar(gr)+row+'<div class="sgs">'+gr.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+corrHtml(gr)+'</article>'}
 function glInner(gr,stm){const fid=gr.f.fixture.id,x=stm[fid];let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;if(!gl){const H=hist();for(const k in H){const e=H[k];if(String(e.fid)===String(fid)&&e.gl){gl=e.gl;break}}}
  if(!gl)return'';return '<span class="gls2"><em>Gols</em>'+(gl.length?glTxt(gl,gr.f.teams.home.name,gr.f.teams.away.name):'<span class="dim">sem gols</span>')+'</span>'}
@@ -182,7 +182,7 @@ function corrHtml(gr){if(gr.past||viewDay!==day())return'';const r=rows.find(x=>
  return '<div class="corr">'+r.corr.filter(q=>!q.st.sombra).map(q=>'<span title="Mesma aposta ('+esc(CORR_NOME[q.g]||'mesmo mercado')+') que '+esc(q.por.nome)+', que tem mais força. Para não dobrar o risco no mesmo cenário, só a mais forte vira sinal.">Também passou: <b>'+esc(q.st.nome)+'</b> · mesma aposta que '+esc(q.por.nome)+'</span>').join('')+'</div>'}
 function item(gr,h,stm){const fz=Math.max(...gr.ss.map(s=>s.fz??-1)),k='g'+gr.id;
  return '<details class="li'+(gr.soon?' soon':'')+hotCls(gr)+'" data-k="'+k+'" data-fid="'+gr.id+'"'+(openK.has(k)?' open':'')+'><summary>'+scoreHtml(gr,stm)+
-  '<div class="pair"><span class="crs">'+crest(gr.f.teams.home)+crest(gr.f.teams.away)+'</span><span>'+esc(gr.f.teams.home.name)+' × '+esc(gr.f.teams.away.name)+'<small>'+lgFlag(gr.f)+(isCupF(gr.f)?'Copa · ':'')+esc(lgName(gr.f))+'</small></span></div>'+
+  favBtn(gr.id)+'<div class="pair"><span class="crs">'+crest(gr.f.teams.home)+crest(gr.f.teams.away)+'</span><span>'+esc(gr.f.teams.home.name)+' × '+esc(gr.f.teams.away.name)+'<small>'+lgFlag(gr.f)+(isCupF(gr.f)?'Copa · ':'')+esc(lgName(gr.f))+'</small></span></div>'+
   '<span class="pills">'+gr.ss.map(s=>'<span class="mk" style="--sc:'+scol(s.st)+'">'+esc(s.st.nome)+'</span>').join('')+'</span>'+
   '<span class="pv">'+(fz>=0?fzHtml(fz):'')+'</span>'+
   '<span class="rbs">'+gr.ss.map(s=>{const r=h[s.k]?.r;return '<i class="rd2 '+(r||'n')+'" title="'+esc(s.st.nome)+': '+(r==='g'?'Green':r==='r'?'Red':'aguardando')+'"></i>'}).join('')+'</span></summary>'+
@@ -240,8 +240,14 @@ function renderCore(){
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
  else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
  else if(view==='mesa')$('#list').innerHTML=msHtml(groups,h,stm);
-  else if(view==='list')$('#list').innerHTML=lsHtml(groups,h,stm);
- else $('#list').innerHTML=mcHtml(groups,h,stm);
+  else{const SEC=[['fav','Acompanhando'],['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']],inS=(x,k)=>k==='fav'?x.st!=='fim'&&isFav(x.id):k==='fim'?x.st==='fim':x.st===k&&!isFav(x.id);
+  $('#list').innerHTML=SEC.map(([g,t])=>{const it=groups.filter(x=>inS(x,g)).sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
+  const body=view==='list'?'<div class="lst">'+it.map(x=>item(x,h,stm)).join('')+'</div>':'<div class="grid">'+it.map(x=>card(x,h,stm)).join('')+'</div>';
+  if(g==='fim'&&today){const rs=it.flatMap(x=>x.ss.map(q=>h[q.k]?.r)),gg=rs.filter(r=>r==='g').length,rr=rs.filter(r=>r==='r').length;
+   return '<details class="fimg"'+(fimOpen?' open':'')+'><summary class="grp fim"><i></i>Encerrados <em>'+it.length+(it.length===1?' jogo':' jogos')+(gg+rr?' · '+gg+' Green · '+rr+' Red':'')+'</em><span class="fimt"></span></summary>'+body+'</details>'}
+  const la=g==='live'?'<span class="grp-up">'+(LS.get('rt_live_at',0)?'Atualizado às '+new Date(LS.get('rt_live_at',0)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+(cfg.liveOn&&!demo()?'<button type="button" class="grp-rf" data-liverf="1" title="Atualizar placares agora" aria-label="Atualizar placares agora"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>':'')+'</span>':'';
+  const ns=it.reduce((a,x)=>a+x.ss.length,0);
+  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+'</div>'+body}).join('')}
  /* KPIs */
  $('#kSt').textContent=today?'Sinais hoje':tmr?'Sinais previstos':'Sinais do dia';
  $('#kJ').textContent=rows.length;$('#kJl').textContent=rows.length?(n=>'em '+n+(n===1?' liga':' ligas'))([...new Set(rows.map(r=>r.f.league.id))].length):'';
@@ -396,14 +402,4 @@ function hojeSecs(groups,h,stm,rowFn,wrap,fimOpen){const byT=(a,b)=>a.f.fixture.
 function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;
  const L=hojeSecs(groups,h,stm,g=>msRow(g,h,stm,sel&&g.id===sel.id),'',sel&&sel.st==='fim');
  return '<div class="mesa'+(msPend()&&today2()?'':' ms-r-none')+'"><aside class="ms-l" aria-label="Sinais do dia">'+L+'</aside><section class="ms-c" aria-label="Sinal selecionado">'+msCenter(sel,h,stm)+'</section><aside class="ms-r" aria-label="Pendentes">'+msRight(h)+'</aside></div>'}
-/* lista: uma linha por jogo; clicar abre o jogo ali mesmo */
-const lsOpen=new Set(LS.get('rt_lsopen',[]).map(String));
-function lsBody(g,h,stm){const x=stm[g.id];return '<div class="ls-x">'+g.ss.map(s=>msDec(s,h,stm)).join('')+(x&&(LIVE.includes(x.s)||FIN.includes(x.s))?'<div class="ms-live'+hotCls(g)+'">'+tBar(g,stm)+lvBar(g,true)+'</div>':'')+corrHtml(g)+msDet(g,h)+'</div>'}
-function lsHtml(groups,h,stm){return '<div class="lsv">'+hojeSecs(groups,h,stm,g=>{const o=lsOpen.has(String(g.id));return '<div class="ls-i'+(o?' open':'')+'">'+msRow(g,h,stm,o)+(o?lsBody(g,h,stm):'')+'</div>'},'',false)+'</div>'}
-/* cards: grade de cartões, cada um com o veredito, os 4 números e a linha do ao vivo */
-function mcard(g,h,stm){const f=g.f,ko=f.fixture.timestamp,x=stm[g.id],now=Date.now()/1000,lv=x&&LIVE.includes(x.s),fin=x&&FIN.includes(x.s);
- const e0=g.ss.map(q=>h[q.k]).find(e=>e&&e.placar),sc=lv?'<b class="lvc">'+esc(x.h)+'–'+esc(x.a)+'</b><small class="lvc">'+(x.s==='HT'?'Intervalo':esc(x.e)+"'")+'</small>':fin||g.st==='fim'?'<b>'+(fin?esc(x.h)+'–'+esc(x.a):e0?esc(String(e0.placar).replace(/x/i,'–')):'—')+'</b><small>Encerrado</small>':'<b>'+esc(hm(ko))+'</b><small>'+(ko<=now?'em jogo':esc(until(ko-now)))+'</small>';
- return '<article class="mc'+hotCls(g)+'" data-fid="'+g.id+'"><header class="mc-h"><div class="mc-t"><small>'+(isCupF(f)?'Copa · ':'')+esc(lgName(f))+'</small><b title="'+esc(f.teams.home.name+' × '+f.teams.away.name)+'">'+esc(f.teams.home.name)+'<br>'+esc(f.teams.away.name)+'</b></div><div class="mc-s">'+sc+'</div>'+favBtn(g.id)+'</header>'+
-  '<div class="msds">'+g.ss.map(s=>msDec(s,h,stm)).join('')+'</div>'+(lv||fin?'<div class="ms-live'+(hotCls(g)?' hot':'')+'">'+tBar(g,stm)+lvBar(g,false)+'</div>':'')+corrHtml(g)+msDet(g,h)+'</article>'}
-function mcHtml(groups,h,stm){return '<div class="mcv">'+hojeSecs(groups,h,stm,g=>mcard(g,h,stm),'mc-g',false)+'</div>'}
 function msRefreshRight(){const m=$('.mesa');if(!m)return;const el=m.querySelector('.ms-r');if(el)el.innerHTML=msRight(hist());m.classList.toggle('ms-r-none',!(msPend()&&today2()))}
