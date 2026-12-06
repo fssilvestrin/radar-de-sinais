@@ -166,9 +166,9 @@ function createWindow() {
   const sb = savedBounds();
   win = new BrowserWindow({
     width: sb ? sb.width : 1340, height: sb ? sb.height : 880, x: sb ? sb.x : undefined, y: sb ? sb.y : undefined, minWidth: 1040, minHeight: 660,
-    show: false, backgroundColor: '#030404', title: 'Radar de Sinais', icon: ICO,
+    show: false, backgroundColor: '#0e0f11', title: 'Radar de Sinais', icon: ICO,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#030404', symbolColor: '#8f9b94', height: 40 },
+    titleBarOverlay: { color: '#121417', symbolColor: '#a0a5af', height: 52 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false, contextIsolation: true, sandbox: true, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' }
   });
   win.removeMenu();
@@ -266,7 +266,7 @@ ipcMain.on('mini:close', () => { if (mini && !mini.isDestroyed()) mini.close(); 
 ipcMain.on('mini:go', (e, fid) => { show(); send('cmd', 'jogo:' + (Number(fid) || 0)); });
 ipcMain.on('theme', (e, t) => {
   theme = t === 'light' ? 'light' : 'dark';
-  try { if (win && !win.isDestroyed()) { win.setBackgroundColor(theme === 'light' ? '#f5f7f6' : '#030404'); if (process.platform === 'win32') win.setTitleBarOverlay({ color: theme === 'light' ? '#f5f7f6' : '#030404', symbolColor: theme === 'light' ? '#4b5650' : '#8f9b94', height: 40 }); } } catch (er) {}
+  try { if (win && !win.isDestroyed()) { win.setBackgroundColor(theme === 'light' ? '#f4f5f7' : '#0e0f11'); if (process.platform === 'win32') win.setTitleBarOverlay({ color: theme === 'light' ? '#ffffff' : '#121417', symbolColor: theme === 'light' ? '#525862' : '#a0a5af', height: 52 }); } } catch (er) {}
   try { if (mini && !mini.isDestroyed()) mini.setBackgroundColor(theme === 'light' ? '#f5f7f6' : '#050706'); } catch (er) {}
 });
 /* relatório em PDF */

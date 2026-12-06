@@ -1,3 +1,30 @@
+Versão 1.35.0 — mesa de operação (preto e laranja)
+
+Hoje
+- Nova visão "Mesa", que vira o padrão: lista dos sinais do dia à esquerda, o sinal selecionado no centro e alertas à direita.
+- Na lista, os sinais ficam separados em Ao vivo, Próximos e Encerrados. Cada linha mostra hora ou minuto e placar, jogo, estratégia, odd e a decisão (Entrar, Sem valor, Odd abaixo da mínima…) ou o resultado em % da banca.
+- Clique numa linha, ou use as setas ↑ ↓, para abrir o jogo no centro. O centro mostra:
+  - a faixa de decisão com Força, Justa, Mínima ou Máxima, Mercado e o botão "Entrei";
+  - a barra do tempo de jogo com o minuto, a pressão e os gols;
+  - por que é sinal (valor do jogo × corte de cada filtro);
+  - a comparação dos dois times;
+  - os números da estratégia nos últimos 90 dias e o teste congelado;
+  - escalação e calendário.
+- A coluna de alertas junta o painel "Agora" (sair, entrar, mudou o cenário, próximos 30 min) com o que aconteceu no dia (Green, Red, odd boa ao vivo). Ela recolhe e abre pelo botão e recolhe sozinha em telas de até 1360 px.
+- A faixa de números ganhou "Mês" e "Exposição agora". O resultado do dia e o do mês têm destaque.
+- Cartões, lista e linha do tempo continuam disponíveis nos botões de visualização.
+- Corrigido: a barra do tempo de jogo às vezes ficava vazia ao vivo; agora preenche e mostra o minuto.
+
+Visual
+- Preto e laranja. Laranja só em ação e seleção; verde só em Green e lucro, vermelho em Red e perda, amarelo frio em atenção, azul para o que está ao vivo.
+- Barra superior com 5 áreas (Hoje, Resultados, Laboratório, Estratégias, Banca) e Ajustes, no lugar da barra lateral. Histórico e Backtest ficam nas abas de Resultados e Laboratório.
+- Letra base de 14 px, painéis planos com divisórias finas e números das faixas maiores.
+- Ícones novos do app e da bandeja em laranja. Janela flutuante e página do celular com a mesma paleta.
+
+Estratégias
+- Lista à esquerda (ligadas em cima, sombra embaixo) com acerto e resultado por entrada dos últimos 90 dias.
+- A estratégia escolhida abre ao lado, com acerto, necessário, por entrada, CLV e teste congelado, e os filtros e saídas editáveis.
+
 Versão 1.34.0 — visual profissional
 
 Sistema de design

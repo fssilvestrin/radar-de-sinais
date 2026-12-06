@@ -14,13 +14,15 @@ def confere(nome, cond, info=''):
     print(('  ok   ' if cond else '  FALHA ') + nome + ('' if cond else '  → ' + str(info)))
     if not cond: falhas.append(nome)
 
-async def abrir(p, largura=1340):
+async def abrir(p, largura=1340, vista='cards'):
     b = await p.chromium.launch(executable_path=CHROME, args=['--allow-file-access-from-files']) if CHROME else await p.chromium.launch(args=['--allow-file-access-from-files'])
     pg = await b.new_page(viewport={'width': largura, 'height': 950}); erros = []
     pg.on('pageerror', lambda e: erros.append(str(e)))
     pg.on('console', lambda m: m.type == 'error' and not m.text.startswith('Failed to load resource') and erros.append('console: ' + m.text))
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>window.__ev(x)", x)
+    # os testes antigos conferem o card completo; a mesa tem testes próprios
+    await ev(f"view='{vista}';LS.set('rt_view','{vista}')")
     return b, pg, ev, erros
 
 async def analisar(pg, ev):
@@ -267,9 +269,9 @@ async def main():
         r = J(await ev("""JSON.stringify({vd:document.querySelectorAll('#list .vd').length,sg:document.querySelectorAll('#list .sg2').length,fz:document.querySelectorAll('#list .fzc small').length,emoji:/[\\u{1F300}-\\u{1FAFF}]/u.test(document.querySelector('#agora').textContent)})"""))
         confere('card abre com o veredito, força com rótulo e sem emoji no painel Agora', r['vd'] > 0 and r['fz'] == r['sg'] and not r['emoji'], r)
         await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(600)
-        r = J(await ev("""JSON.stringify({cards:document.querySelectorAll('#sl .stc').length,ativos:document.querySelectorAll('#sl > .stc-g > .stc').length,sombra:document.querySelectorAll('#sl .stc-z .stc').length,fbar:document.querySelector('#fbar').hidden,regra:/Se 0x0 aos 70', sair com/.test(document.querySelector('#sl').textContent)})"""))
-        confere('Estratégias em cards: ativas em cima, sombra recolhida, saída escrita em português, sem filtros de período', r['cards'] > 0 and r['ativos'] > 0 and r['sombra'] > 0 and r['fbar'] and r['regra'], r)
-        r = J(await ev("""(()=>{const i=strats.findIndex(s=>s.id==='e_o15');document.querySelector('[data-ed="'+i+'"]').click();return JSON.stringify({ed:!!document.querySelector('#sed'+i+' *')})})()"""))
+        r = J(await ev("""(()=>{document.querySelector('[data-stsel="e_lay00"]').click();return JSON.stringify({cards:document.querySelectorAll('#sl .stc').length,ativos:document.querySelectorAll('#sl .stl-r:not(.off)').length,sombra:document.querySelectorAll('#sl .stl-h.z').length,fbar:document.querySelector('#fbar').hidden,regra:/Se 0x0 aos 70', sair com/.test(document.querySelector('#sl').textContent)})})()"""))
+        confere('Estratégias: ligadas em cima, sombra embaixo, saída escrita em português, sem filtros de período', r['cards'] == 1 and r['ativos'] > 0 and r['sombra'] == 1 and r['fbar'] and r['regra'], r)
+        r = J(await ev("""(()=>{document.querySelector('[data-stsel="e_o15"]').click();const i=strats.findIndex(s=>s.id==='e_o15');document.querySelector('[data-ed="'+i+'"]').click();return JSON.stringify({ed:!!document.querySelector('#sed'+i+' *')})})()"""))
         confere('Editar abre o editor dentro do card', r['ed'], r)
         await ev("location.hash='#analises'"); await pg.wait_for_timeout(600)
         r = J(await ev("""JSON.stringify({toc:document.querySelectorAll('#anaToc a').length,h2:document.querySelectorAll('#vAna h2').length,sub:[...document.querySelectorAll('#vAna .subnav a')].map(a=>a.hasAttribute('aria-current'))})"""))
@@ -277,16 +279,30 @@ async def main():
         r = J(await ev("""(()=>{open();const g=[...document.querySelectorAll('#shnav button')].map(b=>b.textContent);close();return JSON.stringify(g)})()"""))
         confere('Ajustes em 4 grupos', r == ['Geral', 'Dados e modelo', 'Segurança', 'Avisos'] or (len(r) == 4 and 'Avisos' in r), r)
         r = J(await ev("""JSON.stringify((()=>{const c=getComputedStyle(document.documentElement);return{b:c.getPropertyValue('--brand').trim(),g:c.getPropertyValue('--g').trim(),pri:getComputedStyle(document.querySelector('button.pri')).backgroundColor}})())"""))
-        confere('cor de ação (azul) separada da cor de resultado (verde)', r['b'] != r['g'] and '91, 140, 255' in r['pri'], r)
+        confere('cor de ação (laranja) separada da cor de resultado (verde)', r['b'] != r['g'] and '255, 122, 26' in r['pri'], r)
         await ev("location.hash='#hoje'")
+        print('1.35 · mesa de operação')
+        await ev("location.hash='#hoje';view='mesa';render()"); await pg.wait_for_timeout(500)
+        r = J(await ev("""JSON.stringify({rows:document.querySelectorAll('.mesa .ms-row').length,on:document.querySelectorAll('.mesa .ms-row.on').length,dec:document.querySelectorAll('.mesa .ms-dec .sg2').length,why:!!document.querySelector('.mesa .ms-p .kvs'),al:!!document.querySelector('.mesa .ms-r .ms-rh'),ag:getComputedStyle(document.querySelector('#agora')).display})"""))
+        confere('mesa: lista, um jogo selecionado com a faixa de decisão, porquê e coluna de alertas', r['rows'] >= 2 and r['on'] == 1 and r['dec'] >= 1 and r['why'] and r['al'] and r['ag'] == 'none', r)
+        r = J(await ev("""(()=>{const R=[...document.querySelectorAll('.mesa .ms-row')],b=R.find(x=>!x.classList.contains('on'));const f=b.dataset.msf;b.click();const t=document.querySelector('.mesa .ms-c h2').textContent,s=sigs.find(x=>String(x.f.fixture.id)===f);return JSON.stringify({ok:t.includes(s.f.teams.home.name),sel:document.querySelector('.mesa .ms-row.on').dataset.msf===f})})()"""))
+        confere('clicar num jogo da lista abre ele no centro', r['ok'] and r['sel'], r)
+        r = J(await ev("""(()=>{const a=document.querySelector('.mesa').className;document.querySelector('[data-msr]').click();const b=document.querySelector('.mesa').className;document.querySelector('[data-msr]').click();return JSON.stringify({a,b,c:document.querySelector('.mesa').className})})()"""))
+        confere('coluna de alertas recolhe e abre', r['a'] != r['b'] and r['b'] != r['c'], r)
+        r = J(await ev("""JSON.stringify({h:getComputedStyle(document.querySelector('.side')).height,tabs:[...document.querySelectorAll('.side .tabs a,.side .tabs>button')].filter(a=>a.offsetParent).map(a=>a.textContent.trim()),pt:getComputedStyle(document.querySelector('.mainc')).paddingTop,kM:!!document.querySelector('#kM'),kE:!!document.querySelector('#kE')})"""))
+        confere('barra superior com as áreas, e mês e exposição na faixa de números', r['h'] == '52px' and r['tabs'][:5] == ['Hoje', 'Resultados', 'Laboratório', 'Estratégias', 'Banca'] and r['pt'] == '52px' and r['kM'] and r['kE'], r)
+        await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(500)
+        r = J(await ev("""(()=>{const R=[...document.querySelectorAll('.stl-r')],b=R.find(x=>!x.classList.contains('on'));const id=b.dataset.stsel;b.click();const t=document.querySelector('.stl-c .stc-t b').textContent;return JSON.stringify({n:R.length,ok:t===strats.find(s=>s.id===id).nome,k:document.querySelectorAll('.stl-k>div').length})})()"""))
+        confere('Estratégias: lista à esquerda abre a estratégia escolhida com os números dela', r['n'] >= 6 and r['ok'] and r['k'] == 5, r)
+        await ev("location.hash='#hoje';view='cards';render()")
         print('Telas')
         for h in ['#hoje', '#desempenho', '#analises', '#historico', '#estrategias', '#banca', '#ajustes']:
             await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(500)
         confere('todas as telas abrem sem erro no console', not erros, erros[:5])
         await b.close()
         for w in (1024, 820):
-            b, pg, ev, erros = await abrir(p, w); await analisar(pg, ev)
-            ov = await ev("""(()=>{const W=document.documentElement.clientWidth;return [...document.querySelectorAll('.card,.kpis,.hero,.toolbar')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>W+1).length})()""")
+            b, pg, ev, erros = await abrir(p, w, 'mesa'); await analisar(pg, ev)
+            ov = await ev("""(()=>{const W=document.documentElement.clientWidth;return [...document.querySelectorAll('.card,.kpis,.hero,.toolbar,.mesa,.side')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>W+1).length})()""")
             confere(f'tela Hoje sem nada saindo da janela em {w}px', ov == 0, ov)
             await b.close()
     print(f'\n{total - len(falhas)} de {total} testes passaram')

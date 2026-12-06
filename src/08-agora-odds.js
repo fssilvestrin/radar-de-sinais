@@ -1,5 +1,5 @@
 /* painel "Agora": o que fazer neste momento */
-function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.innerHTML='';return}const now=Date.now()/1000,H=hist(),A=[],X=[],W=[],P=[];
+function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.innerHTML='';AG={A:[],X:[],W:[],P:[],xp:''};return}const now=Date.now()/1000,H=hist(),A=[],X=[],W=[],P=[];
  (sigs||[]).forEach(s=>{const k=s.k,e=H[k];if(e&&e.r)return;const st=s.st,lv=LV[s.f.fixture.id],live=lv&&LIVE.includes(lv.st),ent=lvEntered(k),jogo=esc(s.f.teams.home.name+' x '+s.f.teams.away.name),lay=isLay(st);
   if(live){const el2=lv.st==='HT'?45:+lv.el||0,pl=lv.H+'x'+lv.A+' '+el2+"'";
    if(!ent){const fj=fairLive(s),lo=lvOdd(s),mn=+st.odd_media>1?+st.odd_media:null,win=(st.resultado||{}).tipo==='over_ht'?el2<=38:el2<=80;
@@ -9,6 +9,7 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
   if(!ent){const S=lvStatus(s);if(S&&S.lvl!=='ok')W.push('<li class="ag-w '+S.lvl+'"><b>'+(S.lvl==='cancel'?ICO.stop+'Cancelado':ICO.warn+'Atenção')+' · '+esc(st.nome)+'</b><span>'+jogo+' · '+esc(S.why.join(' · '))+'</span></li>')}
   const ko=s.f.fixture.timestamp;if(ko>now&&ko-now<=30*60&&!ent)P.push('<li><b>'+hm(ko)+' · '+esc(st.nome)+'</b><span>'+jogo+'</span></li>')});
  const E=expNow(),lt=+cfg.expDia||20,xp=E.tot>0?'<span class="ag-exp'+(E.tot>lt?' wa':'')+'">Aberto: '+String(+E.tot.toFixed(1)).replace('.',',')+'% de '+lt+'%</span>':'';
+ AG={A,X,W,P,xp};setTimeout(msRefreshRight,0);
  const blk=(t,L)=>L.length?'<div class="ag-b"><h4>'+t+'</h4><ul>'+L.join('')+'</ul></div>':'';
  if(!A.length&&!X.length&&!W.length&&!P.length){const nx=(sigs||[]).map(s=>s.f.fixture.timestamp).filter(t=>t>now).sort((a,b)=>a-b)[0];el.innerHTML='<div class="agora calm"><b>Agora</b><span>Nada para fazer agora'+(nx?' · próximo jogo às '+hm(nx):'')+'</span>'+xp+'</div>';return}
  el.innerHTML='<div class="agora"><div class="ag-h"><b>Agora</b>'+xp+'</div><div class="ag-g">'+blk('Sair',X)+blk('Entrar'+(A.length&&!lvCalOk()?' <small class="dim" title="O modelo ao vivo ainda não foi conferido em '+LVN+' jogos gravados (Análises › Ao vivo). Até lá, use como informação.">· ao vivo em teste</small>':''),A)+blk('Mudou o cenário',W)+blk('Próximos 30 min',P)+'</div></div>'}

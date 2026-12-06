@@ -372,8 +372,13 @@ function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz
     '<label class="mini fmin">Força mínima <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button>'+
     '<div class="stc-o"><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh" title="Analisa e confere, mas não mostra nem avisa"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label></div></div></div>'+
     (s.nota?'<p class="stc-n">'+esc(s.nota)+'</p>':'')+'<div class="sed" id="sed'+i+'"></div></article>'};
-  const A=[],Z=[];strats.forEach((s,i)=>(s.ativo&&!s.sombra?A:Z).push(card(s,i)));
-  $('#sl').innerHTML='<div class="stc-g">'+(A.join('')||'<p class="dim">Nenhuma estratégia ligada e fora da sombra.</p>')+'</div>'+(Z.length?'<details class="stc-z"'+(edI!=null&&strats[edI]&&!(strats[edI].ativo&&!strats[edI].sombra)?' open':'')+'><summary>Em sombra ou desligadas <em>'+Z.length+'</em></summary><div class="stc-g">'+Z.join('')+'</div></details>':'')}
+  /* 1.35: lista à esquerda, estratégia escolhida à direita */
+  if(edI!=null&&strats[edI])stSel=strats[edI].id;if(!strats.some(s=>s.id===stSel))stSel=(strats.find(s=>s.ativo&&!s.sombra)||strats[0]||{}).id;
+  const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),C=bkCfg(),B=bets(),sum=s=>{const E=Object.entries(H).filter(([k,e])=>e.s===s.id&&e.r&&e.r!=='v'&&e.d>=lim&&(s.sombra||!e.sh)),g=E.filter(([,e])=>e.r==='g').length,d0=isLay(s)?+C.lay||5:+C.stake||2,U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null);return{n:E.length,a:E.length?Math.round(g/E.length*100)+'%':'—',u:U.length?U.reduce((x,y)=>x+y,0)/U.length*100:null}};
+  const row=(s,i)=>{const q=sum(s);return '<button type="button" class="stl-r'+(s.id===stSel?' on':'')+(s.ativo?'':' off')+'" data-stsel="'+esc(s.id)+'" aria-pressed="'+(s.id===stSel)+'"><i class="cd" style="background:'+COLORS[i%COLORS.length]+'"></i><span><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+(s.ativo?'':' · desligada')+'</small></span><em>'+q.a+'</em><em class="'+(q.u>0?'pos':q.u<0?'neg':'')+'">'+(q.u==null?'—':(q.u>0?'+':q.u<0?'−':'')+Math.abs(q.u).toFixed(1).replace('.',',')+'%')+'</em></button>'};
+  const A=[],Z=[];strats.forEach((s,i)=>(s.ativo&&!s.sombra?A:Z).push(row(s,i)));const si=strats.findIndex(s=>s.id===stSel),S=strats[si];
+  let top='';if(S){const F=typeof fwdStats==='function'?fwdStats(S):null,nec=needed(S),q=sum(S),N=FWDN();top='<div class="stl-k"><div><small>Acerto 90 dias</small><b>'+q.a+'</b></div><div><small>Necessário</small><b>'+(nec!=null?Math.round(nec)+'%':'—')+'</b></div><div><small>Por entrada</small><b class="'+(q.u>0?'pos':q.u<0?'neg':'')+'">'+(q.u==null?'—':(q.u>0?'+':q.u<0?'−':'')+Math.abs(q.u).toFixed(1).replace('.',',')+'%')+'</b></div><div><small>CLV</small><b>'+(F&&F.clv?pctBR(F.clv.m,1):'—')+'</b></div><div><small>Teste congelado</small><b>'+(F?F.n:0)+'<span class="dim">/'+N+'</span></b></div></div>'}
+  $('#sl').innerHTML='<div class="stl"><aside class="stl-l"><div class="stl-h"><span style="text-align:left">Ligadas <em>'+A.length+'</em></span><span>Acerto</span><span>Por entr.</span></div>'+(A.join('')||'<p class="dim" style="padding:12px 16px">Nenhuma ligada.</p>')+(Z.length?'<div class="stl-h z"><span style="text-align:left">Em sombra ou desligadas <em>'+Z.length+'</em></span></div>'+Z.join(''):'')+'</aside><div class="stl-c">'+(S?top+card(S,si):'')+'</div></div>'}
  $('#fJs').value=JSON.stringify(strats,null,1);$('#iJs').textContent='';edRender();fzSugUI();
  $('#gl').innerHTML='<p>Cada condição: <code>{"m": métrica, "op": operador, "v": valor}</code>. Operadores: '+OPS.map(o=>'<code>'+esc(o)+'</code>').join(' ')+' (<code>entre</code> usa <code>[min, max]</code>). <code>"opcional": true</code> ignora a condição quando faltar dado. <code>"prob"</code> define a métrica usada na odd justa.</p><p><code>"resultado"</code> define como o app confere Green/Red: <code>{"tipo":"btts"}</code>, <code>{"tipo":"over_ht","linha":0.5}</code>, <code>{"tipo":"over_ft","linha":2.5}</code> ou <code>{"tipo":"lay_placar","placar":[0,1]}</code> — no lay, Red se terminar nesse placar, e ainda <code>"red_se_placar_no_minuto":70</code> e/ou <code>"red_se_visitante_marcar_primeiro_ht":true</code>. Sem <code>resultado</code>, a marcação fica manual.</p>'+Object.entries(METRICS).map(([k,d])=>'<div><code>'+esc(k)+'</code> — '+esc(d)+'</div>').join('')}
 let secK=null;
@@ -387,7 +392,7 @@ function tocUI(){const el=$('#anaToc');if(!el||el.dataset.ok)return;const H=$$('
  el.addEventListener('click',e=>{const a=e.target.closest('[data-toc]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.toc)?.scrollIntoView({behavior:'smooth',block:'start'})})}
 const open=()=>{fill();shnav();$('#ov').classList.add('on');setTimeout(()=>$('#bX').focus(),50)},close=()=>$('#ov').classList.remove('on');
 /* editor de estratégias sem JSON */
-let edI=null,edDraft=null;
+let edI=null,edDraft=null,stSel=LS.get('rt_stsel',null);
 const OPL={'>=':'mínimo (≥)','<=':'máximo (≤)','>':'maior que','<':'menor que','==':'igual a','!=':'diferente de','entre':'entre'};
 function edRender(){$$('.sed').forEach(x=>x.innerHTML='');if(edI==null||!edDraft)return;const el=$('#sed'+edI);if(!el)return;const d=edDraft;
  const mopts=sel=>Object.keys(METRICS).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+' title="'+esc(METRICS[k])+'">'+esc(LBL[k]||k)+'</option>').join('');
@@ -485,6 +490,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.close!=null){const box=b.closest('.msg');if(box?.dataset.note){const a=LS.get('rt_dismiss',[]);if(!a.includes(box.dataset.note)){a.push(box.dataset.note);LS.set('rt_dismiss',a.slice(-50))}}box?.remove();return}
  if(d.lgall!=null){$$('#lgs input[data-lg],#extras input[data-lg],#cups input[data-lg]').forEach(i=>i.checked=d.lgall==='1'||(d.lgall==='t1'&&(i.dataset.lg.endsWith('1')||i.dataset.lg.startsWith('CUP'))));return}
  if(d.v){view=d.v;LS.set('rt_view',view);render()}
+ if(d.msf){msSel=+d.msf||d.msf;LS.set('rt_mssel',msSel);render();const c=$('.ms-c');if(c)c.scrollTop=0;return}
+ if(d.msr){const W=innerWidth<=1360;msR=msR==='auto'?(W?'open':'closed'):msR==='open'?'closed':'open';LS.set('rt_msr',msR);const m=$('.mesa');if(m)m.className='mesa ms-r-'+msR;return}
+ if(d.tlf&&view==='mesa'){msSel=+d.tlf;render();return}
  if(d.tlf){view='cards';LS.set('rt_view',view);render();setTimeout(()=>{const a=document.querySelector('article[data-fid="'+d.tlf+'"]');if(a)a.scrollIntoView({behavior:'smooth',block:'center'})},60)}
  if(d.o){sortO=d.o;LS.set('rt_sort',sortO);render()}if(d.top){top10=!top10;LS.set('rt_top10',top10);render()}
  if(d.bkgo!=null){(bkState==='paused'?bkResume():bkChoose()).then(()=>{if(b.closest('#onb'))onbStep(3)});return}
@@ -500,6 +508,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.helpx){$('#help').classList.remove('on');return}
  if(d.valf){valF=!valF;LS.set('rt_valf',valF);render();return}
  if(d.sk){secK=d.sk;shnav();return}
+ if(d.stsel){stSel=d.stsel;LS.set('rt_stsel',stSel);edI=null;edDraft=null;stratsUI();const c=$('.stl-c');if(c)c.scrollTop=0;return}
  if(d.ed!=null){edI=+d.ed;edDraft=JSON.parse(JSON.stringify(strats[edI]));edRender();setTimeout(()=>$('#sed'+edI)?.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
  if(d.edadd){edDraft.condicoes.push({m:'media_gols_esperada',op:'>=',v:2.5});edRender();return}
  if(d.eddel!=null){edDraft.condicoes.splice(+d.eddel,1);edRender();return}
@@ -611,6 +620,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='Escape'&&$('#help').classList.contains('on')){$('#help').classList.remove('on');return}
  if(e.key==='Escape'){if(typing&&t.id==='q'&&t.value){t.value='';qF='';render();return}if($('#ov').classList.contains('on')){close();return}$$('details.more[open]').forEach(m=>m.open=false);if(typing)t.blur();return}
  if(typing||ovOn||e.altKey||e.metaKey)return;
+ if((e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='j'||e.key==='k')&&location.hash==='#hoje'&&view==='mesa'){const R=$$('.ms-row');if(R.length){let i=R.findIndex(r=>r.classList.contains('on'));i=Math.max(0,Math.min(R.length-1,i+((e.key==='ArrowDown'||e.key==='j')?1:-1)));R[i].click();R[i].focus();e.preventDefault()}return}
  if((e.key==='/'&&!e.ctrlKey)||(e.ctrlKey&&e.key.toLowerCase()==='f')){e.preventDefault();if(location.hash&&location.hash!=='#hoje')location.hash='#hoje';$('#q').focus();$('#q').select();return}
  if(e.ctrlKey)return;
  if(e.key==='?'){$('#help').classList.add('on');return}
@@ -625,7 +635,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
 const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- $$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ {const hh=h==='#historico'?'#desempenho':h==='#backtest'?'#analises':h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
  if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();corrUI();tocUI()}if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#backtest')btUI();if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}

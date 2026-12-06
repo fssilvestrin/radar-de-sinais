@@ -1,7 +1,7 @@
 """Gera o ícone do app e da bandeja (1.34): radar azul com um ponto de sinal verde."""
 from PIL import Image,ImageDraw
 import math
-BRAND=(91,140,255);BG=(10,16,32);GREEN=(47,214,123);AMBER=(245,185,74);RED=(255,93,108)
+BRAND=(255,122,26);BG=(18,20,23);GREEN=(47,214,123);AMBER=(245,185,74);RED=(255,93,108)
 def draw(size,blip=GREEN,bg=True,ring2=True):
     S=size*8;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
     if bg:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=BG+(255,),outline=BRAND+(110,),width=max(1,int(S*.012)))

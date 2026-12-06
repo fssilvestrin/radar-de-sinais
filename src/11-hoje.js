@@ -1,7 +1,7 @@
 /* render */
 let sortO=LS.get('rt_sort','forca'),top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
-let rows=[],sigs=[],filt=[],busy=false,view=LS.get('rt_view','cards');const openK=new Set();
+let rows=[],sigs=[],filt=[],busy=false,view=LS.get('rt_view','mesa');const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
 const inPer=d=>{const p=perF();return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
 const histF=a=>histLg(a).filter(e=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&(!vF||histVal(e)===true));
@@ -142,8 +142,8 @@ function scoreBox(gr,stm){const f=gr.f,ko=f.fixture.timestamp,now=Date.now()/100
  return B(esc(hm(ko)),esc(until(ko-now)),'')}
 /* barra do tempo de jogo: avanço, gols, intervalo e 70' */
 function tBar(gr,stm){const fid=gr.f.fixture.id,x=stm[fid];if(!x||!(LIVE.includes(x.s)||FIN.includes(x.s)))return'';
- let gl=x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;const fin=FIN.includes(x.s),el=x.s==='HT'?45:Math.min(+x.e||0,90),w=fin?100:Math.max(1,el/90*100);
- return '<div class="tbar'+(fin?' fin':'')+'"><i style="width:'+w.toFixed(1)+'%"></i><u style="left:50%" title="Intervalo"></u><u style="left:77.8%" title="70 minutos"></u>'+(gl||[]).map(([m,sd])=>'<b style="left:'+Math.min(100,m/90*100).toFixed(1)+'%" title="'+m+"' "+esc(sd==='h'?gr.f.teams.home.name:gr.f.teams.away.name)+'"></b>').join('')+'</div><div class="tlab"><span style="left:50%">HT</span><span style="left:77.8%">70\'</span></div>'}
+ let gl=x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;const fin=FIN.includes(x.s),el=x.s==='HT'?45:Math.min(+(x.e||(LV[fid]&&LV[fid].el))||0,90),w=fin?100:Math.max(1,el/90*100);
+ return '<div class="tbar'+(fin?' fin':'')+'"><i style="width:'+w.toFixed(1)+'%"></i>'+(fin||!el?'':'<s style="left:'+w.toFixed(1)+'%">'+el+"'</s>")+'<u style="left:50%" title="Intervalo"></u><u style="left:77.8%" title="70 minutos"></u>'+(gl||[]).map(([m,sd])=>'<b style="left:'+Math.min(100,m/90*100).toFixed(1)+'%" title="'+m+"' "+esc(sd==='h'?gr.f.teams.home.name:gr.f.teams.away.name)+'"></b>').join('')+'</div><div class="tlab"><span style="left:50%">HT</span><span style="left:77.8%">70\'</span></div>'}
 function scoreHtml(gr,stm,big){const f=gr.f,ko=f.fixture.timestamp,now=Date.now()/1000,x=stm[f.fixture.id];if(!ko)return '<div class="sc fim"><b>—</b><small>Encerrado</small></div>';
  if(x&&VOID.includes(x.s))return '<div class="sc fim"><b>Adiado</b></div>';
  if(x&&FIN.includes(x.s))return '<div class="sc fim"><b>'+esc(x.h)+'–'+esc(x.a)+'</b><small>Encerrado</small></div>';
@@ -227,7 +227,7 @@ function renderCore(){
   const ids=[...new Set([...act.filter(s=>!s.sombra).map(s=>s.id),...pre.map(s=>s.st.id)])];
   const stOf=id=>strats.find(s=>s.id===id)||pre.find(s=>s.st.id===id)?.st||{id,nome:id},L=ids.map(id=>[id,stOf(id).nome,pre.filter(x=>x.st.id===id).length]).sort((a,b)=>(b[2]>0)-(a[2]>0));
   $('#seg').innerHTML=base.length?[['all','Todas',pre.length],...L].map(([id,n,c])=>'<button type="button" class="'+(c||id==='all'?'':'z')+'" data-f="'+esc(id)+'" aria-pressed="'+(id==='all'?!filt.length:filt.includes(id))+'" title="'+(id==='all'?'Mostrar todas':'Clique para filtrar; marque mais de uma para somar')+'">'+(id==='all'?'':'<i class="cd" style="background:'+scol(stOf(id))+'"></i>')+esc(n)+'<em>'+c+'</em>'+badge(id)+'</button>').join('')+(filt.length?'<span class="seg-n">'+(filt.length>1?'Somando ':'Só ')+'<b>'+esc(fNames())+'</b> nos números do dia <button type="button" data-f="all" class="lnk">limpar</button></span>':''):''}
- $$('.view button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ $$('.view button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.documentElement.classList.toggle('mesa-on',view==='mesa');
  $$('.view button[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===sortO));
  $$('.view button[data-c]').forEach(b=>{const n=base.filter(s=>(b.dataset.c==='all'||(b.dataset.c==='copa')===isCupF(s.f))&&qMatch(s.f)).length;b.setAttribute('aria-pressed',b.dataset.c===compF);b.querySelector('em').textContent=n});
  const sel=pre.filter(s=>!filt.length||filt.includes(s.st.id));
@@ -239,6 +239,7 @@ function renderCore(){
  const ord=(a,b)=>sortO==='melhor'?(b.nota-a.nota)||(a.f.fixture.timestamp-b.f.fixture.timestamp):sortO==='forca'?(b.fz-a.fz)||(a.f.fixture.timestamp-b.f.fixture.timestamp):(a.f.fixture.timestamp-b.f.fixture.timestamp)||(b.fz-a.fz);
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
  else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
+ else if(view==='mesa')$('#list').innerHTML=msHtml(groups,h,stm);
  else if(view==='tl')$('#list').innerHTML=tlHtml(groups,h);
  else $('#list').innerHTML=[['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']].map(([g,t])=>{let it=groups.filter(x=>x.st===g).sort((a,b)=>sortO==='melhor'?ord(a,b):(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
   const tot=it.length,cut=sortO==='melhor'&&top10&&g==='prox'&&tot>10;if(cut)it=it.filter(x=>x.rank<=10).slice(0,10);
@@ -267,6 +268,8 @@ function renderCore(){
  {const k=$('#kR');if(k){if(tmr){k.textContent='—';k.className='';$('#kRt').textContent='Resultado do dia';$('#kRl').textContent='prévia, ainda sem jogos';$('#kRes').title=''}else{const fs2=filt.length?{nome:fNames()}:null,D=dayPL(viewDay,null,'none',selK);$('#kRt').textContent='Resultado do dia'+(fs2||valF?' · filtrado':'');$('#kRes').dataset.f=fs2?fs2.nome:'';k.textContent=D.n?plTxt(D.pl):'—';k.className=D.n?(D.pl>0?'pos':D.pl<0?'neg':''):'';
    $('#kRl').textContent=D.n||D.ab?'% da banca · '+(D.n?D.n+(D.n===1?' fechado':' fechados'):'')+(D.n&&D.ab?' · ':'')+(D.ab?D.ab+' em aberto':''):'nenhum resultado ainda';
    $('#kRes').title=Object.entries(D.src).map(([s,n])=>n+' pela '+s).join(' · ')||''}}}
+ {const km=$('#kM');if(km){const mo=viewDay.slice(0,7);let pl=0,n=0;dayList().filter(d=>d.startsWith(mo)&&d<=viewDay).forEach(d=>{const D=dayPL(d,null,'none');pl+=D.pl;n+=D.n});km.textContent=n?plTxt(pl):'—';km.className=n?(pl>0?'pos':pl<0?'neg':''):'';$('#kMl').textContent=n?n+' resultados no mês':'nenhum resultado no mês'}
+  const ke=$('#kE');if(ke){const E=expNow(),lt=+cfg.expDia||20;ke.textContent=String(+E.tot.toFixed(1)).replace('.',',')+'%';ke.className=E.tot>lt?'neg':'';$('#kEl').textContent='limite '+lt+'%'}}
  $('#tb').innerHTML=rows.length?rows.map(r=>{const nm=Object.entries(r.nm||{}).map(([sid,m])=>(strats.find(s=>s.id===sid)?.nome||sid)+' (barrou: '+(LBL[m]||m)+')');
   return '<tr><td class="num">'+esc(hm(r.f.fixture.timestamp))+'</td><td>'+esc(r.f.teams.home.name)+' × '+esc(r.f.teams.away.name)+'<span class="lg">'+(isCupF(r.f)?'Copa · ':'')+esc(lgName(r.f))+'</span></td><td class="num">'+(r.ctx?.h?.rank&&r.ctx?.a?.rank?r.ctx.h.rank+'º × '+r.ctx.a.rank+'º':'—')+'</td>'+
   ['media_gols_esperada','btts_est','p_gol_ht','p_placar_01','p_placar_03','prob_casa'].map(m=>'<td class="num">'+esc(fmt(r.v[m],m))+'</td>').join('')+'<td>'+(r.hits.length?esc(r.hits.map(x=>x.nome+(x.sombra?' (sombra)':'')).join(', ')):'<span class="dim">—</span>')+(nm.length?'<span class="lg">quase: '+esc(nm.join(', '))+'</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="dim">Nada analisado ainda.</td></tr>';
@@ -313,3 +316,66 @@ const ICO={ok:IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>','i-ok'),warn:IC('<path d="
 
 /* valor vazio nos números do topo: traço discreto */
 function nilMark(){$$('.kpi b').forEach(b=>b.classList.toggle('nil',/^\s*—?\s*$/.test(b.textContent)))}
+/* ===== 1.35 · mesa de operação: lista do dia · sinal selecionado · alertas ===== */
+let msSel=LS.get('rt_mssel',null),msR=LS.get('rt_msr','auto');
+/* estado de um sinal (o mesmo cálculo da linha do sinal, sem montar HTML) */
+function msState(s,h){const e=h[s.k],st=s.st,lay=isLay(st),fj=fairOf(s);let m=mktOf(s);
+ if(s.past){const o=e&&e.oe!=null?e.oe:oddOfEntry({s:st.id,d:viewDay,fid:s.f.fixture.id});m=o>1?{o}:null}
+ const fjL=s.past?null:fairLive(s),lo=s.past?null:lvOdd(s);if(lo)m={o:lo,live:true};
+ const ref=fjL??fj,mn=+st.odd_media>1?+st.odd_media:null,low=m&&mn?(lay?m.o>mn:m.o<mn):false,val=m&&ref!=null?(lay?null:m.o>=ref&&!low):null;
+ return{e,lay,m,ref,mn,low,val,vd:vdOf(s,e,m,ref,low,val,lay)}}
+function msPick(groups){const has=id=>groups.some(g=>String(g.id)===String(id));if(msSel!=null&&has(msSel))return groups.find(g=>String(g.id)===String(msSel));
+ const now=Date.now()/1000,H=hist();
+ const lv=groups.filter(g=>g.st==='live'),px=groups.filter(g=>g.st==='prox').sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp);
+ return lv.find(g=>g.ss.some(s=>lvEntered(s.k)==='e'&&!H[s.k]?.r))||px.find(g=>g.f.fixture.timestamp>now)||lv[0]||px[0]||groups[0]}
+function msRow(g,h,stm,sel){const s=g.ss[0],S=msState(s,h),x=stm[g.id],f=g.f,ko=f.fixture.timestamp,now=Date.now()/1000,lv=x&&LIVE.includes(x.s)&&Date.now()-x.t<3600e3;
+ let t1,t2;if(g.st==='fim'){const e=g.ss.map(q=>h[q.k]).find(e=>e&&e.placar);t1=x&&FIN.includes(x.s)?x.h+'–'+x.a:e?String(e.placar).replace(/x/i,'–'):hm(ko);t2=''}
+ else if(lv){t1='<span class="ms-min">'+(x.s==='HT'?'Int.':esc(x.e)+"'")+'</span>';t2=esc(x.h)+'–'+esc(x.a)}
+ else if(g.st==='live'){t1=esc(hm(ko));t2='em jogo'}
+ else{t1=esc(hm(ko));t2=ko-now<=15*60?'<i data-cd="'+ko+'">'+cdTxt(ko)+'</i>':esc(until(ko-now))}
+ let rt='',rs='';const B=bets();
+ if(g.st==='fim'||g.ss.every(q=>h[q.k]?.r)){const pl=g.ss.reduce((a,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return a;const p=sigPL(q.k,e,B);return a+(p?p.pl:0)},0),r=gResult(g,h);
+  rt='<b class="'+(pl>0?'pos':pl<0?'neg':'')+'">'+(g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v')?plTxt(pl):'—')+'</b>';rs='<small class="'+(r==='g'?'pos':r==='r'?'neg':'')+'">'+(r==='g'?'Green':r==='r'?'Red':g.ss.some(q=>h[q.k]?.r==='v')?'Anulado':'')+'</small>'}
+ else{const bk=B.find(q=>q.k===s.k);rt='<b class="'+(S.val===true?'':S.low?'dim':'')+'">'+(bk&&bk.oi>1?oddBR(bk.oi):S.m?oddBR(S.m.o):'—')+'</b>';
+  rs=bk&&bk.oi>1?'<small class="ms-in">Entrou</small>':S.vd?'<small class="vdt '+S.vd.c+'">'+esc(S.vd.t)+'</small>':''}
+ return '<button type="button" class="ms-row'+(sel?' on':'')+(lv?' lv':'')+'" data-msf="'+g.id+'" aria-pressed="'+sel+'"><span class="ms-t"><b>'+t1+'</b><small>'+t2+'</small></span>'+
+  '<span class="ms-g"><b>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</b><small>'+esc(g.ss.map(q=>q.st.nome).join(' + '))+'</small></span><span class="ms-o">'+rt+rs+'</span></button>'}
+/* comparação dos dois times com os números que o app já calculou */
+function msCmp(g){const v=g.ss[0].v||{},hn=g.f.teams.home.name,an=g.f.teams.away.name,P=[['Aproveitamento','h_aprov_pct','a_aprov_pct','%'],['Marca (últ. 5)','h_ult5_gols_pro','a_ult5_gols_pro',''],['Sofre (últ. 5)','h_ult5_gols_contra','a_ult5_gols_contra',''],['Sem sofrer gol','h_clean_sheet_casa_pct','a_clean_sheet_fora_pct','%'],['Não marcou','h_falha_marcar_casa_pct','a_falha_marcar_fora_pct','%'],['Chance de vencer','prob_casa','prob_fora','%']].filter(p=>v[p[1]]!=null&&v[p[2]]!=null);
+ const ctx=g.ctx||{},rk=ctx.h?.rank&&ctx.a?.rank;if(!P.length&&!rk)return'';
+ const n=(x,u)=>u==='%'?Math.round(x)+'%':String((+x).toFixed(1)).replace('.',','),bar=(a,b,u,side)=>{const mx=u==='%'?100:Math.max(a,b,.1)*1.15,w=Math.max(2,Math.min(100,(side==='h'?a:b)/mx*100));return '<i class="ms-bar '+side+'"><u style="width:'+w.toFixed(0)+'%"></u></i>'};
+ return '<section class="ms-p"><h3><span>'+esc(hn)+'</span><small>casa × fora</small><span>'+esc(an)+'</span></h3><div class="ms-cmp">'+
+  (rk?'<b>'+ctx.h.rank+'º</b><i></i><span>Posição</span><i></i><b>'+ctx.a.rank+'º</b>':'')+
+  P.map(([l,a,b,u])=>'<b>'+n(v[a],u)+'</b>'+bar(+v[a],+v[b],u,'h')+'<span>'+l+'</span>'+bar(+v[a],+v[b],u,'a')+'<b>'+n(v[b],u)+'</b>').join('')+'</div></section>'}
+/* desempenho da estratégia no período */
+function msStrat(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return'';const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
+ const U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null),u=U.length?U.reduce((a,b)=>a+b,0)/U.length*100:null,F=typeof fwdStats==='function'?fwdStats(st):null,nec=needed(st),N=FWDN();
+ return '<section class="ms-p"><h3><span>'+esc(st.nome)+'</span><small>90 dias</small></h3><div class="ms-k3">'+
+  '<div><small>Acerto</small><b>'+(E.length?Math.round(g/E.length*100)+'%':'—')+'</b><em>'+(nec!=null?'precisa '+Math.round(nec)+'%':'')+'</em></div>'+
+  '<div><small>Por entrada</small><b class="'+(u>0?'pos':u<0?'neg':'')+'">'+(u==null?'—':(u>0?'+':u<0?'−':'')+Math.abs(u).toFixed(1).replace('.',',')+'%')+'</b><em>da stake</em></div>'+
+  '<div><small>Teste congelado</small><b>'+(F?F.n:0)+'<span class="dim">/'+N+'</span></b><i class="ms-prog"><u style="width:'+Math.min(100,(F?F.n:0)/N*100).toFixed(0)+'%"></u></i></div></div></section>'}
+function msMove(s){const mv=oddMove(s);if(!mv)return'';return '<span class="ms-mv '+(mv.fav?'pos':'neg')+'">Odd '+oddBR(mv.a)+' → '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%) desde a abertura</span>'}
+function msCenter(g,h,stm){if(!g)return '<div class="ms-empty">Escolha um jogo na lista.</div>';const f=g.f,ko=f.fixture.timestamp,xd=xdParts(g),gl=glInner(g,stm),x=stm[g.id];
+ const stTxt=g.st==='fim'?'Encerrado':g.st==='live'?(x&&LIVE.includes(x.s)?(x.s==='HT'?'Intervalo':x.e+"'")+' · '+x.h+'–'+x.a:'Em andamento'):hm(ko)+' · '+until(ko-Date.now()/1000);
+ return '<div class="ms-hd"><div><small>'+(isCupF(f)?'Copa · ':'')+esc(lgName(f))+' · '+esc(stTxt)+'</small><h2>'+esc(f.teams.home.name)+' × '+esc(f.teams.away.name)+'</h2></div>'+
+  '<div class="ms-tags">'+g.ss.map(s=>'<span class="ms-tag st" style="--sc:'+scol(s.st)+'">'+esc(s.st.nome)+'</span>').join('')+(xd&&/xdot ok/.test(xd.dot)?'<span class="ms-tag ok">Escalação confirmada</span>':xd&&/xdot w/.test(xd.dot)?'<span class="ms-tag wa">Escalação: algo a olhar</span>':'')+(g.ss[0].past?'':msMove(g.ss[0]))+sofaIco(f)+'</div></div>'+
+  '<div class="sgs ms-dec">'+g.ss.map(s=>sigRow(s,h,stm)).join('')+'</div>'+
+  (x&&(LIVE.includes(x.s)||FIN.includes(x.s))?'<div class="ms-live">'+tBar(g,stm)+lvBar(g)+(gl?'<div class="glr">'+gl+'</div>':'')+'</div>':gl?'<div class="ms-live"><div class="glr">'+gl+'</div></div>':'')+corrHtml(g)+
+  '<div class="ms-grid"><section class="ms-p"><h3><span>Por que é sinal</span></h3>'+g.ss.map(s=>whyHtml(s,h)).join('')+'</section>'+msCmp(g)+msStrat(g.ss[0])+
+  (xd?'<section class="ms-p"><h3><span>'+esc(xd.lab)+'</span>'+xd.dot+'</h3><div class="xd-b">'+xd.body+'</div></section>':'')+'</div>'}
+/* coluna de alertas: o que fazer agora + o que aconteceu no dia */
+let AG={A:[],X:[],W:[],P:[],xp:''};
+function msFeed(h){const out=[],Q=LS.get('rt_alq',{}),d=viewDay;
+ Object.entries(h).forEach(([k,e])=>{if(e.d!==d||e.sh||!e.r||e.r==='v')return;const st=strats.find(x=>x.id===e.s),q=sigPL(k,e);out.push({t:(e.ts||0)+105*60,c:e.r==='g'?'g':'r',h:(e.r==='g'?'Green':'Red')+(q?' · '+plTxt(q.pl):''),b:(e.j||'')+' · '+(st?st.nome:e.n||e.s)})});
+ Object.entries(Q).forEach(([k,q])=>{if(q.d!==d)return;const s=(sigs||[]).find(x=>x.k===k);q.a.forEach(a=>out.push({t:a[0]/1000,c:'o',h:'Odd boa ao vivo · '+oddBR(a[1]),b:(s?s.f.teams.home.name+' x '+s.f.teams.away.name+' · '+s.st.nome:k)+(a[3]===0?' · não durou':'')}))});
+ return out.sort((a,b)=>b.t-a.t).slice(0,30)}
+function msRight(h){const blk=(t,L,c)=>L.length?'<div class="ms-ab '+c+'"><h4>'+t+'</h4><ul>'+L.join('')+'</ul></div>':'',F=today2()?msFeed(h):[],now=AG.A.length+AG.X.length+AG.W.length;
+ const body=blk('Sair',AG.X,'x')+blk('Entrar',AG.A,'e')+blk('Mudou o cenário',AG.W,'w')+blk('Próximos 30 min',AG.P,'p')+
+  (F.length?'<div class="ms-ab f"><h4>Hoje</h4><ul>'+F.map(i=>'<li class="'+i.c+'"><i></i><div><b>'+esc(i.h)+'</b><span>'+esc(i.b)+'</span><small>'+(i.c==='o'?new Date(i.t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'fim do jogo')+'</small></div></li>').join('')+'</ul></div>':'');
+ return '<div class="ms-rh"><b>Alertas</b>'+(now?'<em>'+now+'</em>':'')+AG.xp+'<button type="button" class="ms-rt" data-msr="1" title="Recolher ou abrir a coluna de alertas" aria-label="Recolher ou abrir a coluna de alertas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>'+
+  '<div class="ms-rb">'+(body||'<p class="ms-none">Nada pendente. Os avisos de entrada, saída e mudança de cenário aparecem aqui.</p>')+'</div>'}
+const today2=()=>viewDay===day();
+function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;
+ const L=[['live','Ao vivo'],['prox','Próximos'],['fim','Encerrados']].map(([k,t])=>{const it=groups.filter(g=>g.st===k).sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp);return it.length?'<div class="ms-sec '+k+'">'+t+' <em>'+it.length+'</em></div>'+it.map(g=>msRow(g,h,stm,sel&&g.id===sel.id)).join(''):''}).join('');
+ return '<div class="mesa ms-r-'+msR+'"><aside class="ms-l" aria-label="Sinais do dia">'+L+'</aside><section class="ms-c" aria-label="Sinal selecionado">'+msCenter(sel,h,stm)+'</section><aside class="ms-r" aria-label="Alertas">'+msRight(h)+'</aside></div>'}
+function msRefreshRight(){const el=$('.mesa .ms-r');if(el)el.innerHTML=msRight(hist())}
