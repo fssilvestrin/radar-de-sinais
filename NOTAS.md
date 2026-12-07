@@ -1,3 +1,9 @@
+Versão 1.49.2 — logo atual em todo lugar
+
+- Ícone do programa (barra de tarefas, atalho, instalador e página do celular) trocado pelo logo atual: quadrado verde com o radar escuro.
+- Bandeja: mostra sempre o logo, sem a bolinha de ao vivo ou de alerta. Os avisos continuam na notificação e no Telegram.
+- Se a barra de tarefas continuar com o ícone antigo, é o cache de ícones do Windows: desafixe e fixe de novo.
+
 Versão 1.49.1 — aviso de limite da API corrigido
 
 - O limite por minuto da API não dispara mais o aviso "Limite diário da API atingido". Agora o app espera 1 minuto e tenta de novo aquela chamada (antes ela só falhava e ficava para a rodada seguinte).

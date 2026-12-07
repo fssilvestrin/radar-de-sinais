@@ -291,8 +291,8 @@ ipcMain.handle('report:pdf', async (e, html, name) => {
     fs.writeFileSync(r.filePath, pdf); shell.openPath(r.filePath); return r.filePath;
   } finally { if (!w.isDestroyed()) w.destroy(); }
 });
-const trayImg = n => { const f = path.join(__dirname, 'icons', n + (process.platform === 'win32' ? '.ico' : '.png')); const i = nativeImage.createFromPath(f); return i.isEmpty() ? null : i; };
-ipcMain.on('tray:state', (e, st) => { if (!tray) return; const img = trayImg(st === 'alert' ? 'tray-alert' : st === 'live' ? 'tray-live' : 'tray'); if (img) tray.setImage(img); });
+/* 1.49.2: a bandeja mostra sempre o logo (sem bolinha de ao vivo/alerta); o estado segue no texto ao passar o mouse */
+ipcMain.on('tray:state', () => {});
 ipcMain.on('esc:open', () => shell.openPath(ESC));
 ipcMain.on('esc:teams', (e, l) => addTeams(l));
 ipcMain.on('esc:info', e => { e.returnValue = escInfo(); });
