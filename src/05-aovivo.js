@@ -60,6 +60,8 @@ function lvStatus(s){const f=s.f,lv=LV[f.fixture.id],st=s.st,r=st.resultado||{},
  try{const Lu=luOf(f);if(Lu)[['h',Lu.h,f.teams.home],['a',Lu.a,f.teams.away]].forEach(([sd,x,T])=>{if(x&&x.chg>=5){const crit=st.dep===sd;up(crit?'cancel':'warn');why.push(T.name+' com '+x.chg+' mudanças no time titular')}})}catch(e){_ce(e)}
  /* filtros de mercado da estratégia (probabilidade do mercado, vantagem do modelo, movimento da odd): conferidos com a odd de agora */
  if(!s.past&&(st.condicoes||[]).some(c=>MKTM.has(c.m))){const M=mktVals(st,Object.assign({},s.v||{},{_fid:f.fixture.id}));if(M)(st.condicoes||[]).filter(c=>MKTM.has(c.m)&&M[c.m]!=null).forEach(c=>{if(!test(c,M)){up('cancel');why.push((LBL[c.m]||c.m)+' fora do filtro ('+String(M[c.m]).replace('.',',')+(c.m==='vant_mercado'?' pts':'%')+')')}})}
+ /* 1.51: filtro do modelo ML sem modelo ligado: fica em atenção (o filtro não foi conferido) */
+ if(!s.past&&(st.condicoes||[]).some(c=>c.m==='ml_prob')&&typeof mlProb==='function'&&mlProb(st,s.v||{})==null){up('warn');why.push('modelo ML desligado: filtro “Prob. do modelo ML” não conferido')}
  /* 1.50: Mandante pelo mercado. Sem odd 1X2 o sinal saiu pelo modelo: fica em atenção para você decidir */
  if(!s.past){const FC=(st.condicoes||[]).filter(c=>c.m==='merc_casa');if(FC.length){const m=mercNow(f.fixture.id);
   if(m==null){up('warn');why.push('sem odd 1X2: favorito conferido só pelo modelo')}

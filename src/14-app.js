@@ -11,6 +11,7 @@ const slimFx=f=>({fixture:{id:f.fixture.id,timestamp:f.fixture.timestamp,status:
 function tmrBuild(){const c=LS.get(TMK(),null);tmrSigs=[];if(!c||!c.fx)return;const act=strats.filter(s=>s.ativo&&!s.sombra);
  c.fx.forEach(f=>{const x=c.x[f.fixture.id];if(!x)return;const v=unpackV(x),cx=c.ctx[f.fixture.id]||null;
   pickHits(act.filter(st=>okSt(st,v)),v).keep.forEach(st=>{if(!st.sombra)tmrSigs.push({k:'t'+f.fixture.id+':'+st.id,f,st,v,ctx:cx,prev:true})})});
+ try{tmrSigs.forEach(x=>{if(x.fz==null)x.fz=forca(x)});tmrSigs=capSigs(tmrSigs,false,tmrDay()).keep}catch(e){_ce(e)}
  tmrSigs.forEach(s=>s.fz=forca(s))}
 function tmrMsg(t){tmrTxt=t;if(viewDay===tmrDay())tmrBarUI()}
 function tmrBarUI(){const el=$('#tmrBar');if(!el)return;const on=viewDay===tmrDay();el.hidden=!on;if(!on)return;const c=LS.get(TMK(),null);
@@ -124,7 +125,7 @@ async function minMetrics(rows){let used=0;const R=rows.filter(r=>!r.f._cup);
  return used}
 
 /* entradas de hoje seguem o modo sombra atual da estratégia */
-function syncSh(){try{const d=day(),fix=o=>{let ch=false;for(const k in o){const e=o[k];if(!e||e.d!==d)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;const want=!!st.sombra||!!e.cr;if(!!e.sh!==want){if(want)e.sh=true;else delete e.sh;ch=true}}return ch};
+function syncSh(){try{const d=day(),fix=o=>{let ch=false;for(const k in o){const e=o[k];if(!e||e.d!==d)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;const want=!!st.sombra||!!e.cr||!!e.cap;if(!!e.sh!==want){if(want)e.sh=true;else delete e.sh;ch=true}}return ch};
  const p=LS.get(PK(),{}),h=hist();if(fix(p))LS.set(PK(),p);if(fix(h))LS.set(HK(),h)}catch(e){_ce(e)}}
 syncSh();
 /* Lay 1x0 com as saídas novas: os sinais de hoje já conferidos voltam para a fila e são conferidos de novo (1 consulta por lote de 20 jogos) */
@@ -142,11 +143,11 @@ function simInit(force){const ss=strats.filter(s=>s.resultado);if(!ss.length||!$
   return '<div class="simr"><span>'+esc(LBL[c.m]||c.m)+' <small class="dim">'+esc(c.op==='entre'?'entre':c.op[0]==='>'?'mín.':c.op[0]==='<'?'máx.':c.op)+(c.opcional?' · opc.':'')+'</small></span><span class="dim">'+esc(cur?cutTxt(cur):'—')+'</span><span class="simi">'+inp+'</span></div>'}).join('')+
   '<div class="simr"><span>Força mínima <small class="dim">0 a 100</small></span><span class="dim">'+(st.forca_min??'—')+'</span><span class="simi"><input type="number" min="0" max="100" step="5" id="simFz" value="'+esc(simVals.fz)+'" placeholder="—"></span></div>';
  simRun()}
-function simEval(st,conds,fzMin,B){let n=0,g=0,rn=0,rp=0;const st2=Object.assign({},st,{condicoes:conds});
- B.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.x)return;const v=unpackV(x.x);
+function simEval(st,conds,fzMin,B,own){let n=0,g=0,rn=0,rp=0;const st2=Object.assign({},st,{condicoes:conds}),ml=revUsesMl(conds);
+ B.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.x)return;const v=revV(st,x,ml,own);
   const ok=conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v))&&(!(+fzMin)||(forca({st:st2,v})??0)>=+fzMin);if(ok){n++;if(r==='g')g++;const q=roiOf(st,x,r);if(q!=null){rn++;rp+=q}}});return{n,g,rn,roi:rn?rp/rn*100:null}}
 function simRun(){const st=strats.find(s=>s.id===simSid);if(!st||!simVals)return;const bt=simSrc==='bt'&&btRecs.length;if(bt)btFill();if(!bt&&Date.now()-oddsMemAt>5*60000)oddsLoad().then(()=>simRun());const B=(bt?btView(cfg.modelo==='dc'?'dc':'s'):baseF()).filter(x=>x.x&&!(bt&&btHoldOn()&&btHold(x))),nB=B.filter(x=>x.res&&x.res[st.id]).length,K=c=>bt?btConds(c):c;
- const a=simEval(st,K(st.condicoes),st.forca_min,B),b=simEval(st,K(simVals.c),simVals.fz,B),nec=needed(st);
+ const a=simEval(st,K(st.condicoes),st.forca_min,B,!bt),b=simEval(st,K(simVals.c),simVals.fz,B,!bt),nec=needed(st);
  const col=(t,o,hi)=>{const acc=o.n?o.g/o.n*100:null,w=wil(o.g,o.n),[sit,cls]=verdict(o.n,o.g,nec);return '<div class="simc'+(hi?' hi':'')+'"><span class="eyebrow">'+t+'</span><b>'+pc0(acc)+'</b><small>'+o.n+' sinais · '+o.g+' Green'+(o.n>=5?' · margem '+Math.round(w[0])+'–'+Math.round(w[1])+'%':'')+'</small>'+(o.rn?'<small class="roi '+(o.roi>=0?'pos':'neg')+'">Lucro com odd real: '+(o.roi>0?'+':'')+o.roi.toFixed(1).replace('.',',')+'%'+(isLay(st)?' da responsabilidade':' por aposta')+' · '+o.rn+' jogos</small>':'')+'<span class="sit '+cls+'">'+sit+'</span></div>'};
  $('#simN').textContent=nB?nB+(bt?' jogos das temporadas passadas'+(btHoldOn()?' (1 em 5 fica separado para a validação no Backtest)':''):' jogos conferidos com números no período'):'';
  $('#simR').innerHTML=nB?'<div class="simcs">'+col('Filtros atuais',a)+col('Simulação',b,1)+'</div><p class="note" style="margin:0">Necessário: '+pc0(nec)+'. '+(b.n<a.n?'A simulação pega '+(a.n-b.n)+' sinais a menos.':b.n>a.n?'A simulação pega '+(b.n-a.n)+' sinais a mais.':'Mesma quantidade de sinais.')+' Jogos sem o dado de “marcou primeiro” contam como aprovados nesse filtro.</p>'
@@ -162,7 +163,7 @@ function repMonths(){const ms=[...new Set(Object.values(hist()).filter(e=>!e.sh&
 function repUI(){const el=$('#repM');if(!el)return;const v=el.value,ms=repMonths();el.innerHTML=ms.map(m=>'<option value="'+m+'">'+MESES[+m.slice(5)-1]+' de '+m.slice(0,4)+'</option>').join('');if(ms.includes(v))el.value=v}
 function reportHtml(mo){const H=Object.entries(hist()).map(([k,e])=>Object.assign({_k:k},e)).filter(e=>e.d&&e.d.slice(0,7)===mo),A=H.filter(e=>!e.sh),g=A.filter(e=>e.r==='g').length,w=wil(g,A.length),N=LS.get(NK(),{});
  const e2=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
- const sRows=strats.map(st=>{const e=H.filter(x=>x.s===st.id),n=e.length,gg=e.filter(x=>x.r==='g').length;if(!n)return'';const ww=wil(gg,n),nec=needed(st),[sit]=verdict(n,gg,nec);
+ const sRows=strats.map(st=>{const e=H.filter(x=>stEntry(st,x)),n=e.length,gg=e.filter(x=>x.r==='g').length;if(!n)return'';const ww=wil(gg,n),nec=needed(st),[sit]=verdict(n,gg,nec);
   return '<tr><td>'+e2(st.nome)+(st.sombra?' <i>(sombra)</i>':'')+'</td><td>'+n+'</td><td>'+gg+'</td><td>'+(n-gg)+'</td><td><b>'+pc(gg,n)+'</b></td><td>'+(n>=5?Math.round(ww[0])+'–'+Math.round(ww[1])+'%':'—')+'</td><td>'+(nec==null?'—':Math.round(nec)+'%')+'</td><td>'+e2(sit)+'</td></tr>'}).join('');
  const L={};A.forEach(e=>{const k=e.lg||'Sem liga';(L[k]=L[k]||{n:0,g:0});L[k].n++;if(e.r==='g')L[k].g++});
  const lRows=Object.entries(L).sort((a,b)=>b[1].n-a[1].n).slice(0,15).map(([k,o])=>'<tr><td>'+e2(k)+'</td><td>'+o.n+'</td><td>'+o.g+'</td><td><b>'+pc(o.g,o.n)+'</b></td></tr>').join('');
@@ -194,7 +195,7 @@ function renderDes(all){
  setNum($('#kA'),rate(gA,A.length));{const n=A.length;$('#kSn').textContent=n;$('#kSnl').textContent=n?(n===1?'sinal conferido':'sinais conferidos'):'nenhum no período'}$('#kAt').textContent='Acerto'+(stF.length?' · '+stF.map(id=>(strats.find(x=>x.id===id)||{}).nome||id).join(' + '):'');$('#kAl').textContent=A.length?gA+' Green · '+(A.length-gA)+' Red'+(A.length>=5?' · margem '+Math.round(wA[0])+'–'+Math.round(wA[1])+'%':''):'nenhum resultado no período';
  setNum($('#kBn'),String(B.length));
  let ok=0,ev=0;
- const PR=strats.map((s,i)=>({s,i})).filter(o=>!stF.length||stF.includes(o.s.id)).map(({s,i})=>{const e=AA.filter(x=>x.s===s.id),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
+ const PR=strats.map((s,i)=>({s,i})).filter(o=>!stF.length||stF.includes(o.s.id)).map(({s,i})=>{const e=AA.filter(x=>stEntry(s,x)),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
   const bb=B.filter(x=>x.res&&x.res[s.id]),bg=bb.filter(x=>x.res[s.id]==='g').length,base=bb.length?bg/bb.length*100:null,nec=needed(s);
   const van=acc!=null&&base!=null?acc-base:null,cl=e.map(x=>sigCLV(x._k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null,[sit,cls]=verdict(n,gg,nec,clv,cl.length);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
   let rs=0,cur=0;e.slice().sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||''))).forEach(x=>{if(x.r==='r'){cur++;if(cur>rs)rs=cur}else if(x.r==='g')cur=0});
@@ -218,7 +219,7 @@ function renderDes(all){
   $('#mxB').innerHTML=lgs.length?lgs.map(lg=>'<tr><td>'+(isCupLabel(lg)?'<span class="cupb">Copa</span>':'')+esc(lg)+'</td>'+ss.map(s=>{const e=P.filter(x=>x.s===s.id&&(x.lg||'Sem liga')===lg);return cellAcc(e.filter(x=>x.r==='g').length,e.length,needed(s))}).join('')+
    (()=>{const e=P.filter(x=>(x.lg||'Sem liga')===lg);return cellAcc(e.filter(x=>x.r==='g').length,e.length,null)})()+'</tr>').join(''):'<tr><td colspan="9" class="dim">Nenhum resultado no período.</td></tr>'}
  /* importância dos filtros: só com a tela de Análises aberta, fora do redesenho (o cálculo usa o backtest inteiro) */
- if(location.hash==='#analises'){clearTimeout(fiUI._t);fiUI._t=setTimeout(()=>{try{fiUI()}catch(e){logErr('importância dos filtros',e)}},60)}
+ if(location.hash==='#analises'){clearTimeout(fiUI._t);fiUI._t=setTimeout(()=>{try{fiUI()}catch(e){logErr('importância dos filtros',e)}try{mlUI()}catch(e){logErr('modelo ML',e)}},60)}
  /* quase-sinais */
  {const R=[];strats.forEach(s=>{const sg=A.filter(x=>x.s===s.id),sgA=sg.length?sg.filter(x=>x.r==='g').length/sg.length*100:null,by={};
    B.forEach(x=>{const m=x.nm&&x.nm[s.id];if(!m||!x.res||!x.res[s.id])return;(by[m]=by[m]||{n:0,g:0});by[m].n++;if(x.res[s.id]==='g')by[m].g++});
@@ -274,7 +275,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   const capNote=cand.length>todo.length?(todo.length?'Hoje há '+cand.length+' jogos novos nas suas ligas e analisei '+todo.length+', por causa do limite de '+(+cfg.maxPre||90)+' jogos por dia (1ªs divisões primeiro). ':'Hoje há '+cand.length+(cand.length===1?' jogo novo':' jogos novos')+' nas suas ligas, mas o limite de '+(+cfg.maxPre||90)+' jogos por dia já foi atingido. ')+'Para analisar mais, aumente “Máx. de jogos por dia” em Ajustes'+(isPro()?'.':' (até 90 cabe no plano grátis).'):'';
   let n=0;
   const partial=()=>{const a0=strats.filter(s=>s.ativo);rows=pool.filter(f=>c.pred[f.fixture.id]).map(f=>{const p=c.pred[f.fixture.id];return{f,v:Object.assign(metrics(p),f._cup?minCopa(p):{_cup:0}),ctx:{h:altCtx(p?.teams?.home),a:altCtx(p?.teams?.away)},nm:{}}});
-   rows.forEach(r=>{const pk=pickHits(a0.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop});sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));render()};
+   rows.forEach(r=>{const pk=pickHits(a0.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop});sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));sigs=capSigs(sigs,false).keep;render()};
   for(const f of todo){++n;prog((n-1)/todo.length,'Analisando '+n+' de '+todo.length+' jogos'+(todo.length-n>RPM?' · cerca de '+Math.ceil((todo.length-n)/RPM)+' min':''));$('#info').textContent='';if(n>1&&n%6===1)partial();
    try{c.pred[f.fixture.id]=demo()?DEMO.pred(f):slimPred((await api('predictions?fixture='+f.fixture.id))[0]||{});used+=demo()?0:1;if(!demo())LS.set(key,c)}
    catch(e){warn+=e.message+' Analisei '+(n-1)+' de '+todo.length+'. ';break}}
@@ -307,9 +308,12 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   showErr(warn,notes);
   rows.forEach(r=>{const pk=pickHits(act.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop;r.nm={};act.forEach(s=>{if(r.hits.includes(s)||r.corr.some(q=>q.st===s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1)r.nm[s.id]=fl[0].m})});
   sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));
+  /* 1.51: limite diário de jogos com sinal (corte duro): os de fora viram sombra no dia */
+  const CAP=capSigs(sigs,true);sigs=CAP.keep;{const cn=capNoteTxt(CAP);if(cn){notes.push(cn);showErr(warn,notes)}}
   {const reg=LS.get(GK(),{}),bs=LS.get(BK2(),{});rows.forEach(r=>{const f=r.f,id=f.fixture.id;if(bs[id])return;reg[id]=Object.assign(reg[id]||{d:day(),ts:f.fixture.timestamp,lg:lgName(f),hid:f.teams.home.id,aid:f.teams.away.id},{nm:r.nm||{},x:packV(r.v)})});LS.set(GK(),reg)}
   {const pend=LS.get(PK(),{}),h0=hist(),hid=new Set(LS.get('rt_hide_'+day(),[]));
    sigs.forEach(s=>{if(s.st.resultado&&!h0[s.k]&&!pend[s.k]&&!hid.has(s.k))pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado})});
+   CAP.cut.forEach(s=>{if(!s.st.resultado)return;const e=pend[s.k]||h0[s.k];if(e){if(!e.cap){e.sh=true;e.cap=true;if(h0[s.k])LS.set(HK(),h0)}return}if(hid.has(s.k))return;pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado,sh:true,cap:true})});
    rows.forEach(r=>r.hits.filter(st=>st.sombra&&st.resultado).forEach(st=>{const x={k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v};if(!h0[x.k]&&!pend[x.k])pend[x.k]=Object.assign(snap(x),{fid:r.f.fixture.id,hid:r.f.teams.home.id,aid:r.f.teams.away.id,rule:st.resultado,sh:true})}));
    LS.set(PK(),pend)}
   /* o dia conta exatamente os sinais que o app mostra: entradas de hoje de jogos já analisados que deixaram de passar
@@ -319,7 +323,10 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
    const cx1=c=>c?{rank:c.rank||null,tone:c.tone||'none',lab:c.lab||'',ap:c.ap??null,fm:c.fm||''}:null;
    sigs.forEach(x=>{if(!x.ctx||(!x.ctx.h&&!x.ctx.a))return;const v={h:cx1(x.ctx.h),a:cx1(x.ctx.a)},js=JSON.stringify(v);[[pend,0],[h0,1]].forEach(([o,t])=>{const e=o[x.k];if(e&&JSON.stringify(e.cx)!==js){e.cx=v;t?ch=true:cp=true}})});
    [[pend,0],[h0,1]].forEach(([o,t])=>Object.entries(o).forEach(([k,e])=>{if(!e||e.d!==d0)return;const fid=String(e.fid??k.split(':')[0]);if(!fids.has(fid))return;
-    const st=strats.find(x=>x.id===e.s);if(e.sh&&!e.cr)return;/* sombra de verdade */
+    const st=strats.find(x=>x.id===e.s);
+    /* 1.51: jogo que estava fora do limite e foi liberado (teto maior ou vaga aberta) volta a ser sinal */
+    if(e.cap){if(keep.has(k)){delete e.cap;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}return}
+    if(e.sh&&!e.cr)return;/* sombra de verdade */
     if(!keep.has(k)&&!e.cr){if(st&&st.sombra)return;e.sh=true;e.cr=true;t?ch=true:cp=true}
     else if(keep.has(k)&&e.cr){delete e.cr;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}}));
    if(cp)LS.set(PK(),pend);if(ch)LS.set(HK(),h0)}
@@ -337,7 +344,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
  finally{busy=false;prog(null);$('#bRun').disabled=$('#bRe').disabled=false;meter()}}
 
 /* ajustes */
-function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgS').checked=cfg.tgSaida!==false;if($('#fMob')){$('#fMob').checked=!!cfg.mobOn;mobUI()}$('#fQOn').checked=!!cfg.qOn;$('#fQDe').value=cfg.qDe||'23:30';$('#fQAte').value=cfg.qAte||'08:00';$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||1;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;$('#fTgHot').checked=cfg.tgHot!==false;$('#fHotXg').value=cfg.hotXg??.45;$('#fHotSog').value=cfg.hotSog??3;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;$('#fMix').checked=cfg.mixOn!==false;$('#fBtHold').checked=cfg.btHold!==false;$('#fFwdN').value=FWDN();if(DESK){$('#fNoSleep').checked=cfg.noSleep!==false;$('#fHb').value=cfg.hbUrl||'';hbUI()}bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){_ce(e)}}
+function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fCap').value=capMax();$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgS').checked=cfg.tgSaida!==false;if($('#fMob')){$('#fMob').checked=!!cfg.mobOn;mobUI()}$('#fQOn').checked=!!cfg.qOn;$('#fQDe').value=cfg.qDe||'23:30';$('#fQAte').value=cfg.qAte||'08:00';$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||1;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;$('#fTgHot').checked=cfg.tgHot!==false;$('#fHotXg').value=cfg.hotXg??.45;$('#fHotSog').value=cfg.hotSog??3;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;$('#fMix').checked=cfg.mixOn!==false;$('#fBtHold').checked=cfg.btHold!==false;$('#fFwdN').value=FWDN();if(DESK){$('#fNoSleep').checked=cfg.noSleep!==false;$('#fHb').value=cfg.hbUrl||'';hbUI()}bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){_ce(e)}}
  const ls=leagueSet();
  $('#lgs').innerHTML='<div class="lgr lgh2"><span>País</span><span>1ª divisão</span><span>2ª divisão</span></div>'+CAT.map(([k,pais])=>{const a=LEAGUES.find(l=>l.key===k+'1'),b=LEAGUES.find(l=>l.key===k+'2');
   return '<div class="lgr"><span class="pa">'+esc(pais)+'</span>'+[a,b].map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+'</span></label>').join('')+'</div>'}).join('');
@@ -480,10 +487,10 @@ $('#bJs').addEventListener('click',()=>{let a;try{a=JSON.parse($('#fJs').value)}
  const m=validate(a);if(m){$('#iJs').textContent=m;return}strats=a;LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Salvo.';refresh();setup()});
 $('#bJsR').addEventListener('click',()=>{strats=JSON.parse(JSON.stringify(DEF_STRATS));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
 $('#bClr').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){LS.set(HK(),{});b.textContent='Apagar histórico';delete b.dataset.c;render();toast('Histórico apagado')}else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}});
-$('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldLg=cfg.leagues;const oldMax=cfg.maxPre;cfg.key=$('#fKey').value.trim();cfg.maxPre=Math.max(1,+$('#fMax').value||90);cfg.limite=Math.max(1,+$('#fLim').value||100);
+$('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldLg=cfg.leagues;const oldMax=cfg.maxPre;cfg.key=$('#fKey').value.trim();cfg.maxPre=Math.max(1,+$('#fMax').value||90);const oldCap=capMax();cfg.capJogos=Math.max(1,Math.min(500,Math.round(+$('#fCap').value||30)));cfg.limite=Math.max(1,+$('#fLim').value||100);
  cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;cfg.tgSoValor=$('#fTgV').checked;cfg.tgBtn=false;cfg.tgSaida=$('#fTgS').checked;cfg.qOn=$('#fQOn').checked;cfg.qDe=$('#fQDe').value||'23:30';cfg.qAte=$('#fQAte').value||'08:00';cfg.lvOn=$('#fLvOn').checked;cfg.lvMin=Math.max(1,Math.min(10,+$('#fLvMin').value||1));cfg.lvCap=Math.max(500,Math.min(7500,+$('#fLvCap').value||4000));cfg.tgLvOdd=$('#fTgLvOdd').checked;cfg.tgLvSt=$('#fTgLvSt').checked;cfg.tgLvPr=$('#fTgLvPr').checked;cfg.tgHot=$('#fTgHot').checked;cfg.hotXg=Math.max(.1,Math.min(2,+String($('#fHotXg').value).replace(',','.')||.45));cfg.hotSog=Math.max(1,Math.min(10,Math.round(+$('#fHotSog').value||3)));cfg.tgResEdit=$('#fTgE').checked;cfg.tgResMsg=$('#fTgRm').checked;cfg.tgPerdeu=$('#fTgP').checked;cfg.mixOn=$('#fMix').checked;cfg.btHold=$('#fBtHold').checked;cfg.fwdN=Math.max(30,Math.min(1000,+$('#fFwdN').value||150));_mw={t:0,c:null};if(DESK){cfg.noSleep=$('#fNoSleep').checked;{const u=$('#fHb').value.trim();cfg.hbUrl=/^https:\/\/[^\s]+$/.test(u)?u:'';if(u&&!cfg.hbUrl)toast('O endereço do aviso de queda precisa começar com https://')}pwrOn=null;pwrSync()}if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
  LS.set('rt_cfg',cfg);close();toast('Ajustes salvos');setup();if(cfg.key&&cfg.key!==oldKey){LS.set('rt_plan',null);planCheck(true)}
- if(was!==demo()){rows=[];sigs=[];render();if(demo())run(false)}else if(oldLg!==cfg.leagues||oldMax!==cfg.maxPre)refresh();else render()});
+ if(was!==demo()){rows=[];sigs=[];render();if(demo())run(false)}else if(oldLg!==cfg.leagues||oldMax!==cfg.maxPre||oldCap!==capMax())refresh();else render()});
 $('#bTg').addEventListener('click',async()=>{cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();
  const r=await telegram('✅ Radar de Sinais conectado. Os avisos de jogo vão chegar aqui.',true);
  toast(r.ok?(r.unsure?'Enviado — confira no Telegram':'Mensagem enviada'):'Não foi: '+(r.why||'confira token e chat_id'))});
@@ -665,7 +672,7 @@ if(!LS.get('rt_onb',false)){$('#onb').classList.add('on');onbStep(1)}
 window.__frz=frzLater;frzSync(true);document.documentElement.classList.remove('focus');
 route();setup();render();bkInit();
 setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
-let alarmAt=0,stwAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false);closeCollect();quietDigest().catch(()=>{});if(Date.now()-stwAt>30*60e3){const f=Date.now()-alarmAt>6*3600e3;stwAt=Date.now();setTimeout(()=>stWatchTick(f),f?4000:0)}if(Date.now()-alarmAt>6*3600e3){alarmAt=Date.now();alarmTick();closeLoad().then(()=>{mktCalNow();lvCalNow()})}}},30000);setTimeout(revalRemind,8000);setTimeout(()=>btRefreshCur(),90000);setInterval(()=>{if(!busy)btRefreshCur()},6*3600e3);setTimeout(aliveTick,5000);
+let alarmAt=0,stwAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false);closeCollect();quietDigest().catch(()=>{});if(Date.now()-stwAt>30*60e3){const f=Date.now()-alarmAt>6*3600e3;stwAt=Date.now();setTimeout(()=>stWatchTick(f),f?4000:0)}if(Date.now()-alarmAt>6*3600e3){alarmAt=Date.now();alarmTick();closeLoad().then(()=>{mktCalNow();lvCalNow()})}}},30000);setTimeout(revalRemind,8000);setTimeout(()=>btRefreshCur(),90000);setInterval(()=>{if(!busy)btRefreshCur()},6*3600e3);setTimeout(()=>{if(!busy)mlMaybe()},150000);setInterval(()=>{if(!busy)mlMaybe()},6*3600e3);setTimeout(aliveTick,5000);
 
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){_ce(e)}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
@@ -686,6 +693,10 @@ const GLOSS=[['Justa','A odd que o modelo considera correta para o mercado. Ao v
  ['Dentro / fora da entrada','Se a odd de agora (mercado antes do jogo ou ao vivo) está dentro do limite da Entrada. Nos lays, a referência é o preço de back das casas; o preço real de lay na exchange costuma ser um pouco maior.'],
  ['Força','De 0 a 100: o quanto o jogo passou com folga nos filtros da estratégia. Acima de 60 é folga boa.'],
  ['Hot','Jogo ao vivo com pressão acima dos limites (chutes e xG nos últimos 10 minutos). Borda dourada piscando.'],
+ ['Folga','Quanto o acerto passa do acerto necessário, em pontos. A Revisão com dados só sugere mudanças que deixam pelo menos 5 pontos de folga, mesmo no pior caso da margem.'],
+ ['Dia cheio','Quantos jogos diferentes teriam sinal num dia de grade cheia (90% dos dias têm menos), medido no backtest. A meta é 15 a 20.'],
+ ['Limite do dia','Teto de jogos com sinal por dia (Ajustes, padrão 30). Um jogo com várias estratégias conta 1. Acima dele, os de sinal mais fraco viram sombra no dia, sem aviso e com o resultado conferido.'],
+ ['Prob. do modelo ML','Chance de a estratégia dar Green pelo modelo de aprendizado de máquina treinado no backtest. Só vale onde o modelo está ligado (Análises › Modelo ML).'],
  ["Gol em 10'","Estimativa do modelo ao vivo para sair gol nos próximos 10 minutos de bola rolando. Não aparece no intervalo."],
  ['Green / Red','Resultado do sinal conferido automaticamente pelo placar. Bolinha cinza = Green e Red no mesmo jogo sem odd real para somar.'],
  ['Sem odd real','Sinal sem odd do mercado registrada. Conta no acerto, mas fica fora do resultado em % da banca.'],

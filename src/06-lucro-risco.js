@@ -36,7 +36,7 @@ async function alarmTick(){try{const L=alarmList(),A=LS.get('rt_alarm',{}),now=D
   toast(t.slice(0,90));if(tgOk())await tgCall('sendMessage',{chat_id:cfg.tgChat,text:t})}LS.set('rt_alarm',A)}catch(e){logErr('alarme',e)}}
 /* 1.49: aviso quando uma estratégia muda de situação (com os resultados reais de todo o histórico) e quando um filtro passa a cortar jogos bons no backtest */
 const ST_ALERT={'Acima do necessário':'✅','Acima, mas perde no fechamento':'⚠️'};
-function stSitAll(){const H=Object.entries(hist()),out={};strats.filter(s=>s.resultado).forEach(st=>{const e=H.filter(([k,x])=>x.s===st.id&&x.r),n=e.length,g=e.filter(([k,x])=>x.r==='g').length,nec=needed(st);
+function stSitAll(){const H=Object.entries(hist()),out={};strats.filter(s=>s.resultado).forEach(st=>{const e=H.filter(([k,x])=>stEntry(st,x)&&x.r),n=e.length,g=e.filter(([k,x])=>x.r==='g').length,nec=needed(st);
   const cl=e.map(([k,x])=>sigCLV(k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null;out[st.id]={sit:verdict(n,g,nec,clv,cl.length)[0],n,g,nec,clv}});return out}
 function stWatchList(withF){const prev=LS.get('rt_stsit',null),cur=stSitAll(),msgs=[];
  if(prev)strats.forEach(st=>{const c=cur[st.id],p=prev[st.id];if(!c||!p||c.sit===p)return;const ic=ST_ALERT[c.sit];if(!ic)return;

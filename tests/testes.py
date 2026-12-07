@@ -466,6 +466,94 @@ async def main():
             ov = await ev("""(()=>{const W=document.documentElement.clientWidth;return [...document.querySelectorAll('.card,.kpis,.hero,.toolbar,.mesa,.side')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>W+1).length})()""")
             confere(f'tela Hoje sem nada saindo da janela em {w}px', ov == 0, ov)
             await b.close()
+    print('1.51: limite diário, revisão criteriosa, odd por jogo e modelo ML')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards')
+        await ev("cfg.capJogos=2;LS.set('rt_cfg',cfg)")
+        await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),d=day(),E=Object.entries(P).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));
+          return{g:[...new Set(sigs.map(s=>s.f.fixture.id))].length,adm:LS.get('rt_capadm_'+d,[]).length,cut:LS.get('rt_capcut_'+d,[]).length,
+           capSh:E.filter(([k,e])=>e.cap&&e.sh).length,real:E.filter(([k,e])=>!e.sh).length,note:/Limite do dia: 2 jogos/.test(document.querySelector('#err').textContent),cards:document.querySelectorAll('#list article.card').length}})())"""))
+        confere('1.51: teto de jogos com sinal por dia corta os mais fracos, que viram sombra (resultado conferido) e o Hoje avisa', r['g'] == 2 and r['adm'] == 2 and r['cut'] == 2 and r['capSh'] == 2 and r['real'] == 2 and r['note'] and r['cards'] == 2, r)
+        r = J(await ev("""(async()=>{const d=day(),before=[...new Set(sigs.map(s=>s.f.fixture.id))].sort().join();strats.find(s=>s.id==='lay03').sombra=true;syncSh();strats.find(s=>s.id==='lay03').sombra=false;syncSh();
+          const capKept=Object.values(LS.get(PK(),{})).filter(e=>e.d===d&&e.cap&&e.sh).length;await refresh();await new Promise(r=>setTimeout(r,2500));const same=[...new Set(sigs.map(s=>s.f.fixture.id))].sort().join()===before;
+          cfg.capJogos=30;LS.set('rt_cfg',cfg);await refresh();await new Promise(r=>setTimeout(r,2500));const E=Object.entries(LS.get(PK(),{})).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));
+          return JSON.stringify({capKept,same,g:[...new Set(sigs.map(s=>s.f.fixture.id))].length,real:E.filter(([k,e])=>!e.sh).length,cap:E.filter(([k,e])=>e.cap).length})})()"""))
+        confere('1.51: liberados ficam fixos no dia, a sombra da estratégia não apaga o corte e subir o teto devolve os jogos como sinal', r['capKept'] == 2 and r['same'] and r['g'] == 4 and r['real'] == 4 and r['cap'] == 0, r)
+        r = J(await ev("""(async()=>{const d=day();cfg.capJogos=2;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+d,['1','2']);const c=strats.find(s=>s.id==='casa'),was=c.sombra;c.sombra=false;LS.set('rt_strats2',strats);syncSh();
+          await refresh();await new Promise(r=>setTimeout(r,2500));const g=[...new Set(sigs.map(s=>s.f.fixture.id))].length,real=new Set(Object.entries(LS.get(PK(),{})).filter(([k,e])=>e.d===d&&!e.sh).map(([k,e])=>e.fid)).size;
+          c.sombra=was;LS.set('rt_strats2',strats);syncSh();return JSON.stringify({g,real})})()"""))
+        confere('1.51: tirar uma estratégia da sombra no meio do dia não fura o teto', r['g'] <= 2 and r['real'] <= 2, r)
+        r = J(await ev("""JSON.stringify((()=>{const now=Math.floor(Date.now()/1000),mk=(id,ts,fz)=>({k:id+':x',f:{fixture:{id,timestamp:ts},teams:{home:{name:'A'},away:{name:'B'}}},st:strats.find(s=>s.id==='lay03'),v:{},fz});
+          const S=[mk(91,now-3600,90),mk(92,now+3600,10),mk(93,now+7200,80),mk(93,now+7200,20)];const C=capSigs(S,false,'2099-01-01');
+          return{keep:[...new Set(C.keep.map(s=>s.f.fixture.id))],cut:C.cutGames,games:C.games}})())"""))
+        confere('1.51: um jogo com duas estratégias conta 1, o de sinal mais forte fica e jogo já começado não entra depois', r['keep'] == [92, 93] or sorted(r['keep']) == [92, 93], r)
+        await b.close()
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'mesa')
+        await ev(r"""(async()=>{strats.forEach(s=>{if(s.id!=='zrv1'&&s.id!=='zrv2')s.ativo=false});
+ strats.push({id:'zrv1',nome:'Rev A',mercado:'Mandante vence (back)',ativo:true,resultado:{tipo:'casa_vence'},odd_media:1.6,prob:'prob_casa',condicoes:[{m:'prob_casa',op:'>=',v:45},{m:'h_jogos_casa',op:'>=',v:4},{m:'dif_aprov',op:'>=',v:10}]},
+             {id:'zrv2',nome:'Rev B',mercado:'Mandante vence (back)',ativo:true,resultado:{tipo:'casa_vence'},odd_media:1.6,prob:'prob_casa',condicoes:[{m:'prob_casa',op:'>=',v:40},{m:'dif_aprov',op:'>=',v:30}]});
+ btRecs=[];btKey='';btFill();let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,R=[],M=new Map();
+ for(let i=0;i<6000;i++){const v={h_jogos_casa:8,dif_aprov:rnd()*80,h_forma_pond:rnd()*100,xg_jogo:1+rnd()*3,prob_casa:20+rnd()*60,a_forma_pond:rnd()*100};
+  const z=-1.2+0.05*v.dif_aprov+0.02*(v.h_forma_pond-50),p=1/(1+Math.exp(-z)),g=rnd()<p?'g':'r';
+  if(i%4===0)M.set(600000+i,{home:+(1/Math.max(.2,Math.min(.9,p+(rnd()-.5)*.1))).toFixed(2)});
+  R.push({d:new Date(Date.UTC(2024,0,1)+Math.floor(i/30)*864e5).toISOString().slice(0,10),fid:600000+i,x:packV(v),res:{zrv1:g,zrv2:g},pl:{}})}
+ oddsMem=M;oddsMemAt=Date.now();btRecs=R;LS.set('rt_strats2',strats);return R.length})()""")
+        r = J(await ev("""JSON.stringify((()=>{const st=strats.find(s=>s.id==='zrv1'),c=(+cfg.comissao||0)/100;return{back2:+neededAt(st,2).toFixed(2),exp:+(100/(1+(1-c))).toFixed(2),lay:+neededAt(strats.find(s=>s.id==='lay03'),20).toFixed(2),layExp:(()=>{const L=strats.find(s=>s.id==='lay03'),q=layLossReal(L)??layLoss(L);return+(q/((1-c)/19+q)*100).toFixed(2)})(),
+          def:revDefines(st,{m:'prob_casa'}),nodef:revDefines(st,{m:'dif_aprov'}),odd:(()=>{const R=revRecs(st),o=revEval(st,st.condicoes,R.te);return[o.n,o.nOdd,+o.nec.toFixed(1),+needed(st).toFixed(1)]})()}})())"""))
+        confere('1.51: necessário com a odd de cada jogo (back e lay) e filtro que define a estratégia protegido', r['back2'] == r['exp'] and r['lay'] == r['layExp'] and 50 < r['lay'] < 100 and r['def'] and not r['nodef'] and r['odd'][1] > 0 and r['odd'][2] != r['odd'][3], r)
+        r = J(await ev("""(async()=>{const ok=await mlTrain('teste'),M=ML&&ML.s&&ML.s.zrv1,st=strats.find(s=>s.id==='zrv1');
+          const hi=mlProb(st,{h_jogos_casa:8,dif_aprov:75,h_forma_pond:85,prob_casa:50}),lo=mlProb(st,{h_jogos_casa:8,dif_aprov:5,h_forma_pond:10,prob_casa:50});
+          const C=[{m:'ml_prob',op:'>=',v:60}],st2=Object.assign({},st,{condicoes:C});
+          return JSON.stringify({ok,stat:M&&M.stat,vsC:M&&M.ev&&M.ev.vsC,auc:M&&M.ev&&M.ev.auc,oos:ML_OOS.zrv1?ML_OOS.zrv1.size:0,hi,lo,
+            passHi:okSt(st2,{h_jogos_casa:8,dif_aprov:75,h_forma_pond:85,prob_casa:50}),passLo:okSt(st2,{h_jogos_casa:8,dif_aprov:5,h_forma_pond:10,prob_casa:50})})})()"""))
+        confere('1.51: modelo ML treina sem ver o futuro, liga onde erra menos que o modelo atual e vira filtro ao vivo', r['ok'] and r['stat'] == 'ok' and r['vsC'] > 1 and r['auc'] > .65 and r['oos'] > 3000 and r['hi'] > 70 and r['lo'] < 40 and r['passHi'] and not r['passLo'], r)
+        r = J(await ev("""(async()=>{location.hash='#estrategias';REV.k='';revRun();for(let i=0;i<240&&(revBusy||!REV.L||REV.k!==revKey());i++)await new Promise(r=>setTimeout(r,250));
+          const L=REV.L||[],per=new Set(L.map(p=>p.st)).size===L.length,good=L.filter(p=>p.aft).every(p=>p.kind==='fav'||revGood(p.aft)),
+            loose=L.filter(p=>p.add&&p.add.n).every(p=>p.add.folga>=REV_FOLGA&&p.aft.n<=p.bef.n*REV_VOLX),ml=L.find(p=>p.kind==='ml');
+          revUI();const h=document.querySelector('#revB').innerHTML;
+          return JSON.stringify({kinds:L.map(p=>p.st+':'+p.kind),per,good,loose,ml:!!ml,mlRem:ml&&ml.rem.n,vol:REV.vol,hv:/Dia cheio no backtest/.test(h)&&/Folga m[ií]nima/.test(h),cards:document.querySelectorAll('#revB .rv').length})})()"""))
+        confere('1.51: revisão só sugere o que deixa folga de 5+ pontos, sem inchar a estratégia, com o dia cheio no topo', r['per'] and r['good'] and r['loose'] and r['ml'] and r['hv'] and r['cards'] >= 1 and r['vol'] is not None, r)
+        r = J(await ev("""(async()=>{const st=strats.find(s=>s.id==='zrv1'),R=revRecs(st),C=st.condicoes;
+          /* afrouxar para quase tudo: incha a estratégia e os jogos a mais não têm folga */
+          const loose=revJudge(st,C,[{m:'prob_casa',op:'>=',v:0}],R,null);
+          /* tirar o filtro que define a estratégia nunca é sugerido */
+          const L=[];await revStrat(st,L,null);const rmDef=L.some(p=>p.kind==='rm'&&revDefines(st,p.c));
+          return JSON.stringify({loose:loose===null,rmDef})})()"""))
+        confere('1.51: afrouxar que incha ou traz jogos sem folga é barrado e o filtro definidor nunca sai', r['loose'] and not r['rmDef'], r)
+        r = J(await ev("""(async()=>{const st=strats.find(s=>s.id==='zrv1');st.condicoes=st.condicoes.concat([{m:'ml_prob',op:'>=',v:70}]);
+          const a=simEval(st,btConds(st.condicoes),0,btRecs.filter(x=>x.d>=revRecs(st).cut)),R=revRecs(st),b=revEval(st,st.condicoes,R.te);
+          const low={h_jogos_casa:8,dif_aprov:15,h_forma_pond:10,prob_casa:50},on=okSt(st,low),prev=ML.s.zrv1.stat;ML.s.zrv1.stat='off';const off=okSt(st,low);
+          const s={f:{fixture:{id:1},teams:{home:{id:1,name:'A'},away:{id:2,name:'B'}},league:{id:39}},st,v:{}},w=lvStatus(s);ML.s.zrv1.stat=prev;
+          return JSON.stringify({sim:a.n,rev:b.n,on,off,warn:w&&w.lvl==='warn'&&w.why.some(x=>/modelo ML/.test(x))})})()"""))
+        confere('1.51: simulador e revisão contam igual com o filtro ML; modelo desligado não barra e o sinal avisa', r['sim'] == r['rev'] and r['sim'] > 0 and not r['on'] and r['off'] and r['warn'], r)
+        r = J(await ev("""(async()=>{ML.s.zrv1.stat='ok';const save=ML;window.__tg=[];LS.set('rt_ml_worse',null);
+          /* simula um retreino em que o modelo deixa de superar: os dados passam a ser só ruído */
+          let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;btRecs.forEach(x=>{x.res.zrv1=rnd()<.6?'g':'r'});
+          await mlTrain('teste');const w=LS.get('rt_ml_worse',null);location.hash='#analises';render();await new Promise(r=>setTimeout(r,300));mlUI();
+          return JSON.stringify({stat:ML.s.zrv1.stat,worse:!!w&&/Rev A/.test(w.txt),panel:/Não superou/.test(document.querySelector('#mlB').innerHTML)&&/Ligado/.test(document.querySelector('#mlB').innerHTML)})})()"""))
+        confere('1.51: retreino que piora desliga o modelo, avisa e o painel mostra a situação de cada estratégia', r['stat'] != 'ok' and r['worse'] and r['panel'], r)
+        DET = r"""(()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;for(let p=e;p;p=p.parentElement){const q=getComputedStyle(p);if(q.display==='none'||q.visibility==='hidden')return null}return r};
+          const txt=e=>e.textContent.trim().replace(/\s+/g,' ').slice(0,24);
+          const tb=e=>{const R=document.createRange();R.selectNodeContents(e);const L=[...R.getClientRects()].filter(r=>r.width>.5&&r.height>.5);if(!L.length)return null;return{l:Math.min(...L.map(r=>r.left)),r:Math.max(...L.map(r=>r.right)),t:Math.min(...L.map(r=>r.top)),b:Math.max(...L.map(r=>r.bottom))}};
+          document.querySelectorAll('body *').forEach(P=>{if(P.closest('svg'))return;const K=[...P.children].filter(c=>vis(c)&&txt(c)&&c.querySelectorAll('*').length<=4&&!/absolute|fixed|sticky/.test(getComputedStyle(c).position)).map(c=>[c,tb(c)]).filter(x=>x[1]&&x[1].b-x[1].t<34);
+            for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=K[i][1],c=K[j][1];if(Math.min(a.r,c.r)-Math.max(a.l,c.l)>1&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>2)out.push('sobreposto: '+txt(K[i][0])+' | '+txt(K[j][0]))}});
+          document.querySelectorAll('.odr .oc,.cx.std>*').forEach(e=>{if(vis(e)&&e.scrollWidth>e.clientWidth+1)out.push('vaza: '+txt(e))});
+          document.querySelectorAll('.fav:not(button)').forEach(e=>{if(vis(e))out.push('estilo de botão: '+txt(e))});
+          document.querySelectorAll('.scroll').forEach(e=>{if(vis(e)&&e.scrollWidth>e.clientWidth+2)out.push('tabela cortada: '+txt(e.querySelector('th')||e))});
+          return JSON.stringify(out)})()"""
+        achados = []
+        for th in ('dark', 'light'):
+            await ev(f"document.documentElement.classList.toggle('light','{th}'==='light');location.hash='#estrategias';render();revUI()"); await pg.wait_for_timeout(600)
+            achados += ['revisão ' + th + ': ' + x for x in J(await ev(DET))]
+            await ev("location.hash='#analises';render()"); await pg.wait_for_timeout(500)
+            await ev("(()=>{mlUI();const d=document.querySelector('#mlB').closest('details');if(d)d.open=true})()"); await pg.wait_for_timeout(300)
+            achados += ['modelo ML ' + th + ': ' + x for x in J(await ev(DET))]
+        await ev("document.documentElement.classList.remove('light')")
+        confere('1.51: revisão e painel do modelo ML sem texto sobreposto, vazando ou cortado (temas escuro e claro)', not achados, achados[:8])
+        confere('1.51: sem erros na tela com revisão e modelo ML', not erros, erros[:3])
+        await b.close()
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa'); await analisar(pg, ev)

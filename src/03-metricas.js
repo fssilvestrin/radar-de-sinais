@@ -43,7 +43,7 @@ const MINJ=new Set(['h_jogos_casa','a_jogos_fora']);
 /* copas: mínimo automático pela fase da competição (jogos que cada time já fez nela) */
 function minCopa(p){const a=p?.teams?.home?.league?.fixtures?.played?.total,b=p?.teams?.away?.league?.fixtures?.played?.total,n=Math.min(a??0,b??0);
  return{_cup:1,_cupN:n,_minC:n<=4?1:n<=8?2:n<=11?3:4}}
-function test(c,vals){const x=c.m==='merc_casa'?(vals.merc_casa??vals.prob_casa):vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||(LAZY.has(c.m)&&skipLazy());let v=c.v;
+function test(c,vals){const x=c.m==='merc_casa'?(vals.merc_casa??vals.prob_casa):vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||MLM.has(c.m)||(LAZY.has(c.m)&&skipLazy());let v=c.v;
  if(vals._cup&&MINJ.has(c.m)&&(c.op==='>='||c.op==='>')&&typeof v==='number')v=Math.min(v,vals._minC??2);
  switch(c.op){case'>=':return x>=v;case'<=':return x<=v;case'>':return x>v;case'<':return x<v;case'==':return x==v;case'!=':return x!=v;case'entre':return x>=v[0]&&x<=v[1]}return false}
 const passes=(s,v)=>s.condicoes.every(c=>test(c,v));

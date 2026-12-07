@@ -1,3 +1,33 @@
+Versão 1.51.0 — qualidade antes de quantidade: limite diário, revisão mais exigente, odd de cada jogo e modelo ML
+
+Limite de jogos com sinal por dia
+- Teto rígido em Ajustes (padrão 30). Conta jogos diferentes: um jogo com duas estratégias conta 1.
+- Acima do teto, os jogos de sinal mais fraco viram sombra no dia: não aparecem, não avisam (Telegram, celular, Windows) e o resultado é conferido. Ordem: folga da estratégia sobre o acerto necessário (no pior caso da margem) + força do sinal.
+- Um jogo que já virou sinal nunca sai. Jogo que já começou não entra depois. Subir o teto devolve os jogos de fora como sinal.
+- O Hoje avisa quantos jogos ficaram de fora.
+
+Revisão com dados mais exigente
+- Só sugere o que deixa folga de 5 pontos ou mais sobre o acerto necessário no período recente, mesmo no pior caso da margem.
+- Afrouxar um filtro só aparece se os jogos a mais forem bons sozinhos (folga de 5+), sem baixar a folga e sem passar de +50% de sinais. Apertar só aparece se a folga subir 3+ pontos e os jogos que saem forem piores.
+- O filtro que define a estratégia (o do mercado dela) nunca é tirado.
+- Meta de dia cheio: 15–20 jogos. O topo mostra o dia cheio no backtest e o real dos últimos 30 dias. Nenhuma sugestão leva o dia cheio acima de 20; acima da meta, sugere cortar a estratégia de menor folga.
+- Estratégia ligada com folga curta e sem ajuste que resolva: sugestão de ir para sombra. Tirar da sombra só com folga e cabendo na meta.
+- Cada card mostra a folga antes e depois, quanto acertam os jogos a mais ou os que saem e o efeito no dia cheio.
+
+Odd de cada jogo
+- O acerto necessário usa a odd real de cada jogo quando o app tem (back e lay, com a perda de saída do lay); nos outros, a odd da estratégia. O card mostra em quantos jogos havia odd real. O teste ao salvar uma estratégia usa o mesmo cálculo.
+
+Modelo ML (Análises › Modelo ML)
+- Um modelo por estratégia (inclusive as em sombra), aprendido com as estatísticas dos jogos do backtest, no próprio app e sem custo.
+- Testado só em jogos que ele não viu. Fica ligado onde erra ao menos 1% menos que o modelo atual e que a taxa média. O painel compara com o modelo atual, com a taxa média e com o mercado.
+- Filtros novos: "Prob. do modelo ML" e "Valor do modelo ML". Com o modelo desligado, o filtro não barra e o sinal avisa.
+- A Revisão sugere o filtro do ML onde ele ajuda. Retreina sozinho toda semana (ou pelo botão) e avisa no app e no Telegram se piorar.
+
+Consistência
+- Desempenho, relatório do mês, avisos de situação e Validação contam do mesmo jeito: estratégia ligada conta só o que virou sinal; em sombra, os registros dela.
+- Simulador, teste ao salvar, backtest e Revisão usam os mesmos valores (mandante pelo mercado e previsão do ML fora da amostra).
+- Glossário: Folga, Dia cheio, Limite do dia e Prob. do modelo ML.
+
 Versão 1.50.3 — padronização das telas
 
 - Odd do favorito (cards e mesa): alinhada com as outras colunas e sem efeito de botão ao passar o mouse.

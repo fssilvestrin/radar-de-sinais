@@ -108,7 +108,7 @@ function btCalibNow(){try{const B=btView(cfg.modelo==='dc'?'dc':'s'),out={};
   B.forEach(x=>{if(!x.x)return;const v=unpackV(x.x);S.forEach(o=>{if(!(v[o.pm]>0))return;if(!o.conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)))return;const h=hit(o.r,x.fo);if(h==null)return;o.n++;o.sp+=v[o.pm]/100;o.so+=h?1:0})});
   S.forEach(o=>{if(o.n>=30&&o.sp>0)out[o.st.id]={k:Math.max(.5,Math.min(1.6,o.so/o.sp)),n:o.n,at:Date.now()}});LS.set('rt_calib',out)}catch(e){logErr('calibragem',e)}}
 /* jogos em que a saída do lay depende do minuto dos gols */
-function btRecPass(st,x,xx){if(!xx)return false;const v=unpackV(xx);if(x&&x.fid&&oddsMemAt){const m=favOf(oddsMem.get(+x.fid));if(m!=null)v.merc_casa=m}const c=btConds(st.condicoes);if(!c.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v)))return false;const fz=+st.forca_min||0;return!fz||(forca({st,v})??0)>=fz}
+function btRecPass(st,x,xx){if(!xx)return false;let v=unpackV(xx);if(x&&x.fid&&oddsMemAt){const m=favOf(oddsMem.get(+x.fid));if(m!=null)v.merc_casa=m}if(x&&revUsesMl(st.condicoes))v.ml_prob=mlOosP(st.id,x.fid);const c=btConds(st.condicoes);if(!c.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v)))return false;const fz=+st.forca_min||0;return!fz||(forca({st,v})??0)>=fz}
 function btAmb(x){const f=x.fo,H=f.goals.home,A=f.goals.away,hh=f.score.halftime.home,ha=f.score.halftime.away;if(H==null||A==null||!H&&!A)return false;
  return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar')return false;if(!btRecPass(s,x,x.x)&&!btRecPass(s,x,x.xd))return false;const[ph,pa]=r.placar||[];
   if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
@@ -154,7 +154,7 @@ async function btRun(){if(btBusy||btEvBusy)return;if(demo()){toast('Coloque sua 
  catch(e){toast('Não consegui baixar: '+e.message)}finally{btBusy=false;b.disabled=false;b.textContent='Baixar e testar'}}
 let simSrc='base';
 function simSrcUI(){const el=$('#simSrc');if(!el)return;el.innerHTML='<option value="base">Seus jogos conferidos</option>'+(btRecs.length?'<option value="bt">Histórico de temporadas ('+btRecs.length+' jogos)</option>':'');if(simSrc==='bt'&&!btRecs.length)simSrc='base';el.value=simSrc}
-(async()=>{try{if(!demo()){await btEvLoad();const r=await btLoad(false);/* odds 1X2 dos jogos analisados, para o filtro Mandante pelo mercado no backtest */try{await oddsLoad();btRecs.forEach(x=>{if(x._v)delete x._v.merc_casa});btKey=''}catch(e){_ce(e)}if(btRecs.length){btUI();simSrcUI()}}}catch(e){_ce(e)}})();
+(async()=>{try{if(!demo()){await btEvLoad();const r=await btLoad(false);/* odds 1X2 dos jogos analisados, para o filtro Mandante pelo mercado no backtest */try{await oddsLoad();btRecs.forEach(x=>{if(x._v)delete x._v.merc_casa});btKey=''}catch(e){_ce(e)}try{await mlLoad()}catch(e){_ce(e)}if(btRecs.length){btUI();simSrcUI()}}}catch(e){_ce(e)}})();
 
 /* ===== modelo avançado de gols (Dixon-Coles com peso maior para jogos recentes) ===== */
 const DC_HL=120*86400,DC_K=2.5;
