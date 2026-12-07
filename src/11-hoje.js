@@ -179,7 +179,7 @@ let glBfBusy=false;
 async function glBackfill(d){if(glBfBusy||demo()||d>=day())return;const tk='rt_glbf_'+d+sfx();if(LS.get(tk,false))return;
  const h=hist(),need=[...new Set(Object.values(h).filter(e=>e&&e.d===d&&!e.sh&&e.r&&e.r!=='v'&&e.fid&&!e.gl).map(e=>String(e.fid)))];
  if(!need.length){LS.set(tk,true);return}if(!budgetOk(Math.ceil(need.length/20)+2))return;glBfBusy=true;
- try{const got={};for(let i=0;i<need.length;i+=20){const r=await api('fixtures?ids='+need.slice(i,i+20).join('-'));(r||[]).forEach(x=>{if(Array.isArray(x.events))got[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd])})}
+ try{const got={};for(let i=0;i<need.length;i+=20){const r=await api('fixtures?ids='+need.slice(i,i+20).join('-'),false,'Resultados');(r||[]).forEach(x=>{if(Array.isArray(x.events))got[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd])})}
   const H=hist();let n=0;Object.values(H).forEach(e=>{if(e&&e.d===d&&got[e.fid]&&!e.gl){e.gl=got[e.fid];n++}});if(n)LS.set(HK(),H);LS.set(tk,true);if(n&&viewDay===d)render()}
  catch(e){_ce(e)}finally{glBfBusy=false}}
 function dayList(){const h=hist(),pend=LS.get(PK(),{}),s=new Set([day()]);Object.values(h).forEach(e=>e?.d&&s.add(e.d));Object.values(pend).forEach(e=>e?.d&&s.add(e.d));return[...s].filter(d=>d<=day()).sort()}

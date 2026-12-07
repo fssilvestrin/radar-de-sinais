@@ -83,15 +83,15 @@ async function settle(manual){
  const map=new Map();
  if(demo())due.forEach(d=>{if(!map.has(d.fid))map.set(d.fid,DEMO.result(d))});
  else{const want=new Set(ids);let viaIds=false;
-  if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'))).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
+  if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Resultados')).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
   if(!viaIds){const dates=[...new Set(due.map(d=>d.d||day()))].sort();
-  for(const d of dates)(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
+  for(const d of dates)(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Resultados')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
   liveLast=Date.now();LS.set('rt_live_at',Date.now());
   /* lays que só dá para decidir com os lances: busca o jogo sozinho (1 requisição cada) */
   const amb=[...new Set(Object.values(pend).filter(p=>{const x=map.get(p.fid),rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule;return x&&rule&&rule.tipo==='lay_placar'&&FIN.includes(x.fixture?.status?.short)&&judge(rule,x)===null}).map(p=>p.fid))];
   let noEv=LS.get('rt_evblk','')===day();
   for(const fid of amb){if(noEv||!budgetOk(1)){noEv=true;break}
-   try{const r=await api('fixtures?id='+fid);if(r&&r[0])map.set(fid,r[0])}catch(e){if(planBlocked(e)){LS.set('rt_evblk',day())}noEv=true;break}}
+   try{const r=await api('fixtures?id='+fid,false,'Resultados');if(r&&r[0])map.set(fid,r[0])}catch(e){if(planBlocked(e)){LS.set('rt_evblk',day())}noEv=true;break}}
   if(noEv)amb.forEach(fid=>{const x=map.get(fid);if(x&&!Array.isArray(x.events))x._noEv=true})}
  const n=applyFixtures(map);render();
  if(manual||n)toast(n?n+' resultado(s) conferido(s)':'Os jogos com sinal ainda não terminaram');return n}
@@ -125,8 +125,8 @@ const MKs=s=>{const a=[49,88,110,120];if(cfg.tgSaida&&tgOk())exitsOf(s.st).forEa
  if(!force&&!hot&&Date.now()-liveLast<iv*60000)return;if(rc()>=cfg.limite-8)return;
  liveLast=Date.now();
  try{const map=new Map(),want=new Set(ids);let viaIds=false;
-  if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'))).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
-  if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
+  if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Ao vivo')).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
+  if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Ao vivo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
   map.forEach((x,fid)=>{LV[fid]=lvParse(x)});lvLog();{const d=day(),keep={};Object.keys(LV).forEach(fid=>{if(act.some(o=>o.fid==fid&&o.d===d))keep[fid]=LV[fid]});LS.set(lvK(),Object.assign(LS.get(lvK(),{}),keep))}
   if(lvOn()&&rc()<cap&&LS.get('rt_lvodds_blk','')!==day()){const inp=ids.filter(id=>LV[id]&&LIVE.includes(LV[id].st));
    if(inp.length){try{const resp=inp.length<=2?(await Promise.all(inp.map(id=>api('odds/live?fixture='+id)))).flat():(await api('odds/live')).filter(g=>inp.includes(g.fixture?.id));Object.assign(LVO,lvOddsParse(resp))}

@@ -34,7 +34,7 @@ function xgParse(r){(r||[]).forEach(x=>{const id=x.fixture&&x.fixture.id;if(!id)
  const h=g(x.teams&&x.teams.home&&x.teams.home.id),a=g(x.teams&&x.teams.away&&x.teams.away.id);XG[id]=h!=null&&a!=null?[h,a]:0})}
 /* busca o xG dos jogos que faltam, 20 por requisição (o mesmo pedido traz as estatísticas do jogo) */
 async function xgFetch(ids,max){await xgLoad();const need=[...new Set(ids)].filter(id=>id&&!(id in XG));let used=0;
- for(let i=0;i<need.length&&used<(max||40);i+=20){if(!budgetOk(2))break;try{xgParse(await api('fixtures?ids='+need.slice(i,i+20).join('-')));used++}catch(e){logErr('xG',e);break}}
+ for(let i=0;i<need.length&&used<(max||40);i+=20){if(!budgetOk(2))break;try{xgParse(await api('fixtures?ids='+need.slice(i,i+20).join('-'),false,'xG'));used++}catch(e){logErr('xG',e);break}}
  if(used)await xgSave();return used}
 
 /* ---------- acumulador por liga/temporada: alimentado jogo a jogo, em ordem de data ---------- */

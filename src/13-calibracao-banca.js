@@ -109,7 +109,7 @@ function btGamesHtml(st,P){const L=P.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)
   (L.length>show.length?'<div class="row-btn"><button type="button" class="sm ghost" data-btmore="1">Mostrar mais 30 ('+show.length+' de '+L.length.toLocaleString('pt-BR')+')</button></div>':'')+'</div>'}
 async function btGlFetch(all){const D=strats.find(s=>s.id===btSt);if(!D)return;await btEvLoad();const P0=btPass(D,btView(btModel||(cfg.modelo==='dc'?'dc':'s'))).sort((a,b)=>a.d<b.d?1:-1),P=all?P0:P0.slice(0,btListN),ids=P.filter(q=>q.x.fid&&(!btEv[q.x.fid]||!q.x.nm&&!btNm[q.x.fid])).map(q=>q.x.fid);let done=0;
  for(let i=0;i<ids.length;i+=20){if(!budgetOk(3)){toast('Parei para não estourar o limite de hoje');break}
-  try{const r=await api('fixtures?ids='+ids.slice(i,i+20).join('-'));(r||[]).forEach(x=>{btEv[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd]);btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});done+=20;
+  try{const r=await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Backtest');(r||[]).forEach(x=>{btEv[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd]);btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});done+=20;
    if(all){const b=$('[data-btgw]');if(b)b.textContent='Buscando… '+Math.min(done,ids.length)+' de '+ids.length;if(done%400===0){try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){_ce(e)}}}}catch(e){toast(planBlocked(e)?'Os lances dos jogos antigos não vieram no seu plano da API':'Parei: '+e.message);break}}
  try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){_ce(e)}btKey='';btFill();btPage()}
 function btPage(){const el=$('#btBody');if(!el)return;

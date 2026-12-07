@@ -17,7 +17,9 @@ h1{font-size:20px;margin:4px 2px 2px}.sub{color:var(--mute);font-size:13px;margi
 button{width:100%;margin-top:10px;padding:12px;border-radius:10px;border:0;background:var(--o);color:#03140A;font:700 15px Inter,system-ui,sans-serif}
 button:disabled{background:var(--s2);color:var(--mute)}.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:16px}
 .empty{color:var(--mute);text-align:center;padding:40px 10px}
-.od b.en{color:var(--g)}</style></head><body>
+.od b.en{color:var(--g)}
+.hot{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--y);border:1px solid #5a4720;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.lvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip.in{color:var(--g);border-color:#1f5a3a}.chip.out{color:var(--mute)}</style></head><body>
 <h1>Sinais de hoje</h1><p class="sub" id="sub">carregando…</p><div id="L"></div><p class="foot" id="ft"></p>
 <script>
 const T=new URLSearchParams(location.search).get('t')||'',$=s=>document.querySelector(s),br=x=>x==null?'—':(+x).toFixed(2).replace('.',','),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -27,8 +29,8 @@ function draw(j){const L=j.L||[];$('#sub').textContent=L.length+' sinais · atua
  if(!L.length){$('#L').innerHTML='<div class="empty">Nenhum sinal hoje (ainda).</div>';return}
  $('#L').innerHTML=L.map(x=>{
   const chip=x.r?'<span class="chip '+x.r+'">'+(x.r==='g'?'✓ Green':'✕ Red')+'</span>':x.stt?'<span class="chip '+x.stt+'">'+(x.stt==='cancel'?'Cancelado':'Atenção')+'</span>':x.ent==='e'?'<span class="chip">Entrou</span>':'';
-  return '<div class="c"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+hm(x.ko)+' · '+esc(x.lg)+'</div></div><div class="pl'+(x.pl&&/'|INT/.test(x.pl)?' live':'')+'">'+esc(x.pl||'')+'</div></div>'+
-   '<div class="st"><b>'+esc(x.st)+'</b>'+chip+'</div><div class="od"><div><small>'+(x.ol?'Justa ao vivo':'Justa')+'</small><b>'+br(x.fj)+'</b></div><div><small>Entrada</small><b class="en">'+(x.mn?(x.lay?'≤ ':'≥ ')+br(x.mn):'—')+'</b></div><div><small>Inicial</small><b>'+br(x.ini)+'</b></div></div>'+
+  return '<div class="c"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+hm(x.ko)+(x.hot?'<span class="hot">⚡ Hot</span>':'')+' · '+esc(x.lg)+'</div></div><div class="pl'+(x.pl&&/'|INT/.test(x.pl)?' live':'')+'">'+esc(x.pl||'')+'</div></div>'+
+   '<div class="st"><b>'+esc(x.st)+'</b>'+chip+'</div>'+((x.en||x.g10!=null)?'<div class="lvl">'+(x.en?'<span class="chip '+x.en+'">'+(x.en==='in'?'Dentro da entrada':'Fora da entrada')+'</span>':'')+(x.g10!=null?'<span class="chip">Chance de gol em 10\': '+x.g10+'%</span>':'')+'</div>':'')+'<div class="od"><div><small>'+(x.ol?'Justa ao vivo':'Justa')+'</small><b>'+br(x.fj)+'</b></div><div><small>Entrada</small><b class="en">'+(x.mn?(x.lay?'≤ ':'≥ ')+br(x.mn):'—')+'</b></div><div><small>Inicial</small><b>'+br(x.ini)+'</b></div></div>'+
    (x.why?'<div class="why">'+esc(x.why)+'</div>':'')+'</div>'}).join('')}
 load();setInterval(load,15000);$('#ft').textContent='Radar de Sinais · página servida pelo seu PC';
 </script></body></html>

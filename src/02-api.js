@@ -47,11 +47,15 @@ function planUI(){const el=$('#planBox');if(!el)return;const p=planOf();
 
 async function waitUntil(ms,msg,done){const el=$('#info'),prev=el.textContent,end=Date.now()+ms;while(Date.now()<end&&!(done&&done())){el.textContent=msg+' '+Math.ceil((end-Date.now())/1000)+'s';await sleep(500)}el.textContent=prev}
 async function throttle(){for(;;){const now=Date.now();callTs=callTs.filter(t=>now-t<60000);if(callTs.length<RPM)break;await waitUntil(60000-(now-callTs[0])+500,'Respeitando o limite por minuto da API, continuo em',()=>callTs.filter(t=>Date.now()-t<60000).length<RPM)}callTs.push(Date.now())}
-async function api(path,retry){
+/* 1.49: quanto cada função gasta da cota (por dia, últimos 7 dias) */
+const RQCAT=['Jogos do dia','Estatísticas dos times','xG','Odds antes do jogo','Fechamento','Escalações e desfalques','Ao vivo','Resultados','Backtest','Outros'];
+function rqCls(p){return/lineups|injuries/.test(p)?'Escalações e desfalques':/^odds\/live/.test(p)?'Ao vivo':/^odds/.test(p)?'Odds antes do jogo':/fixtures\?date/.test(p)?'Jogos do dia':/fixtures\?league|topscorers/.test(p)?'Backtest':/team=|standings|teams\/statistics|predictions|fixtures\?ids/.test(p)?'Estatísticas dos times':'Outros'}
+function rqCount(tag){try{const o=LS.get('rt_reqcat',{}),d=day(),D=o[d]||(o[d]={});D[tag]=(D[tag]||0)+1;Object.keys(o).sort().slice(0,-7).forEach(k=>delete o[k]);LS.set('rt_reqcat',o)}catch(e){_ce(e)}}
+async function api(path,retry,tag){
  if(rc()>=cfg.limite){apiAlert('limit');throw new Error('Limite de '+cfg.limite+' requisições de hoje atingido. A API zera à meia-noite UTC (21h em Brasília).')}
- await throttle();rcSet(rc()+1);meter();quotaCheck();
+ await throttle();rcSet(rc()+1);rqCount(tag||rqCls(path));meter();quotaCheck();
  let r;try{/* tempo-limite de 20 s: uma conexão presa não trava a análise */const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);try{r=await fetch(API+path,{headers:{'x-apisports-key':cfg.key},signal:ac.signal})}finally{clearTimeout(to)}}catch(e){if(e&&e.name==='AbortError')logErr('API','sem resposta em 20 s: '+path.split('?')[0]);
-  if(!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true)}
+  if(!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true,tag)}
   apiNetFail();throw new Error('Não consegui falar com a API-Football — sem internet ou o navegador bloqueou a chamada.')}
  {const ml=+r.headers.get('x-ratelimit-limit'),dl=+r.headers.get('x-ratelimit-requests-limit');
   if(ml>0){const nr=Math.max(1,ml>=30?Math.floor(ml*.9):ml-1);if(nr!==RPM){RPM=nr;LS.set('rt_rpm',nr)}}

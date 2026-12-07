@@ -2,11 +2,11 @@
    Usado por Hoje, Mesa, Lista, Desempenho, Minha banca e Telegram. Durante um redesenho (RPC), odds e histórico
    por dia são lidos uma vez só. */
 function oddsDay(d){const k='rt_odds_'+d+sfx();if(RPC){const c=RPC.__od||(RPC.__od={});return c[k]||(c[k]=LS.get(k,{}))}return LS.get(k,{})}
-let _hbd={g:-1,t:0,I:null};
+var _hbd={g:-1,t:0,I:null};/* var: existe desde o início (a tela é montada antes deste arquivo ser lido) */
 function histByDay(){const build=()=>{const I={};for(const [k,e] of Object.entries(hist())){if(!e||!e.d)continue;(I[e.d]=I[e.d]||[]).push([k,e])}return I};if(RPC)return RPC.__hd||(RPC.__hd=build());
  /* fora de um redesenho: reaproveita por até 1 s, e nunca depois de o histórico ser gravado */if(_hbd.I&&_hbd.g===HGEN&&Date.now()-_hbd.t<1000)return _hbd.I;_hbd={g:HGEN,t:Date.now(),I:build()};return _hbd.I}
 /* sinal resolvido sem odd real do mercado (conta no acerto, fica fora do resultado) */
-const noRealOdd=(k,e,B)=>!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B));
+function noRealOdd(k,e,B){return!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B))}
 /* resultado de um jogo (todos os sinais dele): soma em % da banca, se há odd real, quantos ficaram sem odd e os resultados */
 function gamePL(g,h,B){B=B||bets();let pl=0,any=0,nx=0;const R=[];g.ss.forEach(q=>{const e=h[q.k];if(!e||!e.r)return;if(e.r==='g'||e.r==='r')R.push(e.r);if(e.r==='v')return;const p=sigPL(q.k,e,B);if(p){pl+=p.pl;any=1}else nx++});return{pl,any,nx,R}}
 function oddOfEntry(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].o:null}

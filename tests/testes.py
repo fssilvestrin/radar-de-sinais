@@ -2,7 +2,6 @@
 Abre o app num Chrome sem tela, com a API-Football, o Telegram e os arquivos do programa simulados,
 e confere as regras de resultado, banca, Telegram, backtest, armazenamento e as telas.
 Uso: python tests/testes.py   (precisa de: pip install playwright && python -m playwright install chromium)"""
-import os
 import asyncio, json, os, sys, shutil
 from playwright.async_api import async_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -15,11 +14,12 @@ def confere(nome, cond, info=''):
     print(('  ok   ' if cond else '  FALHA ') + nome + ('' if cond else '  → ' + str(info)))
     if not cond: falhas.append(nome)
 
-async def abrir(p, largura=1340, vista='cards'):
+async def abrir(p, largura=1340, vista='cards', pre=''):
     b = await p.chromium.launch(executable_path=CHROME, args=['--allow-file-access-from-files']) if CHROME else await p.chromium.launch(args=['--allow-file-access-from-files'])
     pg = await b.new_page(viewport={'width': largura, 'height': 950}); erros = []
     pg.on('pageerror', lambda e: erros.append(str(e.stack or e)[:600]))
     pg.on('console', lambda m: m.type == 'error' and not m.text.startswith('Failed to load resource') and erros.append('console: ' + m.text))
+    if pre: await pg.add_init_script(pre)
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
     # os testes antigos conferem o card completo; a mesa tem testes próprios
@@ -37,7 +37,26 @@ async def analisar(pg, ev):
 
 J = lambda s: json.loads(s)
 
+# dia de uso real: sinais de hoje já conferidos (com e sem odd real), um da véspera (virada da meia-noite), liga sem xG
+DIA = """(()=>{if(sessionStorage.getItem('__dia'))return;sessionStorage.setItem('__dia','1');
+ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const hoje=ymd(new Date()),ontem=ymd(new Date(Date.now()-864e5)),ts=Math.floor(Date.now()/1000);
+ const e=(fid,s,d,r,x)=>Object.assign({s,n:s,mk:'Mandante vence (back)',d,ts:ts-7200,lg:'Liga sem xG',hn:'Casa '+fid,an:'Fora '+fid,j:'Casa '+fid+' x Fora '+fid,v:{},fz:60,r,auto:true,placar:'2x0'},x||{});
+ const H={};H['5001:e_casa']=e(5001,'e_casa',hoje,'g',{oe:1.4,o0:1.38,bk:8,ob:8,pl:0.39});H['5002:e_casa']=e(5002,'e_casa',hoje,'r');
+ H['5003:e_casa']=e(5003,'e_casa',hoje,'v');H['5004:e_casa']=e(5004,'e_casa',ontem,'g');H['5005:xx_apagada']=e(5005,'xx_apagada',hoje,'g');
+ localStorage.setItem('rt_hist',JSON.stringify(H))})();"""
+
 async def main():
+    print('Dia de uso real')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, pre=DIA)
+        r = J(await ev("JSON.stringify({err:document.querySelector('#err').textContent.trim(),n:Object.keys(hist()).length})"))
+        confere('abre com sinais de hoje já conferidos (sem odd, da véspera, liga sem xG, estratégia apagada) sem aviso de erro', not r['err'] and r['n'] == 5 and not erros, [r, erros[:3]])
+        for h in ['#desempenho', '#historico', '#hoje']:
+            await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(400)
+        r = await ev("document.querySelector('#err').textContent.trim()")
+        confere('dia de uso real: telas com resultados abrem sem erro', not r and not erros, [r, erros[:3]])
+        await b.close()
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p)
         print('Análise do dia')
@@ -200,8 +219,8 @@ async def main():
         confere('exposição: avisa limite do dia e do cenário', len(r) == 2, r)
         r = J(await ev("""(()=>{cfg.qOn=true;const n=new Date(),hh=x=>String(x).padStart(2,'0');cfg.qDe=hh(n.getHours())+':00';cfg.qAte=hh((n.getHours()+1)%24)+':00';const a=inQuiet();cfg.qOn=false;return JSON.stringify([a,inQuiet()])})()"""))
         confere('horário silencioso', r == [True, False], r)
-        r = J(await ev("""(async()=>{const s=sigs.find(x=>x.f.fixture.id===1);const M=LS.get('rt_tgm_'+day()+sfx(),{});M[1]={fid:1,mid:5,j:'A x B',L:[{k:s.k,nome:'x',head:'',l2:''}],ans:{},res:{},odd:{}};LS.set('rt_tgm_'+day()+sfx(),M);window.__tg=[];await tgUpdate({callback_query:{id:'q',data:'o|'+s.k+'|1.70',message:{chat:{id:cfg.tgChat}}}});const b=bets().find(x=>x.k===s.k);const ok=!!b&&b.oi===1.7;LS.set(BTK,bets().filter(x=>x.k!==s.k));return JSON.stringify({ok})})()"""))
-        confere('Telegram: "Entrei a X" anota com um toque', r['ok'], r)
+        r = J(await ev("JSON.stringify({kb:tgKb({L:[{k:'x'}]}),poll:typeof tgPoll,chk:!!document.querySelector('#fTgB')})"))
+        confere('1.49: Telegram sem botões Entrei / Não entrei (igual ao celular)', r['kb'] is None and r['poll'] == 'undefined' and not r['chk'], r)
         await ev("""(()=>{const L={};L['1']={d:day(),s:[[1,10,0,0,.2,.1,null,0],[2,40,0,0,.6,.3,null,0],[3,70,0,0,.7,.4,null,0],[4,90,1,0,1,.5,null,0]]};LS.set('rt_lvlog',L);const H=hist();H['1:lay01']={s:'lay01',d:day(),fid:1,r:'g',placar:'1x0',oe:9,v:{p_placar_00:8,p_placar_10:12,p_placar_01:9},auto:true};LS.set(HK(),H)})()""")
         await ev("location.hash='#analises'"); await pg.wait_for_timeout(600)
         tx = await ev("document.querySelector('#exB').textContent")
@@ -374,6 +393,25 @@ async def main():
         q = r['q']
         confere('1.48: métricas novas (xG com volta para gols, forma ponderada, casa/fora últimos 10) e guardadas no histórico', q.get('h_ult10c_gols_pro') == 2 and q.get('a_ult10f_gols_contra') == 1 and q.get('h_xg_pro_casa') is not None and 0 < q.get('xg_cob_pct', 0) < 100 and q.get('dif_forma') is not None and r['pv'] and r['xm'], r)
         confere('1.48: filtro de mercado sem odd não barra; "Acima do necessário" exige 50+ sinais e não perder no fechamento', r['mk'] is True and r['v1'] != 'Acima do necessário' and r['v2'] == 'Acima do necessário' and 'fechamento' in r['v3'], r)
+        r = J(await ev("""(async()=>{const S0=JSON.stringify(strats),B0=btRecs,K0=btKey;
+          strats.push({id:'zrv1',nome:'Rev A',mercado:'Mandante vence (back)',ativo:true,resultado:{tipo:'casa_vence'},odd_media:1.5,condicoes:[{m:'dif_aprov',op:'>=',v:40}]},
+                      {id:'zrv2',nome:'Rev B',mercado:'Mandante vence (back)',ativo:true,resultado:{tipo:'casa_vence'},odd_media:1.5,condicoes:[{m:'dif_aprov',op:'>=',v:45}]});
+          btRecs=[];btKey='';btFill();let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,R=[];
+          for(let i=0;i<1600;i++){const v={dif_aprov:rnd()*80,h_forma_pond:rnd()*100};const p=v.dif_aprov>=20?.9:.45,g=rnd()<p?'g':'r';
+            R.push({d:new Date(Date.UTC(2023,0,1)+i*864e5*.7).toISOString().slice(0,10),fid:800000+i,x:packV(v),res:{zrv1:g,zrv2:g},pl:{}})}
+          btRecs=R;REV.k='';revRun();for(let t=0;t<60&&(revBusy||!REV.L||REV.k!==revKey());t++)await new Promise(r=>setTimeout(r,250));
+          const L=REV.L||[],th=L.findIndex(p=>p.st==='zrv1'&&p.kind==='thr'),mg=L.find(p=>p.kind==='merge');
+          const out={kinds:L.map(p=>p.st+':'+p.kind),nv:th>=0?L[th].nv:null,mg:mg?[mg.st,mg.with,mg.ov]:null,html:!!document.querySelector('#revB .rv')};
+          if(th>=0){revApply(th);out.after=strats.find(s=>s.id==='zrv1').condicoes[0].v;document.querySelector('#toast .undo').click();out.undo=strats.find(s=>s.id==='zrv1').condicoes[0].v}
+          strats=JSON.parse(S0);LS.set('rt_strats2',strats);btRecs=B0;btKey=K0;REV.k='';return JSON.stringify(out)})()"""))
+        confere('1.49: revisão com dados propõe limite novo que passa no teste cronológico, junta estratégias iguais e aplica/desfaz', r['nv'] is not None and r['nv'] < 40 and r['mg'] and r['mg'][0] in ('zrv1', 'zrv2') and r['mg'][2] >= 60 and r.get('after') == r['nv'] and r.get('undo') == 40, r)
+        r = J(await ev("""(()=>{const o=LS.get('rt_reqcat',{})[day()]||{};location.hash='#ajustes';bkUI();const h=(document.querySelector('#diagRq')||{}).innerHTML||'';return JSON.stringify({o,h:/Requisições por função/.test(h)&&/Jogos do dia/.test(h),cls:[rqCls('fixtures?date=2026-01-01'),rqCls('odds/live'),rqCls('fixtures/lineups?fixture=1'),rqCls('fixtures?league=1&season=2025')]})})()"""))
+        confere('1.49: requisições contadas por função e mostradas no Diagnóstico', sum(r['o'].values()) > 0 and r['h'] and r['cls'] == ['Jogos do dia', 'Ao vivo', 'Escalações e desfalques', 'Backtest'], r)
+        r = J(await ev("""(()=>{const H0=LS.get(HK(),{}),H=JSON.parse(JSON.stringify(H0));for(let i=0;i<90;i++)H['77'+i+':e_casa']={s:'e_casa',d:'2026-0'+(1+i%8)+'-1'+(i%9),r:i<88?'g':'r'};LS.set(HK(),H);
+          LS.set('rt_stsit',{e_casa:'Amostra pequena (5)'});const a=stWatchList(false);LS.set('rt_stsit',a.S);const b=stWatchList(false);LS.set(HK(),H0);return JSON.stringify({a:a.msgs,b:b.msgs})})()"""))
+        confere('1.49: aviso quando a estratégia passa a "Acima do necessário" (uma vez só)', any('Acima do necessário' in m for m in r['a']) and not r['b'], r)
+        r = J(await ev("""(()=>{const was=cfg.mobOn,mp=window.radar.mobPush;cfg.mobOn=true;let got=null;window.radar.mobPush=x=>{got=x};mobT=0;mobPush();cfg.mobOn=was;window.radar.mobPush=mp;const j=got?JSON.parse(got):{L:[]};const x=j.L[0]||{};return JSON.stringify({n:j.L.length,keys:['hot','g10','en'].filter(k=>k in x)})})()"""))
+        confere('1.49: celular recebe Hot, chance de gol e se a odd está dentro da entrada', r['n'] > 0 and r['keys'] == ['hot', 'g10', 'en'], r)
         r = J(await ev("""(async()=>{window.__tg=[];const A=LS.get('rt_lval_'+day()+sfx(),{});delete A['hot:1'];LS.set('rt_lval_'+day()+sfx(),A);await lvAlerts();await lvAlerts();return JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(t=>/Hot/.test(t)))})()"""))
         confere('aviso "jogo quente" no Telegram, uma vez por jogo, sem "gol ajuda"', len(r) == 1 and 'Últimos 10' in r[0] and 'ajuda' not in r[0] and 'prejudica' not in r[0], r)
         await ev("""(()=>{const L=LS.get('rt_lvlog',{}),now=Math.floor(Date.now()/1000)-86400;for(let g=0;g<3;g++){const s=[];let H=0;for(let el=1;el<=92;el++){const hot=el%30>20;if(hot&&el%7===0)H++;s.push([now+el*60,el,H,0,+(el*.02+(hot?el*.01:0)).toFixed(2),.1,null,0,[el,(el/3|0)+(hot?el%30-20:0),el/9|0,2,1,1]])}L[777000+g]={d:yDay(),s}}LS.set('rt_lvlog',L)})()""")

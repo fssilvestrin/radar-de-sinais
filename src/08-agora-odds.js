@@ -16,8 +16,10 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
 /* linha do tempo do dia */
 /* celular: o Radar serve uma página simples na rede de casa (Ajustes › Celular) */
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
- const L=(sigs||[]).map(s=>{const lv=LV[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
-  pl:lv&&(LIVE.includes(lv.st)||FIN.includes(lv.st))?lv.H+'x'+lv.A+(LIVE.includes(lv.st)?' '+(lv.st==='HT'?'INT':lv.el+"'"):' fim'):null,fj:(fairLive(s)||fairOf(s)||null),mn:+s.st.odd_media||(isLay(s.st)?layOdd(s.st):null),ini:iniOf(s),o:lo||(m?m.o:null),ol:!!lo,r:e&&e.r||null,ent:lvEntered(s.k)||null,stt:S&&S.lvl!=='ok'?S.lvl:null,why:S?S.why.join(' · '):''}}).sort((a,b)=>a.ko-b.ko);
+ const GR={};(sigs||[]).forEach(s=>{const id=s.f.fixture.id;(GR[id]=GR[id]||{id,ss:[]}).ss.push(s)});
+ const L=(sigs||[]).map(s=>{const lv=LV[s.f.fixture.id],gr=GR[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
+  pl:lv&&(LIVE.includes(lv.st)||FIN.includes(lv.st))?lv.H+'x'+lv.A+(LIVE.includes(lv.st)?' '+(lv.st==='HT'?'INT':lv.el+"'"):' fim'):null,fj:(fairLive(s)||fairOf(s)||null),mn:+s.st.odd_media||(isLay(s.st)?layOdd(s.st):null),ini:iniOf(s),o:lo||(m?m.o:null),ol:!!lo,r:e&&e.r||null,ent:lvEntered(s.k)||null,stt:S&&S.lvl!=='ok'?S.lvl:null,why:S?S.why.join(' · '):'',
+  /* 1.49: Hot, chance de gol em 10' e se a odd está dentro da entrada (igual ao app) */hot:(()=>{try{return!!hotOf(gr)}catch(_){return false}})(),g10:(()=>{const p=g10Of(gr);return p!=null?Math.round(p*100):null})(),en:(()=>{try{if(e&&e.r)return null;const O=oddsOf(s,H);return O.inLim==null?null:O.inLim?'in':'out'}catch(_){return null}})()}}).sort((a,b)=>a.ko-b.ko);
  window.radar.mobPush(JSON.stringify({t:Date.now(),d:day(),L,exp:expNow().tot}))}catch(e){logErr('celular',e)}}
 
 /* odds do mercado e desfalques (só jogos com sinal) */

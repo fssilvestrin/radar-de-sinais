@@ -113,7 +113,7 @@ let btEvBusy=false;
 async function btEvRun(){if(btEvBusy||demo())return;await btEvLoad();const I=btEvInfo();if(!I||!I.ids.length){btEvUI();return}
  btEvBusy=true;btEvUI();let n=0;const got=new Set();
  try{for(let i=0;i<I.ids.length;i+=20){if(!budgetOk(3)){toast('Parei para não estourar o limite de hoje — continuo amanhã');break}
-   const r=await api('fixtures?ids='+I.ids.slice(i,i+20).join('-'));
+   const r=await api('fixtures?ids='+I.ids.slice(i,i+20).join('-'),false,'Backtest');
    (r||[]).forEach(x=>{const t=e=>(e.time?.elapsed||0)+(e.time?.extra||0)/100,hid=x.teams?.home?.id;
     btEv[x.fixture.id]=(x.events||[]).filter(e=>e.type==='Goal'&&e.detail!=='Missed Penalty').sort((a,b)=>t(a)-t(b)).map(e=>[e.time?.elapsed||0,e.team?.id===hid?'h':'a',e.detail==='Own Goal'?1:0]);got.add(x.fixture.id);if(btNm)btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});
    n+=20;/* jogo que não veio na resposta fica para a próxima busca (antes ficava 'sem lances' para sempre) */
@@ -185,9 +185,9 @@ async function lgModels(lgs){const out={};let used=0;if(demo())return{out,used};
  await xgLoad();for(const[lid,season]of lgs){const k='lgfx2:'+lid+':'+season;let m=lgMem[k];
   if(!m||m.d!==day()){let c=null;try{c=await idb.get(k)}catch(e){_ce(e)}
    if(!c||c.d!==day()){if(LS.get('rt_lgfx_blocked','')===day()||!budgetOk(3))continue;
-    try{used++;const r=await api('fixtures?league='+lid+'&season='+season);c={d:day(),fx:(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id]}).sort((a,b)=>a[0]-b[0])};try{await idb.set(k,c)}catch(e){_ce(e)}}
+    try{used++;const r=await api('fixtures?league='+lid+'&season='+season,false,'Estatísticas dos times');c={d:day(),fx:(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id]}).sort((a,b)=>a[0]-b[0])};try{await idb.set(k,c)}catch(e){_ce(e)}}
     catch(e){if(planBlocked(e))LS.set('rt_lgfx_blocked',day());continue}}
-   const F=dcFit(c.fx,c.fx.length,Date.now()/1000),acc=formAcc();c.fx.forEach(x=>{if(x[3]!=null&&x[4]!=null)acc.add(x[1],x[2],x[3],x[4],x[7]||null)});m=lgMem[k]={d:day(),F,acc};}
+   const F=dcFit(c.fx,c.fx.length,Date.now()/1000),acc=formAcc();c.fx.forEach(x=>{if(x[3]!=null&&x[4]!=null)acc.add(x[1],x[2],x[3],x[4],x[7]||null)});m=lgMem[k]={d:day(),F,acc,lid,ids:c.fx.slice(-40).map(x=>x[7]).filter(Boolean)};}
   out[lid]=m}
  return{out,used}}
 function applyModel(v,m,hid,aid,live){if(m&&m.acc)Object.assign(v,m.acc.q(hid,aid));if(!m||!m.F)return;if(cfg.modelo==='dc'){const d=dcProbs(m.F,hid,aid);if(d){if(live){delete d.prob_casa;delete d.prob_fora}Object.assign(v,d);v._dc=1}}lgApply(v,m.F.lg)}
@@ -200,7 +200,7 @@ async function oddsCollect(){if(ocBusy||busy||demo()||!isPro()||cfg.oddsAll===fa
   const ids=c.fx.filter(f=>c.pred[f.fixture.id]&&f.fixture.timestamp>now+10*60&&!done.has(f.fixture.id)).map(f=>f.fixture.id);if(!ids.length)return;
   const k='odds:'+day(),db=(await idb.get(k))||{};let n=0;
   for(const id of ids){if(busy||!budgetOk(5)||n>=60)break;
-   try{const m=parseOdds(await api('odds?fixture='+id)),o={};for(const q in m)o[q]=m[q].o;if(!db[id])db[id]={t:Date.now(),o}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
+   try{const m=parseOdds(await api('odds?fixture='+id,false,'Backtest')),o={};for(const q in m)o[q]=m[q].o;if(!db[id])db[id]={t:Date.now(),o}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
    done.add(id);n++}
   await idb.set(k,db);LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
 let oddsMem=new Map(),oddsMemAt=0;

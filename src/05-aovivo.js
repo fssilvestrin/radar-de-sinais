@@ -93,7 +93,6 @@ async function lvAlerts(){if(!lvOn())return;const ak='rt_lval_'+day()+sfx(),A=LS
   const h=hist()[k];if(h&&h.r)continue;const el=lv.st==='HT'?45:+lv.el||0,a=A[k]=A[k]||{},jogo=s.f.teams.home.name+' x '+s.f.teams.away.name,pl=lv.H+'x'+lv.A+' aos '+el+"'";
   const lay=isLay(st),fj=fairLive(s),lo=lvOdd(s),mn=+st.odd_media||null;
   /* botão de entrar com a odd do momento: a mensagem do jogo é atualizada quando a odd ao vivo muda 3%+ */
-  if(cfg.tgBtn&&tg&&lo&&!ent){const F=tgFind(k);if(F&&!F.d){const pr=(F.G.klo||{})[k];if(!pr||Math.abs(lo/pr-1)>=.03){F.G.klo=F.G.klo||{};F.G.klo[k]=lo;tgSaveFound(F);try{await tgEdit(F.fid)}catch(e){_ce(e)}}}}
   /* 2 · odd boa (só antes de entrar e dentro da janela do mercado) */
   const win=r.tipo==='over_ht'?el<=38:el<=80;
   if(cfg.tgLvOdd!==false&&!ent&&win&&lo&&fj){const good=lay?lo<=fj&&(!mn||lo<=mn):lo>=fj&&(!mn||lo>=mn);

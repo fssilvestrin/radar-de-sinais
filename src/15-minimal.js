@@ -1,6 +1,6 @@
 /* ===== 1.37 · visual minimalista: menos coisa na tela, o resto recolhido =====
    Nada deixa de ser calculado: as seções só mudam de lugar ou ficam fechadas até você abrir. */
-const FOLD=LS.get('rt_fold',{});
+var FOLD=LS.get('rt_fold',{});
 /* junta cada título (h2) com o que vem depois dele numa linha que abre e fecha; o texto explicativo vira o resumo da linha */
 function foldGroup(root,key,title,nodes,sub){const d=document.createElement('details');d.className='fold';d.dataset.fold=key;if(FOLD[key])d.open=true;
  const s=document.createElement('summary');s.innerHTML='<b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';

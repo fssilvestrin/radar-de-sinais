@@ -28,8 +28,7 @@ function tgGameText(G){const S=G.ans||{},R=G.res||{},O=G.odd||{},now=Date.now()/
  return top+'\n\n'+G.L.map(x=>{let t=x.head+'\n'+x.l2+(x.l3?'\n'+x.l3:'');
   if(S[x.k]==='e')t+='\n   ✔ Você entrou'+(O[x.k]?' a '+brOdd(O[x.k]):'');else if(S[x.k]==='n')t+='\n   — Você não entrou';
   const r=R[x.k];if(r)t+='\n   '+(r.r==='g'?'🟢 GREEN':'🔴 RED')+(r.pl!=null?' '+plTxt(r.pl)+' da banca':'')+(r.m?' · '+r.m:'');return t}).join('\n\n')+(G.ext||'')}
-function tgKb(G){if(!cfg.tgBtn)return null;const S=G.ans||{},rowsK=G.L.filter(x=>!S[x.k]).map(x=>{const s=(sigs||[]).find(q=>q.k===x.k),lo=s?lvOdd(s):null,r=[{text:'✅ Entrei · '+x.nome,callback_data:'e|'+x.k}];
-  if(lo)r.unshift({text:'⚡ Entrei a '+oddBR(lo),callback_data:'o|'+x.k+'|'+lo});r.push({text:'❌ Não entrei',callback_data:'n|'+x.k});return r});return{inline_keyboard:rowsK}}
+function tgKb(){return null}/* 1.49: botões Entrei / Não entrei removidos (como no celular); a entrada é anotada no app */
 async function tgEdit(fid,d){const all=d?LS.get('rt_tgm_'+d+sfx(),{}):tgSt(),G=all[fid];if(!G||!G.mid)return;const kb=tgKb(G);
  const j=await tgCall('editMessageText',{chat_id:cfg.tgChat,message_id:G.mid,text:tgGameText(G).slice(0,4096),reply_markup:kb||{inline_keyboard:[]}});return j&&j.ok}
 async function tgTick(){if(demo()||deskPaused||!tgOk()||!cfg.tgAntes||!sigs.length)return;
@@ -64,28 +63,9 @@ async function tgExits(map){if(demo()||!tgOk()||!cfg.tgSaida)return;const pend=L
     else if(live&&el>=m&&el<=m+5&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' → saída combinada ("+res+' da responsabilidade)'}
    if(!msg)continue;const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:msg,reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true});if(j&&j.ok){done.add(id);ch=true}}}
  if(ch)LS.set(exK,[...done])}
-/* botões: Entrei (pergunta a odd) / Não entrei */
-let tgPollBusy=false;
-async function tgPoll(){if(demo()||tgPollBusy||!tgOk()||!cfg.tgBtn)return;tgPollBusy=true;
- try{const off=LS.get('rt_tgoff',0),j=await tgCall('getUpdates',{offset:off||undefined,timeout:0,allowed_updates:['callback_query','message']});if(!j||!j.ok||!Array.isArray(j.result))return;
-  for(const u of j.result){LS.set('rt_tgoff',u.update_id+1);try{await tgUpdate(u)}catch(e){logErr('telegram botão',e)}}}finally{tgPollBusy=false}}
 function tgFind(k){const all=tgSt();for(const fid in all)if(all[fid].L.some(x=>x.k===k))return{all,fid,G:all[fid],x:all[fid].L.find(x=>x.k===k)};
  /* mensagens de dias anteriores */for(let i=1;i<=2;i++){const d=ymd(new Date(Date.now()-i*864e5)),a=LS.get('rt_tgm_'+d+sfx(),{});for(const fid in a)if(a[fid].L.some(x=>x.k===k))return{all:a,fid,G:a[fid],x:a[fid].L.find(x=>x.k===k),d}}return null}
 function tgSaveFound(F){LS.set(F.d?'rt_tgm_'+F.d+sfx():TGM(),F.all)}
-async function tgUpdate(u){const cq=u.callback_query;
- if(cq){const chat=String(cq.message?.chat?.id||cq.from?.id||'');if(chat!==String(cfg.tgChat)){await tgCall('answerCallbackQuery',{callback_query_id:cq.id});return}
-  const[a,k,oq]=String(cq.data||'').split('|'),F=tgFind(k);if(!F){await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:'Sinal não encontrado'});return}
-  if(a==='n'){F.G.ans=F.G.ans||{};F.G.ans[k]='n';tgSaveFound(F);await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:'Ok, anotado que você não entrou'});if(!F.d)await tgEdit(F.fid);render();return}
-  if(a==='o'&&+oq>1){const b=enterBet(k,+oq,'via Telegram (1 toque)');await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:b?'Anotado a '+oddBR(+oq)+' · '+String(b.st).replace('.',',')+'%':'Não consegui anotar'});render();return}
-  if(a==='e'){await tgCall('answerCallbackQuery',{callback_query_id:cq.id,text:'Qual odd? Responda a mensagem abaixo'});
-   const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'Qual odd você pegou no '+F.x.nome+' · '+(F.G.j||'')+'?\nResponda com o número (ex.: '+(F.x.lay?'7,40':'1,62')+').',reply_to_message_id:F.G.mid||undefined,allow_sending_without_reply:true,reply_markup:{force_reply:true,input_field_placeholder:F.x.lay?'odd do lay, ex.: 7,40':'odd de entrada, ex.: 1,62'}});
-   if(j&&j.ok){const ask=LS.get('rt_tgask',{});ask[j.result.message_id]={k,t:Date.now()};Object.keys(ask).forEach(m=>{if(Date.now()-ask[m].t>3*864e5)delete ask[m]});LS.set('rt_tgask',ask)}}return}
- const m=u.message;if(!m||String(m.chat?.id)!==String(cfg.tgChat))return;const rp=m.reply_to_message&&m.reply_to_message.message_id,ask=LS.get('rt_tgask',{});if(!rp||!ask[rp])return;
- const k=ask[rp].k,F=tgFind(k),odd=parseFloat(String(m.text||'').replace(',','.').replace(/[^\d.]/g,''));
- if(!(odd>1)){await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'Não entendi a odd. Responda com um número maior que 1, ex.: 1,62.',reply_to_message_id:m.message_id});return}
- const e0=hist()[k]||LS.get(PK(),{})[k]||{},st=strats.find(s=>s.id===(e0.s||String(k).split(':')[1])),lay=st?isLay(st):!!F?.x?.lay;
- const b=enterBet(k,odd,'via Telegram');delete ask[rp];LS.set('rt_tgask',ask);if(!b)return;
- await tgCall('sendMessage',{chat_id:cfg.tgChat,text:'✔ Anotado na Minha banca: '+(st?st.nome:'entrada')+' a '+brOdd(odd)+' · '+(lay?'responsabilidade ':'stake ')+String(b.st).replace('.',',')+'% da banca.',reply_to_message_id:m.message_id});render()}
 const line=s=>hm(s.f.fixture.timestamp)+' · '+s.f.teams.home.name+' x '+s.f.teams.away.name+' — '+s.st.mercado+(s.st.prob&&s.v[s.st.prob]>0?' (odd justa '+(100/s.v[s.st.prob]).toFixed(2)+')':'');
 
 /* CSV */

@@ -5,7 +5,7 @@ async function closeLoad(){if(Date.now()-closeAt<120e3)return CLOSE;const M=new 
 async function closeCollect(){if(clBusy||demo()||!isPro()||cfg.closeOn===false)return;clBusy=true;
  try{const now=Date.now()/1000,P=LS.get(PK(),{}),k='close:'+day(),db=(await idb.get(k))||{};
   const ids=[...new Set(Object.values(P).filter(p=>p.fid&&p.ts>=now-3*60&&p.ts<=now+12*60).map(p=>+p.fid))].filter(id=>!db[id]);
-  let n=0;for(const id of ids){if(!budgetOk(3)||n>=25)break;try{const m=parseOdds(await api('odds?fixture='+id)),o={},b={};for(const q in m){o[q]=m[q].o;b[q]=m[q].bk}db[id]={t:Date.now(),o,b};n++}catch(e){if(planBlocked(e))break;logErr('odds de fechamento',e)}}
+  let n=0;for(const id of ids){if(!budgetOk(3)||n>=25)break;try{const m=parseOdds(await api('odds?fixture='+id,false,'Fechamento')),o={},b={};for(const q in m){o[q]=m[q].o;b[q]=m[q].bk}db[id]={t:Date.now(),o,b};n++}catch(e){if(planBlocked(e))break;logErr('odds de fechamento',e)}}
   if(n){await idb.set(k,db);closeAt=0}}catch(e){logErr('odds de fechamento',e)}finally{clBusy=false}}
 const fidOfK=k=>+String(k).split(':')[0];
 function closeBk(fid,st){const c=CLOSE.get(+fid),k=st&&mktKey(st);return c&&k&&c.b?c.b[k]||null:null}
@@ -34,6 +34,19 @@ function alarmList(){const lim=ymd(new Date(Date.now()-90*864e5)),H=Object.value
 function alarmUI(){const el=$('#alarmBox');if(!el)return;const L=alarmList();el.hidden=!L.length;el.innerHTML=L.map(a=>'<div class="alarm">'+ICO.down+'<b>'+esc(a.st.nome)+'</b> está abaixo do necessário com confiança: acerto '+Math.round(a.acc)+'% (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%) em '+a.n+' sinais; precisa de '+Math.round(a.nec)+'%. <button type="button" class="sm" data-sombra="'+esc(a.st.id)+'">Passar para sombra</button></div>').join('')}
 async function alarmTick(){try{const L=alarmList(),A=LS.get('rt_alarm',{}),now=Date.now();for(const a of L){if(now-(A[a.st.id]||0)<7*864e5)continue;A[a.st.id]=now;const t='📉 '+a.st.nome+' abaixo do necessário: '+Math.round(a.acc)+'% em '+a.n+' sinais (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%), precisa de '+Math.round(a.nec)+'%. Sugestão: passar para sombra em Estratégias.';
   toast(t.slice(0,90));if(tgOk())await tgCall('sendMessage',{chat_id:cfg.tgChat,text:t})}LS.set('rt_alarm',A)}catch(e){logErr('alarme',e)}}
+/* 1.49: aviso quando uma estratégia muda de situação (com os resultados reais de todo o histórico) e quando um filtro passa a cortar jogos bons no backtest */
+const ST_ALERT={'Acima do necessário':'✅','Acima, mas perde no fechamento':'⚠️'};
+function stSitAll(){const H=Object.entries(hist()),out={};strats.filter(s=>s.resultado).forEach(st=>{const e=H.filter(([k,x])=>x.s===st.id&&x.r),n=e.length,g=e.filter(([k,x])=>x.r==='g').length,nec=needed(st);
+  const cl=e.map(([k,x])=>sigCLV(k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null;out[st.id]={sit:verdict(n,g,nec,clv,cl.length)[0],n,g,nec,clv}});return out}
+function stWatchList(withF){const prev=LS.get('rt_stsit',null),cur=stSitAll(),msgs=[];
+ if(prev)strats.forEach(st=>{const c=cur[st.id],p=prev[st.id];if(!c||!p||c.sit===p)return;const ic=ST_ALERT[c.sit];if(!ic)return;
+  const acc=c.n?Math.round(c.g/c.n*100):0;msgs.push(ic+' '+st.nome+(st.sombra?' (sombra)':'')+': agora “'+c.sit+'” · '+acc+'% em '+c.n+' sinais, precisa de '+Math.round(c.nec)+'%'+(c.sit==='Acima do necessário'?'':c.clv!=null?' · fechamento '+(c.clv>0?'+':'')+c.clv.toFixed(1).replace('.',',')+'%':'')+(c.sit==='Acima do necessário'&&st.sombra?'. Pode valer ligar em Estratégias.':'.'))});
+ const S={};Object.entries(cur).forEach(([id,c])=>S[id]=c.sit);
+ let fb=null;if(withF&&btRecs&&btRecs.length){const pf=LS.get('rt_fibad',null),F={};strats.filter(s=>s.ativo&&s.resultado).forEach(st=>{const I=filterImpact(st);if(!I)return;F[st.id]=I.rows.filter(r=>r.ver==='bad').map(r=>r.c.m+r.c.op+JSON.stringify(r.c.v));
+   if(pf)I.rows.filter(r=>r.ver==='bad').forEach(r=>{const key=r.c.m+r.c.op+JSON.stringify(r.c.v);if(!(pf[st.id]||[]).includes(key))msgs.push('✂️ '+st.nome+': o filtro “'+(LBL[r.c.m]||r.c.m)+'” passou a cortar jogos bons (os barrados acertaram '+Math.round(r.acc)+'% em '+r.n+' jogos). Veja a Revisão com dados em Estratégias.')})});fb=F}
+ return{msgs,S,fb}}
+async function stWatchTick(withF){try{const{msgs,S,fb}=stWatchList(withF);LS.set('rt_stsit',S);if(fb)LS.set('rt_fibad',fb);
+  for(const t of msgs){toast(t.slice(0,110));if(tgOk())await tgCall('sendMessage',{chat_id:cfg.tgChat,text:t})}}catch(e){logErr('aviso de situação',e)}}
 /* revalidação no backtest: último ano contra o resto */
 function btReval(){if(!btRecs||!btRecs.length)return'';const B=btView(cfg.modelo==='dc'?'dc':'s'),dmax=B.reduce((m,x)=>x.d>m?x.d:m,''),cut=ymd(new Date(new Date(dmax).getTime()-365*864e5)),out=[];
  strats.filter(s=>s.ativo&&!s.sombra&&s.resultado).forEach(st=>{let o=[0,0],r=[0,0];B.forEach(x=>{const q=x.res&&x.res[st.id];if(!q||!btRecPass(st,x,x.x))return;const a=x.d>=cut?r:o;a[1]++;if(q==='g')a[0]++});

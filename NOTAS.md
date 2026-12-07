@@ -1,3 +1,28 @@
+Versão 1.49.0 — revisão das estratégias com dados
+
+Revisão com dados (Estratégias, no topo)
+- Sugestões por estratégia tiradas do backtest: tirar um filtro que barra jogos que dariam Green, mudar o limite de um filtro ou acrescentar um filtro novo (xG, forma, casa/fora). Cada sugestão mostra acerto e sinais de hoje e com a mudança, no período mais recente, e o acerto necessário.
+- A mudança é escolhida no período mais antigo (70%) e só aparece se também melhorar no mais recente (30%) e passar nele (acerto ≥ necessário com 30+ sinais). Mudança que corta sinais só aparece se o acerto subir 3 pontos ou mais, e nenhuma corta mais de 40% dos jogos.
+- Limite de filtro: curva de acerto × número de sinais para cada valor, com o valor de hoje e o proposto.
+- Menos estratégias e mais fortes: aponta duas estratégias do mesmo mercado que dão quase os mesmos sinais (passa a mais fraca para sombra) e as que dão menos de 4 sinais por mês (levariam mais de um ano para ter amostra).
+- Sombra: sugere tirar da sombra quem passou e desligar quem reprovou com segurança. O Lay 0x3 sempre aparece com a decisão.
+- Nada muda sem o botão Aplicar; dá para desfazer e para ignorar uma sugestão.
+
+Avisos
+- Toast e Telegram quando uma estratégia passa a "Acima do necessário" ou "Acima, mas perde no fechamento", e quando um filtro passa a cortar jogos bons no backtest. Um aviso por mudança.
+
+Diagnóstico (Ajustes)
+- Requisições por função (jogos do dia, estatísticas, xG, odds, fechamento, escalações, ao vivo, resultados, backtest): hoje e média dos últimos dias.
+- xG disponível por liga, nos últimos jogos de cada liga.
+
+Celular
+- Mostra Hot, chance de gol em 10' e se a odd está dentro ou fora da entrada.
+
+Correções e limpeza
+- Corrigido o aviso "Cannot access 'noRealOdd' before initialization" ao abrir com resultados do dia já conferidos. Teste novo abre o app como num dia real (resultados com e sem odd, da véspera, liga sem xG, estratégia apagada).
+- Telegram: removidos os botões "Entrei / Não entrei" (já estavam desligados e escondidos), igual ao celular.
+- CSS: 48 "!important" desnecessários removidos (381 → 333), conferidos em 64 combinações de tela, largura e tema sem nenhuma mudança visual. Os outros disputam com outra regra e ficaram.
+
 Versão 1.48.0 — filtros mais exigentes
 
 Métricas novas (para usar nos filtros das estratégias; calculadas igual no ao vivo e no backtest)
