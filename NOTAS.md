@@ -1,3 +1,17 @@
+Versão 1.48.0 — filtros mais exigentes
+
+Métricas novas (para usar nos filtros das estratégias; calculadas igual no ao vivo e no backtest)
+- xG: gols esperados criados e cedidos nos últimos 6 jogos em casa (mandante) e fora (visitante), xG do jogo e a cobertura de xG. Onde a liga não tem xG, usa os gols. O xG só é buscado para jogos que já passam nos outros filtros (20 jogos por requisição). No Backtest, um botão baixa o xG do histórico.
+- Forma ponderada (0 a 100) dos dois times e a diferença: jogos recentes pesam mais e pontos contra times fortes valem mais.
+- Casa e fora separados nos últimos 10 jogos (gols pró e contra).
+- Mercado: probabilidade implícita, vantagem do modelo sobre o mercado e movimento da odd. Nunca barram um jogo por falta de odd; quando a odd chega, são conferidos de novo antes do jogo e cancelam o sinal se saírem do filtro.
+
+Validação
+- Importância dos filtros (Análises): para cada filtro de cada estratégia, o acerto dos jogos que só ele barrou no período mais recente do backtest, em barras, com a leitura "Ajuda", "Pouca diferença" ou "Corta jogos bons". Roda sozinho.
+- Teste cronológico ao salvar uma estratégia: ajusta nos 70% mais antigos do backtest e testa nos 30% mais recentes. Se reprovar, o app pergunta se salva em sombra ou ativa mesmo assim.
+- "Acima do necessário" ficou mais exigente: 50+ sinais, margem corrigida pelo número de estratégias testadas ao mesmo tempo e, com 30+ odds de fechamento, não perder para o fechamento em média ("Acima, mas perde no fechamento").
+- Estratégias: cada estratégia aberta mostra a Qualidade: teste cronológico, faixa de odd que lucra (com o lucro por faixa) e quantos filtros ajudam.
+
 Versão 1.47.0 — visual padronizado
 
 - Uma tabela de cores só para o tema escuro e uma para o claro (antes eram 8 tabelas sobrepostas).

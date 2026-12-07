@@ -365,6 +365,15 @@ async def main():
           view='cards';render();const c=document.querySelector('#list [data-fid]');c.__mk=2;render();const d=document.querySelector('#list [data-fid="'+c.dataset.fid+'"]');view='mesa';render();
           const g={ss:[{k:'x1'},{k:'x2'}]},G=gamePL(g,{x1:{r:'g'},x2:{r:'v'}},[]);return JSON.stringify({same:!!(b&&b.__mk===1),same2:!!(d&&d.__mk===2),R:G.R,nx:G.nx})})()"""))
         confere('1.46: redesenho só troca o que mudou (mesma linha da Mesa e mesmo card continuam na tela); conferência única', r['same'] and r['same2'] and r['R'] == ['g'] and r['nx'] == 1, r)
+        r = J(await ev("""(()=>{const A=formAcc();XG[9001]=[2.0,0.5];for(let i=0;i<10;i++){A.add(1,100+i,2,1,i===9?9001:null);A.add(200+i,2,1,1,null)}const q=A.q(1,2);
+          const pv=unpackV(packV(Object.assign({},q,{_cup:1})));
+          const st=strats.find(s=>s.resultado);const mk=test({m:'vant_mercado',op:'>=',v:5},{});
+          const v1=verdict(40,39,50),v2=verdict(200,180,60),v3=verdict(200,180,60,-2,40);
+          const st2=JSON.parse(JSON.stringify(st));const cv=typeof chronoVal==='function'?chronoVal(st2):undefined;
+          return JSON.stringify({q,pv:pv.h_forma_pond===q.h_forma_pond&&pv._cup===1,mk,v1:v1[0],v2:v2[0],v3:v3[0],cv:cv===null?'null':cv?cv.ver:'x',fi:(()=>{const I=filterImpact(st);return I?I.rows.length:-1})(),xm:['h_xg_pro_casa','dif_forma','vant_mercado'].every(k=>k in METRICS&&VK.includes(k))})})()"""))
+        q = r['q']
+        confere('1.48: métricas novas (xG com volta para gols, forma ponderada, casa/fora últimos 10) e guardadas no histórico', q.get('h_ult10c_gols_pro') == 2 and q.get('a_ult10f_gols_contra') == 1 and q.get('h_xg_pro_casa') is not None and 0 < q.get('xg_cob_pct', 0) < 100 and q.get('dif_forma') is not None and r['pv'] and r['xm'], r)
+        confere('1.48: filtro de mercado sem odd não barra; "Acima do necessário" exige 50+ sinais e não perder no fechamento', r['mk'] is True and r['v1'] != 'Acima do necessário' and r['v2'] == 'Acima do necessário' and 'fechamento' in r['v3'], r)
         r = J(await ev("""(async()=>{window.__tg=[];const A=LS.get('rt_lval_'+day()+sfx(),{});delete A['hot:1'];LS.set('rt_lval_'+day()+sfx(),A);await lvAlerts();await lvAlerts();return JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(t=>/Hot/.test(t)))})()"""))
         confere('aviso "jogo quente" no Telegram, uma vez por jogo, sem "gol ajuda"', len(r) == 1 and 'Últimos 10' in r[0] and 'ajuda' not in r[0] and 'prejudica' not in r[0], r)
         await ev("""(()=>{const L=LS.get('rt_lvlog',{}),now=Math.floor(Date.now()/1000)-86400;for(let g=0;g<3;g++){const s=[];let H=0;for(let el=1;el<=92;el++){const hot=el%30>20;if(hot&&el%7===0)H++;s.push([now+el*60,el,H,0,+(el*.02+(hot?el*.01:0)).toFixed(2),.1,null,0,[el,(el/3|0)+(hot?el%30-20:0),el/9|0,2,1,1]])}L[777000+g]={d:yDay(),s}}LS.set('rt_lvlog',L)})()""")

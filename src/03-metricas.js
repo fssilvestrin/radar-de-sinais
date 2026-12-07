@@ -43,13 +43,13 @@ const MINJ=new Set(['h_jogos_casa','a_jogos_fora']);
 /* copas: mínimo automático pela fase da competição (jogos que cada time já fez nela) */
 function minCopa(p){const a=p?.teams?.home?.league?.fixtures?.played?.total,b=p?.teams?.away?.league?.fixtures?.played?.total,n=Math.min(a??0,b??0);
  return{_cup:1,_cupN:n,_minC:n<=4?1:n<=8?2:n<=11?3:4}}
-function test(c,vals){const x=vals[c.m];if(x==null)return!!c.opcional||(LAZY.has(c.m)&&skipLazy());let v=c.v;
+function test(c,vals){const x=vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||(LAZY.has(c.m)&&skipLazy());let v=c.v;
  if(vals._cup&&MINJ.has(c.m)&&(c.op==='>='||c.op==='>')&&typeof v==='number')v=Math.min(v,vals._minC??2);
  switch(c.op){case'>=':return x>=v;case'<=':return x<=v;case'>':return x>v;case'<':return x<v;case'==':return x==v;case'!=':return x!=v;case'entre':return x>=v[0]&&x<=v[1]}return false}
 const passes=(s,v)=>s.condicoes.every(c=>test(c,v));
 /* força mínima efetiva: a da estratégia, e nas copas pelo menos a força mínima de copa */
 const fzMinOf=(st,v)=>{const b=+st.forca_min||0;return v&&v._cup?Math.max(b,+cfg.copaFz||0):b};
-function okSt(st,v){if(v&&v._cup&&st.copas===false)return false;if(!passes(st,v))return false;const m=fzMinOf(st,v);return!m||(forca({st,v})??0)>=m}
+function okSt(st,v){v=stVals(st,v);if(v&&v._cup&&st.copas===false)return false;if(!passes(st,v))return false;const m=fzMinOf(st,v);return!m||(forca({st,v})??0)>=m}
 /* mercados que são, na prática, a mesma aposta dentro do jogo */
 function corrGrp(st){if(cfg.umPorJogo!==false)return'jogo';const r=st.resultado||{};if(['over_ht','over_ft','btts','over_2t'].includes(r.tipo))return'gols';if(r.tipo==='lay_placar'&&(r.placar||[]).join('x')==='0x0')return'gols';
  if(['under_ft','btts_nao'].includes(r.tipo))return'poucos';return st.id}

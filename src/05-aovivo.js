@@ -58,6 +58,8 @@ function lvStatus(s){const f=s.f,lv=LV[f.fixture.id],st=s.st,r=st.resultado||{},
  /* escalação: artilheiro fora ou time muito mexido do lado de quem a estratégia depende = cancelado; do outro lado = atenção */
  K.forEach(k=>{const crit=depT&&k.tm===depT.name;up(crit?'cancel':'warn');why.push('artilheiro fora: '+k.n+' ('+k.tm+')')});
  try{const Lu=luOf(f);if(Lu)[['h',Lu.h,f.teams.home],['a',Lu.a,f.teams.away]].forEach(([sd,x,T])=>{if(x&&x.chg>=5){const crit=st.dep===sd;up(crit?'cancel':'warn');why.push(T.name+' com '+x.chg+' mudanças no time titular')}})}catch(e){_ce(e)}
+ /* filtros de mercado da estratégia (probabilidade do mercado, vantagem do modelo, movimento da odd): conferidos com a odd de agora */
+ if(!s.past&&(st.condicoes||[]).some(c=>MKTM.has(c.m))){const M=mktVals(st,Object.assign({},s.v||{},{_fid:f.fixture.id}));if(M)(st.condicoes||[]).filter(c=>MKTM.has(c.m)&&M[c.m]!=null).forEach(c=>{if(!test(c,M)){up('cancel');why.push((LBL[c.m]||c.m)+' fora do filtro ('+String(M[c.m]).replace('.',',')+(c.m==='vant_mercado'?' pts':'%')+')')}})}
  if(cfg.movCancel){const mv=oddMove(s);if(mv&&!mv.fav&&Math.abs(mv.pct)>=5){up('cancel');why.push('odd foi contra ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'% desde a abertura)')}}
  if(!lv||!(LIVE.includes(lv.st)))return why.length?{lvl,why}:null;
  const H=lv.H,A=lv.A,el=lv.st==='HT'?45:+lv.el||0;

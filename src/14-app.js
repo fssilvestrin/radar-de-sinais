@@ -196,11 +196,11 @@ function renderDes(all){
  let ok=0,ev=0;
  const PR=strats.map((s,i)=>({s,i})).filter(o=>!stF.length||stF.includes(o.s.id)).map(({s,i})=>{const e=AA.filter(x=>x.s===s.id),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
   const bb=B.filter(x=>x.res&&x.res[s.id]),bg=bb.filter(x=>x.res[s.id]==='g').length,base=bb.length?bg/bb.length*100:null,nec=needed(s);
-  const van=acc!=null&&base!=null?acc-base:null,[sit,cls]=verdict(n,gg,nec);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
-  const cl=e.map(x=>sigCLV(x._k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null;let rs=0,cur=0;e.slice().sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||''))).forEach(x=>{if(x.r==='r'){cur++;if(cur>rs)rs=cur}else if(x.r==='g')cur=0});
+  const van=acc!=null&&base!=null?acc-base:null,cl=e.map(x=>sigCLV(x._k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null,[sit,cls]=verdict(n,gg,nec,clv,cl.length);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
+  let rs=0,cur=0;e.slice().sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||''))).forEach(x=>{if(x.r==='r'){cur++;if(cur>rs)rs=cur}else if(x.r==='g')cur=0});
   const kk=s.ativo&&!s.sombra?0:s.ativo?1:2;return{kk,html:'<tr'+(kk?' class="mute"':'')+'><td data-l="Estratégia"><span class="nm"><i class="sw" style="background:'+COLORS[i%COLORS.length]+';color:'+COLORS[i%COLORS.length]+'"></i>'+esc(s.nome)+(s.ativo?(s.sombra?' <span class="tag">sombra</span>':''):' <span class="dim">· desligada</span>')+(+s.forca_min?' <span class="tag">força '+(+s.forca_min)+'+</span>':'')+'</span></td>'+
    '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td>'+
-   '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+(base!=null?'<small class="ci">base '+Math.round(base)+'%</small>':'')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td class="num '+(clv==null?'dim':clv>=0?'pos':'neg')+'" data-l="Odd × fechamento" title="'+(cl.length?'Média de '+cl.length+' sinais: a primeira odd vista contra a de fechamento. Positivo = o sinal pega odd melhor que o mercado no fechamento.':'Ainda sem odd de fechamento registrada')+'">'+(clv==null?'—':(clv>0?'+':'')+clv.toFixed(1).replace('.',',')+'%')+(cl.length&&cl.length<30?' <small class="dim">'+cl.length+'</small>':'')+'</td><td class="num'+(rs>=3?' neg':'')+'" data-l="Pior sequência de Red">'+(n?rs:'—')+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
+   '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+(base!=null?'<small class="ci">base '+Math.round(base)+'%</small>':'')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td class="num '+(clv==null?'dim':clv>=0?'pos':'neg')+'" data-l="Odd × fechamento" title="'+(cl.length?'Média de '+cl.length+' sinais: a primeira odd vista contra a de fechamento. Positivo = o sinal pega odd melhor que o mercado no fechamento.':'Ainda sem odd de fechamento registrada')+'">'+(clv==null?'—':(clv>0?'+':'')+clv.toFixed(1).replace('.',',')+'%')+(cl.length&&cl.length<30?' <small class="dim">'+cl.length+'</small>':'')+'</td><td class="num'+(rs>=3?' neg':'')+'" data-l="Pior sequência de Red">'+(n?rs:'—')+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'" title="Acima do necessário exige 50+ sinais, margem acima do necessário com a correção por '+nTests()+' estratégias testadas ao mesmo tempo e, com 30+ odds de fechamento, não perder para o fechamento em média.">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
  {/* sombra e desligadas recolhidas por padrão: a tabela mostra primeiro o que está operando */const sh=LS.get('rt_pshow',false),nk=PR.filter(r=>r.kk).length;
   $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="9"><button type="button" class="pstg" data-pshow="1" aria-expanded="'+sh+'">Em teste (sombra) e desligadas <em>'+nk+'</em> <span>'+(sh?'esconder':'mostrar')+'</span></button></td></tr>':'')+(r.kk&&!sh?'':r.html)).join('')}
  $('#kOk').textContent=ev?ok+' de '+ev:'—';$('#kOkl').textContent=ev?'confirmadas pela margem de erro (10+ sinais)':'nenhuma com 10+ sinais ainda';
@@ -217,6 +217,8 @@ function renderDes(all){
   $('#mxH').innerHTML='<tr><th>Liga ou copa</th>'+ss.map(s=>'<th class="num">'+esc(s.nome)+'</th>').join('')+'<th class="num">Todas</th></tr>';
   $('#mxB').innerHTML=lgs.length?lgs.map(lg=>'<tr><td>'+(isCupLabel(lg)?'<span class="cupb">Copa</span>':'')+esc(lg)+'</td>'+ss.map(s=>{const e=P.filter(x=>x.s===s.id&&(x.lg||'Sem liga')===lg);return cellAcc(e.filter(x=>x.r==='g').length,e.length,needed(s))}).join('')+
    (()=>{const e=P.filter(x=>(x.lg||'Sem liga')===lg);return cellAcc(e.filter(x=>x.r==='g').length,e.length,null)})()+'</tr>').join(''):'<tr><td colspan="9" class="dim">Nenhum resultado no período.</td></tr>'}
+ /* importância dos filtros: só com a tela de Análises aberta, fora do redesenho (o cálculo usa o backtest inteiro) */
+ if(location.hash==='#analises'){clearTimeout(fiUI._t);fiUI._t=setTimeout(()=>{try{fiUI()}catch(e){logErr('importância dos filtros',e)}},60)}
  /* quase-sinais */
  {const R=[];strats.forEach(s=>{const sg=A.filter(x=>x.s===s.id),sgA=sg.length?sg.filter(x=>x.r==='g').length/sg.length*100:null,by={};
    B.forEach(x=>{const m=x.nm&&x.nm[s.id];if(!m||!x.res||!x.res[s.id])return;(by[m]=by[m]||{n:0,g:0});by[m].n++;if(x.res[s.id]==='g')by[m].g++});
@@ -277,9 +279,14 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
    try{c.pred[f.fixture.id]=demo()?DEMO.pred(f):slimPred((await api('predictions?fixture='+f.fixture.id))[0]||{});used+=demo()?0:1;if(!demo())LS.set(key,c)}
    catch(e){warn+=e.message+' Analisei '+(n-1)+' de '+todo.length+'. ';break}}
   const act=strats.filter(s=>s.ativo);
-  rows=pool.filter(f=>c.pred[f.fixture.id]).map(f=>{const p=c.pred[f.fixture.id];return{f,v:Object.assign(metrics(p),f._cup?minCopa(p):{_cup:0}),ctx:{h:altCtx(p?.teams?.home),a:altCtx(p?.teams?.away)}}});
+  rows=pool.filter(f=>c.pred[f.fixture.id]).map(f=>{const p=c.pred[f.fixture.id];return{f,v:Object.assign(metrics(p),f._cup?minCopa(p):{_cup:0},{_fid:f.fixture.id}),ctx:{h:altCtx(p?.teams?.home),a:altCtx(p?.teams?.away)}}});
   if(!demo()){const lgs=[...new Map(rows.filter(r=>!r.f._cup).map(r=>[r.f.league.id,r.f.league.season||new Date().getFullYear()])).entries()];
-   if(lgs.length){$('#info').textContent='Calculando força dos times nas ligas…';const L=await lgModels(lgs);used+=L.used;rows.forEach(r=>applyModel(r.v,L.out[r.f.league.id],r.f.teams.home.id,r.f.teams.away.id,true))}
+   if(lgs.length){$('#info').textContent='Calculando força dos times nas ligas…';const L=await lgModels(lgs);used+=L.used;rows.forEach(r=>applyModel(r.v,L.out[r.f.league.id],r.f.teams.home.id,r.f.teams.away.id,true));
+    /* xG: só para jogos que já passam nos outros filtros de alguma estratégia que usa xG (20 jogos por requisição) */
+    const XGM=new Set(['h_xg_pro_casa','h_xg_contra_casa','a_xg_pro_fora','a_xg_contra_fora','xg_jogo','xg_cob_pct']),xs=act.filter(s=>s.condicoes.some(c=>XGM.has(c.m)));
+    if(xs.length){const cand=rows.filter(r=>{const m=L.out[r.f.league.id];return m&&m.acc&&xs.some(s=>s.condicoes.filter(c=>!XGM.has(c.m)&&!LAZY.has(c.m)).every(c=>test(c,r.v)))});
+     const ids=cand.flatMap(r=>xgNeedIds(L.out[r.f.league.id].acc,r.f.teams.home.id,r.f.teams.away.id));
+     if(ids.length){$('#info').textContent='Buscando o xG dos últimos jogos…';try{used+=await xgFetch(ids,30)}catch(e){_ce(e)}cand.forEach(r=>Object.assign(r.v,L.out[r.f.league.id].acc.q(r.f.teams.home.id,r.f.teams.away.id)))}}}
    if(isPro()&&rows.length){$('#info').textContent='Buscando em que minuto saem os gols de cada time…';used+=await minMetrics(rows)}}
   const notes=capNote?[capNote]:[],plan=[];const tabBlocked=!demo()&&LS.get('rt_tab_blocked','')===day();
   const TABM=new Set(['h_posicao','a_posicao','h_sem_objetivo','a_sem_objetivo','dif_posicao']),needAll=act.some(s=>s.condicoes.some(x=>TABM.has(x.m)));
@@ -367,7 +374,7 @@ function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz
     '<div class="stc-p"><h5>Entrada e saída</h5>'+(lay?'<label class="mini" title="Odd máxima para layar esse placar">Odd máxima do lay <input type="number" min="1.01" step="0.1" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'" placeholder="'+layOdd(s)+'"></label>'+(S.length?S.map((e,j)=>'<label class="mini" title="Resultado da saída em % da responsabilidade (negativo = perda)">Se '+e.placar.join('x')+(e.tipo==='ht'?' no intervalo':' aos '+e.min+"'")+', sair com <input type="number" step="1" data-sxo="'+i+':'+j+'" value="'+esc(e.res)+'"> %</label>').join(''):'<label class="mini" title="Quanto da responsabilidade você perde quando sai no Red">Perda na saída <input type="number" min="0" max="100" step="1" data-sx="'+i+'" data-k="perda_saida" value="'+esc(s.perda_saida??50)+'"> %</label>'):'<label class="mini" title="Só entrar com odd igual ou acima desta">Odd mínima <input type="number" min="1.01" step="0.01" data-sx="'+i+'" data-k="odd_media" value="'+esc(s.odd_media??'')+'"></label>')+
     '<label class="mini fmin">Força mínima <input type="number" min="0" max="100" step="5" data-sx="'+i+'" data-k="forca_min" value="'+esc(s.forca_min??'')+'" placeholder="—"></label><button type="button" class="fzs" id="fzs'+i+'" data-fzs="'+i+'" hidden></button>'+
     '<div class="stc-o"><label class="mini msh" title="Desmarque para esta estratégia não gerar sinal em jogos de copa"><input type="checkbox" data-scp="'+i+'"'+(s.copas!==false?' checked':'')+'> Copas</label><label class="mini msh" title="Analisa e confere, mas não mostra nem avisa"><input type="checkbox" data-ss="'+i+'"'+(s.sombra?' checked':'')+'> Sombra</label></div></div></div>'+
-    (s.nota?'<p class="stc-n">'+esc(s.nota)+'</p>':'')+'<div class="sed" id="sed'+i+'"></div></article>'};
+    stQual(s)+(s.nota?'<p class="stc-n">'+esc(s.nota)+'</p>':'')+'<div class="sed" id="sed'+i+'"></div></article>'};
   const A=[],Z=[];strats.forEach((s,i)=>(s.ativo&&!s.sombra?A:Z).push(card(s,i)));
   $('#sl').innerHTML='<div class="stc-g">'+(A.join('')||'<p class="dim">Nenhuma estratégia ligada e fora da sombra.</p>')+'</div>'+(Z.length?'<details class="stc-z"'+(edI!=null&&strats[edI]&&!(strats[edI].ativo&&!strats[edI].sombra)?' open':'')+'><summary>Em sombra ou desligadas <em>'+Z.length+'</em></summary><div class="stc-g">'+Z.join('')+'</div></details>':'')}
  $('#fJs').value=JSON.stringify(strats,null,1);$('#iJs').textContent='';edRender();fzSugUI();
@@ -439,7 +446,7 @@ $('#simSrc').addEventListener('change',e=>{simSrc=e.target.value;simRun()});
 $('#btS').addEventListener('change',e=>{const y=+e.target.dataset.bts;if(!y)return;const S=new Set(btSel());e.target.checked?S.add(y):S.delete(y);LS.set('rt_bt_seasons',[...S].sort());btUI()});
 $('#btExp').addEventListener('click',btExport);
 $('#btRun').addEventListener('click',btRun);
-$('#btEv').addEventListener('click',e=>{if(e.target.id==='btEvGo')btEvRun()});
+$('#btEv').addEventListener('click',e=>{if(e.target.id==='btEvGo')btEvRun();if(e.target.id==='btXgGo')xgRunBt()});
 $('#dTabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;const d=b.dataset.dt;goDay(d==='t'?day():d==='n'?tmrDay():yDay());if(d==='n'&&!LS.get(TMK(),null)&&isPro()&&!tmrBusy)tmrRun(true)});
 $('#tmrGo').addEventListener('click',()=>tmrRun(true));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ent]');if(!b)return;const k=b.dataset.ent,s=(sigs||[]).find(x=>x.k===k);if(!s)return;
@@ -512,7 +519,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.eddel!=null){edDraft.condicoes.splice(+d.eddel,1);edRender();return}
  if(d.edcancel){edI=null;edDraft=null;edRender();return}
  if(d.pshow){LS.set('rt_pshow',!LS.get('rt_pshow',false));render();return}
- if(d.edsave){const m=validate([edDraft]);if(m){$('#edMsg').textContent=m;return}strats[edI]=edDraft;LS.set('rt_strats2',strats);toast(edDraft.nome+' salva. Vale a partir da próxima análise.');edI=null;edDraft=null;stratsUI();simInit(true);refresh();setup();return}
+ if(d.edsave){const m=validate([edDraft]);if(m){$('#edMsg').textContent=m;return}
+  /* validação cronológica no backtest: ajusta nos 70% mais antigos e testa nos 30% mais recentes */
+  const V=chronoVal(edDraft,edDraft.condicoes,edDraft.forca_min);
+  if(V&&V.ver==='bad'&&edDraft.ativo&&!edDraft.sombra&&d.edsave==='1'){$('#edMsg').innerHTML='<b>Reprovada no teste cronológico:</b> '+esc(V.txt)+'. <span class="row-btn" style="margin-top:8px"><button type="button" class="sm pri" data-edsave="sombra">Salvar em sombra</button><button type="button" class="sm ghost" data-edsave="force">Salvar ativa mesmo assim</button></span>';return}
+  if(d.edsave==='sombra')edDraft.sombra=true;edDraft.val=V?{ver:V.ver,txt:V.txt,t:Date.now()}:{ver:'sem',txt:'sem base de backtest para validar',t:Date.now()};
+  strats[edI]=edDraft;LS.set('rt_strats2',strats);toast(edDraft.nome+' salva'+(V?' · teste cronológico: '+(V.ver==='ok'?'passou':V.ver==='bad'?'reprovou':'inconclusivo'):' · sem backtest para validar')+'. Vale a partir da próxima análise.');edI=null;edDraft=null;stratsUI();simInit(true);refresh();setup();return}
  if(d.btgl){b.disabled=true;b.textContent='Buscando…';btGlFetch();return}
  if(d.liverf){b.disabled=true;liveTick(true).finally(()=>{b.disabled=false});return}
  if(d.btgw){b.disabled=true;b.textContent='Buscando…';btGlFetch(true);return}
@@ -686,3 +698,26 @@ function glossOpen(){let d=$('#glossD');if(!d){d=document.createElement('dialog'
  d.innerHTML='<div class="gl-h"><h2>Glossário</h2><button type="button" class="iconb" data-gx="1" aria-label="Fechar">✕</button></div><dl>'+GLOSS.map(([t,x])=>'<dt>'+esc(t)+'</dt><dd>'+esc(x)+'</dd>').join('')+'</dl>';if(!d.open)d.showModal()}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='?'||t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;e.preventDefault();glossOpen()});
 {const f=document.querySelector('.side-foot .sbtn');if(f&&!$('#bGloss')){const b=document.createElement('button');b.type='button';b.className='iconb';b.id='bGloss';b.title='Glossário (tecla ?)';b.innerHTML='<b class="gq">?</b><span>Glossário</span>';b.addEventListener('click',glossOpen);f.appendChild(b)}}
+
+/* importância de cada filtro, medida no backtest (período mais recente), com barras */
+let _fiC={k:'',h:''};
+function fiUI(){const el=$('#fiB');if(!el)return;if(!btRecs||!btRecs.length){el.innerHTML='<p class="dim fi-empty">Para medir cada filtro, baixe o histórico em Laboratório → Backtest. A medição roda sozinha depois disso.</p>';return}
+ const k=btKey+'|'+JSON.stringify(strats.map(s=>[s.id,s.ativo,s.condicoes,s.forca_min]));if(_fiC.k===k){if(el.innerHTML!==_fiC.h)el.innerHTML=_fiC.h;return}
+ const SS=strats.filter(s=>s.ativo&&s.resultado),out=[];
+ SS.forEach(st=>{const I=filterImpact(st);if(!I||!I.rows.length)return;const nec=I.nec,acc0=I.acc0,pos=x=>Math.max(0,Math.min(100,x)).toFixed(1)+'%';
+  out.push('<article class="fi"><header><b>'+esc(st.nome)+'</b>'+(st.sombra?' <span class="tag">sombra</span>':'')+'<small>'+I.n0+' sinais no teste · acerto '+pc0(acc0)+(nec!=null?' · precisa '+Math.round(nec)+'%':'')+'</small></header>'+
+   I.rows.map(r=>'<div class="fi-r '+r.ver+'"><span class="fi-n">'+esc(LBL[r.c.m]||r.c.m)+' <em>'+esc(cutTxt(r.c))+'</em></span><span class="fi-t" title="Barra: acerto dos jogos barrados só por este filtro. Linha cheia: acerto dos sinais. Linha tracejada: acerto necessário.">'+
+    (r.acc!=null?'<i class="fi-b" style="width:'+pos(r.acc)+'"></i>':'')+(acc0!=null?'<u class="fi-s" style="left:'+pos(acc0)+'"></u>':'')+(nec!=null?'<u class="fi-x" style="left:'+pos(nec)+'"></u>':'')+'</span>'+
+    '<span class="fi-v">'+(r.acc!=null?Math.round(r.acc)+'%':'—')+' <small>'+r.n+' jogos</small></span><span class="sit '+(r.ver==='ok'?'ok':r.ver==='bad'?'bad':'')+'">'+r.lt+'</span></div>').join('')+'</article>')});
+ _fiC={k,h:out.length?out.join(''):'<p class="dim fi-empty">Ainda sem jogos suficientes no backtest para medir os filtros (são necessários 50 por estratégia).</p>'};el.innerHTML=_fiC.h}
+
+/* qualidade da estratégia: teste cronológico, faixa de odd que lucra e o que cada filtro faz */
+function stQual(s){try{const V=chronoVal(s),B=oddBand(s),I=filterImpact(s),cl=V?V.ver:(s.val&&s.val.ver)||'sem';
+ const vt=V?V.txt:s.val?s.val.txt:'baixe o histórico no Backtest para validar';
+ const vb='<div class="sq-i"><small>Teste cronológico</small><b class="'+(cl==='ok'?'pos':cl==='bad'?'neg':'')+'">'+(cl==='ok'?'Passou':cl==='bad'?'Reprovou':cl==='inc'?'Inconclusivo':'Sem dados')+'</b><em>'+esc(vt)+'</em></div>';
+ const mx=B.bins?Math.max(...B.bins.map(b=>Math.abs(b.roi)),5):1;
+ const bb='<div class="sq-i"><small>Faixa de odd que lucra</small>'+(B.best?'<b class="pos">'+oddBR(B.best.lo)+' a '+oddBR(B.best.hi)+'</b><em>'+(B.best.roi>0?'+':'')+B.best.roi.toFixed(1).replace('.',',')+'% por entrada em '+B.best.n+' entradas com odd real</em>':B.bins?'<b class="neg">Nenhuma</b><em>nenhuma faixa de odd deu lucro com 30+ entradas</em>':'<b>—</b><em>precisa de 40 entradas com odd real ('+(B.n||0)+' até agora)</em>')+
+  (B.bins?'<span class="sq-bars" title="Lucro médio por faixa de odd">'+B.bins.map(b=>'<i class="'+(b.roi>=0?'p':'n')+'" style="height:'+Math.max(6,Math.abs(b.roi)/mx*100).toFixed(0)+'%" title="'+oddBR(b.lo)+'–'+oddBR(b.hi)+': '+(b.roi>0?'+':'')+b.roi.toFixed(1).replace('.',',')+'% em '+b.n+'"></i>').join('')+'</span>':'')+'</div>';
+ const ok=I?I.rows.filter(r=>r.ver==='ok').length:0,bad=I?I.rows.filter(r=>r.ver==='bad'):[];
+ const fb='<div class="sq-i"><small>Filtros</small>'+(I?'<b>'+ok+' de '+I.rows.length+' ajudam</b><em>'+(bad.length?'cortam jogos bons: '+esc(bad.map(r=>LBL[r.c.m]||r.c.m).join(', ')):'nenhum filtro cortando jogos bons')+' · detalhes em Análises</em>':'<b>—</b><em>baixe o histórico no Backtest para medir</em>')+'</div>';
+ return '<div class="stc-q"><h5>Qualidade</h5><div class="sq">'+vb+bb+fb+'</div></div>'}catch(e){logErr('qualidade',e);return''}}

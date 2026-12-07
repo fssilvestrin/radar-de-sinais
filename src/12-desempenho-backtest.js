@@ -9,8 +9,12 @@ function stratConf(st){if(Date.now()-_cfC.t>60e3){const lim=ymd(new Date(Date.no
  if(w[0]>=nec)return{c:1,why:'acima do necessário ('+Math.round(acc)+'% em '+o.n+')'};if(acc>=nec)return{c:.9,why:'acima do necessário, ainda incerto ('+Math.round(acc)+'% em '+o.n+')'};
  if(w[1]<nec)return{c:.5,why:'abaixo do necessário ('+Math.round(acc)+'% em '+o.n+')'};return{c:.7,why:'abaixo do necessário, ainda incerto ('+Math.round(acc)+'% em '+o.n+')'}}
 const notaOf=s=>{const q=stratConf(s.st);return{n:Math.round((s.fz??50)*q.c),why:q.why}};
-function verdict(n,g,nec){if(!n)return['Sem sinais no período',''];if(n<10)return['Amostra pequena ('+n+')',''];if(nec==null)return['Defina a odd média',''];
- const acc=g/n*100,[lo,hi]=wil(g,n);if(lo>=nec)return['Acima do necessário','ok'];if(hi<nec)return['Abaixo do necessário','bad'];return[acc>=nec?'Acima, mas ainda incerto':'Abaixo, mas ainda incerto','wa']}
+/* situação da estratégia. "Acima do necessário" exige: 50+ sinais, margem acima do necessário mesmo com a correção por
+   muitas estratégias testadas ao mesmo tempo e, quando já há 30+ odds de fechamento, não perder para o fechamento em média */
+function verdict(n,g,nec,clv,cn){if(!n)return['Sem sinais no período',''];if(n<10)return['Amostra pequena ('+n+')',''];if(nec==null)return['Defina a odd média',''];
+ const acc=g/n*100,[lo,hi]=wil(g,n);if(hi<nec)return['Abaixo do necessário','bad'];
+ const lz=wilZ(g,n,zMulti())[0];if(lz>=nec&&n>=MIN_ACIMA){if(cn>=30&&clv<0)return['Acima, mas perde no fechamento','wa'];return['Acima do necessário','ok']}
+ return[acc>=nec?'Acima, mas ainda incerto':'Abaixo, mas ainda incerto','wa']}
 function cellAcc(g,n,nec,min){if(!n)return '<td class="num dim">—</td>';const acc=g/n*100,cls=n<(min||5)?'dim':nec==null?'':acc>=nec?'pos':'neg';
  return '<td class="num"><span class="'+cls+'">'+Math.round(acc)+'%</span> <small class="dim">'+n+'</small></td>'}
 /* ===== teste no histórico (backtest) =====
@@ -39,7 +43,7 @@ function btPois(v,hp,ap){const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);
 function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
  const out=[],h2h={},ER={};
  for(const{fx}of seasons){for(const id in ER)ER[id]=1500+.75*(ER[id]-1500);/* entre temporadas, o rating volta um pouco para a média */const T={},tm=id=>T[id]=T[id]||{home:{n:0,gf:0,ga:0,fts:0,cs:0,w:0,l:0},away:{n:0,gf:0,ga:0,fts:0,cs:0,w:0,l:0},all:[],pts:0,pl:0,gd:0,gf:0};
-  let F=null,lastFit=-99;
+  let F=null,lastFit=-99;const FA=formAcc();
   for(let ix=0;ix<fx.length;ix++){const[ts,hid,aid,gh,ga,hh,ha,fid,nh,na]=fx[ix];if(gh==null||ga==null)continue;const H=tm(hid),A=tm(aid),v={},hs=H.home,as=A.away;
    if(ix-lastFit>=8){F=dcFit(fx,ix,ts);lastFit=ix}
    v.h_jogos_casa=hs.n;v.a_jogos_fora=as.n;
@@ -53,7 +57,7 @@ function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
    if(H.pl){v.h_aprov_pct=H.pts/(3*H.pl)*100}if(A.pl){v.a_aprov_pct=A.pts/(3*A.pl)*100}if(H.pl&&A.pl)v.dif_aprov=Math.abs(v.h_aprov_pct-v.a_aprov_pct);
    {const tb=Object.entries(T).filter(([,x])=>x.pl).sort((a,b)=>b[1].pts-a[1].pts||b[1].gd-a[1].gd||b[1].gf-a[1].gf).map(e=>+e[0]),rh=tb.indexOf(hid)+1,ra=tb.indexOf(aid)+1;
     if(rh&&ra&&H.pl>=3&&A.pl>=3){v.h_posicao=rh;v.a_posicao=ra;v.dif_posicao=Math.abs(rh-ra)}}
-   v.elo_dif=(ER[hid]??1500)+ELO_HFA-(ER[aid]??1500);
+   v.elo_dif=(ER[hid]??1500)+ELO_HFA-(ER[aid]??1500);Object.assign(v,FA.q(hid,aid));
    v._cup=0;for(const k in v)v[k]=r1(v[k]);
    const vd=Object.assign({},v),d=dcProbs(F,hid,aid);let hasD=false;if(d){Object.assign(vd,d);hasD=true}
    if(F){lgApply(v,F.lg);lgApply(vd,F.lg)}
@@ -62,13 +66,13 @@ function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
    const up=(s,f,a)=>{s.n++;s.gf+=f;s.ga+=a;if(!f)s.fts++;if(!a)s.cs++;if(f>a)s.w++;if(f<a)s.l++};up(hs,gh,ga);up(as,ga,gh);
    H.all.push([gh,ga]);A.all.push([ga,gh]);H.pl++;A.pl++;H.gd+=gh-ga;A.gd+=ga-gh;H.gf+=gh;A.gf+=ga;
    if(gh>ga)H.pts+=3;else if(gh<ga)A.pts+=3;else{H.pts++;A.pts++}
-   eloUpdate(ER,hid,aid,gh,ga);
+   eloUpdate(ER,hid,aid,gh,ga);FA.add(hid,aid,gh,ga,fid||null);
    (h2h[pk]=h2h[pk]||[]).push([gh,ga,hh!=null&&ha!=null?hh+ha:null])}}
  try{const E=LS.get('rt_elo',null)||{r:{}};for(const id in ER)E.r[id]=Math.round(ER[id]);E.t=Date.now();LS.set('rt_elo',E)}catch(e){_ce(e)}
  return out}
 const btViews={};let btModel=null;
 function btView(m){if(m!=='dc')return btRecs;const k=btRecs.length+':'+btKey;if(btViews.k!==k){btViews.k=k;btViews.v=btRecs.filter(r=>r.xd).map(r=>Object.assign({},r,{x:r.xd,_v:null}))}return btViews.v}
-async function btLoad(fetchIt){const L=btLeagues(),S=btSel().slice().sort();let have=0,miss=0,got=0,stop='';const recs=[];
+async function btLoad(fetchIt){await xgLoad();const L=btLeagues(),S=btSel().slice().sort();let have=0,miss=0,got=0,stop='';const recs=[];
  for(const l of L){const seasons=[];for(const s of S){let fx=null;try{fx=await btGet(l.id,s,false)}catch(e){_ce(e)}
    if(!fx&&fetchIt&&!stop){if(demo()){stop='demo'}else if(!budgetOk(1)){stop='limite'}else{try{prog(Math.min(.98,got/Math.max(1,btInfo?.need||1)),'Baixando histórico: '+l.nome+' '+s+'…');fx=await btGet(l.id,s,true);got++}catch(e){stop=planBlocked(e)?'plano':e.message}}}
    if(fx){have++;seasons.push({season:s,fx})}else miss++}
@@ -120,7 +124,12 @@ function btEvUI(done,tot){const el=$('#btEv');if(!el)return;const I=btEvInfo();i
  if(btEvBusy){el.innerHTML='<span>Buscando o minuto dos gols… '+(tot?done+' de '+tot+' jogos':'')+'</span>';return}
  const ok=I.amb-I.miss;
  el.innerHTML='<span><b>Saída dos lays:</b> '+(I.miss||I.noid?ok+' de '+(I.amb+I.noid)+' jogos com dúvida já conferidos pelo minuto dos gols. Nos outros, a saída é estimada pelo placar do intervalo e final.':'todos os '+I.amb+' jogos com dúvida foram conferidos pelo minuto dos gols — o 0x1, o 1x0 e o 0x3 contam a saída igual ao ao vivo.')+(I.noid?' '+I.noid+' jogos vieram de um download antigo: clique em “Baixar e testar” para atualizá-los.':'')+'</span>'+
-  (I.miss&&!demo()?'<button type="button" class="sm" id="btEvGo">Conferir lances (≈'+Math.ceil(I.miss/20)+' requisições)</button>':'')}
+  (I.miss&&!demo()?'<button type="button" class="sm" id="btEvGo">Conferir lances (≈'+Math.ceil(I.miss/20)+' requisições)</button>':'')+xgBtHtml()}
+/* xG do histórico: os filtros de xG usam gols onde falta xG; baixar o xG deixa o backtest igual ao ao vivo */
+let xgBusy=false;
+function xgBtHtml(){if(demo()||!btRecs||!btRecs.length)return'';const ids=btRecs.map(x=>x.fid).filter(Boolean),miss=ids.filter(id=>!(id in XG)).length,has=ids.filter(id=>Array.isArray(XG[id])).length;
+ return '<span class="xgb"><b>xG do histórico:</b> '+(xgBusy?'baixando…':has+' de '+ids.length+' jogos com xG'+(miss?' · '+miss+' ainda não conferidos':''))+'</span>'+(miss&&!xgBusy?'<button type="button" class="sm" id="btXgGo">Baixar xG (≈'+Math.ceil(miss/20)+' requisições)</button>':'')}
+async function xgRunBt(){if(xgBusy)return;xgBusy=true;btEvUI();try{await xgLoad();const ids=btRecs.map(x=>x.fid).filter(id=>id&&!(id in XG));const n=await xgFetch(ids,300);toast('xG conferido em '+Math.min(ids.length,n*20)+' jogos');await btLoad(false);btKey='';btFill();btUI()}catch(e){logErr('xG',e)}finally{xgBusy=false;btEvUI()}}
 
 const btConds=c=>c.map(x=>x.m==='api_over'?Object.assign({},x,{opcional:true}):x);
 /* estratégias em que o backtest não reproduz exatamente o filtro ao vivo */
@@ -173,15 +182,15 @@ function lgApply(v,lg){if(!lg||lg.N<20)return;v.liga_media_gols=r1(lg.gpg);v.lig
 /* jogos da temporada atual de cada liga (1 requisição por liga por dia) */
 const lgMem={};
 async function lgModels(lgs){const out={};let used=0;if(demo())return{out,used};
- for(const[lid,season]of lgs){const k='lgfx:'+lid+':'+season;let m=lgMem[k];
+ await xgLoad();for(const[lid,season]of lgs){const k='lgfx2:'+lid+':'+season;let m=lgMem[k];
   if(!m||m.d!==day()){let c=null;try{c=await idb.get(k)}catch(e){_ce(e)}
    if(!c||c.d!==day()){if(LS.get('rt_lgfx_blocked','')===day()||!budgetOk(3))continue;
-    try{used++;const r=await api('fixtures?league='+lid+'&season='+season);c={d:day(),fx:(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away]}).sort((a,b)=>a[0]-b[0])};try{await idb.set(k,c)}catch(e){_ce(e)}}
+    try{used++;const r=await api('fixtures?league='+lid+'&season='+season);c={d:day(),fx:(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id]}).sort((a,b)=>a[0]-b[0])};try{await idb.set(k,c)}catch(e){_ce(e)}}
     catch(e){if(planBlocked(e))LS.set('rt_lgfx_blocked',day());continue}}
-   const F=dcFit(c.fx,c.fx.length,Date.now()/1000);m=lgMem[k]={d:day(),F};}
+   const F=dcFit(c.fx,c.fx.length,Date.now()/1000),acc=formAcc();c.fx.forEach(x=>{if(x[3]!=null&&x[4]!=null)acc.add(x[1],x[2],x[3],x[4],x[7]||null)});m=lgMem[k]={d:day(),F,acc};}
   out[lid]=m}
  return{out,used}}
-function applyModel(v,m,hid,aid,live){if(!m||!m.F)return;if(cfg.modelo==='dc'){const d=dcProbs(m.F,hid,aid);if(d){if(live){delete d.prob_casa;delete d.prob_fora}Object.assign(v,d);v._dc=1}}lgApply(v,m.F.lg)}
+function applyModel(v,m,hid,aid,live){if(m&&m.acc)Object.assign(v,m.acc.q(hid,aid));if(!m||!m.F)return;if(cfg.modelo==='dc'){const d=dcProbs(m.F,hid,aid);if(d){if(live){delete d.prob_casa;delete d.prob_fora}Object.assign(v,d);v._dc=1}}lgApply(v,m.F.lg)}
 
 /* ===== odds de todos os jogos analisados (base própria de odds) ===== */
 let ocBusy=false;
