@@ -51,31 +51,6 @@ if(DESK&&window.radar.onUpd){window.radar.onUpd(updUI);try{updUI(window.radar.up
  $('#updGo').addEventListener('click',()=>{const b=$('#updGo');b.disabled=true;b.textContent='Instalando…';window.radar.updInstall()});
  $('#updChk').addEventListener('click',()=>window.radar.updCheck())}
 /* ===== resultado em % da banca ===== */
-function oddOfEntry(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].o:null}
-/* primeira odd do mercado vista para o sinal (a "Inicial") */
-/* odds do sinal procuradas no dia do jogo e nos vizinhos (jogo perto da meia-noite grava a odd no dia anterior) */
-function oddRec(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st);if(!k)return null;const d0=new Date(p.d+'T12:00:00');for(const dd of [0,-1,1]){const d=ymd(new Date(d0.getTime()+dd*864e5)),o=LS.get('rt_odds_'+d+sfx(),{})[p.fid];if(o&&(o.m&&o.m[k]||o.m0&&o.m0[k]))return{k,o}}return null}catch(e){return null}}
-function oddBk(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].bk||null:null}
-function oddFirstBk(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?m[R.k].bk||null:null}
-function oddFirst(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?+m[R.k].o:null}
-/* odd do sinal × odd de fechamento (CLV do sinal), em %: positivo = pegou odd melhor que a do fechamento */
-function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const fid=e.fid??fidOfK(k),cb=closeBk(fid,st),ob=e.ob||e.bk||null;/* só compara odds da mesma casa */let c=closeOdd(fid,st);if(c&&cb&&ob&&cb!==ob)c=null;if(!c&&e.oe>1&&(!e.bk||!ob||e.bk===ob))c=+e.oe;let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
-/* sinal resolvido sem odd real do mercado (fica fora do resultado) */
-const noRealOdd=(k,e,B)=>!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B));
-function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca'};
- if(!e||!e.r)return null;const st=strats.find(s=>s.id===e.s);if(!st)return null;
- const C=bkCfg(),c=(+cfg.comissao||0)/100,lay=isLay(st),stake=lay?+C.lay||5:+C.stake||2;
- let odd=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]}),src='odd do mercado antes do jogo';
- /* sem odd real do mercado, o sinal não entra no resultado (a odd justa do próprio modelo deixaria a conta otimista) */
- if(!(odd>1))return null;
- if(!(odd>1))return null;let u;
- if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
- else u=e.r==='g'?(odd-1)*(1-c):-1;
- return{pl:stake*u,src,odd}}
-function dayPL(d,filterFn,betSel,onlyK){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
- Object.entries(h).forEach(([k,e])=>{if(e.d!==d||e.sh||hid.has(k)||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
- const keys=new Set(Object.keys(h)),bs=betSel===undefined?(filterFn?'none':'all'):betSel;B.forEach(b=>{if(b.d!==d||!betDone(b)||b.k&&keys.has(b.k)||bs==='none'||bs!=='all'&&!(Array.isArray(bs)?bs.includes(b.sid):b.sid===bs))return;pl+=betPL(b);n++;src['sua entrada na banca']=(src['sua entrada na banca']||0)+1});
- const ab=Object.entries(pend).filter(([k,p])=>p.d===d&&!p.sh&&!h[k]&&(!onlyK||onlyK.has(k))).length;return{pl,n,ab,src}}
 function histVal(e){const st=strats.find(s=>s.id===e.s);if(!st||isLay(st))return null;const fj=fairOf({st,v:e.v||{}}),o=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid});if(!fj||!(o>1))return null;return isLay(st)?o<=fj:o>=fj}
 let vF=LS.get('rt_vf',false);
 const fNames=()=>filt.map(id=>(strats.find(x=>x.id===id)||{}).nome||id).join(' + ');

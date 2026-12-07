@@ -115,7 +115,7 @@ function oddsRow(s,h,big){const O=oddsOf(s,h),lim=O.lim,c=(l,v,cls)=>'<div class
 function entSt(s,h){try{const e=h[s.k];if(s.past||e&&e.r)return'';const O=oddsOf(s,h);if(O.inLim==null)return'';const t=(O.m&&O.m.live?'odd ao vivo ':'odd agora ')+oddBR(O.now);
  return '<span class="ens '+(O.inLim?'ok':'no')+'" title="'+esc(t)+' · Entrada '+(O.lay?'≤ ':'≥ ')+oddBR(O.lim)+'">'+(O.inLim?'Dentro da entrada':'Fora da entrada')+'</span>'}catch(e){return''}}
 /* bolinha do resultado do jogo (lista e linhas da mesa); o % aparece ao passar o mouse */
-function resDot(g,h){const R=g.ss.map(q=>h[q.k]?.r).filter(r=>r==='g'||r==='r');if(!R.length)return'';const B=bets();let pl=0,any=0,nx=0;g.ss.forEach(q=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return;const p=sigPL(q.k,e,B);if(p){pl+=p.pl;any=1}else nx++});
+function resDot(g,h){const{pl,any,nx,R}=gamePL(g,h);if(!R.length)return'';
  /* um resultado só: a cor dele; misto (Green e Red no mesmo jogo): a cor do saldo, ou cinza se não há odd real para somar */
  const mix=R.includes('g')&&R.includes('r'),r=!mix?R[0]:any?(pl>=0?'g':'r'):'m',gg=R.filter(x=>x==='g').length,rr=R.length-gg;
  return '<i class="rdot '+r+'" title="'+(mix?gg+' Green · '+rr+' Red':R[0]==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+(nx?' · '+nx+' sem odd real':'')+'"></i>'}
@@ -221,15 +221,15 @@ function renderCore(){
  const ord=(a,b)=>sortO==='melhor'?(b.nota-a.nota)||(a.f.fixture.timestamp-b.f.fixture.timestamp):sortO==='forca'?(b.fz-a.fz)||(a.f.fixture.timestamp-b.f.fixture.timestamp):(a.f.fixture.timestamp-b.f.fixture.timestamp)||(b.fz-a.fz);
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
  else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'. '+rows.length+(rows.length===1?' jogo analisado':' jogos analisados')+' — a lista completa está em Análises → Jogos analisados hoje.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
- else if(view==='mesa')$('#list').innerHTML=msHtml(groups,h,stm);
+ else if(view==='mesa')setHTML($('#list'),msHtml(groups,h,stm));
   else{const SEC=[['fav','Acompanhando'],['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']],inS=(x,k)=>k==='fav'?x.st!=='fim'&&isFav(x.id):k==='fim'?x.st==='fim':x.st===k&&!isFav(x.id);
-  $('#list').innerHTML=SEC.map(([g,t])=>{const it=groups.filter(x=>inS(x,g)).sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
+  setHTML($('#list'),SEC.map(([g,t])=>{const it=groups.filter(x=>inS(x,g)).sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
   const body=view==='list'?'<div class="lst3">'+it.map(x=>item3(x,h,stm)).join('')+'</div>':'<div class="grid">'+it.map(x=>card(x,h,stm)).join('')+'</div>';
   if(g==='fim'&&today){const rs=it.flatMap(x=>x.ss.map(q=>h[q.k]?.r)),gg=rs.filter(r=>r==='g').length,rr=rs.filter(r=>r==='r').length;
    return '<details class="fimg"'+(fimOpen?' open':'')+'><summary class="grp fim"><i></i>Encerrados <em>'+it.length+(it.length===1?' jogo':' jogos')+(gg+rr?' · '+gg+' Green · '+rr+' Red':'')+'</em><span class="fimt"></span></summary>'+body+'</details>'}
   const la=g==='live'?'<span class="grp-up">'+(LS.get('rt_live_at',0)?'Atualizado às '+new Date(LS.get('rt_live_at',0)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+(cfg.liveOn&&!demo()?'<button type="button" class="grp-rf" data-liverf="1" title="Atualizar placares agora" aria-label="Atualizar placares agora"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>':'')+'</span>':'';
   const ns=it.reduce((a,x)=>a+x.ss.length,0);
-  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+'</div>'+body}).join('')}
+  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+'</div>'+body}).join(''))}
  /* KPIs */
  $('#kSt').textContent=today?'Sinais hoje':tmr?'Sinais previstos':'Sinais do dia';
  $('#kJ').textContent=rows.length;$('#kJl').textContent=rows.length?(n=>'em '+n+(n===1?' liga':' ligas'))([...new Set(rows.map(r=>r.f.league.id))].length):'';
@@ -319,7 +319,7 @@ function msRow(g,h,stm,sel){const s=g.ss[0],S=msState(s,h),x=stm[g.id],f=g.f,ko=
  else if(g.st==='live'){t1=esc(hm(ko));t2='em jogo'}
  else{t1=esc(hm(ko));t2=ko<=now?'agora':esc(until(ko-now))}
  let rt='',rs='';const B=bets();
- if(g.st==='fim'){let any=0;const pl=g.ss.reduce((a,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return a;const p=sigPL(q.k,e,B);if(p)any=1;return a+(p?p.pl:0)},0),r=gResult(g,h),res=g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v');
+ if(g.st==='fim'){const{pl,any}=gamePL(g,h,B),r=gResult(g,h),res=g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v');
   rt=res&&!any?'<b class="dim" title="Sem odd real do mercado: fica fora do resultado">sem odd</b>':'<b class="'+(pl>0?'pos':pl<0?'neg':'')+'">'+(res?plTxt(pl):'—')+'</b>';rs='<small class="'+(r==='g'?'pos':r==='r'?'neg':'')+'">'+(r==='g'?'Green':r==='r'?'Red':g.ss.some(q=>h[q.k]?.r==='v')?'Anulado':'')+'</small>'}
  else{rt='';rs=resDot(g,h)}
  const ht=hotOf(g);
@@ -366,7 +366,7 @@ const today2=()=>viewDay===day();
 function hojeSecs(groups,h,stm,rowFn,wrap,fimOpen){const byT=(a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp,W=x=>wrap?'<div class="'+wrap+'">'+x+'</div>':x;
  const fav=groups.filter(g=>g.st!=='fim'&&isFav(g.id)).sort(byT),sec=(it,t,k)=>it.length?'<div class="ms-sec '+k+'">'+t+' <em>'+it.length+'</em></div>'+W(it.map(rowFn).join('')):'';
  const L=sec(fav,'Acompanhando','fv')+[['live','Ao vivo'],['prox','Próximos']].map(([k,t])=>sec(groups.filter(g=>g.st===k&&!isFav(g.id)).sort(byT),t,k)).join('');
- const fim=groups.filter(g=>g.st==='fim').sort(byT),B=bets(),fpl=fim.reduce((a,g)=>a+g.ss.reduce((b,q)=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return b;const p=sigPL(q.k,e,B);return b+(p?p.pl:0)},0),0),o=msFim||fimOpen;
+ const fim=groups.filter(g=>g.st==='fim').sort(byT),B=bets(),fpl=fim.reduce((a,g)=>a+gamePL(g,h,B).pl,0),o=msFim||fimOpen;
  const F=fim.length?'<button type="button" class="ms-fim" data-msfim="1" aria-expanded="'+o+'" title="Soma só dos jogos encerrados. O Resultado do dia, no topo, inclui também sinais já resolvidos de jogos em andamento."><span>Encerrados <em>'+fim.length+'</em>'+(fim.some(g=>g.ss.some(q=>h[q.k]?.r&&h[q.k].r!=='v'))?' · <b class="'+(fpl>0?'pos':fpl<0?'neg':'')+'">'+plTxt(fpl)+'</b>':'')+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(o?W(fim.map(rowFn).join('')):''):'';
  return L+F}
 function msHtml(groups,h,stm){const sel=msPick(groups);if(sel)msSel=sel.id;

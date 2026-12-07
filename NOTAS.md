@@ -1,3 +1,9 @@
+Versão 1.46.0 — conferência única e tela mais leve
+
+- Conferência de resultados num módulo só (src/16-conferencia.js): odd do sinal, resultado em % da banca, sinais sem odd real, fechamento e o total por jogo. Hoje, Mesa, Lista, Desempenho, banca e Telegram usam as mesmas funções.
+- A tela passa a trocar só o que mudou a cada atualização: a rolagem da Mesa, o card aberto e a borda do Hot não reiniciam mais a cada minuto.
+- Leituras de odds e do histórico feitas uma vez por redesenho. Com 3.600 resultados no histórico: Hoje de 210 para 145 ms; Desempenho de 153 para 111 ms.
+
 Versão 1.45.0 — margem no Acerto do dia e limpeza do card
 
 - Acerto do dia com a margem de erro: ex.: 85% · margem 58–96% · 11 Green · 2 Red (a margem aparece a partir de 5 resultados).

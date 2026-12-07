@@ -3,7 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* armazenamento: as chaves grandes (histórico, banca, fila, base, placares) ficam em arquivos no computador, sem o limite de ~5 MB;
    o resto continua no localStorage. Durante um redesenho, cada chave é lida uma vez só (RPC). */
 const HEAVY=/^rt_(hist|base|games|pend|bets|stat|lvlog)(_demo)?$/,KVON=!!(window.radar&&window.radar.desktop&&window.radar.kvGet);
-const KVM={},kvDirty=new Set();let kvT=null,RPC=null;
+const KVM={},kvDirty=new Set();let kvT=null,RPC=null;var HGEN=0;
 function kvRaw(k){if(k in KVM)return KVM[k];let v=null;try{v=window.radar.kvGet(k)}catch(e){_ce(e)}
  if(v==null){const ls=localStorage.getItem(k);if(ls!=null){let ok=false;try{ok=window.radar.kvSetSync([[k,ls]])}catch(e){_ce(e)}if(ok){v=ls;localStorage.removeItem(k)}else return ls}}
  KVM[k]=v;return v}
@@ -19,7 +19,7 @@ function rawSet(k,str){if(KVON&&HEAVY.test(k)){if(str==null){delete KVM[k];KVM[k
  if(str==null)localStorage.removeItem(k);else localStorage.setItem(k,str)}
 window.addEventListener('beforeunload',()=>kvFlush(true));
 const LS={get(k,d){if(RPC&&k in RPC)return RPC[k];try{const v=rawGet(k);const o=v==null?d:JSON.parse(v);if(RPC&&HEAVY.test(k))RPC[k]=o;return o}catch(e){return d}},
- set(k,v){if(RPC)delete RPC[k];try{rawSet(k,JSON.stringify(v));LS.full=0}catch(e){if(!LS.full){LS.full=1;setTimeout(()=>{try{showErr('Não consegui salvar os dados: o armazenamento interno do programa está cheio. Faça um backup e avise para eu ajustar.')}catch(_){}},0)}logErr&&logErr('armazenamento',e)}if(window.__bkHook&&/^rt_/.test(k))window.__bkHook(k);if(k==='rt_strats2'&&window.__frz)window.__frz()}};
+ set(k,v){if(RPC)delete RPC[k];if(/^rt_hist/.test(k))HGEN++;try{rawSet(k,JSON.stringify(v));LS.full=0}catch(e){if(!LS.full){LS.full=1;setTimeout(()=>{try{showErr('Não consegui salvar os dados: o armazenamento interno do programa está cheio. Faça um backup e avise para eu ajustar.')}catch(_){}},0)}logErr&&logErr('armazenamento',e)}if(window.__bkHook&&/^rt_/.test(k))window.__bkHook(k);if(k==='rt_strats2'&&window.__frz)window.__frz()}};
 /* registro de erros (Ajustes › Diagnóstico) */
 /* erro esperado/ignorado: guarda só a contagem e os últimos 20, sem avisar (antes eram engolidos sem rastro) */
 var ERRQ=0,ERRQL=[];function _ce(e){try{ERRQ++;ERRQL.unshift(String(e&&e.message||e).slice(0,160));if(ERRQL.length>20)ERRQL.length=20}catch(_){}}
