@@ -1,3 +1,12 @@
+Versão 1.50.3 — padronização das telas
+
+- Odd do favorito (cards e mesa): alinhada com as outras colunas e sem efeito de botão ao passar o mouse.
+- Lista: "Inicial" não invade mais o valor quando a odd tem 3 dígitos e seta (as caixas crescem conforme o conteúdo).
+- Mesa com a janela estreita: a seta de movimento da odd inicial não é mais cortada; sem espaço, o "Inicial" desce para a linha de baixo.
+- Desempenho e Análises: com a janela cheia, as tabelas cabem no painel. A coluna Situação aparece inteira e quebra em duas linhas quando é longa. Em janela menor, a primeira coluna fica fixa ao rolar para o lado e uma sombra na borda avisa que há mais colunas.
+- Barra lateral recolhida no tema claro: o texto "Tema escuro" não vaza mais do botão.
+- Teste automático novo: toda versão confere as telas principais nos temas escuro e claro e falha se aparecer texto sobreposto, valor vazando, odd com estilo de botão ou tabela cortada.
+
 Versão 1.50.2
 
 - Cards e painel da mesa: tirada a odd do empate do cabeçalho da coluna "Odd" (ficava confusa). A coluna mostra só a odd de vitória de cada time. O empate continua na linha de odds da visão em lista.

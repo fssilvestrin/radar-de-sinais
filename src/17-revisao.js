@@ -109,6 +109,10 @@ function revApply(i){const p=REV.L&&REV.L[i];if(!p)return;const st=strats.find(s
  if(p.conds)st.condicoes=JSON.parse(JSON.stringify(p.conds));else if(p.kind==='on')st.sombra=false;else if(p.kind==='off')st.ativo=false;else if(p.kind==='merge'||p.kind==='few')st.sombra=true;else return;
  const fin=()=>{LS.set('rt_strats2',strats);try{syncSh()}catch(e){_ce(e)}stratsUI();refresh();setup()};fin();
  undoToast('Aplicado em '+st.nome,()=>{strats=JSON.parse(old);fin()})}
+/* 1.50.3: tabelas mais largas que o painel mostram sombra na borda (há mais colunas) e fixam a primeira coluna */
+function scrollHints(){document.querySelectorAll('.scroll').forEach(e=>{const w=e.scrollWidth>e.clientWidth+2;e.classList.toggle('sx-r',w&&e.scrollLeft+e.clientWidth<e.scrollWidth-2);e.classList.toggle('sx-l',w&&e.scrollLeft>2)})}
+var _shR=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('scroll'))scrollHints()},true);addEventListener('resize',()=>{cancelAnimationFrame(_shR);_shR=requestAnimationFrame(scrollHints)});
+try{new MutationObserver(()=>{cancelAnimationFrame(_shR);_shR=requestAnimationFrame(scrollHints)}).observe(document.body,{childList:true,subtree:true})}catch(e){_ce(e)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rva],[data-rvi],[data-rvu],[data-rvt],.rv-top');if(!t||!t.closest('#revB'))return;
  if(t.dataset.rvt!=null||t.classList.contains('rv-top')){LS.set('rt_rev_open',!LS.get('rt_rev_open',true));revUI();return}
  if(t.dataset.rva!=null){revApply(+t.dataset.rva);return}

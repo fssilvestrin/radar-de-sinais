@@ -41,7 +41,7 @@ const motTag=c=>c&&c.so===0&&c.lab&&c.tone&&c.tone!=='none'?'<small class="mot '
 function o1x2(fid){let o=null;try{const q=LS.get(OK(),{})[fid];o=q&&q.m}catch(e){_ce(e)}const B=typeof oddsMem!=='undefined'&&oddsMem?oddsMem.get(+fid):null;
  const g=k=>{const x=o&&o[k],v=+(x&&typeof x==='object'?x.o:x)||+(B&&B[k])||0;return v>1?v:null},h=g('home'),d=g('draw'),a=g('away');if(!h&&!d&&!a)return null;
  return{h,d,a,fav:h&&a?(h<a?'h':a<h?'a':null):null}}
-const odC=(v,fav)=>'<i class="od'+(fav?' fav':'')+'"'+(v?' title="Odd de vitória antes do jogo'+(fav?' · favorito':'')+'"':'')+'>'+(v?oddBR(v):'—')+'</i>';
+const odC=(v,fav)=>'<i class="od'+(fav?' fv':'')+'"'+(v?' title="Odd de vitória antes do jogo'+(fav?' · favorito':'')+'"':'')+'>'+(v?oddBR(v):'—')+'</i>';
 const odHd=()=>'<i class="od" title="Odd de vitória de cada time antes do jogo">Odd</i>';/* 1.50.2: empate só na visão em lista */
 const cxHtml=(c,od)=>{const oc=odC(od&&od.v,od&&od.fav);if(!c)return'<span class="cx std">'+oc+'<i class="rk"></i><i class="ap"></i><span class="fm"></span></span>';
  const rk=c.rank?'<i class="rk '+(c.tone||'none')+'" title="'+esc((c.rank+'º na tabela')+(c.lab?' · '+c.lab:''))+'">'+c.rank+'º</i>':'<i class="rk"></i>';

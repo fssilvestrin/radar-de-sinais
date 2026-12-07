@@ -436,7 +436,7 @@ async def main():
           strats=JSON.parse(S0);LS.set('rt_strats2',strats);btRecs=B0;btKey=K0;oddsMem=M0;oddsMemAt=A0;REV.k='';return JSON.stringify(out)})()"""))
         confere('1.50: revisão propõe “Mandante pelo mercado” no Lay 0x3, com jogos tirados e quantos tinham odd de verdade', r['k'] == 'fav' and r['c']['op'] == '>=' and r['cut'] > 0 and r['a'] > r['b'] and 0 < r['real'] < r['tot'], r)
         r = J(await ev("""(()=>{const ids=[...new Set(sigs.map(s=>s.f.fixture.id))],O0=LS.get(OK(),{}),O=JSON.parse(JSON.stringify(O0));O[ids[0]]=Object.assign(O[ids[0]]||{},{m:{home:{o:1.8},draw:{o:3.6},away:{o:4.5}}});LS.set(OK(),O);
-          const a=o1x2(ids[0]),h=cxHtml(null,{v:a.h,fav:a.fav==='h'})+odHd(a),none=cxHtml(null,{v:null});LS.set(OK(),O0);return JSON.stringify({a,fav:/od fav[^>]*>1,80/.test(h),x:/X 3,60/.test(h),none:/>—</.test(none)})})()"""))
+          const a=o1x2(ids[0]),h=cxHtml(null,{v:a.h,fav:a.fav==='h'})+odHd(a),none=cxHtml(null,{v:null});LS.set(OK(),O0);return JSON.stringify({a,fav:/od fv[^>]*>1,80/.test(h)&&!/class="od fav/.test(h),x:/X 3,60/.test(h),none:/>—</.test(none)})})()"""))
         confere('1.50.1: odds 1X2 antes do jogo ao lado dos times (favorito em destaque, sem empate no card, sem odd = —)', r['a']['h'] == 1.8 and r['a']['a'] == 4.5 and r['a']['fav'] == 'h' and r['fav'] and not r['x'] and r['none'], r)
         r = J(await ev("""(async()=>{const f0=window.fetch,W=RL_WAIT;RL_WAIT=50;let n=0,mode='min';window.__tg=[];LS.set('rt_apialert_limit','');
           window.fetch=async(u,o)=>{if(String(u).includes('teams?id=42')){n++;const body=mode==='min'&&n===1?{errors:{rateLimit:'Too many requests. You have exceeded the limit of requests per minute of your subscription.'},response:[]}:mode==='day'?{errors:{requests:'You have reached the request limit for the day, Go to https://dashboard.api-football.com to upgrade your plan.'},response:[]}:{errors:[],response:[{ok:1}]};
@@ -466,6 +466,38 @@ async def main():
             ov = await ev("""(()=>{const W=document.documentElement.clientWidth;return [...document.querySelectorAll('.card,.kpis,.hero,.toolbar,.mesa,.side')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>W+1).length})()""")
             confere(f'tela Hoje sem nada saindo da janela em {w}px', ov == 0, ov)
             await b.close()
+    print('Layout: nada sobreposto, cortado ou parecendo botão')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'mesa'); await analisar(pg, ev)
+        await ev(r"""(async()=>{localStorage.setItem('__plan','pro');cfg.limite=7500;const now=Math.floor(Date.now()/1000);
+ const ids=[...new Set(sigs.map(s=>s.f.fixture.id))];
+ const longN=['Deportivo Independiente Medellín','Wolverhampton Wanderers','Borussia Mönchengladbach','Club Atlético Tigre'];
+ sigs.forEach((s,i)=>{if(i%2===0){s.f.teams.home.name=longN[(i/2)%4];s.f.teams.away.name=longN[(i/2+1)%4]}});
+ const O=LS.get(OK(),{});ids.forEach((id,i)=>{const s=sigs.find(x=>x.f.fixture.id===id),k=mktKey(s.st);O[id]={t:Date.now(),m:{[k]:{o:i%2?1.29:101,bk:'Betfair'},home:{o:1.4},draw:{o:4.6},away:{o:8}},m0:{[k]:{o:i%2?1.25:120}}}});LS.set(OK(),O);
+ if(ids[0]){sigs.forEach(s=>{if(s.f.fixture.id===ids[0])s.f.fixture.timestamp=now-80*60})}
+ if(ids[1]){sigs.forEach(s=>{if(s.f.fixture.id===ids[1])s.f.fixture.timestamp=now-130*60})}
+ window.__lvFx={[ids[0]]:f=>Object.assign(f,{fixture:Object.assign(f.fixture,{status:{short:'2H',elapsed:78}}),goals:{home:2,away:0},score:{halftime:{home:1,away:0}}}),
+   [ids[1]]:f=>Object.assign(f,{fixture:Object.assign(f.fixture,{status:{short:'FT',elapsed:90}}),goals:{home:1,away:0},score:{halftime:{home:0,away:0},fulltime:{home:1,away:0}}})};
+ liveLast=0;await liveTick(true);
+ const H=hist(),st=strats.filter(s=>s.resultado).slice(0,6);for(let i=0;i<180;i++){const s=st[i%st.length],d=ymd(new Date(Date.now()-(i%60)*864e5));H['88'+i+':'+s.id]={s:s.id,n:s.nome,d,fid:880000+i,r:i%5?'g':'r',auto:true,v:{},j:'Time A '+i+' x Time B '+i,lg:'Liga',placar:'1x0',ts:now-(i%60)*86400}}LS.set(HK(),H);
+ render();return ids.length})()"""); await pg.wait_for_timeout(1500)
+        DET = r"""(()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;for(let p=e;p;p=p.parentElement){const q=getComputedStyle(p);if(q.display==='none'||q.visibility==='hidden')return null}return r};
+          const txt=e=>e.textContent.trim().replace(/\s+/g,' ').slice(0,24);
+          const tb=e=>{const R=document.createRange();R.selectNodeContents(e);const L=[...R.getClientRects()].filter(r=>r.width>.5&&r.height>.5);if(!L.length)return null;return{l:Math.min(...L.map(r=>r.left)),r:Math.max(...L.map(r=>r.right)),t:Math.min(...L.map(r=>r.top)),b:Math.max(...L.map(r=>r.bottom))}};
+          document.querySelectorAll('body *').forEach(P=>{if(P.closest('svg'))return;const K=[...P.children].filter(c=>vis(c)&&txt(c)&&c.querySelectorAll('*').length<=4&&!/absolute|fixed|sticky/.test(getComputedStyle(c).position)).map(c=>[c,tb(c)]).filter(x=>x[1]&&x[1].b-x[1].t<34);
+            for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=K[i][1],c=K[j][1];if(Math.min(a.r,c.r)-Math.max(a.l,c.l)>1&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>2)out.push('sobreposto: '+txt(K[i][0])+' | '+txt(K[j][0]))}});
+          document.querySelectorAll('.odr .oc,.cx.std>*').forEach(e=>{if(vis(e)&&e.scrollWidth>e.clientWidth+1)out.push('vaza: '+txt(e))});
+          document.querySelectorAll('.fav:not(button)').forEach(e=>{if(vis(e))out.push('estilo de botão: '+txt(e))});
+          document.querySelectorAll('.scroll').forEach(e=>{if(vis(e)&&e.scrollWidth>e.clientWidth+2)out.push('tabela cortada: '+txt(e.querySelector('th')||e))});
+          return JSON.stringify(out)})()"""
+        achados = []
+        for th in ('dark', 'light'):
+            for h, vw in [('#hoje', 'mesa'), ('#hoje', 'cards'), ('#hoje', 'list'), ('#desempenho', ''), ('#analises', ''), ('#historico', ''), ('#estrategias', ''), ('#banca', '')]:
+                await ev(f"document.documentElement.classList.toggle('light','{th}'==='light');" + (f"view='{vw}';" if vw else '') + f"location.hash='{h}';render()")
+                await pg.wait_for_timeout(700)
+                achados += [f'{h}{":" + vw if vw else ""} {th}: {x}' for x in J(await ev(DET))]
+        confere('1.50.3: telas sem texto sobreposto, valor vazando, odd com estilo de botão ou tabela cortada (janela cheia, tema escuro e claro)', not achados and not erros, achados[:8])
+        await b.close()
     print(f'\n{total - len(falhas)} de {total} testes passaram')
     sys.exit(1 if falhas else 0)
 

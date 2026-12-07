@@ -1897,7 +1897,7 @@ const motTag=c=>c&&c.so===0&&c.lab&&c.tone&&c.tone!=='none'?'<small class="mot '
 function o1x2(fid){let o=null;try{const q=LS.get(OK(),{})[fid];o=q&&q.m}catch(e){_ce(e)}const B=typeof oddsMem!=='undefined'&&oddsMem?oddsMem.get(+fid):null;
  const g=k=>{const x=o&&o[k],v=+(x&&typeof x==='object'?x.o:x)||+(B&&B[k])||0;return v>1?v:null},h=g('home'),d=g('draw'),a=g('away');if(!h&&!d&&!a)return null;
  return{h,d,a,fav:h&&a?(h<a?'h':a<h?'a':null):null}}
-const odC=(v,fav)=>'<i class="od'+(fav?' fav':'')+'"'+(v?' title="Odd de vitória antes do jogo'+(fav?' · favorito':'')+'"':'')+'>'+(v?oddBR(v):'—')+'</i>';
+const odC=(v,fav)=>'<i class="od'+(fav?' fv':'')+'"'+(v?' title="Odd de vitória antes do jogo'+(fav?' · favorito':'')+'"':'')+'>'+(v?oddBR(v):'—')+'</i>';
 const odHd=()=>'<i class="od" title="Odd de vitória de cada time antes do jogo">Odd</i>';/* 1.50.2: empate só na visão em lista */
 const cxHtml=(c,od)=>{const oc=odC(od&&od.v,od&&od.fav);if(!c)return'<span class="cx std">'+oc+'<i class="rk"></i><i class="ap"></i><span class="fm"></span></span>';
  const rk=c.rank?'<i class="rk '+(c.tone||'none')+'" title="'+esc((c.rank+'º na tabela')+(c.lab?' · '+c.lab:''))+'">'+c.rank+'º</i>':'<i class="rk"></i>';
@@ -3622,6 +3622,10 @@ function revApply(i){const p=REV.L&&REV.L[i];if(!p)return;const st=strats.find(s
  if(p.conds)st.condicoes=JSON.parse(JSON.stringify(p.conds));else if(p.kind==='on')st.sombra=false;else if(p.kind==='off')st.ativo=false;else if(p.kind==='merge'||p.kind==='few')st.sombra=true;else return;
  const fin=()=>{LS.set('rt_strats2',strats);try{syncSh()}catch(e){_ce(e)}stratsUI();refresh();setup()};fin();
  undoToast('Aplicado em '+st.nome,()=>{strats=JSON.parse(old);fin()})}
+/* 1.50.3: tabelas mais largas que o painel mostram sombra na borda (há mais colunas) e fixam a primeira coluna */
+function scrollHints(){document.querySelectorAll('.scroll').forEach(e=>{const w=e.scrollWidth>e.clientWidth+2;e.classList.toggle('sx-r',w&&e.scrollLeft+e.clientWidth<e.scrollWidth-2);e.classList.toggle('sx-l',w&&e.scrollLeft>2)})}
+var _shR=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('scroll'))scrollHints()},true);addEventListener('resize',()=>{cancelAnimationFrame(_shR);_shR=requestAnimationFrame(scrollHints)});
+try{new MutationObserver(()=>{cancelAnimationFrame(_shR);_shR=requestAnimationFrame(scrollHints)}).observe(document.body,{childList:true,subtree:true})}catch(e){_ce(e)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rva],[data-rvi],[data-rvu],[data-rvt],.rv-top');if(!t||!t.closest('#revB'))return;
  if(t.dataset.rvt!=null||t.classList.contains('rv-top')){LS.set('rt_rev_open',!LS.get('rt_rev_open',true));revUI();return}
  if(t.dataset.rva!=null){revApply(+t.dataset.rva);return}
