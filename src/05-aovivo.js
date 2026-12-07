@@ -74,10 +74,6 @@ function entrySnap(k){try{const fid=+String(k).split(':')[0],lv=LV[fid],s=(sigs|
  const o={t:Date.now(),el:null,pre:true};if(lv&&LIVE.includes(lv.st)){Object.assign(o,{pre:false,el:lv.st==='HT'?45:lv.el,H:lv.H,A:lv.A});const xh=xgOf(lv.S&&lv.S.h),xa=xgOf(lv.S&&lv.S.a);if(xh!=null){o.xh=+xh.toFixed(2);o.xa=+xa.toFixed(2)}
   if(st&&v){const L=lamPre(v),f=goalF(o.el||0);if(L&&xh!=null&&f>0)o.ritmo=+((xh+xa)/((L.h+L.a)*f)).toFixed(2);const p=pLive(st,v,lv);if(p!=null)o.p=+p.toFixed(3)}}
  else if(st&&v){const p=pPre(st,v);if(p!=null)o.p=+p.toFixed(3)}return o}catch(e){logErr('retrato da entrada',e);return null}}
-function lvChip(s,e){if(s.past||e&&e.r)return'';const S=lvStatus(s);if(!S)return'';const t={ok:'Confirmado',warn:'Atenção',cancel:'Cancelado'}[S.lvl];
- return '<span class="lvs '+S.lvl+'" title="'+esc(S.why.length?S.why.join(' · '):'Nada mudou o cenário do sinal até agora')+(S.p!=null?' · chance agora '+Math.round(S.p*100)+'%'+(S.p0!=null?' (antes '+Math.round(S.p0*100)+'%)':''):'')+'">'+t+'</span>'}
-function entBtn(s,e,m){return'';if(s.past||s.prev||e&&e.r||viewDay!==day())return'';const o=m&&m.o>1?m.o:null,sk=o?stakeOf(s,o):null;
- return '<button type="button" class="ent" data-ent="'+esc(s.k)+'" title="'+(o?'Anotar na Minha banca a '+oddBR(o)+' · '+(isLay(s.st)?'responsabilidade':'stake')+' '+String(sk).replace('.',',')+'% (sugerida pela vantagem)':'Anotar entrada (vai pedir a odd)')+'">Entrei'+(o?' '+oddBR(o):'')+'</button>'}
 function lvEntered(k){const F=tgFind(k),a=F&&F.G&&(F.G.ans||{})[k];if(a==='e')return'e';if(a==='n')return'n';return bets().some(b=>b.k===k)?'e':''}
 /* avisos ao vivo no Telegram e no app: odd boa, atenção/cancelado e risco do lay */
 /* horário silencioso: avisos informativos esperam e saem num resumo; os urgentes (sair, risco, cancelado, odd boa) passam sempre */

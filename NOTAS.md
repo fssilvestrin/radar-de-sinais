@@ -1,3 +1,8 @@
+Versão 1.45.0 — margem no Acerto do dia e limpeza do card
+
+- Acerto do dia com a margem de erro: ex.: 85% · margem 58–96% · 11 Green · 2 Red (a margem aparece a partir de 5 resultados).
+- Removido o desenho antigo do card, que não era mais alcançado (a Lista usa o desenho atual), e 10 funções que só ele usava.
+
 Versão 1.44.0 — correções da auditoria
 
 Números
