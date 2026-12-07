@@ -1,3 +1,7 @@
+Versão 1.50.2
+
+- Cards e painel da mesa: tirada a odd do empate do cabeçalho da coluna "Odd" (ficava confusa). A coluna mostra só a odd de vitória de cada time. O empate continua na linha de odds da visão em lista.
+
 Versão 1.50.1 — odds 1X2 ao lado dos times
 
 - Cards e painel da mesa: coluna "Odd" com a odd de vitória de cada time antes do jogo (a última vista antes de começar). O favorito fica em verde, e a odd do empate aparece no cabeçalho da coluna (ex.: "X 3,60").
