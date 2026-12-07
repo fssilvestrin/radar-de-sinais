@@ -1,3 +1,11 @@
+Versão 1.50.0 — filtro "Mandante pelo mercado" (contra a zebra)
+
+- Filtro novo "Mandante pelo mercado": chance de vitória do mandante pela odd 1X2 antes do jogo, já sem a margem da casa. Acima de ~50% o mandante é o favorito; abaixo de ~35% o favorito é o visitante.
+- Sem odd 1X2, o filtro usa a chance do modelo e o sinal fica em "atenção" com o aviso "sem odd 1X2: favorito conferido só pelo modelo", para você decidir.
+- Quando a odd 1X2 chega antes do jogo e o mercado não confirma o favorito, o sinal é cancelado.
+- Revisão com dados: sugere o filtro para Back mandante, Back mandante forte, Lay 0x1, Lay 0x1 favorito e Lay 0x3 (mandante favorito) e para Lay 1x0 e Lay 1x0 visitante forte (visitante favorito). O limite é tirado do backtest. Cada sugestão mostra quantos jogos o filtro tira, o acerto antes e depois e em quantos jogos havia odd 1X2 de verdade. Só muda com Aplicar.
+- O app passa a guardar também as odds de empate e visitante (antes só a do mandante).
+
 Versão 1.49.3 — revisão mais simples e backtest em dia
 
 - Revisão com dados: dá para recolher e expandir (clique no título); o app lembra como você deixou.

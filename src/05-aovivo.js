@@ -60,6 +60,10 @@ function lvStatus(s){const f=s.f,lv=LV[f.fixture.id],st=s.st,r=st.resultado||{},
  try{const Lu=luOf(f);if(Lu)[['h',Lu.h,f.teams.home],['a',Lu.a,f.teams.away]].forEach(([sd,x,T])=>{if(x&&x.chg>=5){const crit=st.dep===sd;up(crit?'cancel':'warn');why.push(T.name+' com '+x.chg+' mudanças no time titular')}})}catch(e){_ce(e)}
  /* filtros de mercado da estratégia (probabilidade do mercado, vantagem do modelo, movimento da odd): conferidos com a odd de agora */
  if(!s.past&&(st.condicoes||[]).some(c=>MKTM.has(c.m))){const M=mktVals(st,Object.assign({},s.v||{},{_fid:f.fixture.id}));if(M)(st.condicoes||[]).filter(c=>MKTM.has(c.m)&&M[c.m]!=null).forEach(c=>{if(!test(c,M)){up('cancel');why.push((LBL[c.m]||c.m)+' fora do filtro ('+String(M[c.m]).replace('.',',')+(c.m==='vant_mercado'?' pts':'%')+')')}})}
+ /* 1.50: Mandante pelo mercado. Sem odd 1X2 o sinal saiu pelo modelo: fica em atenção para você decidir */
+ if(!s.past){const FC=(st.condicoes||[]).filter(c=>c.m==='merc_casa');if(FC.length){const m=mercNow(f.fixture.id);
+  if(m==null){up('warn');why.push('sem odd 1X2: favorito conferido só pelo modelo')}
+  else FC.forEach(c=>{if(!test(c,{merc_casa:m})){up('cancel');why.push('mercado não confirma o favorito (mandante '+String(m).replace('.',',')+'%)')}})}}
  if(cfg.movCancel){const mv=oddMove(s);if(mv&&!mv.fav&&Math.abs(mv.pct)>=5){up('cancel');why.push('odd foi contra ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'% desde a abertura)')}}
  if(!lv||!(LIVE.includes(lv.st)))return why.length?{lvl,why}:null;
  const H=lv.H,A=lv.A,el=lv.st==='HT'?45:+lv.el||0;

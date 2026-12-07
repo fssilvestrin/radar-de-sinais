@@ -4,7 +4,7 @@
    Nada muda sem o botão Aplicar. (var/function: este arquivo é lido depois da primeira montagem da tela) */
 var REV={k:'',L:null,at:0,run:0},revBusy=false,revShowDis=false;
 function revRecs(st){if(!btRecs||!btRecs.length)return null;btFill();const B=btView(cfg.modelo==='dc'?'dc':'s').filter(x=>x.res&&x.res[st.id]&&x.x);if(B.length<80)return null;
- const S=B.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);S.forEach(x=>{if(!x._v)x._v=unpackV(x.x)});const cut=S[Math.floor(S.length*.7)].d;
+ const S=B.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);S.forEach(x=>bvx(x));const cut=S[Math.floor(S.length*.7)].d;
  return{S,cut,tr:S.filter(x=>x.d<cut),te:S.filter(x=>x.d>=cut),d0:S[0].d,d1:S[S.length-1].d}}
 function revOk(c,v){return v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)}
 function revEval(st,conds,R){const C=btConds(conds),fz=+st.forca_min||0,st2=fz?Object.assign({},st,{condicoes:conds}):null;let n=0,g=0;
@@ -37,7 +37,7 @@ function revStrat(st,nec,out){const R=revRecs(st);if(!R||nec==null)return;const 
   const minN=Math.max(40,cu.n*.6),best=cv.filter(p=>p.t!==+c.v&&p.n>=minN).sort((a,b)=>revU(b,nec)-revU(a,nec))[0];if(!best)return;
   const C2=C.map((q,j)=>j===i?Object.assign({},q,{v:best.t}):q);tryC('thr',C2,{ci:i,c,nv:best.t,curve:cv,nec})});
  /* 3) acrescentar um filtro novo (xG, forma, casa/fora) */
- {const have=new Set(C.map(c=>c.m)),M=Object.keys(NEWM).filter(m=>!MKTM.has(m)&&m!=='xg_cob_pct'&&!have.has(m));let best=null;
+ {const have=new Set(C.map(c=>c.m)),M=Object.keys(NEWM).filter(m=>!MKTM.has(m)&&m!=='xg_cob_pct'&&m!=='merc_casa'&&!have.has(m));let best=null;
   const K=btConds(C),fz=+st.forca_min||0,base=R.tr.filter(x=>K.every(c=>revOk(c,x._v))&&(!fz||(forca({st,v:x._v})??0)>=fz));
   M.forEach(m=>['>=','<='].forEach(op=>{const C2=C.concat([{m,op,v:0}]),cv=revCurve(st,C2,C2.length-1,base,true);if(!cv)return;
    cv.forEach(p=>{if(p.n<Math.max(40,cur.tr.n*.6)||p.n>=cur.tr.n)return;const u=revU(p,nec);if(u>revU(cur.tr,nec)&&(!best||u>best.u))best={m,op,t:p.t,u}})}));
@@ -45,9 +45,16 @@ function revStrat(st,nec,out){const R=revRecs(st);if(!R||nec==null)return;const 
  /* uma proposta por filtro (tirar ou mudar o limite do mesmo filtro): fica a melhor */
  cand.sort((a,b)=>b.gain-a.gain);const used=new Set();cand.filter(p=>{if(p.ci==null)return true;if(used.has(p.ci))return false;used.add(p.ci);return true}).slice(0,1).forEach(p=>{p.more=cand.length>1;out.push(p)});
  return{R,cur,mo}}
+/* 1.50: estratégias contra a zebra. '>=' = mandante favorito pelo mercado; '<=' = visitante favorito (mandante é a zebra) */
+var REV_FAV={casa:'>=',e_casa:'>=',lay01:'>=',e_lay01:'>=',lay03:'>=',lay10:'<=',e_lay10:'<='};
+function revFav(st,nec,out){const op=REV_FAV[st.id];if(!op||(st.condicoes||[]).some(c=>c.m==='merc_casa'))return;const R=revRecs(st);if(!R||nec==null)return;
+ const C=st.condicoes||[],T=op==='>='?[45,50,55,60,65]:[30,35,40],def=op==='>='?50:35,ev=(t,S)=>revEval(st,C.concat([{m:'merc_casa',op,v:t}]),S);
+ let best=null;T.forEach(t=>{const tr=ev(t,R.tr);if(tr.n<20)return;const u=revU(tr,nec);if(!best||u>best.u+.01||(Math.abs(u-best.u)<=.01&&t===def))best={t,u}});const t=best?best.t:def;
+ const bef=revEval(st,C,R.te),aft=ev(t,R.te),pass=R.te.filter(x=>{const v=x._v;return btConds(C).every(c=>revOk(c,v))}),real=pass.filter(x=>x._v.merc_casa!=null).length;
+ out.push({kind:'fav',st:st.id,conds:C.concat([{m:'merc_casa',op,v:t}]),c:{m:'merc_casa',op,v:t},bef,aft,nec,gain:1e6,ok:revPass(aft,nec),cut:bef.n-aft.n,real,tot:pass.length})}
 function revRun(){if(revBusy)return;revBusy=true;const k=revKey(),run=++REV.run;$('#revB')&&revUI();
  (async()=>{const L=[],info={};try{
-  for(const st of strats.filter(s=>s.resultado&&s.ativo)){await new Promise(r=>setTimeout(r,0));if(REV.run!==run)return;const nec=needed(st);const r=revStrat(st,nec,L);if(r)info[st.id]=Object.assign(r,{nec})}
+  for(const st of strats.filter(s=>s.resultado&&s.ativo)){await new Promise(r=>setTimeout(r,0));if(REV.run!==run)return;const nec=needed(st);const r=revStrat(st,nec,L);if(r)info[st.id]=Object.assign(r,{nec});revFav(st,nec,L)}
   /* estratégias em sombra: ligar se passou, desligar se reprovou; o Lay 0x3 sempre ganha uma decisão */
   strats.filter(s=>s.resultado&&s.ativo&&s.sombra).forEach(st=>{const I=info[st.id];if(!I)return;const te=I.cur.te,nec=I.nec;
    if(revPass(te,nec)&&revU(te,nec)>0)L.push({kind:'on',st:st.id,bef:te,nec,mo:I.mo,gain:revU(te,nec)});
@@ -63,7 +70,7 @@ function revRun(){if(revBusy)return;revBusy=true;const k=revKey(),run=++REV.run;
    L.push({kind:'merge',st:weak.id,with:strong.id,ov:Math.round(r*100),bef:info[weak.id].cur.te,oth:info[strong.id].cur.te,nec:info[weak.id].nec,mo:info[weak.id].mo,gain:0})}
   act.forEach(st=>{if(done.has(st.id))return;const I=info[st.id],rate=I.cur.te.n/I.mo;if(rate>=4)return;
    L.push({kind:'few',st:st.id,bef:I.cur.te,nec:I.nec,mo:I.mo,rate,gain:0})});
-  {const PR={rm:0,thr:0,add:0,merge:1,few:2,on:3,off:3,keep:4},seen=new Set();L.sort((a,b)=>PR[a.kind]-PR[b.kind]||b.gain-a.gain);const L2=[];L.forEach(p=>{if(seen.has(p.st))return;seen.add(p.st);L2.push(p)});L.length=0;L.push(...L2)}
+  {const PR={fav:-1,rm:0,thr:0,add:0,merge:1,few:2,on:3,off:3,keep:4},seen=new Set();L.sort((a,b)=>PR[a.kind]-PR[b.kind]||b.gain-a.gain);const L2=[];L.forEach(p=>{if(seen.has(p.st))return;seen.add(p.st);L2.push(p)});L.length=0;L.push(...L2)}
   if(REV.run!==run)return;REV={k,L,at:Date.now(),run}}catch(e){logErr('revisão',e);REV={k,L:[],at:Date.now(),run,err:String(e&&e.message||e)}}finally{revBusy=false;if($('#revB'))revUI()}})()}
 function revKey(){return btKey+'|'+btRecs.length+'|'+cfg.modelo+'|'+cfg.comissao+'|'+JSON.stringify(strats.map(s=>[s.id,s.ativo,s.sombra,s.condicoes,s.forca_min,s.odd_media]))}
 function revPKey(p){return p.st+'|'+p.kind+'|'+JSON.stringify(p.conds||p.with||'')}
@@ -78,13 +85,15 @@ function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';c
  if(p.kind==='rm'){t='Tirar o filtro “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Ele está barrando jogos que dariam Green: sem ele a estratégia ganha sinais e o acerto segue acima do necessário.'}
  else if(p.kind==='thr'){t=L(p.c)+': '+esc(cutTxt(p.c))+' → <b>'+esc(cutTxt(Object.assign({},p.c,{v:p.nv})))+'</b>';d='Limite escolhido pela curva de acerto × sinais no período antigo e conferido no recente.'}
  else if(p.kind==='add'){t='Acrescentar “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Filtro novo (xG, forma ou casa/fora) que melhora o acerto sem cortar demais os jogos.'}
+ else if(p.kind==='fav'){const fv=p.c.op==='>=';t='Acrescentar “Mandante pelo mercado” <em>'+esc(cutTxt(p.c))+'</em>';
+  d='Só entra com '+(fv?'o mandante favorito':'o visitante favorito (mandante é a zebra)')+' pela odd 1X2. No período recente tira '+p.cut+' jogo'+(p.cut===1?'':'s')+' em que '+(fv?'o mandante não era o favorito':'o visitante não era o favorito')+'. Odd 1X2 de verdade em '+p.real+' de '+p.tot+' jogos; no resto, conta a chance do modelo.'+(p.ok?'':' <b class="neg">Com a regra, não passa no teste cronológico.</b>')}
  else if(p.kind==='on'){t='Tirar da sombra';d='Passou no teste cronológico com folga: pode voltar a mostrar e avisar.'}
  else if(p.kind==='off'){t='Desligar de vez';d='Mesmo no melhor caso da margem, o acerto fica abaixo do necessário no período recente.'}
  else if(p.kind==='keep'){t='Manter em sombra';d='Ainda sem certeza: não passou no teste, mas também não reprovou com segurança. Continua conferindo sem avisar.'}
  else if(p.kind==='merge'){const o=strats.find(s=>s.id===p.with);t='Juntar com '+esc(o?o.nome:p.with)+': passar esta para sombra';d=p.ov+'% dos sinais desta também saem em '+esc(o?o.nome:p.with)+' (mesmo mercado), que vai melhor no período recente.';aft=p.oth}
  else if(p.kind==='few'){t='Passar para sombra (quase não dá sinal)';d='Cerca de '+String(Math.round(p.rate*10)/10).replace('.',',')+' sinais por mês no backtest: levaria uns '+Math.ceil(50/Math.max(.1,p.rate))+' meses para ter amostra (50 sinais).'}
  const nec=p.nec!=null?p.nec:needed(st),btn=p.kind==='keep'?'':'<button type="button" class="sm pri" data-rva="'+i+'">Aplicar</button>';
- return'<article class="rv'+(dis?' dis':'')+'"><div class="rv-h"><span class="stn" style="--sc:'+scol(st)+'"><i></i>'+nm+(st.sombra?' <small>sombra</small>':'')+'</span><span class="rv-k">'+({rm:'Filtro',thr:'Limite',add:'Filtro novo',on:'Sombra',off:'Desligar',keep:'Sombra',merge:'Juntar',few:'Amostra'})[p.kind]+'</span></div>'+
+ return'<article class="rv'+(dis?' dis':'')+'"><div class="rv-h"><span class="stn" style="--sc:'+scol(st)+'"><i></i>'+nm+(st.sombra?' <small>sombra</small>':'')+'</span><span class="rv-k">'+({fav:'Favorito',rm:'Filtro',thr:'Limite',add:'Filtro novo',on:'Sombra',off:'Desligar',keep:'Sombra',merge:'Juntar',few:'Amostra'})[p.kind]+'</span></div>'+
   '<p class="rv-t">'+t+'</p><p class="rv-d">'+d+(p.more?' <span class="rv-more">Há outras mudanças possíveis: depois de aplicar esta, a próxima aparece aqui já calculada com ela.</span>':'')+'</p><div class="rv-n"><div><small>'+(p.kind==='merge'?'Esta':'Hoje')+' · período recente</small>'+revStat(p.bef,nec)+'</div>'+(aft?'<div><small>'+(p.kind==='merge'?esc((strats.find(s=>s.id===p.with)||{}).nome||'Outra'):'Com a mudança')+'</small>'+revStat(aft,nec)+'</div>':'')+'<div><small>Precisa</small><b>'+Math.round(nec)+'%</b><small>de acerto</small></div>'+(p.kind==='thr'?'<figure class="rv-f">'+revCurveSvg(p)+'<figcaption>Cada ponto é um valor do limite: mais à esquerda, mais sinais; mais alto, mais acerto. Tracejado = acerto necessário. ○ hoje · ● proposta</figcaption></figure>':'')+'</div>'+
   '<div class="rv-b">'+btn+(dis?'<button type="button" class="sm ghost" data-rvu="'+i+'">Voltar para a lista</button>':'<button type="button" class="sm ghost" data-rvi="'+i+'">Ignorar</button>')+'</div></article>'}
 function revUI(){const el=$('#revB');if(!el)return;if(!REV)REV={k:'',L:null,at:0,run:0};const op=LS.get('rt_rev_open',true);el.classList.toggle('closed',!op);

@@ -421,6 +421,20 @@ async def main():
           const c1=window.__calls.length;await btRefreshCur();const again=window.__calls.slice(c1).filter(u=>/fixtures\?league=/.test(String(u))).length;
           LS.set('rt_bt_seasons',s0);btRecs=B0;btKey='';return JSON.stringify({first,old,fresh:Date.now()-t<60000,again})})()"""))
         confere('1.49.3: temporada em andamento volta a ser baixada uma vez por semana (encerrada não)', r['first'] == 1 and r['old'] == 0 and r['fresh'] and r['again'] == 0, r)
+        r = J(await ev("""(()=>{const m=parseOdds([{bookmakers:[{name:'Betfair',bets:[{name:'Match Winner',values:[{value:'Home',odd:'1.80'},{value:'Draw',odd:'3.60'},{value:'Away',odd:'4.50'}]}]}]}]);
+          const c={m:'merc_casa',op:'>=',v:50};return JSON.stringify({keys:['home','draw','away'].filter(k=>m[k]),fav:favOf(m),so:favOf({home:2.1}),
+           mkt:test(c,{merc_casa:45,prob_casa:70}),mod:test(c,{prob_casa:60}),modno:test(c,{prob_casa:40}),lbl:LBL.merc_casa})})()"""))
+        confere('1.50: filtro Mandante pelo mercado (odd 1X2 sem a margem; sem odd usa o modelo)', r['keys'] == ['home', 'draw', 'away'] and 51 <= r['fav'] <= 53 and 45 <= r['so'] <= 46 and r['mkt'] is False and r['mod'] is True and r['modno'] is False and r['lbl'] == 'Mandante pelo mercado', r)
+        r = J(await ev("""(async()=>{const S0=JSON.stringify(strats),B0=btRecs,K0=btKey,M0=oddsMem,A0=oddsMemAt;
+          const st=strats.find(s=>s.id==='lay03');st.ativo=true;st.condicoes=[{m:'h_jogos_casa',op:'>=',v:4}];
+          btRecs=[];btKey='';btFill();let sd=21;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,R=[],M=new Map();
+          for(let i=0;i<1600;i++){const pc=20+rnd()*60,v={h_jogos_casa:8,prob_casa:50};const fav=pc>=50,g=rnd()<(fav?.97:.80)?'g':'r';
+            if(i%3)M.set(700000+i,{home:+(100/pc).toFixed(2),draw:3.4,away:3.4});
+            R.push({d:new Date(Date.UTC(2023,0,1)+i*864e5*.7).toISOString().slice(0,10),fid:700000+i,x:packV(v),res:{lay03:g},pl:{}})}
+          oddsMem=M;oddsMemAt=Date.now();btRecs=R;REV.k='';revRun();for(let t=0;t<60&&(revBusy||!REV.L||REV.k!==revKey());t++)await new Promise(r=>setTimeout(r,250));
+          const p=(REV.L||[]).find(x=>x.st==='lay03');const out={k:p&&p.kind,c:p&&p.c,cut:p&&p.cut,real:p&&p.real,tot:p&&p.tot,b:p&&Math.round(p.bef.acc),a:p&&Math.round(p.aft.acc),html:/Mandante pelo mercado/.test(document.querySelector('#revB')?.innerHTML||'')};
+          strats=JSON.parse(S0);LS.set('rt_strats2',strats);btRecs=B0;btKey=K0;oddsMem=M0;oddsMemAt=A0;REV.k='';return JSON.stringify(out)})()"""))
+        confere('1.50: revisão propõe “Mandante pelo mercado” no Lay 0x3, com jogos tirados e quantos tinham odd de verdade', r['k'] == 'fav' and r['c']['op'] == '>=' and r['cut'] > 0 and r['a'] > r['b'] and 0 < r['real'] < r['tot'], r)
         r = J(await ev("""(async()=>{const f0=window.fetch,W=RL_WAIT;RL_WAIT=50;let n=0,mode='min';window.__tg=[];LS.set('rt_apialert_limit','');
           window.fetch=async(u,o)=>{if(String(u).includes('teams?id=42')){n++;const body=mode==='min'&&n===1?{errors:{rateLimit:'Too many requests. You have exceeded the limit of requests per minute of your subscription.'},response:[]}:mode==='day'?{errors:{requests:'You have reached the request limit for the day, Go to https://dashboard.api-football.com to upgrade your plan.'},response:[]}:{errors:[],response:[{ok:1}]};
             return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}})}return f0(u,o)};

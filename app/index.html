@@ -534,7 +534,7 @@ const METRICS={elo_dif:'Diferença de rating Elo: mandante (+60 de mando de camp
 const LBL={elo_dif:'Elo',h_clean_sheet_casa_pct:'Casa sem sofrer gol',a_clean_sheet_fora_pct:'Fora sem sofrer gol',h_jogos_casa:'Jogos casa',a_jogos_fora:'Jogos fora',btts_est:'BTTS',h_falha_marcar_casa_pct:'Casa não marcou',a_falha_marcar_fora_pct:'Fora não marcou',media_gols_esperada:'Gols esp.',h2h_btts_pct:'H2H BTTS',p_gol_ht:'Gol HT',h2h_gol_ht_pct:'H2H gol HT',p_placar_01:'Placar 0x1',p_placar_03:'Placar 0x3',h_marcou_primeiro_casa_pct:'Mandante marcou 1º',prob_fora:'Fora vence',a_gols_pro_fora:'Visitante marca fora',h_gols_contra_casa:'Mandante sofre em casa',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',p_over25:'Over 2.5',h2h_over25_pct:'H2H over 2.5',h_posicao:'Posição mandante',h_ult5_gols_pro:'Mandante marca (últ. 5)',a_ult5_gols_pro:'Visitante marca (últ. 5)',h_ult5_gols_contra:'Mandante sofre (últ. 5)',a_ult5_gols_contra:'Visitante sofre (últ. 5)',ult5_media_gols:'Gols por jogo (últ. 5)',api_over:'Previsão API',a_posicao:'Posição visitante',h_sem_objetivo:'Mandante sem objetivo',a_sem_objetivo:'Visitante sem objetivo',h_aprov_pct:'Aprov. mandante',a_aprov_pct:'Aprov. visitante',dif_aprov:'Dif. de aproveitamento',dif_posicao:'Dif. de posições',liga_media_gols:'Gols/jogo da liga',liga_btts_pct:'BTTS da liga',liga_over25_pct:'Over 2.5 da liga',rel_gols_pct:'Gols vs. liga',rel_btts:'BTTS vs. liga',p_placar_00:'Placar 0x0',p_placar_11:'Placar 1x1',p_under25:'Under 2.5',p_under35:'Under 3.5',p_btts_nao:'BTTS Não',p_gol_2t:'Gol 2º tempo',gols_1t_pct:'Gols no 1º tempo',gols_pos75_pct:'Gols depois dos 75',h_gols_pos75_pct:'Mandante: gols pós-75',a_gols_pos75_pct:'Visitante: gols pós-75'};
 const OPS=['>=','<=','>','<','==','!=','entre'];
 Object.entries({p_over15:'Over 1,5',p_placar_10:'Placar 1x0',prob_casa:'Casa vence',h_vitorias_casa_pct:'Vitórias casa',a_derrotas_fora_pct:'Derrotas fora',a_gols_pro_fora:'Gols do visitante fora',p_over25:'Over 2,5',ult5_media_gols:'Gols por jogo (últ. 5)'}).forEach(([k,v])=>{if(!LBL[k])LBL[k]=v});
-const isP=m=>/pct|_est|^p_|prob_/.test(m);
+const isP=m=>/pct|_est|^p_|prob_|^merc_/.test(m);
 const VK=Object.keys(METRICS).concat(['_cup','_minC']);
 const packV=v=>VK.map(k=>v&&v[k]!=null&&isFinite(+v[k])?+(+v[k]).toFixed(1):null);
 const unpackV=x=>{const v={};(x||[]).forEach((n,i)=>{if(n!=null&&VK[i])v[VK[i]]=n});return v};
@@ -686,7 +686,8 @@ const NEWM={
  a_ult10f_gols_contra:['Gols contra fora (últ. 10)','Gols sofridos pelo visitante por jogo nos últimos 10 jogos fora'],
  mkt_prob:['Prob. do mercado','Probabilidade implícita na odd do mercado para o mercado da estratégia, %. Sem odd, o filtro não barra'],
  vant_mercado:['Vantagem sobre o mercado','Probabilidade do modelo menos a do mercado, em pontos (nos lays: mercado menos modelo). Positivo = o modelo vê valor. Sem odd, não barra'],
- odd_mov_pct:['Movimento da odd','Variação da odd desde a primeira vista, %. Negativo = caiu. Sem odd, não barra']};
+ odd_mov_pct:['Movimento da odd','Variação da odd desde a primeira vista, %. Negativo = caiu. Sem odd, não barra'],
+ merc_casa:['Mandante pelo mercado','Chance de vitória do mandante pela odd 1X2 antes do jogo, %. Acima de ~50 = mandante favorito; abaixo de ~35 = visitante favorito. Sem odd, usa a chance do modelo e o sinal avisa']};
 Object.entries(NEWM).forEach(([k,[l,d]])=>{if(!(k in METRICS)){METRICS[k]=d;VK.push(k)}LBL[k]=l});
 /* métricas de mercado: sem odd, a condição passa (não limita os jogos por falta de dado) */
 const MKTM=new Set(['mkt_prob','vant_mercado','odd_mov_pct']);
@@ -730,8 +731,15 @@ function mktVals(st,v){try{const fid=v&&v._fid;if(!fid)return null;const k=mktKe
   const o=LS.get(OK(),{})[fid];let m=o&&o.m&&o.m[k]?+o.m[k].o:null,m0=o&&(o.m0||o.m)&&(o.m0||o.m)[k]?+(o.m0||o.m)[k].o:null;
   if(!(m>1))return null;const r={mkt_prob:r1(100/m)};if(m0>1)r.odd_mov_pct=r1((m-m0)/m0*100);
   const pm=st.prob&&v[st.prob]!=null?+v[st.prob]:null;if(pm!=null)r.vant_mercado=r1(isLay(st)?r.mkt_prob-pm:pm-r.mkt_prob);return r}catch(e){_ce(e);return null}}
+/* 1.50: chance de vitória do mandante pelo mercado (odd 1X2). Com empate e visitante, tira a margem da casa; só com a do mandante, desconta ~5% */
+function favOf(o){if(!o)return null;const g=k=>{const x=o[k];return+(x&&typeof x==='object'?x.o:x)||0},h=g('home'),d=g('draw'),a=g('away');if(!(h>1))return null;
+ if(d>1&&a>1){const s=1/h+1/d+1/a;return r1(100/h/s)}return r1(100/h/1.05)}
+function mercNow(fid){if(!fid)return null;try{const o=LS.get(OK(),{})[fid];const v=o&&favOf(o.m);if(v!=null)return v}catch(e){_ce(e)}return typeof oddsMem!=='undefined'&&oddsMem?favOf(oddsMem.get(+fid)):null}
+/* valores do backtest com a odd 1X2 do jogo, quando o app chegou a coletar (sem ela, o filtro usa o modelo) */
+function bvx(x){const v=x._v||(x._v=unpackV(x.x));if(v.merc_casa===undefined&&x.fid&&typeof oddsMemAt!=='undefined'&&oddsMemAt){const m=favOf(oddsMem.get(+x.fid));v.merc_casa=m}return v}
 /* valores do jogo para uma estratégia: os do jogo + os de mercado (quando a estratégia usa) */
-function stVals(st,v){if(!v||!(st.condicoes||[]).some(c=>MKTM.has(c.m)))return v;const M=mktVals(st,v);return M?Object.assign(Object.create(v),M):v}
+function stVals(st,v){if(!v)return v;const C=st.condicoes||[];if(C.some(c=>c.m==='merc_casa')&&v.merc_casa==null){const m=mercNow(v._fid);if(m!=null)v=Object.assign(Object.create(v),{merc_casa:m})}
+ if(!C.some(c=>MKTM.has(c.m)))return v;const M=mktVals(st,v);return M?Object.assign(Object.create(v),M):v}
 
 /* ---------- estatística: z ajustado por quantas estratégias são testadas ---------- */
 function invNorm(p){/* aproximação de Acklam */const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
@@ -759,7 +767,7 @@ function filterImpact(st){if(!btRecs||!btRecs.length)return null;btFill();const 
  const S=B.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),te=S.slice(Math.floor(S.length*.5)),C=btConds(st.condicoes),nec=needed(st),fz=+st.forca_min||0;
  const base=simEval(st,C,fz,te),acc0=base.n?base.g/base.n*100:null;
  const rows=C.map((c,i)=>{if(MKTM.has(c.m))return null;const others=C.filter((_,j)=>j!==i);let n=0,g=0;
-  te.forEach(x=>{const r=x.res[st.id],v=x._v||(x._v=unpackV(x.x));const okO=others.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v));if(!okO)return;const okC=v[c.m]==null&&LAZY.has(c.m)?true:test(c,v);if(okC)return;if(fz&&(forca({st,v})??0)<fz)return;n++;if(r==='g')g++});
+  te.forEach(x=>{const r=x.res[st.id],v=bvx(x);const okO=others.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v));if(!okO)return;const okC=v[c.m]==null&&LAZY.has(c.m)?true:test(c,v);if(okC)return;if(fz&&(forca({st,v})??0)<fz)return;n++;if(r==='g')g++});
   const acc=n?g/n*100:null,w=n?wil(g,n):null;let ver='poucos',lt='Poucos jogos barrados';
   if(n>=15&&acc0!=null){if(nec!=null&&acc>=nec&&acc>=acc0-2){ver='bad';lt='Corta jogos bons'}else if(acc<=acc0-8||(nec!=null&&w&&w[1]<nec)){ver='ok';lt='Ajuda'}else{ver='neu';lt='Pouca diferença'}}
   return{c,i,n,g,acc,ver,lt}}).filter(Boolean);
@@ -820,7 +828,7 @@ const MINJ=new Set(['h_jogos_casa','a_jogos_fora']);
 /* copas: mínimo automático pela fase da competição (jogos que cada time já fez nela) */
 function minCopa(p){const a=p?.teams?.home?.league?.fixtures?.played?.total,b=p?.teams?.away?.league?.fixtures?.played?.total,n=Math.min(a??0,b??0);
  return{_cup:1,_cupN:n,_minC:n<=4?1:n<=8?2:n<=11?3:4}}
-function test(c,vals){const x=vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||(LAZY.has(c.m)&&skipLazy());let v=c.v;
+function test(c,vals){const x=c.m==='merc_casa'?(vals.merc_casa??vals.prob_casa):vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||(LAZY.has(c.m)&&skipLazy());let v=c.v;
  if(vals._cup&&MINJ.has(c.m)&&(c.op==='>='||c.op==='>')&&typeof v==='number')v=Math.min(v,vals._minC??2);
  switch(c.op){case'>=':return x>=v;case'<=':return x<=v;case'>':return x>v;case'<':return x<v;case'==':return x==v;case'!=':return x!=v;case'entre':return x>=v[0]&&x<=v[1]}return false}
 const passes=(s,v)=>s.condicoes.every(c=>test(c,v));
@@ -1165,6 +1173,10 @@ function lvStatus(s){const f=s.f,lv=LV[f.fixture.id],st=s.st,r=st.resultado||{},
  try{const Lu=luOf(f);if(Lu)[['h',Lu.h,f.teams.home],['a',Lu.a,f.teams.away]].forEach(([sd,x,T])=>{if(x&&x.chg>=5){const crit=st.dep===sd;up(crit?'cancel':'warn');why.push(T.name+' com '+x.chg+' mudanças no time titular')}})}catch(e){_ce(e)}
  /* filtros de mercado da estratégia (probabilidade do mercado, vantagem do modelo, movimento da odd): conferidos com a odd de agora */
  if(!s.past&&(st.condicoes||[]).some(c=>MKTM.has(c.m))){const M=mktVals(st,Object.assign({},s.v||{},{_fid:f.fixture.id}));if(M)(st.condicoes||[]).filter(c=>MKTM.has(c.m)&&M[c.m]!=null).forEach(c=>{if(!test(c,M)){up('cancel');why.push((LBL[c.m]||c.m)+' fora do filtro ('+String(M[c.m]).replace('.',',')+(c.m==='vant_mercado'?' pts':'%')+')')}})}
+ /* 1.50: Mandante pelo mercado. Sem odd 1X2 o sinal saiu pelo modelo: fica em atenção para você decidir */
+ if(!s.past){const FC=(st.condicoes||[]).filter(c=>c.m==='merc_casa');if(FC.length){const m=mercNow(f.fixture.id);
+  if(m==null){up('warn');why.push('sem odd 1X2: favorito conferido só pelo modelo')}
+  else FC.forEach(c=>{if(!test(c,{merc_casa:m})){up('cancel');why.push('mercado não confirma o favorito (mandante '+String(m).replace('.',',')+'%)')}})}}
  if(cfg.movCancel){const mv=oddMove(s);if(mv&&!mv.fav&&Math.abs(mv.pct)>=5){up('cancel');why.push('odd foi contra ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'% desde a abertura)')}}
  if(!lv||!(LIVE.includes(lv.st)))return why.length?{lvl,why}:null;
  const H=lv.H,A=lv.A,el=lv.st==='HT'?45:+lv.el||0;
@@ -1599,7 +1611,7 @@ const OK=()=>'rt_odds_'+day()+sfx(),IK=()=>'rt_inj_'+day()+sfx();
 function mktKey(st){const r=st.resultado||{};if(r.tipo==='btts')return'btts';if(r.tipo==='over_ht')return'ht'+r.linha;if(r.tipo==='over_ft')return'ft'+r.linha;if(r.tipo==='lay_placar')return'cs'+(r.placar||[]).join(':');if(r.tipo==='casa_vence')return'home';if(r.tipo==='under_ft')return'fu'+r.linha;if(r.tipo==='btts_nao')return'bttsno';if(r.tipo==='over_2t')return'st'+r.linha;return null}
 function parseOdds(resp){const bks=(resp&&resp[0]&&resp[0].bookmakers)||[],pref=[/betfair/i,/pinnacle/i,/bet365/i],rk2=b=>{const i=pref.findIndex(r=>r.test(b.name||''));return i<0?9:i},m={};
  const av={};bks.slice().sort((a,b)=>rk2(a)-rk2(b)).forEach(bk=>(bk.bets||[]).forEach(bt=>{const n=String(bt.name||'');(bt.values||[]).forEach(o=>{const val=String(o.value),odd=parseFloat(o.odd);if(!isFinite(odd))return;let k=null;
-  if(n==='Both Teams Score'&&val==='Yes')k='btts';else if(n==='Both Teams Score'&&val==='No')k='bttsno';else if(n==='Goals Over/Under'&&/^Under [\d.]+$/.test(val))k='fu'+parseFloat(val.slice(6));else if(/Over\/Under.*Second Half/i.test(n)&&/^Over [\d.]+$/.test(val))k='st'+parseFloat(val.slice(5));else if(n==='Goals Over/Under'&&/^Over [\d.]+$/.test(val))k='ft'+parseFloat(val.slice(5));else if(n==='Goals Over/Under First Half'&&/^Over [\d.]+$/.test(val))k='ht'+parseFloat(val.slice(5));else if(n==='Exact Score'&&/^\d+:\d+$/.test(val))k='cs'+val;else if(n==='Match Winner'&&val==='Home')k='home';
+  if(n==='Both Teams Score'&&val==='Yes')k='btts';else if(n==='Both Teams Score'&&val==='No')k='bttsno';else if(n==='Goals Over/Under'&&/^Under [\d.]+$/.test(val))k='fu'+parseFloat(val.slice(6));else if(/Over\/Under.*Second Half/i.test(n)&&/^Over [\d.]+$/.test(val))k='st'+parseFloat(val.slice(5));else if(n==='Goals Over/Under'&&/^Over [\d.]+$/.test(val))k='ft'+parseFloat(val.slice(5));else if(n==='Goals Over/Under First Half'&&/^Over [\d.]+$/.test(val))k='ht'+parseFloat(val.slice(5));else if(n==='Exact Score'&&/^\d+:\d+$/.test(val))k='cs'+val;else if(n==='Match Winner'&&val==='Home')k='home';else if(n==='Match Winner'&&val==='Draw')k='draw';else if(n==='Match Winner'&&val==='Away')k='away';
   if(k){(av[k]=av[k]||[]).push(odd);if(!m[k])m[k]={o:odd,bk:bk.name}}})}));for(const k in m){const a=av[k]||[];if(a.length>1){m[k].avg=+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2);m[k].n=a.length}}return m}
 const budgetOk=n=>rc()+n<=(+cfg.limite||100)-reserva()-2;
 const planBlocked=e=>/Free plans?|do not have access|not available|plan/i.test(e&&e.message||'');
@@ -2327,7 +2339,7 @@ function btCalibNow(){try{const B=btView(cfg.modelo==='dc'?'dc':'s'),out={};
   B.forEach(x=>{if(!x.x)return;const v=unpackV(x.x);S.forEach(o=>{if(!(v[o.pm]>0))return;if(!o.conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)))return;const h=hit(o.r,x.fo);if(h==null)return;o.n++;o.sp+=v[o.pm]/100;o.so+=h?1:0})});
   S.forEach(o=>{if(o.n>=30&&o.sp>0)out[o.st.id]={k:Math.max(.5,Math.min(1.6,o.so/o.sp)),n:o.n,at:Date.now()}});LS.set('rt_calib',out)}catch(e){logErr('calibragem',e)}}
 /* jogos em que a saída do lay depende do minuto dos gols */
-function btRecPass(st,x,xx){if(!xx)return false;const v=unpackV(xx),c=btConds(st.condicoes);if(!c.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v)))return false;const fz=+st.forca_min||0;return!fz||(forca({st,v})??0)>=fz}
+function btRecPass(st,x,xx){if(!xx)return false;const v=unpackV(xx);if(x&&x.fid&&oddsMemAt){const m=favOf(oddsMem.get(+x.fid));if(m!=null)v.merc_casa=m}const c=btConds(st.condicoes);if(!c.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v)))return false;const fz=+st.forca_min||0;return!fz||(forca({st,v})??0)>=fz}
 function btAmb(x){const f=x.fo,H=f.goals.home,A=f.goals.away,hh=f.score.halftime.home,ha=f.score.halftime.away;if(H==null||A==null||!H&&!A)return false;
  return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar')return false;if(!btRecPass(s,x,x.x)&&!btRecPass(s,x,x.xd))return false;const[ph,pa]=r.placar||[];
   if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
@@ -2373,7 +2385,7 @@ async function btRun(){if(btBusy||btEvBusy)return;if(demo()){toast('Coloque sua 
  catch(e){toast('Não consegui baixar: '+e.message)}finally{btBusy=false;b.disabled=false;b.textContent='Baixar e testar'}}
 let simSrc='base';
 function simSrcUI(){const el=$('#simSrc');if(!el)return;el.innerHTML='<option value="base">Seus jogos conferidos</option>'+(btRecs.length?'<option value="bt">Histórico de temporadas ('+btRecs.length+' jogos)</option>':'');if(simSrc==='bt'&&!btRecs.length)simSrc='base';el.value=simSrc}
-(async()=>{try{if(!demo()){await btEvLoad();const r=await btLoad(false);if(btRecs.length){btUI();simSrcUI()}}}catch(e){_ce(e)}})();
+(async()=>{try{if(!demo()){await btEvLoad();const r=await btLoad(false);/* odds 1X2 dos jogos analisados, para o filtro Mandante pelo mercado no backtest */try{await oddsLoad();btRecs.forEach(x=>{if(x._v)delete x._v.merc_casa});btKey=''}catch(e){_ce(e)}if(btRecs.length){btUI();simSrcUI()}}}catch(e){_ce(e)}})();
 
 /* ===== modelo avançado de gols (Dixon-Coles com peso maior para jogos recentes) ===== */
 const DC_HL=120*86400,DC_K=2.5;
@@ -2431,7 +2443,7 @@ async function oddsCollect(){if(ocBusy||busy||demo()||!isPro()||cfg.oddsAll===fa
    try{const m=parseOdds(await api('odds?fixture='+id,false,'Backtest')),o={};for(const q in m)o[q]=m[q].o;if(!db[id])db[id]={t:Date.now(),o}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
    done.add(id);n++}
   await idb.set(k,db);LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
-let oddsMem=new Map(),oddsMemAt=0;
+var oddsMem=new Map(),oddsMemAt=0;
 async function oddsLoad(){if(Date.now()-oddsMemAt<5*60000)return oddsMem;const M=new Map();
  for(let k=0;k<180;k++){const d=ymd(new Date(Date.now()-k*864e5));let db=null;try{db=await idb.get('odds:'+d)}catch(e){_ce(e)}if(db)for(const id in db)if(!M.has(+id))M.set(+id,db[id].o)}
  oddsMem=M;oddsMemAt=Date.now();return M}
@@ -2506,7 +2518,7 @@ async function btExport(){const b=$('#btExp');if(b.disabled)return;b.disabled=tr
   toast('Arquivo gerado: '+linhas.length.toLocaleString('pt-BR')+' jogos · '+(gz.size/1048576).toFixed(1).replace('.',',')+' MB')}
  catch(e){toast('Não deu para gerar o arquivo: '+e.message)}finally{b.disabled=false;b.textContent=t0}}
 function btPass(st,B){const conds=btConds(st.condicoes),fz=+st.forca_min||0,out=[];
- B.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.x)return;const v=x._v||(x._v=unpackV(x.x));
+ B.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.x)return;const v=bvx(x);
   if(!conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)))return;const f=forca({st,v});if(fz&&(f??0)<fz)return;out.push({d:x.d,lg:x.lg,r,fz:f,pl:x.pl?x.pl[st.id]:null,x})});
  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 function btUnit(st,r,pl){const c=(+cfg.comissao||0)/100;if(isLay(st)){const p=layLoss(st),o=layOdd(st);if(pl!=null)return pl/100*(pl>0?1-c:1);return r==='g'?(1-c)/(o-1):-p}const o=+st.odd_media;if(!(o>1))return null;return r==='g'?(o-1)*(1-c):-1}
@@ -3499,7 +3511,7 @@ function setHTML(el,html){if(!el)return;if(!el.firstChild){el.innerHTML=html;ret
    Nada muda sem o botão Aplicar. (var/function: este arquivo é lido depois da primeira montagem da tela) */
 var REV={k:'',L:null,at:0,run:0},revBusy=false,revShowDis=false;
 function revRecs(st){if(!btRecs||!btRecs.length)return null;btFill();const B=btView(cfg.modelo==='dc'?'dc':'s').filter(x=>x.res&&x.res[st.id]&&x.x);if(B.length<80)return null;
- const S=B.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);S.forEach(x=>{if(!x._v)x._v=unpackV(x.x)});const cut=S[Math.floor(S.length*.7)].d;
+ const S=B.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);S.forEach(x=>bvx(x));const cut=S[Math.floor(S.length*.7)].d;
  return{S,cut,tr:S.filter(x=>x.d<cut),te:S.filter(x=>x.d>=cut),d0:S[0].d,d1:S[S.length-1].d}}
 function revOk(c,v){return v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)}
 function revEval(st,conds,R){const C=btConds(conds),fz=+st.forca_min||0,st2=fz?Object.assign({},st,{condicoes:conds}):null;let n=0,g=0;
@@ -3532,7 +3544,7 @@ function revStrat(st,nec,out){const R=revRecs(st);if(!R||nec==null)return;const 
   const minN=Math.max(40,cu.n*.6),best=cv.filter(p=>p.t!==+c.v&&p.n>=minN).sort((a,b)=>revU(b,nec)-revU(a,nec))[0];if(!best)return;
   const C2=C.map((q,j)=>j===i?Object.assign({},q,{v:best.t}):q);tryC('thr',C2,{ci:i,c,nv:best.t,curve:cv,nec})});
  /* 3) acrescentar um filtro novo (xG, forma, casa/fora) */
- {const have=new Set(C.map(c=>c.m)),M=Object.keys(NEWM).filter(m=>!MKTM.has(m)&&m!=='xg_cob_pct'&&!have.has(m));let best=null;
+ {const have=new Set(C.map(c=>c.m)),M=Object.keys(NEWM).filter(m=>!MKTM.has(m)&&m!=='xg_cob_pct'&&m!=='merc_casa'&&!have.has(m));let best=null;
   const K=btConds(C),fz=+st.forca_min||0,base=R.tr.filter(x=>K.every(c=>revOk(c,x._v))&&(!fz||(forca({st,v:x._v})??0)>=fz));
   M.forEach(m=>['>=','<='].forEach(op=>{const C2=C.concat([{m,op,v:0}]),cv=revCurve(st,C2,C2.length-1,base,true);if(!cv)return;
    cv.forEach(p=>{if(p.n<Math.max(40,cur.tr.n*.6)||p.n>=cur.tr.n)return;const u=revU(p,nec);if(u>revU(cur.tr,nec)&&(!best||u>best.u))best={m,op,t:p.t,u}})}));
@@ -3540,9 +3552,16 @@ function revStrat(st,nec,out){const R=revRecs(st);if(!R||nec==null)return;const 
  /* uma proposta por filtro (tirar ou mudar o limite do mesmo filtro): fica a melhor */
  cand.sort((a,b)=>b.gain-a.gain);const used=new Set();cand.filter(p=>{if(p.ci==null)return true;if(used.has(p.ci))return false;used.add(p.ci);return true}).slice(0,1).forEach(p=>{p.more=cand.length>1;out.push(p)});
  return{R,cur,mo}}
+/* 1.50: estratégias contra a zebra. '>=' = mandante favorito pelo mercado; '<=' = visitante favorito (mandante é a zebra) */
+var REV_FAV={casa:'>=',e_casa:'>=',lay01:'>=',e_lay01:'>=',lay03:'>=',lay10:'<=',e_lay10:'<='};
+function revFav(st,nec,out){const op=REV_FAV[st.id];if(!op||(st.condicoes||[]).some(c=>c.m==='merc_casa'))return;const R=revRecs(st);if(!R||nec==null)return;
+ const C=st.condicoes||[],T=op==='>='?[45,50,55,60,65]:[30,35,40],def=op==='>='?50:35,ev=(t,S)=>revEval(st,C.concat([{m:'merc_casa',op,v:t}]),S);
+ let best=null;T.forEach(t=>{const tr=ev(t,R.tr);if(tr.n<20)return;const u=revU(tr,nec);if(!best||u>best.u+.01||(Math.abs(u-best.u)<=.01&&t===def))best={t,u}});const t=best?best.t:def;
+ const bef=revEval(st,C,R.te),aft=ev(t,R.te),pass=R.te.filter(x=>{const v=x._v;return btConds(C).every(c=>revOk(c,v))}),real=pass.filter(x=>x._v.merc_casa!=null).length;
+ out.push({kind:'fav',st:st.id,conds:C.concat([{m:'merc_casa',op,v:t}]),c:{m:'merc_casa',op,v:t},bef,aft,nec,gain:1e6,ok:revPass(aft,nec),cut:bef.n-aft.n,real,tot:pass.length})}
 function revRun(){if(revBusy)return;revBusy=true;const k=revKey(),run=++REV.run;$('#revB')&&revUI();
  (async()=>{const L=[],info={};try{
-  for(const st of strats.filter(s=>s.resultado&&s.ativo)){await new Promise(r=>setTimeout(r,0));if(REV.run!==run)return;const nec=needed(st);const r=revStrat(st,nec,L);if(r)info[st.id]=Object.assign(r,{nec})}
+  for(const st of strats.filter(s=>s.resultado&&s.ativo)){await new Promise(r=>setTimeout(r,0));if(REV.run!==run)return;const nec=needed(st);const r=revStrat(st,nec,L);if(r)info[st.id]=Object.assign(r,{nec});revFav(st,nec,L)}
   /* estratégias em sombra: ligar se passou, desligar se reprovou; o Lay 0x3 sempre ganha uma decisão */
   strats.filter(s=>s.resultado&&s.ativo&&s.sombra).forEach(st=>{const I=info[st.id];if(!I)return;const te=I.cur.te,nec=I.nec;
    if(revPass(te,nec)&&revU(te,nec)>0)L.push({kind:'on',st:st.id,bef:te,nec,mo:I.mo,gain:revU(te,nec)});
@@ -3558,7 +3577,7 @@ function revRun(){if(revBusy)return;revBusy=true;const k=revKey(),run=++REV.run;
    L.push({kind:'merge',st:weak.id,with:strong.id,ov:Math.round(r*100),bef:info[weak.id].cur.te,oth:info[strong.id].cur.te,nec:info[weak.id].nec,mo:info[weak.id].mo,gain:0})}
   act.forEach(st=>{if(done.has(st.id))return;const I=info[st.id],rate=I.cur.te.n/I.mo;if(rate>=4)return;
    L.push({kind:'few',st:st.id,bef:I.cur.te,nec:I.nec,mo:I.mo,rate,gain:0})});
-  {const PR={rm:0,thr:0,add:0,merge:1,few:2,on:3,off:3,keep:4},seen=new Set();L.sort((a,b)=>PR[a.kind]-PR[b.kind]||b.gain-a.gain);const L2=[];L.forEach(p=>{if(seen.has(p.st))return;seen.add(p.st);L2.push(p)});L.length=0;L.push(...L2)}
+  {const PR={fav:-1,rm:0,thr:0,add:0,merge:1,few:2,on:3,off:3,keep:4},seen=new Set();L.sort((a,b)=>PR[a.kind]-PR[b.kind]||b.gain-a.gain);const L2=[];L.forEach(p=>{if(seen.has(p.st))return;seen.add(p.st);L2.push(p)});L.length=0;L.push(...L2)}
   if(REV.run!==run)return;REV={k,L,at:Date.now(),run}}catch(e){logErr('revisão',e);REV={k,L:[],at:Date.now(),run,err:String(e&&e.message||e)}}finally{revBusy=false;if($('#revB'))revUI()}})()}
 function revKey(){return btKey+'|'+btRecs.length+'|'+cfg.modelo+'|'+cfg.comissao+'|'+JSON.stringify(strats.map(s=>[s.id,s.ativo,s.sombra,s.condicoes,s.forca_min,s.odd_media]))}
 function revPKey(p){return p.st+'|'+p.kind+'|'+JSON.stringify(p.conds||p.with||'')}
@@ -3573,13 +3592,15 @@ function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';c
  if(p.kind==='rm'){t='Tirar o filtro “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Ele está barrando jogos que dariam Green: sem ele a estratégia ganha sinais e o acerto segue acima do necessário.'}
  else if(p.kind==='thr'){t=L(p.c)+': '+esc(cutTxt(p.c))+' → <b>'+esc(cutTxt(Object.assign({},p.c,{v:p.nv})))+'</b>';d='Limite escolhido pela curva de acerto × sinais no período antigo e conferido no recente.'}
  else if(p.kind==='add'){t='Acrescentar “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Filtro novo (xG, forma ou casa/fora) que melhora o acerto sem cortar demais os jogos.'}
+ else if(p.kind==='fav'){const fv=p.c.op==='>=';t='Acrescentar “Mandante pelo mercado” <em>'+esc(cutTxt(p.c))+'</em>';
+  d='Só entra com '+(fv?'o mandante favorito':'o visitante favorito (mandante é a zebra)')+' pela odd 1X2. No período recente tira '+p.cut+' jogo'+(p.cut===1?'':'s')+' em que '+(fv?'o mandante não era o favorito':'o visitante não era o favorito')+'. Odd 1X2 de verdade em '+p.real+' de '+p.tot+' jogos; no resto, conta a chance do modelo.'+(p.ok?'':' <b class="neg">Com a regra, não passa no teste cronológico.</b>')}
  else if(p.kind==='on'){t='Tirar da sombra';d='Passou no teste cronológico com folga: pode voltar a mostrar e avisar.'}
  else if(p.kind==='off'){t='Desligar de vez';d='Mesmo no melhor caso da margem, o acerto fica abaixo do necessário no período recente.'}
  else if(p.kind==='keep'){t='Manter em sombra';d='Ainda sem certeza: não passou no teste, mas também não reprovou com segurança. Continua conferindo sem avisar.'}
  else if(p.kind==='merge'){const o=strats.find(s=>s.id===p.with);t='Juntar com '+esc(o?o.nome:p.with)+': passar esta para sombra';d=p.ov+'% dos sinais desta também saem em '+esc(o?o.nome:p.with)+' (mesmo mercado), que vai melhor no período recente.';aft=p.oth}
  else if(p.kind==='few'){t='Passar para sombra (quase não dá sinal)';d='Cerca de '+String(Math.round(p.rate*10)/10).replace('.',',')+' sinais por mês no backtest: levaria uns '+Math.ceil(50/Math.max(.1,p.rate))+' meses para ter amostra (50 sinais).'}
  const nec=p.nec!=null?p.nec:needed(st),btn=p.kind==='keep'?'':'<button type="button" class="sm pri" data-rva="'+i+'">Aplicar</button>';
- return'<article class="rv'+(dis?' dis':'')+'"><div class="rv-h"><span class="stn" style="--sc:'+scol(st)+'"><i></i>'+nm+(st.sombra?' <small>sombra</small>':'')+'</span><span class="rv-k">'+({rm:'Filtro',thr:'Limite',add:'Filtro novo',on:'Sombra',off:'Desligar',keep:'Sombra',merge:'Juntar',few:'Amostra'})[p.kind]+'</span></div>'+
+ return'<article class="rv'+(dis?' dis':'')+'"><div class="rv-h"><span class="stn" style="--sc:'+scol(st)+'"><i></i>'+nm+(st.sombra?' <small>sombra</small>':'')+'</span><span class="rv-k">'+({fav:'Favorito',rm:'Filtro',thr:'Limite',add:'Filtro novo',on:'Sombra',off:'Desligar',keep:'Sombra',merge:'Juntar',few:'Amostra'})[p.kind]+'</span></div>'+
   '<p class="rv-t">'+t+'</p><p class="rv-d">'+d+(p.more?' <span class="rv-more">Há outras mudanças possíveis: depois de aplicar esta, a próxima aparece aqui já calculada com ela.</span>':'')+'</p><div class="rv-n"><div><small>'+(p.kind==='merge'?'Esta':'Hoje')+' · período recente</small>'+revStat(p.bef,nec)+'</div>'+(aft?'<div><small>'+(p.kind==='merge'?esc((strats.find(s=>s.id===p.with)||{}).nome||'Outra'):'Com a mudança')+'</small>'+revStat(aft,nec)+'</div>':'')+'<div><small>Precisa</small><b>'+Math.round(nec)+'%</b><small>de acerto</small></div>'+(p.kind==='thr'?'<figure class="rv-f">'+revCurveSvg(p)+'<figcaption>Cada ponto é um valor do limite: mais à esquerda, mais sinais; mais alto, mais acerto. Tracejado = acerto necessário. ○ hoje · ● proposta</figcaption></figure>':'')+'</div>'+
   '<div class="rv-b">'+btn+(dis?'<button type="button" class="sm ghost" data-rvu="'+i+'">Voltar para a lista</button>':'<button type="button" class="sm ghost" data-rvi="'+i+'">Ignorar</button>')+'</div></article>'}
 function revUI(){const el=$('#revB');if(!el)return;if(!REV)REV={k:'',L:null,at:0,run:0};const op=LS.get('rt_rev_open',true);el.classList.toggle('closed',!op);

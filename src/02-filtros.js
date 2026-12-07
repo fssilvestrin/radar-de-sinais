@@ -20,7 +20,8 @@ const NEWM={
  a_ult10f_gols_contra:['Gols contra fora (últ. 10)','Gols sofridos pelo visitante por jogo nos últimos 10 jogos fora'],
  mkt_prob:['Prob. do mercado','Probabilidade implícita na odd do mercado para o mercado da estratégia, %. Sem odd, o filtro não barra'],
  vant_mercado:['Vantagem sobre o mercado','Probabilidade do modelo menos a do mercado, em pontos (nos lays: mercado menos modelo). Positivo = o modelo vê valor. Sem odd, não barra'],
- odd_mov_pct:['Movimento da odd','Variação da odd desde a primeira vista, %. Negativo = caiu. Sem odd, não barra']};
+ odd_mov_pct:['Movimento da odd','Variação da odd desde a primeira vista, %. Negativo = caiu. Sem odd, não barra'],
+ merc_casa:['Mandante pelo mercado','Chance de vitória do mandante pela odd 1X2 antes do jogo, %. Acima de ~50 = mandante favorito; abaixo de ~35 = visitante favorito. Sem odd, usa a chance do modelo e o sinal avisa']};
 Object.entries(NEWM).forEach(([k,[l,d]])=>{if(!(k in METRICS)){METRICS[k]=d;VK.push(k)}LBL[k]=l});
 /* métricas de mercado: sem odd, a condição passa (não limita os jogos por falta de dado) */
 const MKTM=new Set(['mkt_prob','vant_mercado','odd_mov_pct']);
@@ -64,8 +65,15 @@ function mktVals(st,v){try{const fid=v&&v._fid;if(!fid)return null;const k=mktKe
   const o=LS.get(OK(),{})[fid];let m=o&&o.m&&o.m[k]?+o.m[k].o:null,m0=o&&(o.m0||o.m)&&(o.m0||o.m)[k]?+(o.m0||o.m)[k].o:null;
   if(!(m>1))return null;const r={mkt_prob:r1(100/m)};if(m0>1)r.odd_mov_pct=r1((m-m0)/m0*100);
   const pm=st.prob&&v[st.prob]!=null?+v[st.prob]:null;if(pm!=null)r.vant_mercado=r1(isLay(st)?r.mkt_prob-pm:pm-r.mkt_prob);return r}catch(e){_ce(e);return null}}
+/* 1.50: chance de vitória do mandante pelo mercado (odd 1X2). Com empate e visitante, tira a margem da casa; só com a do mandante, desconta ~5% */
+function favOf(o){if(!o)return null;const g=k=>{const x=o[k];return+(x&&typeof x==='object'?x.o:x)||0},h=g('home'),d=g('draw'),a=g('away');if(!(h>1))return null;
+ if(d>1&&a>1){const s=1/h+1/d+1/a;return r1(100/h/s)}return r1(100/h/1.05)}
+function mercNow(fid){if(!fid)return null;try{const o=LS.get(OK(),{})[fid];const v=o&&favOf(o.m);if(v!=null)return v}catch(e){_ce(e)}return typeof oddsMem!=='undefined'&&oddsMem?favOf(oddsMem.get(+fid)):null}
+/* valores do backtest com a odd 1X2 do jogo, quando o app chegou a coletar (sem ela, o filtro usa o modelo) */
+function bvx(x){const v=x._v||(x._v=unpackV(x.x));if(v.merc_casa===undefined&&x.fid&&typeof oddsMemAt!=='undefined'&&oddsMemAt){const m=favOf(oddsMem.get(+x.fid));v.merc_casa=m}return v}
 /* valores do jogo para uma estratégia: os do jogo + os de mercado (quando a estratégia usa) */
-function stVals(st,v){if(!v||!(st.condicoes||[]).some(c=>MKTM.has(c.m)))return v;const M=mktVals(st,v);return M?Object.assign(Object.create(v),M):v}
+function stVals(st,v){if(!v)return v;const C=st.condicoes||[];if(C.some(c=>c.m==='merc_casa')&&v.merc_casa==null){const m=mercNow(v._fid);if(m!=null)v=Object.assign(Object.create(v),{merc_casa:m})}
+ if(!C.some(c=>MKTM.has(c.m)))return v;const M=mktVals(st,v);return M?Object.assign(Object.create(v),M):v}
 
 /* ---------- estatística: z ajustado por quantas estratégias são testadas ---------- */
 function invNorm(p){/* aproximação de Acklam */const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
@@ -93,7 +101,7 @@ function filterImpact(st){if(!btRecs||!btRecs.length)return null;btFill();const 
  const S=B.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),te=S.slice(Math.floor(S.length*.5)),C=btConds(st.condicoes),nec=needed(st),fz=+st.forca_min||0;
  const base=simEval(st,C,fz,te),acc0=base.n?base.g/base.n*100:null;
  const rows=C.map((c,i)=>{if(MKTM.has(c.m))return null;const others=C.filter((_,j)=>j!==i);let n=0,g=0;
-  te.forEach(x=>{const r=x.res[st.id],v=x._v||(x._v=unpackV(x.x));const okO=others.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v));if(!okO)return;const okC=v[c.m]==null&&LAZY.has(c.m)?true:test(c,v);if(okC)return;if(fz&&(forca({st,v})??0)<fz)return;n++;if(r==='g')g++});
+  te.forEach(x=>{const r=x.res[st.id],v=bvx(x);const okO=others.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v));if(!okO)return;const okC=v[c.m]==null&&LAZY.has(c.m)?true:test(c,v);if(okC)return;if(fz&&(forca({st,v})??0)<fz)return;n++;if(r==='g')g++});
   const acc=n?g/n*100:null,w=n?wil(g,n):null;let ver='poucos',lt='Poucos jogos barrados';
   if(n>=15&&acc0!=null){if(nec!=null&&acc>=nec&&acc>=acc0-2){ver='bad';lt='Corta jogos bons'}else if(acc<=acc0-8||(nec!=null&&w&&w[1]<nec)){ver='ok';lt='Ajuda'}else{ver='neu';lt='Pouca diferença'}}
   return{c,i,n,g,acc,ver,lt}}).filter(Boolean);
