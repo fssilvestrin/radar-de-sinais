@@ -24,11 +24,20 @@ let btRecs=[],btBusy=false,btInfo=null;
 const BT_SEASONS=()=>{const y=new Date().getFullYear();return[y-4,y-3,y-2,y-1]};
 function btLeagues(){const on=leagueSet();return LEAGUES.filter(l=>on.has(l.key)&&!l.cup&&l.id)}
 function btSel(){const s=LS.get('rt_bt_seasons',null);return Array.isArray(s)?s:BT_SEASONS().slice(1,3)}
-async function btGet(lid,season,fetchIt){const k='bt:'+lid+':'+season;let d=null;try{d=await idb.get(k)}catch(e){_ce(e)}if(d&&(!fetchIt||!d.length||d[0].length>=8))return d;if(!fetchIt)return d;
+async function btGet(lid,season,fetchIt,force){const k='bt:'+lid+':'+season;let d=null;try{d=await idb.get(k)}catch(e){_ce(e)}if(!force&&d&&(!fetchIt||!d.length||d[0].length>=8))return d;if(!fetchIt)return d;
  const r=await api('fixtures?league='+lid+'&season='+season);
  d=(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;
   return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id,x.teams.home.name,x.teams.away.name]}).sort((a,b)=>a[0]-b[0]);
- try{await idb.set(k,d)}catch(e){_ce(e)}return d}
+ try{await idb.set(k,d);await idb.set('btt:'+lid+':'+season,Date.now())}catch(e){_ce(e)}return d}
+/* 1.49.3: temporada em andamento é baixada de novo uma vez por semana (1 requisição por liga), para os jogos novos entrarem no backtest */
+var btCurBusy=false;
+async function btRefreshCur(){if(btCurBusy||btBusy||demo()||!btRecs.length)return;btCurBusy=true;let got=0;
+ try{const y=new Date().getFullYear(),now=Date.now();
+  for(const l of btLeagues())for(const s of btSel()){if(s<y-1)continue;let t=0,d=null;try{t=+(await idb.get('btt:'+l.id+':'+s))||0;d=await idb.get('bt:'+l.id+':'+s)}catch(e){_ce(e)}
+   if(!d||now-t<7*864e5)continue;/* temporada encerrada (último jogo há mais de 60 dias) não muda mais */if(d.length&&now/1000-d[d.length-1][0]>60*86400){try{await idb.set('btt:'+l.id+':'+s,now)}catch(e){_ce(e)}continue}
+   if(!budgetOk(3))break;try{await btGet(l.id,s,true,true);got++}catch(e){if(planBlocked(e))break;logErr('backtest',e)}}
+  if(got){await btLoad(false);btKey='';btFill();try{btUI();simSrcUI()}catch(e){_ce(e)}if(location.hash==='#estrategias')revUI()}}
+ catch(e){logErr('backtest',e)}finally{btCurBusy=false}}
 function btPois(v,hp,ap){const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);
  if(![v.h_gols_pro_casa,v.h_gols_contra_casa,v.a_gols_pro_fora,v.a_gols_contra_fora].every(x=>x!=null))return;
  const hgp=sh(v.h_gols_pro_casa,hp,1.45),hgc=sh(v.h_gols_contra_casa,hp,1.15),agp=sh(v.a_gols_pro_fora,ap,1.15),agc=sh(v.a_gols_contra_fora,ap,1.45);

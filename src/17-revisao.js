@@ -43,7 +43,7 @@ function revStrat(st,nec,out){const R=revRecs(st);if(!R||nec==null)return;const 
    cv.forEach(p=>{if(p.n<Math.max(40,cur.tr.n*.6)||p.n>=cur.tr.n)return;const u=revU(p,nec);if(u>revU(cur.tr,nec)&&(!best||u>best.u))best={m,op,t:p.t,u}})}));
   if(best)tryC('add',C.concat([{m:best.m,op:best.op,v:best.t}]),{c:{m:best.m,op:best.op,v:best.t}})}
  /* uma proposta por filtro (tirar ou mudar o limite do mesmo filtro): fica a melhor */
- cand.sort((a,b)=>b.gain-a.gain);const used=new Set();cand.filter(p=>{if(p.ci==null)return true;if(used.has(p.ci))return false;used.add(p.ci);return true}).slice(0,3).forEach(p=>out.push(p));
+ cand.sort((a,b)=>b.gain-a.gain);const used=new Set();cand.filter(p=>{if(p.ci==null)return true;if(used.has(p.ci))return false;used.add(p.ci);return true}).slice(0,1).forEach(p=>{p.more=cand.length>1;out.push(p)});
  return{R,cur,mo}}
 function revRun(){if(revBusy)return;revBusy=true;const k=revKey(),run=++REV.run;$('#revB')&&revUI();
  (async()=>{const L=[],info={};try{
@@ -63,6 +63,7 @@ function revRun(){if(revBusy)return;revBusy=true;const k=revKey(),run=++REV.run;
    L.push({kind:'merge',st:weak.id,with:strong.id,ov:Math.round(r*100),bef:info[weak.id].cur.te,oth:info[strong.id].cur.te,nec:info[weak.id].nec,mo:info[weak.id].mo,gain:0})}
   act.forEach(st=>{if(done.has(st.id))return;const I=info[st.id],rate=I.cur.te.n/I.mo;if(rate>=4)return;
    L.push({kind:'few',st:st.id,bef:I.cur.te,nec:I.nec,mo:I.mo,rate,gain:0})});
+  {const PR={rm:0,thr:0,add:0,merge:1,few:2,on:3,off:3,keep:4},seen=new Set();L.sort((a,b)=>PR[a.kind]-PR[b.kind]||b.gain-a.gain);const L2=[];L.forEach(p=>{if(seen.has(p.st))return;seen.add(p.st);L2.push(p)});L.length=0;L.push(...L2)}
   if(REV.run!==run)return;REV={k,L,at:Date.now(),run}}catch(e){logErr('revisão',e);REV={k,L:[],at:Date.now(),run,err:String(e&&e.message||e)}}finally{revBusy=false;if($('#revB'))revUI()}})()}
 function revKey(){return btKey+'|'+btRecs.length+'|'+cfg.modelo+'|'+cfg.comissao+'|'+JSON.stringify(strats.map(s=>[s.id,s.ativo,s.sombra,s.condicoes,s.forca_min,s.odd_media]))}
 function revPKey(p){return p.st+'|'+p.kind+'|'+JSON.stringify(p.conds||p.with||'')}
@@ -84,21 +85,22 @@ function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';c
  else if(p.kind==='few'){t='Passar para sombra (quase não dá sinal)';d='Cerca de '+String(Math.round(p.rate*10)/10).replace('.',',')+' sinais por mês no backtest: levaria uns '+Math.ceil(50/Math.max(.1,p.rate))+' meses para ter amostra (50 sinais).'}
  const nec=p.nec!=null?p.nec:needed(st),btn=p.kind==='keep'?'':'<button type="button" class="sm pri" data-rva="'+i+'">Aplicar</button>';
  return'<article class="rv'+(dis?' dis':'')+'"><div class="rv-h"><span class="stn" style="--sc:'+scol(st)+'"><i></i>'+nm+(st.sombra?' <small>sombra</small>':'')+'</span><span class="rv-k">'+({rm:'Filtro',thr:'Limite',add:'Filtro novo',on:'Sombra',off:'Desligar',keep:'Sombra',merge:'Juntar',few:'Amostra'})[p.kind]+'</span></div>'+
-  '<p class="rv-t">'+t+'</p><p class="rv-d">'+d+'</p><div class="rv-n"><div><small>'+(p.kind==='merge'?'Esta':'Hoje')+' · período recente</small>'+revStat(p.bef,nec)+'</div>'+(aft?'<div><small>'+(p.kind==='merge'?esc((strats.find(s=>s.id===p.with)||{}).nome||'Outra'):'Com a mudança')+'</small>'+revStat(aft,nec)+'</div>':'')+'<div><small>Precisa</small><b>'+Math.round(nec)+'%</b><small>de acerto</small></div>'+(p.kind==='thr'?'<figure class="rv-f">'+revCurveSvg(p)+'<figcaption>Cada ponto é um valor do limite: mais à esquerda, mais sinais; mais alto, mais acerto. Tracejado = acerto necessário. ○ hoje · ● proposta</figcaption></figure>':'')+'</div>'+
+  '<p class="rv-t">'+t+'</p><p class="rv-d">'+d+(p.more?' <span class="rv-more">Há outras mudanças possíveis: depois de aplicar esta, a próxima aparece aqui já calculada com ela.</span>':'')+'</p><div class="rv-n"><div><small>'+(p.kind==='merge'?'Esta':'Hoje')+' · período recente</small>'+revStat(p.bef,nec)+'</div>'+(aft?'<div><small>'+(p.kind==='merge'?esc((strats.find(s=>s.id===p.with)||{}).nome||'Outra'):'Com a mudança')+'</small>'+revStat(aft,nec)+'</div>':'')+'<div><small>Precisa</small><b>'+Math.round(nec)+'%</b><small>de acerto</small></div>'+(p.kind==='thr'?'<figure class="rv-f">'+revCurveSvg(p)+'<figcaption>Cada ponto é um valor do limite: mais à esquerda, mais sinais; mais alto, mais acerto. Tracejado = acerto necessário. ○ hoje · ● proposta</figcaption></figure>':'')+'</div>'+
   '<div class="rv-b">'+btn+(dis?'<button type="button" class="sm ghost" data-rvu="'+i+'">Voltar para a lista</button>':'<button type="button" class="sm ghost" data-rvi="'+i+'">Ignorar</button>')+'</div></article>'}
-function revUI(){const el=$('#revB');if(!el)return;if(!REV)REV={k:'',L:null,at:0,run:0};
- const head='<header class="rv-top"><div><h3>Revisão com dados</h3><p class="sub">Sugestões tiradas do backtest: a mudança é escolhida no período mais antigo e só aparece aqui se também melhorar no mais recente. Nada muda sem você aplicar.</p></div>';
- if(!btRecs||!btRecs.length){el.innerHTML=head+'</header><p class="dim">Baixe o histórico na aba Backtest para a revisão rodar.</p>';return}
+function revUI(){const el=$('#revB');if(!el)return;if(!REV)REV={k:'',L:null,at:0,run:0};const op=LS.get('rt_rev_open',true);el.classList.toggle('closed',!op);
+ const head='<header class="rv-top"><button type="button" class="rv-tg" data-rvt aria-expanded="'+op+'" title="'+(op?'Recolher':'Expandir')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="rv-hd"><h3>Revisão com dados</h3><p class="sub">Sugestões tiradas do backtest: a mudança é escolhida no período mais antigo e só aparece aqui se também melhorar no mais recente. Nada muda sem você aplicar.</p></div>';
+ if(!btRecs||!btRecs.length){el.innerHTML=head+'</header><div class="rv-body"><p class="dim">Baixe o histórico na aba Backtest para a revisão rodar.</p></div>';return}
  const k=revKey();if(REV.k!==k&&!revBusy)setTimeout(revRun,0);
- if(!REV.L||REV.k!==k){el.innerHTML=head+'</header><p class="dim rv-wait">Revisando as estratégias no backtest…</p>';return}
+ if(!REV.L||REV.k!==k){el.innerHTML=head+'<span class="rv-c">revisando…</span></header><div class="rv-body"><p class="dim rv-wait">Revisando as estratégias no backtest…</p></div>';return}
  const D=new Set(LS.get('rt_revdis',[])),L=REV.L.map((p,i)=>({p,i,dis:D.has(revPKey(p))})),vis=L.filter(x=>!x.dis),hid=L.filter(x=>x.dis);
- el.innerHTML=head+'<span class="rv-c">'+(vis.length?vis.length+(vis.length===1?' sugestão':' sugestões'):'Nenhuma sugestão')+'</span></header>'+
+ el.innerHTML=head+'<span class="rv-c">'+(vis.length?vis.length+(vis.length===1?' sugestão':' sugestões'):'Nenhuma sugestão')+'</span></header><div class="rv-body">'+
   (REV.err?'<p class="neg">Não consegui revisar: '+esc(REV.err)+'</p>':'')+(vis.length?'<div class="rv-g">'+vis.map(x=>revItem(x.p,x.i,false)).join('')+'</div>':'<p class="dim">Nenhuma mudança passou no teste cronológico. As estratégias estão no melhor ponto que os dados conseguem mostrar.</p>')+
-  (hid.length?'<details class="rv-z"'+(revShowDis?' open':'')+'><summary>Ignoradas <em>'+hid.length+'</em></summary><div class="rv-g">'+hid.map(x=>revItem(x.p,x.i,true)).join('')+'</div></details>':'')}
+  (hid.length?'<details class="rv-z"'+(revShowDis?' open':'')+'><summary>Ignoradas <em>'+hid.length+'</em></summary><div class="rv-g">'+hid.map(x=>revItem(x.p,x.i,true)).join('')+'</div></details>':'')+'</div>'}
 function revApply(i){const p=REV.L&&REV.L[i];if(!p)return;const st=strats.find(s=>s.id===p.st);if(!st)return;const old=JSON.stringify(strats);
  if(p.conds)st.condicoes=JSON.parse(JSON.stringify(p.conds));else if(p.kind==='on')st.sombra=false;else if(p.kind==='off')st.ativo=false;else if(p.kind==='merge'||p.kind==='few')st.sombra=true;else return;
  const fin=()=>{LS.set('rt_strats2',strats);try{syncSh()}catch(e){_ce(e)}stratsUI();refresh();setup()};fin();
  undoToast('Aplicado em '+st.nome,()=>{strats=JSON.parse(old);fin()})}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-rva],[data-rvi],[data-rvu]');if(!t||!t.closest('#revB'))return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rva],[data-rvi],[data-rvu],[data-rvt],.rv-top');if(!t||!t.closest('#revB'))return;
+ if(t.dataset.rvt!=null||t.classList.contains('rv-top')){LS.set('rt_rev_open',!LS.get('rt_rev_open',true));revUI();return}
  if(t.dataset.rva!=null){revApply(+t.dataset.rva);return}
  const p=REV.L&&REV.L[+(t.dataset.rvi??t.dataset.rvu)];if(!p)return;const D=new Set(LS.get('rt_revdis',[])),k=revPKey(p);if(t.dataset.rvi!=null)D.add(k);else D.delete(k);revShowDis=t.dataset.rvu!=null;LS.set('rt_revdis',[...D].slice(-200));revUI()});

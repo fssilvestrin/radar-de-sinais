@@ -665,7 +665,7 @@ if(!LS.get('rt_onb',false)){$('#onb').classList.add('on');onbStep(1)}
 window.__frz=frzLater;frzSync(true);document.documentElement.classList.remove('focus');
 route();setup();render();bkInit();
 setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
-let alarmAt=0,stwAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false);closeCollect();quietDigest().catch(()=>{});if(Date.now()-stwAt>30*60e3){const f=Date.now()-alarmAt>6*3600e3;stwAt=Date.now();setTimeout(()=>stWatchTick(f),f?4000:0)}if(Date.now()-alarmAt>6*3600e3){alarmAt=Date.now();alarmTick();closeLoad().then(()=>{mktCalNow();lvCalNow()})}}},30000);setTimeout(revalRemind,8000);setTimeout(aliveTick,5000);
+let alarmAt=0,stwAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false);closeCollect();quietDigest().catch(()=>{});if(Date.now()-stwAt>30*60e3){const f=Date.now()-alarmAt>6*3600e3;stwAt=Date.now();setTimeout(()=>stWatchTick(f),f?4000:0)}if(Date.now()-alarmAt>6*3600e3){alarmAt=Date.now();alarmTick();closeLoad().then(()=>{mktCalNow();lvCalNow()})}}},30000);setTimeout(revalRemind,8000);setTimeout(()=>btRefreshCur(),90000);setInterval(()=>{if(!busy)btRefreshCur()},6*3600e3);setTimeout(aliveTick,5000);
 
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){_ce(e)}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);

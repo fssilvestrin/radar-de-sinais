@@ -401,10 +401,11 @@ async def main():
             R.push({d:new Date(Date.UTC(2023,0,1)+i*864e5*.7).toISOString().slice(0,10),fid:800000+i,x:packV(v),res:{zrv1:g,zrv2:g},pl:{}})}
           btRecs=R;REV.k='';revRun();for(let t=0;t<60&&(revBusy||!REV.L||REV.k!==revKey());t++)await new Promise(r=>setTimeout(r,250));
           const L=REV.L||[],th=L.findIndex(p=>p.st==='zrv1'&&p.kind==='thr'),mg=L.find(p=>p.kind==='merge');
-          const out={kinds:L.map(p=>p.st+':'+p.kind),nv:th>=0?L[th].nv:null,mg:mg?[mg.st,mg.with,mg.ov]:null,html:!!document.querySelector('#revB .rv')};
+          const out={kinds:L.map(p=>p.st+':'+p.kind),nv:th>=0?L[th].nv:null,mg:mg?[mg.st,mg.with,mg.ov]:null,html:!!document.querySelector('#revB .rv'),one:new Set(L.map(p=>p.st)).size===L.length};
+          location.hash='#estrategias';revUI();const o0=LS.get('rt_rev_open',true);document.querySelector('#revB [data-rvt]').click();out.col=document.querySelector('#revB').classList.contains('closed')&&getComputedStyle(document.querySelector('#revB .rv-body')).display==='none';document.querySelector('#revB [data-rvt]').click();out.exp=!document.querySelector('#revB').classList.contains('closed');LS.set('rt_rev_open',o0);
           if(th>=0){revApply(th);out.after=strats.find(s=>s.id==='zrv1').condicoes[0].v;document.querySelector('#toast .undo').click();out.undo=strats.find(s=>s.id==='zrv1').condicoes[0].v}
           strats=JSON.parse(S0);LS.set('rt_strats2',strats);btRecs=B0;btKey=K0;REV.k='';return JSON.stringify(out)})()"""))
-        confere('1.49: revisão com dados propõe limite novo que passa no teste cronológico, junta estratégias iguais e aplica/desfaz', r['nv'] is not None and r['nv'] < 40 and r['mg'] and r['mg'][0] in ('zrv1', 'zrv2') and r['mg'][2] >= 60 and r.get('after') == r['nv'] and r.get('undo') == 40, r)
+        confere('1.49: revisão com dados propõe limite novo que passa no teste cronológico, uma sugestão por estratégia, aplica/desfaz e recolhe', r['nv'] is not None and r['nv'] < 40 and r['one'] and r.get('after') == r['nv'] and r.get('undo') == 40 and r['col'] and r['exp'], r)
         r = J(await ev("""(()=>{const o=LS.get('rt_reqcat',{})[day()]||{};location.hash='#ajustes';bkUI();const h=(document.querySelector('#diagRq')||{}).innerHTML||'';return JSON.stringify({o,h:/Requisições por função/.test(h)&&/Jogos do dia/.test(h),cls:[rqCls('fixtures?date=2026-01-01'),rqCls('odds/live'),rqCls('fixtures/lineups?fixture=1'),rqCls('fixtures?league=1&season=2025')]})})()"""))
         confere('1.49: requisições contadas por função e mostradas no Diagnóstico', sum(r['o'].values()) > 0 and r['h'] and r['cls'] == ['Jogos do dia', 'Ao vivo', 'Escalações e desfalques', 'Backtest'], r)
         r = J(await ev("""(()=>{const H0=LS.get(HK(),{}),H=JSON.parse(JSON.stringify(H0));for(let i=0;i<90;i++)H['77'+i+':e_casa']={s:'e_casa',d:'2026-0'+(1+i%8)+'-1'+(i%9),r:i<88?'g':'r'};LS.set(HK(),H);
@@ -412,6 +413,14 @@ async def main():
         confere('1.49: aviso quando a estratégia passa a "Acima do necessário" (uma vez só)', any('Acima do necessário' in m for m in r['a']) and not r['b'], r)
         r = J(await ev("""(()=>{const was=cfg.mobOn,mp=window.radar.mobPush;cfg.mobOn=true;let got=null;window.radar.mobPush=x=>{got=x};mobT=0;mobPush();cfg.mobOn=was;window.radar.mobPush=mp;const j=got?JSON.parse(got):{L:[]};const x=j.L[0]||{};return JSON.stringify({n:j.L.length,keys:['hot','g10','en'].filter(k=>k in x)})})()"""))
         confere('1.49: celular recebe Hot, chance de gol e se a odd está dentro da entrada', r['n'] > 0 and r['keys'] == ['hot', 'g10', 'en'], r)
+        r = J(await ev("""(async()=>{const y=new Date().getFullYear(),s0=LS.get('rt_bt_seasons',null),B0=btRecs;LS.set('rt_bt_seasons',[y-1]);if(!btRecs.length)btRecs=[{d:'2025-01-01'}];
+          const now=Math.floor(Date.now()/1000);await idb.set('bt:39:'+(y-1),[[now-5*86400,1,2,1,0,0,0,555,'A','B']]);await idb.set('btt:39:'+(y-1),0);
+          await idb.set('bt:140:'+(y-1),[[now-200*86400,1,2,1,0,0,0,556,'A','B']]);await idb.set('btt:140:'+(y-1),0);
+          const c0=window.__calls.length;await btRefreshCur();const C=window.__calls.slice(c0).map(String);const t=await idb.get('btt:39:'+(y-1));
+          const first=C.filter(u=>/fixtures\?league=39&season=/.test(u)).length,old=C.filter(u=>/fixtures\?league=140&season=/.test(u)).length;
+          const c1=window.__calls.length;await btRefreshCur();const again=window.__calls.slice(c1).filter(u=>/fixtures\?league=/.test(String(u))).length;
+          LS.set('rt_bt_seasons',s0);btRecs=B0;btKey='';return JSON.stringify({first,old,fresh:Date.now()-t<60000,again})})()"""))
+        confere('1.49.3: temporada em andamento volta a ser baixada uma vez por semana (encerrada não)', r['first'] == 1 and r['old'] == 0 and r['fresh'] and r['again'] == 0, r)
         r = J(await ev("""(async()=>{const f0=window.fetch,W=RL_WAIT;RL_WAIT=50;let n=0,mode='min';window.__tg=[];LS.set('rt_apialert_limit','');
           window.fetch=async(u,o)=>{if(String(u).includes('teams?id=42')){n++;const body=mode==='min'&&n===1?{errors:{rateLimit:'Too many requests. You have exceeded the limit of requests per minute of your subscription.'},response:[]}:mode==='day'?{errors:{requests:'You have reached the request limit for the day, Go to https://dashboard.api-football.com to upgrade your plan.'},response:[]}:{errors:[],response:[{ok:1}]};
             return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}})}return f0(u,o)};

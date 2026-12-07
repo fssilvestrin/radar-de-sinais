@@ -1,3 +1,9 @@
+Versão 1.49.3 — revisão mais simples e backtest em dia
+
+- Revisão com dados: dá para recolher e expandir (clique no título); o app lembra como você deixou.
+- Uma sugestão por estratégia, a melhor. Depois de aplicar, a próxima aparece já calculada em cima da mudança, então nunca são somadas mudanças que não foram testadas juntas.
+- Backtest: a temporada em andamento de cada liga é baixada de novo uma vez por semana (1 requisição por liga), para os jogos novos entrarem no backtest, na revisão, na importância dos filtros e no teste cronológico. Temporada encerrada não é baixada de novo.
+
 Versão 1.49.2 — logo atual em todo lugar
 
 - Ícone do programa (barra de tarefas, atalho, instalador e página do celular) trocado pelo logo atual: quadrado verde com o radar escuro.

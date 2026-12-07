@@ -2306,3 +2306,13 @@ dialog.gloss::backdrop{background:rgba(0,0,0,.55)}
 .rv-z summary em{font-style:normal;color:var(--dim);margin-left:4px}
 .rv-z .rv-g{margin-top:10px}
 .rv-wait{margin:0}
+/* 1.49.3 · Revisão recolhível */
+.rv-top{cursor:pointer;justify-content:flex-start;align-items:flex-start}
+.rv-top .rv-hd{flex:1;min-width:0}
+.rv-tg{flex:none;width:28px;height:28px;min-height:0;padding:0;display:grid;place-items:center;border-radius:var(--r-sm);background:none;border:1px solid var(--line2);color:var(--mute);margin-top:1px}
+.rv-tg svg{transition:transform .2s var(--ease,ease)}
+.rev:not(.closed) .rv-tg svg{transform:rotate(180deg)}
+.rev.closed .rv-body{display:none}
+.rev.closed .rv-top{margin-bottom:0}
+.rev.closed .rv-top .sub{display:none}
+.rv-more{display:block;margin-top:4px;color:var(--dim);font-size:var(--fs-xs)}
