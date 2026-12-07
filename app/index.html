@@ -608,7 +608,7 @@ function reserva(){if(demo())return 0;const now=Date.now()/1000,stm=stats(),hid=
 function meter(){const el=$('#req');if(demo()){el.innerHTML='<div class="rq-top"><span class="rq-l">Modo demonstração</span></div>';return}
  const n=rc(),L=+cfg.limite||100,rs=Math.min(reserva(),Math.max(0,L-n)),sob=Math.max(0,L-n-rs);el.classList.toggle('hi',n/L>.8&&n/L<=.95);el.classList.toggle('full',n/L>.95);
  el.innerHTML='<div class="rq-top"><span class="rq-l">Requisições hoje</span>'+(isPro()?'<span class="pl-mini">'+esc(planOf().nome||'Pro')+'</span>':'')+'</div><div class="rq-n"><b>'+n.toLocaleString('pt-BR')+'</b><span>de '+(+L).toLocaleString('pt-BR')+'</span></div><i><b style="width:'+Math.min(100,n/L*100)+'%"></b><u style="width:'+Math.min(100,rs/L*100)+'%"></u></i><div class="rq2">Sobram <b>'+sob.toLocaleString('pt-BR')+'</b>'+(rs?' · '+rs+' reservadas para conferir jogos':'')+'<br><span class="dim">Zera às '+rqResetTxt()+'</span></div>'}
-let RPM=Math.max(1,+LS.get('rt_rpm',9)||9);const sleep=ms=>new Promise(r=>setTimeout(r,ms));let callTs=[];
+let RPM=Math.max(1,+LS.get('rt_rpm',9)||9);var RL_WAIT=61000;const sleep=ms=>new Promise(r=>setTimeout(r,ms));let callTs=[];
 /* plano da API: lê /status (não gasta requisição) e ajusta limites sozinho */
 const planOf=()=>LS.get('rt_plan',null),isPro=()=>{const p=planOf();return!!p&&p.lim>100&&!demo()};
 let planBusy=false,planAt=0;
@@ -654,7 +654,13 @@ async function api(path,retry,tag){
  if(r.status===429&&!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true)}
  if(!r.ok){if(r.status===401||r.status===403)apiAlert('key');logErr('API',r.status+' em '+path.split('?')[0]);throw new Error('A API respondeu com erro '+r.status+'.')}
  const j=await r.json(),er=j.errors;
- if(er&&(Array.isArray(er)?er.length:Object.keys(er).length)){const tx=Object.keys(er).join(' ')+' '+Object.values(er).join(' ');if(/requests|limit/i.test(tx))apiAlert('limit');else if(/token|key|account|subscription|suspend/i.test(tx))apiAlert('key');throw new Error('API-Football: '+Object.values(er).join(' · '))}
+ if(er&&(Array.isArray(er)?er.length:Object.keys(er).length)){const tx=Object.keys(er).join(' ')+' '+Object.values(er).join(' ');
+  /* 1.49.1: limite por minuto ("rateLimit" / "per minute") não é o limite do dia: espera e tenta de novo, sem aviso */
+  if(/ratelimit|per minute|too many/i.test(tx)){logErr('API','limite por minuto ('+path.split('?')[0]+')'+(retry?', de novo após a pausa':', tento de novo em 1 min'));
+   if(!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(RL_WAIT,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true,tag)}}
+  /* limite do dia: só avisa se a API disser que é do dia ou se o contador estiver mesmo no fim */
+  else if(/requests|limit/i.test(tx)){if(/for the day|daily|per day/i.test(tx)||rc()>=(+cfg.limite||100)*.98)apiAlert('limit');else logErr('API','aviso de limite com cota sobrando ('+rc()+' de '+cfg.limite+'): '+Object.values(er).join(' '))}
+  else if(/token|key|account|subscription|suspend/i.test(tx))apiAlert('key');throw new Error('API-Football: '+Object.values(er).join(' · '))}
  return j.response||[];
 }
 

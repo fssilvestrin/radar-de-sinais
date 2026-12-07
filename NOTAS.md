@@ -1,3 +1,8 @@
+Versão 1.49.1 — aviso de limite da API corrigido
+
+- O limite por minuto da API não dispara mais o aviso "Limite diário da API atingido". Agora o app espera 1 minuto e tenta de novo aquela chamada (antes ela só falhava e ficava para a rodada seguinte).
+- O aviso de limite do dia só sai quando a API diz que é o limite do dia ou quando o contador está mesmo no fim. Fora isso, fica só registrado em Ajustes › Diagnóstico.
+
 Versão 1.49.0 — revisão das estratégias com dados
 
 Revisão com dados (Estratégias, no topo)

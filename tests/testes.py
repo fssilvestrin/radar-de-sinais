@@ -412,6 +412,14 @@ async def main():
         confere('1.49: aviso quando a estratégia passa a "Acima do necessário" (uma vez só)', any('Acima do necessário' in m for m in r['a']) and not r['b'], r)
         r = J(await ev("""(()=>{const was=cfg.mobOn,mp=window.radar.mobPush;cfg.mobOn=true;let got=null;window.radar.mobPush=x=>{got=x};mobT=0;mobPush();cfg.mobOn=was;window.radar.mobPush=mp;const j=got?JSON.parse(got):{L:[]};const x=j.L[0]||{};return JSON.stringify({n:j.L.length,keys:['hot','g10','en'].filter(k=>k in x)})})()"""))
         confere('1.49: celular recebe Hot, chance de gol e se a odd está dentro da entrada', r['n'] > 0 and r['keys'] == ['hot', 'g10', 'en'], r)
+        r = J(await ev("""(async()=>{const f0=window.fetch,W=RL_WAIT;RL_WAIT=50;let n=0,mode='min';window.__tg=[];LS.set('rt_apialert_limit','');
+          window.fetch=async(u,o)=>{if(String(u).includes('teams?id=42')){n++;const body=mode==='min'&&n===1?{errors:{rateLimit:'Too many requests. You have exceeded the limit of requests per minute of your subscription.'},response:[]}:mode==='day'?{errors:{requests:'You have reached the request limit for the day, Go to https://dashboard.api-football.com to upgrade your plan.'},response:[]}:{errors:[],response:[{ok:1}]};
+            return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}})}return f0(u,o)};
+          const out={};try{const a=await api('teams?id=42');out.retry=a.length===1&&n===2}catch(e){out.retry='erro: '+e.message}
+          out.alertMin=LS.get('rt_apialert_limit','')===day();
+          mode='day';try{await api('teams?id=42')}catch(e){}out.alertDay=LS.get('rt_apialert_limit','')===day();
+          window.fetch=f0;RL_WAIT=W;out.tg=(window.__tg||[]).map(x=>x[1]&&x[1].text||'').filter(t=>/Limite diário/.test(t)).length;return JSON.stringify(out)})()"""))
+        confere('1.49.1: limite por minuto espera e tenta de novo, sem aviso de limite do dia; limite do dia de verdade avisa', r['retry'] is True and not r['alertMin'] and r['alertDay'], r)
         r = J(await ev("""(async()=>{window.__tg=[];const A=LS.get('rt_lval_'+day()+sfx(),{});delete A['hot:1'];LS.set('rt_lval_'+day()+sfx(),A);await lvAlerts();await lvAlerts();return JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(t=>/Hot/.test(t)))})()"""))
         confere('aviso "jogo quente" no Telegram, uma vez por jogo, sem "gol ajuda"', len(r) == 1 and 'Últimos 10' in r[0] and 'ajuda' not in r[0] and 'prejudica' not in r[0], r)
         await ev("""(()=>{const L=LS.get('rt_lvlog',{}),now=Math.floor(Date.now()/1000)-86400;for(let g=0;g<3;g++){const s=[];let H=0;for(let el=1;el<=92;el++){const hot=el%30>20;if(hot&&el%7===0)H++;s.push([now+el*60,el,H,0,+(el*.02+(hot?el*.01:0)).toFixed(2),.1,null,0,[el,(el/3|0)+(hot?el%30-20:0),el/9|0,2,1,1]])}L[777000+g]={d:yDay(),s}}LS.set('rt_lvlog',L)})()""")
