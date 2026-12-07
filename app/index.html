@@ -2458,7 +2458,8 @@ const BTK='rt_bets'+sfx(),BCK='rt_bank'+sfx();
 let bkEdit=null,bkPer='all',bkDelArm=null,bkAll=false;
 const bkCfg=()=>Object.assign({valor:0,stake:2,lay:5,show:false},LS.get(BCK,{}));
 const bets=()=>LS.get(BTK,[]);
-const pctBR=(x,d)=>x==null||!isFinite(x)?'—':(x>0?'+':'')+x.toFixed(d??1).replace('.',',')+'%';
+/* mesmo padrão de sinal do resto do app: + e − (sinal de menos tipográfico) */
+const pctBR=(x,d)=>{if(x==null||!isFinite(x))return'—';const t=Math.abs(x).toFixed(d??1).replace('.',',');return(+t.replace(',','.')===0?'':x>0?'+':'−')+t+'%'};
 const pct0=(x,d)=>x==null||!isFinite(x)?'—':x.toFixed(d??1).replace('.',',')+'%';
 /* lucro da entrada em % da banca */
 function betPL(e){const c=(+cfg.comissao||0)/100,st=+e.st||0,oi=+e.oi,oo=+e.oo;if(!st||!(oi>1))return 0;let x=0;
@@ -2514,7 +2515,7 @@ function bankUI(){riskUI();const el=$('#bkBody');if(!el)return;const C=bkCfg(),a
  const k=[['Banca',pctBR((cur.b-1)*100),'soma desde o começo, em % da banca inicial',cur.b>=1?'pos':'neg'],['Lucro no período',pctBR(pl,1),'soma das entradas, sem juros compostos',pl>=0?'pos':'neg'],['Winrate',done.length?pct0(wn/done.length*100,0):'—',done.length+' entradas fechadas',''],['ROI',stk?pctBR(pl/stk*100,1):'—','lucro ÷ total arriscado',pl>=0?'pos':'neg'],['Maior queda',per.dd?'−'+per.dd.toFixed(1).replace('.',',')+'%':'0%','do pico ao fundo, em pontos da banca','']];
  let h='<div class="bt-k bk-k">'+k.map(x=>'<div><span>'+x[0]+'</span><b class="'+x[3]+'">'+x[1]+'</b><small>'+x[2]+'</small></div>').join('')+'</div>';
  if(done.length>=2){
-  h+='<div class="bt-g"><div class="panel bt-c bt-wide"><div class="bt-ch"><b>Evolução da banca</b><span class="dim">crescimento em % sobre a banca do início do período</span></div>'+svgMulti([{nome:'Banca',col:'#2bff88',fill:1,pts:per.pts}],(t,dc)=>pctBR(t,dc))+'</div>';
+  h+='<div class="bt-g"><div class="panel bt-c bt-wide"><div class="bt-ch"><b>Evolução da banca</b><span class="dim">crescimento em % sobre a banca do início do período</span></div>'+svgMulti([{nome:'Banca',col:(per.pts.length&&per.pts[per.pts.length-1][1]<0)?'#ff5d6c':'#2bff88',fill:1,pts:per.pts}],(t,dc)=>pctBR(t,dc))+'</div>';
   const bySt={};done.slice().reverse().forEach(e=>{const id=e.sid||'_';(bySt[id]=bySt[id]||[]).push(e)});
   const ser=Object.entries(bySt).map(([id,a])=>{const st=strats.find(s=>s.id===id);let c=0,g=0;return{id,nome:st?st.nome:'Outras',col:st?scol(st):'#9aa3a0',pl:a.map(e=>{c+=betPL(e);return[e.d,c]}),wr:a.map((e,i)=>{if(betWin(e))g++;return[e.d,g/(i+1)*100]}),a}});
   h+='<div class="panel bt-c"><div class="bt-ch"><b>Lucro por estratégia</b><span class="dim">acumulado, em % da banca</span></div>'+svgMulti(ser.map(s=>({nome:s.nome,col:s.col,pts:s.pl})),(t,dc)=>pctBR(t,dc),null,520)+'</div>';
