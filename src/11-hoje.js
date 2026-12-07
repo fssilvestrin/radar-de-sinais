@@ -78,6 +78,7 @@ function menuHtml(s){if(s.prev)return'';return '<details class="more"><summary t
   '<button type="button" data-bet="'+esc(s.k)+'">Anotar entrada na banca</button>'+(isLay(s.st)?'<button type="button" data-tr="'+esc(s.k)+'">Anotar odds do trade</button>':'')+(s.past?'':'<button type="button" data-h="'+esc(s.k)+'">Ocultar este sinal</button>')+'</div></details>'}
 /* odd numa linha só: justa · exchange (colorida pelo valor) · selo de valor · movimento · força */
 const fzMini=fz=>fz==null?'':'<span class="ol-f '+(fz>=70?'hi':fz>=40?'md':'lo')+'" title="Força '+fz+': folga média do jogo em relação aos cortes da estratégia (0 = passou raspando, 100 = muita sobra). Não é a chance de Green."><b>'+fz+'</b></span>';
+function edgeHtml(s){const E=s.edge;if(!E||E.e==null)return'';return'<div class="kv edge"><span>Vantagem estimada</span><b class="'+(E.e>=SEL_CLARA?'pos':E.e>0?'':'neg')+'">'+(E.e>0?'+':'')+String(E.e).replace('.',',')+' pts</b><small>'+esc(E.src)+': '+String(E.p).replace('.',',')+'% de Green contra '+String(E.nec).replace('.',',')+'% necessários'+(E.odd?' (odd do jogo)':' (odd média)')+'</small></div>'}
 function whyHtml(s,h){const v=s.v||{},e=h[s.k];
  const kv=(s.st.condicoes||[]).filter(x=>v[x.m]!=null&&!/jogos/.test(x.m)).map(x=>{const tight=typeof x.v==='number'&&/^[<>]/.test(x.op)&&Math.abs(v[x.m]-x.v)/Math.max(Math.abs(x.v),1)<.06;
   return '<div class="kv'+(tight?' tight':'')+'"><span>'+esc(LBL[x.m]||x.m)+'</span><b>'+esc(fmt(v[x.m],x.m))+'</b><small>'+esc(cutTxt(x))+(x.opcional?' · opc.':'')+'</small></div>'}).join('');
@@ -86,7 +87,7 @@ function whyHtml(s,h){const v=s.v||{},e=h[s.k];
  if(!s.past&&skipLazy()&&(s.st.condicoes||[]).some(c=>LAZY.has(c.m))&&v.h_marcou_primeiro_casa_pct==null)tags.push(['Sem filtro “marcou 1º”','wa']);
  {const tgAt=LS.get('rt_tgat_'+s.f.fixture.id,0);if(tgAt&&LS.get('rt_tgav_'+viewDay,[]).includes(s.k))tags.push(['Telegram enviado '+new Date(tgAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),'ok'])}
  if(e?.r)tags.push([(e.r==='g'?'Green':'Red')+': '+(e.auto?e.motivo||'conferido':'marcado manualmente'),e.r==='g'?'ok':'bad']);
- return '<div class="why-s"><div class="why-h"><span class="mk" style="--sc:'+scol(s.st)+'">'+esc(s.st.nome)+'</span>'+(kv?'':'<span class="dim">Sem detalhes dos filtros para este sinal.</span>')+'</div>'+(kv?'<div class="kvs">'+kv+'</div>':'')+(tags.length?'<div class="tags">'+tags.map(t=>'<span class="tag '+t[1]+'">'+esc(t[0])+'</span>').join('')+'</div>':'')+'</div>'}
+ const eh=edgeHtml(s);return '<div class="why-s"><div class="why-h"><span class="mk" style="--sc:'+scol(s.st)+'">'+esc(s.st.nome)+'</span>'+(kv||eh?'':'<span class="dim">Sem detalhes dos filtros para este sinal.</span>')+'</div>'+(kv||eh?'<div class="kvs">'+eh+kv+'</div>':'')+(tags.length?'<div class="tags">'+tags.map(t=>'<span class="tag '+t[1]+'">'+esc(t[0])+'</span>').join('')+'</div>':'')+'</div>'}
 /* minuto dos gols, com o placar depois de cada gol */
 const glTxt=(gl,hn,an)=>{let h=0,a=0;return gl.map(([m,sd])=>{sd==='h'?h++:a++;return'<span class="gl-'+sd+'" title="'+esc((sd==='h'?hn:an)||'')+'">'+m+"' <b>"+h+'–'+a+'</b></span>'}).join('')};
 /* placar grande à direita + etiqueta de tempo */

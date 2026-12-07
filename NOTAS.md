@@ -1,3 +1,26 @@
+Versão 1.52.0 — seleção automática do dia e ajuste automático das estratégias
+
+Seleção automática do dia
+- Todo dia o app escolhe sozinho os melhores jogos entre o que as estratégias ativas apontam (as em sombra ficam de fora). Um jogo com várias estratégias conta 1.
+- Vantagem de cada jogo: chance de Green (modelo ML onde ele foi aprovado; senão o acerto da estratégia) menos o acerto que a odd daquele jogo exige, na odd em que você entraria.
+- Até 20 jogos com vantagem clara (3+ pontos). Do 21º ao teto (25–30, em Ajustes), só jogos de vantagem alta (8+ pontos). Num dia fraco, completa até 10 com quem ainda tem vantagem. Jogo sem vantagem nunca entra.
+- Os de fora viram sombra no dia: sem aviso, com o resultado conferido. Um sinal que já apareceu nunca sai; jogo que já começou não entra depois.
+- "Por que é sinal" mostra a vantagem estimada de cada jogo.
+
+Ajuste automático das estratégias
+- Liga sozinho 4 semanas depois desta versão, se já houver dados (modelo ML treinado e 40+ sinais reais conferidos). Se ainda faltar, avisa o motivo e confere de novo na semana seguinte.
+- Travas: só mexe nos limites dos filtros (nunca tira nem põe filtro, nunca o do mercado nem o "Mandante pelo mercado"), até ±10% por vez; o acerto não pode cair, a folga fica em 5+ pontos e o volume em ±20%; no máximo um ajuste por estratégia por mês.
+- Desfaz sozinho se os 30 sinais reais seguintes acertarem menos. Cada ajuste é avisado no app e no Telegram e aparece em Ajustes.
+
+Mais simples
+- Revisão com dados, Importância dos filtros e Modelo ML foram para "Avançado" (Ajustes › Mostrar ferramentas avançadas). A seleção do dia e o ajuste automático já usam tudo por trás.
+
+Correções
+- Odd do favorito nos cards e na lista em branco (sem verde).
+- Situação das estratégias em uma linha só nas tabelas.
+- Painel do ML: lay não é mais comparado com o "modelo atual" (o resultado do lay inclui as saídas; a comparação exagerava o ganho).
+- Revisão: com o dia dentro da meta, não sugere cortar jogos que ainda são bons sozinhos.
+
 Versão 1.51.0 — qualidade antes de quantidade: limite diário, revisão mais exigente, odd de cada jogo e modelo ML
 
 Limite de jogos com sinal por dia

@@ -43,7 +43,7 @@ function stWatchList(withF){const prev=LS.get('rt_stsit',null),cur=stSitAll(),ms
   const acc=c.n?Math.round(c.g/c.n*100):0;msgs.push(ic+' '+st.nome+(st.sombra?' (sombra)':'')+': agora “'+c.sit+'” · '+acc+'% em '+c.n+' sinais, precisa de '+Math.round(c.nec)+'%'+(c.sit==='Acima do necessário'?'':c.clv!=null?' · fechamento '+(c.clv>0?'+':'')+c.clv.toFixed(1).replace('.',',')+'%':'')+(c.sit==='Acima do necessário'&&st.sombra?'. Pode valer ligar em Estratégias.':'.'))});
  const S={};Object.entries(cur).forEach(([id,c])=>S[id]=c.sit);
  let fb=null;if(withF&&btRecs&&btRecs.length){const pf=LS.get('rt_fibad',null),F={};strats.filter(s=>s.ativo&&s.resultado).forEach(st=>{const I=filterImpact(st);if(!I)return;F[st.id]=I.rows.filter(r=>r.ver==='bad').map(r=>r.c.m+r.c.op+JSON.stringify(r.c.v));
-   if(pf)I.rows.filter(r=>r.ver==='bad').forEach(r=>{const key=r.c.m+r.c.op+JSON.stringify(r.c.v);if(!(pf[st.id]||[]).includes(key))msgs.push('✂️ '+st.nome+': o filtro “'+(LBL[r.c.m]||r.c.m)+'” passou a cortar jogos bons (os barrados acertaram '+Math.round(r.acc)+'% em '+r.n+' jogos). Veja a Revisão com dados em Estratégias.')})});fb=F}
+   if(pf)I.rows.filter(r=>r.ver==='bad').forEach(r=>{const key=r.c.m+r.c.op+JSON.stringify(r.c.v);if(!(pf[st.id]||[]).includes(key))msgs.push('✂️ '+st.nome+': o filtro “'+(LBL[r.c.m]||r.c.m)+'” passou a cortar jogos bons (os barrados acertaram '+Math.round(r.acc)+'% em '+r.n+' jogos). A seleção do dia já leva isso em conta.')})});fb=F}
  return{msgs,S,fb}}
 async function stWatchTick(withF){try{const{msgs,S,fb}=stWatchList(withF);LS.set('rt_stsit',S);if(fb)LS.set('rt_fibad',fb);
   for(const t of msgs){toast(t.slice(0,110));if(tgOk())await tgCall('sendMessage',{chat_id:cfg.tgChat,text:t})}}catch(e){logErr('aviso de situação',e)}}

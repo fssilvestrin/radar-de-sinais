@@ -60,7 +60,8 @@ function revJudge(st,C,C2,R,V){const m0=revMask(st,C,R.te),m1=revMask(st,C2,R.te
  if(!revGood(te1))return null;const f0=te0.folga??-99,f1=te1.folga;
  if(add.n){/* afrouxar: os jogos a mais precisam ser bons sozinhos, sem baixar a folga e sem inchar a estratégia */
   if(add.n<15||!(add.folga>=REV_FOLGA)||add.lo<add.nec)return null;if(f1<f0-1)return null;if(te0.n&&te1.n>te0.n*REV_VOLX)return null}
- if(rem.n&&!add.n){/* apertar: os que saem precisam ser piores e a folga tem de subir de verdade */if(f1-f0<3)return null;if(rem.acc!=null&&te1.acc!=null&&rem.acc>=te1.acc)return null}
+ if(rem.n&&!add.n){/* apertar: os que saem precisam ser piores e a folga tem de subir de verdade */if(f1-f0<3)return null;
+  /* 1.52: com o dia cheio dentro da meta, não corta jogos que ainda são bons sozinhos (folga de 5+ no pior caso) */if((!V||V.now<=REV_META[1])&&rem.n>=15&&rem.folga!=null&&rem.folga>=REV_FOLGA&&rem.lo>=rem.nec)return null;if(rem.acc!=null&&te1.acc!=null&&rem.acc>=te1.acc)return null}
  if(!add.n&&!rem.n)return null;
  const tr0=revEval(st,C,R.tr),tr1=revEval(st,C2,R.tr);if(tr1.n<30||(tr1.folga??-99)<(tr0.folga??-99)-1)return null;
  let v0=null,v1=null;if(V&&!st.sombra&&st.ativo){v0=V.now;v1=V.with(st,C2);if(add.n&&v1>REV_META[1]&&v1>v0)return null}
@@ -149,7 +150,7 @@ function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';c
  const nec=p.bef&&p.bef.nec!=null?p.bef.nec:p.nec!=null?p.nec:needed(st),btn=p.kind==='keep'?'':'<button type="button" class="sm pri" data-rva="'+i+'">Aplicar</button>';
  const ln=[];if(p.f0!=null||p.f1!=null){ln.push('Folga: <b>'+revPts(p.f0)+' → '+revPts(p.f1)+' pts</b>')}else if(p.bef&&p.bef.folga!=null)ln.push('Folga: <b>'+revPts(p.bef.folga)+' pts</b>');
  if(p.add&&p.add.n)ln.push('Os '+p.add.n+' jogos a mais acertam <b>'+Math.round(p.add.acc)+'%</b> (precisa '+Math.round(p.add.nec)+'%)');
- if(p.rem&&p.rem.n)ln.push('Os '+p.rem.n+' jogos que saem acertavam <b>'+Math.round(p.rem.acc)+'%</b>');
+ if(p.rem&&p.rem.n)ln.push('Os '+p.rem.n+' jogos que saem acertavam <b>'+Math.round(p.rem.acc)+'%</b> (precisa '+Math.round(p.rem.nec)+'%)');
  if(p.v0!=null&&p.v1!=null&&p.v0!==p.v1)ln.push('Dia cheio: <b>'+p.v0+' → '+p.v1+' jogos</b>');
  const od=p.bef&&p.bef.n?Math.round(p.bef.nOdd/p.bef.n*100):0;
  return'<article class="rv'+(dis?' dis':'')+'"><div class="rv-h"><span class="stn" style="--sc:'+scol(st)+'"><i></i>'+nm+(st.sombra?' <small>sombra</small>':'')+'</span><span class="rv-k">'+({fav:'Favorito',rm:'Filtro',thr:'Limite',add:'Filtro novo',ml:'Modelo ML',on:'Sombra',off:'Desligar',keep:'Sombra',weak:'Folga',cut:'Meta do dia',merge:'Juntar',few:'Amostra'})[p.kind]+'</span></div>'+
@@ -157,7 +158,9 @@ function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';c
   (ln.length?'<ul class="rv-l">'+ln.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
   '<div class="rv-n"><div><small>'+(p.kind==='merge'?'Esta':'Hoje')+' · período recente</small>'+revStat(p.bef)+'</div>'+(aft?'<div><small>'+(p.kind==='merge'?esc((strats.find(s=>s.id===p.with)||{}).nome||'Outra'):'Com a mudança')+'</small>'+revStat(aft)+'</div>':'')+'<div><small>Precisa</small><b>'+(nec!=null?Math.round(nec)+'%':'—')+'</b><small>'+(od?'odd real em '+od+'%':'odd média')+'</small></div>'+(p.kind==='thr'&&p.curve?'<figure class="rv-f">'+revCurveSvg(p)+'<figcaption>Cada ponto é um valor do limite: mais à esquerda, mais sinais; mais alto, mais acerto. Linha vermelha = acerto necessário; tracejada = necessário + '+REV_FOLGA+' pts. ○ hoje · ● proposta</figcaption></figure>':'')+'</div>'+
   '<div class="rv-b">'+btn+(dis?'<button type="button" class="sm ghost" data-rvu="'+i+'">Voltar para a lista</button>':'<button type="button" class="sm ghost" data-rvi="'+i+'">Ignorar</button>')+'</div></article>'}
-function revUI(){const el=$('#revB');if(!el)return;if(!REV)REV={k:'',L:null,at:0,run:0};const op=LS.get('rt_rev_open',true);el.classList.toggle('closed',!op);
+/* 1.52: Revisão, Importância dos filtros e Modelo ML ficam em "Avançado" (Ajustes); a seleção do dia e o ajuste automático usam tudo por trás */
+function advUI(){const on=!!cfg.avancado,r=$('#revB');if(r)r.hidden=!on;document.querySelectorAll('details.fold').forEach(d=>{const t=((d.querySelector('summary b')||{}).textContent||'').trim();if(t==='Modelo ML'||t==='Importância dos filtros')d.hidden=!on})}
+function revUI(){const el=$('#revB');if(!el)return;advUI();if(!cfg.avancado)return;if(!REV)REV={k:'',L:null,at:0,run:0};const op=LS.get('rt_rev_open',true);el.classList.toggle('closed',!op);
  const head='<header class="rv-top"><button type="button" class="rv-tg" data-rvt aria-expanded="'+op+'" title="'+(op?'Recolher':'Expandir')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="rv-hd"><h3>Revisão com dados</h3><p class="sub">Sugestões tiradas do backtest, com qualidade antes de quantidade: a mudança é escolhida no período mais antigo e só aparece se, no mais recente, a folga sobre o acerto necessário for de '+REV_FOLGA+' pontos ou mais e o dia cheio continuar na meta. Nada muda sem você aplicar.</p></div>';
  if(!btRecs||!btRecs.length){el.innerHTML=head+'</header><div class="rv-body"><p class="dim">Baixe o histórico na aba Backtest para a revisão rodar.</p></div>';return}
  const k=revKey();if(REV.k!==k&&!revBusy)setTimeout(revRun,0);

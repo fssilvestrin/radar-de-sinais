@@ -57,7 +57,7 @@ async function mlTrain(why){if(mlBusy||!btRecs||btRecs.length<2000)return false;
    /* avaliação nos 40% mais recentes, todos previstos fora da amostra */
    const ev=idx.slice(cuts[3]).filter(i=>pOos[i]===pOos[i]),base=idx.slice(0,cuts[3]).reduce((a,i)=>a+y[i],0)/Math.max(1,cuts[3]);
    let ll=0,llB=0,br=0,nc=0,llC=0,llMc=0,nm=0,llM=0,llMm=0;const P=[];
-   ev.forEach(i=>{const p=pOos[i],yy=y[i];ll+=mlLL(p,yy);llB+=mlLL(base,yy);br+=(p-yy)**2;P.push([p,yy]);const pc=mlCurP(st,V[i]);if(pc!=null){nc++;llC+=mlLL(pc,yy);llMc+=mlLL(p,yy)}
+   ev.forEach(i=>{const p=pOos[i],yy=y[i];ll+=mlLL(p,yy);llB+=mlLL(base,yy);br+=(p-yy)**2;P.push([p,yy]);const pc=isLay(st)?null:mlCurP(st,V[i]);if(pc!=null){nc++;llC+=mlLL(pc,yy);llMc+=mlLL(p,yy)}
     const o=revOdd(st,B[i]);if(o){const pm=isLay(st)?1-1/o:1/o;nm++;llM+=mlLL(pm,yy);llMm+=mlLL(p,yy)}});
    const ne=ev.length,E={n:ne,ll:ne?ll/ne:null,llB:ne?llB/ne:null,brier:ne?br/ne:null,auc:mlAUC(P),nc,llC:nc?llC/nc:null,llMc:nc?llMc/nc:null,nm,llM:nm?llM/nm:null,llMm:nm?llMm/nm:null};
    /* liga só se errar ao menos 1% menos que o modelo atual (onde ele existe) e que a taxa média */
@@ -88,7 +88,7 @@ function mlUI(){const el=$('#mlB');if(!el)return;const btn='<button type="button
   const E=M.ev||{},pc=x=>x==null?'—':(x>0?'−':'+')+Math.abs(Math.round(x*10)/10).toString().replace('.',',')+'%',cl=x=>x==null?'':x>=1?'pos':x<=-1?'neg':'',
    chip=M.stat==='ok'?'<span class="sit ok">Ligado</span>':M.stat==='pouco'?'<span class="sit">Poucos jogos</span>':'<span class="sit bad">Não superou</span>';
   return'<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+'</span></td><td class="num">'+(E.n||M.n||0).toLocaleString('pt-BR')+'</td>'+
-   '<td class="num '+cl(E.vsC)+'" title="Erro do ML comparado ao do modelo atual nos mesmos jogos (negativo = o ML erra menos)">'+(E.vsC!=null&&E.nc>=200?pc(E.vsC):'—')+'</td>'+
+   '<td class="num '+(isLay(st)?'':cl(E.vsC))+'" title="'+(isLay(st)?'Não comparável: o resultado do lay inclui as saídas, e o modelo atual só dá a chance do placar':'Erro do ML comparado ao do modelo atual nos mesmos jogos (negativo = o ML erra menos)')+'">'+(!isLay(st)&&E.vsC!=null&&E.nc>=200?pc(E.vsC):'—')+'</td>'+
    '<td class="num '+cl(E.vsB)+'" title="Erro do ML comparado a usar só a taxa média de acerto">'+pc(E.vsB)+'</td>'+
    '<td class="num '+cl(E.vsM)+'" title="Erro do ML comparado à odd do mercado, só nos jogos em que o app tem a odd">'+(E.vsM!=null?pc(E.vsM)+' <small>('+E.nm+')</small>':'—')+'</td><td>'+chip+'</td></tr>'}).join('');
  const dt=new Date(ML.t),w=LS.get('rt_ml_worse',null);

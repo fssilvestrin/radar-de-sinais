@@ -2320,11 +2320,10 @@ dialog.gloss::backdrop{background:rgba(0,0,0,.55)}
 .cx.std{grid-template-columns:62px 58px 60px 104px!important}
 .tms.nork .cx.std{grid-template-columns:62px 60px 104px!important}
 .cx.std .od{font-weight:600;font-size:var(--fs-sm);color:var(--mute);font-variant-numeric:tabular-nums}
-.cx.std .od.fv{color:var(--brand);font-weight:700}
-html.light .cx.std .od.fv{color:var(--g)}
+.cx.std .od.fv{color:var(--ink);font-weight:700}
 .cx.std.cxh .od{font:600 var(--fs-2xs)/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .l3-o{font-size:var(--fs-xs);color:var(--mute);font-variant-numeric:tabular-nums}
-.l3-o b{color:var(--brand);font-weight:700}
+.l3-o b{color:var(--ink);font-weight:700}
 
 /* 1.50.3 · padronização: nada se sobrepõe nem é cortado */
 /* lista e mesa: valor e seta nunca invadem o rótulo nem somem */
@@ -2337,7 +2336,7 @@ html.light .cx.std .od.fv{color:var(--g)}
 .scroll th:first-child,.scroll td:first-child{padding-left:16px}
 .scroll th{white-space:normal;line-height:1.25;vertical-align:bottom}
 .scroll .pt td:first-child{min-width:150px}
-.scroll .sit{white-space:normal;display:inline-block;max-width:150px;line-height:1.3;text-align:center}
+.scroll .sit{white-space:nowrap}
 /* janela menor: primeira coluna fixa e sombra na borda indicando mais colunas */
 .scroll{position:relative}
 .scroll.sx-l td:first-child,.scroll.sx-l th:first-child,.scroll.sx-r td:first-child,.scroll.sx-r th:first-child{position:sticky;left:0;z-index:1;background:var(--s1)}
@@ -2367,3 +2366,9 @@ html.light .scroll.sx-l td:first-child,html.light .scroll.sx-l th:first-child{bo
 .ml-w{margin:0 0 10px;padding:8px 12px;border-radius:var(--r-sm);background:var(--rbg);color:var(--r);font-size:var(--fs-sm)}
 #mlB .num small{color:var(--dim);font-size:var(--fs-2xs)}
 #mlB td.pos{color:var(--brand)}#mlB td.neg{color:var(--r)}
+/* 1.52 · vantagem estimada do sinal */
+.kv.edge b.pos{color:var(--brand)}.kv.edge b.neg{color:var(--r)}
+html.light .kv.edge b.pos{color:var(--g)}
+/* 1.52 · ajuste automático (Ajustes) */
+.aa-log{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--mute)}
+.aa-log b{color:var(--ink);font-weight:600}

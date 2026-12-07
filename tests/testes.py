@@ -402,7 +402,7 @@ async def main():
           btRecs=R;REV.k='';revRun();for(let t=0;t<60&&(revBusy||!REV.L||REV.k!==revKey());t++)await new Promise(r=>setTimeout(r,250));
           const L=REV.L||[],th=L.findIndex(p=>p.st==='zrv1'&&p.kind==='thr'),mg=L.find(p=>p.kind==='merge');
           const out={kinds:L.map(p=>p.st+':'+p.kind),nv:th>=0?L[th].nv:null,mg:mg?[mg.st,mg.with,mg.ov]:null,html:!!document.querySelector('#revB .rv'),one:new Set(L.map(p=>p.st)).size===L.length};
-          location.hash='#estrategias';revUI();const o0=LS.get('rt_rev_open',true);document.querySelector('#revB [data-rvt]').click();out.col=document.querySelector('#revB').classList.contains('closed')&&getComputedStyle(document.querySelector('#revB .rv-body')).display==='none';document.querySelector('#revB [data-rvt]').click();out.exp=!document.querySelector('#revB').classList.contains('closed');LS.set('rt_rev_open',o0);
+          cfg.avancado=true;location.hash='#estrategias';revUI();const o0=LS.get('rt_rev_open',true);document.querySelector('#revB [data-rvt]').click();out.col=document.querySelector('#revB').classList.contains('closed')&&getComputedStyle(document.querySelector('#revB .rv-body')).display==='none';document.querySelector('#revB [data-rvt]').click();out.exp=!document.querySelector('#revB').classList.contains('closed');LS.set('rt_rev_open',o0);
           if(th>=0){revApply(th);out.after=strats.find(s=>s.id==='zrv1').condicoes[0].v;document.querySelector('#toast .undo').click();out.undo=strats.find(s=>s.id==='zrv1').condicoes[0].v}
           strats=JSON.parse(S0);LS.set('rt_strats2',strats);btRecs=B0;btKey=K0;REV.k='';return JSON.stringify(out)})()"""))
         confere('1.49: revisão com dados propõe limite novo que passa no teste cronológico, uma sugestão por estratégia, aplica/desfaz e recolhe', r['nv'] is not None and r['nv'] < 40 and r['one'] and r.get('after') == r['nv'] and r.get('undo') == 40 and r['col'] and r['exp'], r)
@@ -431,7 +431,7 @@ async def main():
           for(let i=0;i<1600;i++){const pc=20+rnd()*60,v={h_jogos_casa:8,prob_casa:50};const fav=pc>=50,g=rnd()<(fav?.97:.80)?'g':'r';
             if(i%3)M.set(700000+i,{home:+(100/pc).toFixed(2),draw:3.4,away:3.4});
             R.push({d:new Date(Date.UTC(2023,0,1)+i*864e5*.7).toISOString().slice(0,10),fid:700000+i,x:packV(v),res:{lay03:g},pl:{}})}
-          oddsMem=M;oddsMemAt=Date.now();btRecs=R;REV.k='';revRun();for(let t=0;t<60&&(revBusy||!REV.L||REV.k!==revKey());t++)await new Promise(r=>setTimeout(r,250));
+          oddsMem=M;oddsMemAt=Date.now();btRecs=R;cfg.avancado=true;REV.k='';revRun();for(let t=0;t<60&&(revBusy||!REV.L||REV.k!==revKey());t++)await new Promise(r=>setTimeout(r,250));
           const p=(REV.L||[]).find(x=>x.st==='lay03');const out={k:p&&p.kind,c:p&&p.c,cut:p&&p.cut,real:p&&p.real,tot:p&&p.tot,b:p&&Math.round(p.bef.acc),a:p&&Math.round(p.aft.acc),html:/Mandante pelo mercado/.test(document.querySelector('#revB')?.innerHTML||'')};
           strats=JSON.parse(S0);LS.set('rt_strats2',strats);btRecs=B0;btKey=K0;oddsMem=M0;oddsMemAt=A0;REV.k='';return JSON.stringify(out)})()"""))
         confere('1.50: revisão propõe “Mandante pelo mercado” no Lay 0x3, com jogos tirados e quantos tinham odd de verdade', r['k'] == 'fav' and r['c']['op'] == '>=' and r['cut'] > 0 and r['a'] > r['b'] and 0 < r['real'] < r['tot'], r)
@@ -469,25 +469,35 @@ async def main():
     print('1.51: limite diário, revisão criteriosa, odd por jogo e modelo ML')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards')
-        await ev("cfg.capJogos=2;LS.set('rt_cfg',cfg)")
         await analisar(pg, ev)
-        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),d=day(),E=Object.entries(P).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));
-          return{g:[...new Set(sigs.map(s=>s.f.fixture.id))].length,adm:LS.get('rt_capadm_'+d,[]).length,cut:LS.get('rt_capcut_'+d,[]).length,
-           capSh:E.filter(([k,e])=>e.cap&&e.sh).length,real:E.filter(([k,e])=>!e.sh).length,note:/Limite do dia: 2 jogos/.test(document.querySelector('#err').textContent),cards:document.querySelectorAll('#list article.card').length}})())"""))
-        confere('1.51: teto de jogos com sinal por dia corta os mais fracos, que viram sombra (resultado conferido) e o Hoje avisa', r['g'] == 2 and r['adm'] == 2 and r['cut'] == 2 and r['capSh'] == 2 and r['real'] == 2 and r['note'] and r['cards'] == 2, r)
-        r = J(await ev("""(async()=>{const d=day(),before=[...new Set(sigs.map(s=>s.f.fixture.id))].sort().join();strats.find(s=>s.id==='lay03').sombra=true;syncSh();strats.find(s=>s.id==='lay03').sombra=false;syncSh();
-          const capKept=Object.values(LS.get(PK(),{})).filter(e=>e.d===d&&e.cap&&e.sh).length;await refresh();await new Promise(r=>setTimeout(r,2500));const same=[...new Set(sigs.map(s=>s.f.fixture.id))].sort().join()===before;
-          cfg.capJogos=30;LS.set('rt_cfg',cfg);await refresh();await new Promise(r=>setTimeout(r,2500));const E=Object.entries(LS.get(PK(),{})).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));
-          return JSON.stringify({capKept,same,g:[...new Set(sigs.map(s=>s.f.fixture.id))].length,real:E.filter(([k,e])=>!e.sh).length,cap:E.filter(([k,e])=>e.cap).length})})()"""))
-        confere('1.51: liberados ficam fixos no dia, a sombra da estratégia não apaga o corte e subir o teto devolve os jogos como sinal', r['capKept'] == 2 and r['same'] and r['g'] == 4 and r['real'] == 4 and r['cap'] == 0, r)
-        r = J(await ev("""(async()=>{const d=day();cfg.capJogos=2;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+d,['1','2']);const c=strats.find(s=>s.id==='casa'),was=c.sombra;c.sombra=false;LS.set('rt_strats2',strats);syncSh();
+        r = J(await ev("""JSON.stringify((()=>{const now=Math.floor(Date.now()/1000),st=strats.find(s=>s.id==='lay03');let id=1000;
+          const mk=(e,ts)=>({k:(++id)+':x',f:{fixture:{id,timestamp:ts||now+3600},teams:{home:{name:'A'+id},away:{name:'B'+id}}},st,v:{},fz:50,_e:e});
+          const run=(L,d)=>{const keep=capSigs(L,false,d||'2099-01-0'+(++run.n));return[...new Set(keep.keep.map(s=>s.f.fixture.id))].length};run.n=0;
+          const o=sigEdge;sigEdge=s=>({e:s._e,p:80,nec:80-s._e,src:'teste',odd:false});
+          const rep=(n,e)=>Array.from({length:n},()=>mk(e));
+          const A=run([...rep(12,10),...rep(15,5),...rep(10,1),...rep(5,-2)]),
+                B=run([...rep(25,10),...rep(5,5)]),
+                C=run([...rep(3,5),...rep(10,1),...rep(5,-2)]),
+                D=run([...rep(40,12)]),
+                E=run([...rep(5,-1)]);
+          const two=[mk(5),mk(5)];two[1].f=two[0].f;const late=mk(9,now-3600),Fk=capSigs([...two,late,mk(6)],false,'2099-02-01');
+          sigEdge=o;return{A,B,C,D,E,F:[...new Set(Fk.keep.map(s=>s.f.fixture.id))].length,lateOut:!Fk.keep.includes(late)}})())"""))
+        confere('1.52: seleção do dia: até 20 de vantagem clara, extras até o teto só com vantagem alta, dia fraco completa até 10 e nunca entra jogo sem vantagem', r['A'] == 20 and r['B'] == 25 and r['C'] == 10 and r['D'] == 30 and r['E'] == 0 and r['F'] == 2 and r['lateOut'], r)
+        r = J(await ev("""(async()=>{const d=day(),o=sigEdge;LS.set(PK(),{});localStorage.removeItem('rt_capadm_'+d);
+          sigEdge=s=>({e:[1,2].includes(+s.f.fixture.id)?6:-3,p:80,nec:75,src:'teste',odd:false});await refresh();await new Promise(r=>setTimeout(r,2500));
+          const P=LS.get(PK(),{}),E=Object.entries(P).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));
+          const a={g:[...new Set(sigs.map(s=>s.f.fixture.id))].sort().join(),capSh:E.filter(([k,e])=>e.cap&&e.sh).length,real:E.filter(([k,e])=>!e.sh).length,note:/Seleção do dia: 2 jogos/.test(document.querySelector('#err').textContent)};
+          sigEdge=s=>({e:6,p:80,nec:74,src:'teste',odd:false});await refresh();await new Promise(r=>setTimeout(r,2500));
+          const E2=Object.entries(LS.get(PK(),{})).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));sigEdge=o;
+          return JSON.stringify(Object.assign(a,{g2:[...new Set(sigs.map(s=>s.f.fixture.id))].length,real2:E2.filter(([k,e])=>!e.sh).length,cap2:E2.filter(([k,e])=>e.cap).length}))})()"""))
+        confere('1.52: jogos sem vantagem viram sombra do dia (resultado conferido), o Hoje avisa e voltam como sinal quando passam a ter vantagem', r['g'] == '1,2' and r['capSh'] == 2 and r['real'] == 2 and r['note'] and r['g2'] == 4 and r['real2'] == 4 and r['cap2'] == 0, r)
+        r = J(await ev("""(async()=>{const d=day(),o=sigEdge;LS.set('rt_capadm_'+d,['1','2']);sigEdge=s=>({e:[1,2].includes(+s.f.fixture.id)?6:-3,p:80,nec:75,src:'teste',odd:false});
+          const c=strats.find(s=>s.id==='casa'),was=c.sombra;c.sombra=false;LS.set('rt_strats2',strats);syncSh();
           await refresh();await new Promise(r=>setTimeout(r,2500));const g=[...new Set(sigs.map(s=>s.f.fixture.id))].length,real=new Set(Object.entries(LS.get(PK(),{})).filter(([k,e])=>e.d===d&&!e.sh).map(([k,e])=>e.fid)).size;
-          c.sombra=was;LS.set('rt_strats2',strats);syncSh();return JSON.stringify({g,real})})()"""))
-        confere('1.51: tirar uma estratégia da sombra no meio do dia não fura o teto', r['g'] <= 2 and r['real'] <= 2, r)
-        r = J(await ev("""JSON.stringify((()=>{const now=Math.floor(Date.now()/1000),mk=(id,ts,fz)=>({k:id+':x',f:{fixture:{id,timestamp:ts},teams:{home:{name:'A'},away:{name:'B'}}},st:strats.find(s=>s.id==='lay03'),v:{},fz});
-          const S=[mk(91,now-3600,90),mk(92,now+3600,10),mk(93,now+7200,80),mk(93,now+7200,20)];const C=capSigs(S,false,'2099-01-01');
-          return{keep:[...new Set(C.keep.map(s=>s.f.fixture.id))],cut:C.cutGames,games:C.games}})())"""))
-        confere('1.51: um jogo com duas estratégias conta 1, o de sinal mais forte fica e jogo já começado não entra depois', r['keep'] == [92, 93] or sorted(r['keep']) == [92, 93], r)
+          c.sombra=was;LS.set('rt_strats2',strats);syncSh();sigEdge=o;return JSON.stringify({g,real})})()"""))
+        confere('1.52: tirar uma estratégia da sombra no meio do dia não fura a seleção', r['g'] <= 2 and r['real'] <= 2, r)
+        r = J(await ev("""JSON.stringify((()=>{const s=sigs[0];s.edge={e:6.4,p:82.4,nec:76,src:'modelo ML',odd:true};const h=whyHtml(s,hist());return{ok:/Vantagem estimada/.test(h)&&/\+6,4 pts/.test(h)&&/modelo ML/.test(h)}})())"""))
+        confere('1.52: “Por que é sinal” mostra a vantagem estimada do jogo', r['ok'], r)
         await b.close()
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa')
@@ -509,7 +519,7 @@ async def main():
           return JSON.stringify({ok,stat:M&&M.stat,vsC:M&&M.ev&&M.ev.vsC,auc:M&&M.ev&&M.ev.auc,oos:ML_OOS.zrv1?ML_OOS.zrv1.size:0,hi,lo,
             passHi:okSt(st2,{h_jogos_casa:8,dif_aprov:75,h_forma_pond:85,prob_casa:50}),passLo:okSt(st2,{h_jogos_casa:8,dif_aprov:5,h_forma_pond:10,prob_casa:50})})})()"""))
         confere('1.51: modelo ML treina sem ver o futuro, liga onde erra menos que o modelo atual e vira filtro ao vivo', r['ok'] and r['stat'] == 'ok' and r['vsC'] > 1 and r['auc'] > .65 and r['oos'] > 3000 and r['hi'] > 70 and r['lo'] < 40 and r['passHi'] and not r['passLo'], r)
-        r = J(await ev("""(async()=>{location.hash='#estrategias';REV.k='';revRun();for(let i=0;i<240&&(revBusy||!REV.L||REV.k!==revKey());i++)await new Promise(r=>setTimeout(r,250));
+        r = J(await ev("""(async()=>{cfg.avancado=true;location.hash='#estrategias';REV.k='';revRun();for(let i=0;i<240&&(revBusy||!REV.L||REV.k!==revKey());i++)await new Promise(r=>setTimeout(r,250));
           const L=REV.L||[],per=new Set(L.map(p=>p.st)).size===L.length,good=L.filter(p=>p.aft).every(p=>p.kind==='fav'||revGood(p.aft)),
             loose=L.filter(p=>p.add&&p.add.n).every(p=>p.add.folga>=REV_FOLGA&&p.aft.n<=p.bef.n*REV_VOLX),ml=L.find(p=>p.kind==='ml');
           revUI();const h=document.querySelector('#revB').innerHTML;
@@ -534,6 +544,25 @@ async def main():
           await mlTrain('teste');const w=LS.get('rt_ml_worse',null);location.hash='#analises';render();await new Promise(r=>setTimeout(r,300));mlUI();
           return JSON.stringify({stat:ML.s.zrv1.stat,worse:!!w&&/Rev A/.test(w.txt),panel:/Não superou/.test(document.querySelector('#mlB').innerHTML)&&/Ligado/.test(document.querySelector('#mlB').innerHTML)})})()"""))
         confere('1.51: retreino que piora desliga o modelo, avisa e o painel mostra a situação de cada estratégia', r['stat'] != 'ok' and r['worse'] and r['panel'], r)
+        r = J(await ev("""(async()=>{cfg.avancado=false;location.hash='#estrategias';render();revUI();await new Promise(r=>setTimeout(r,200));const hid=document.querySelector('#revB').hidden;
+          location.hash='#analises';render();await new Promise(r=>setTimeout(r,300));const fm=[...document.querySelectorAll('details.fold')].find(d=>/Modelo ML/.test(d.textContent.slice(0,40)));const mlHid=!!fm&&fm.hidden;
+          cfg.avancado=true;render();revUI();await new Promise(r=>setTimeout(r,300));return JSON.stringify({hid,mlHid,show:!document.querySelector('#revB').hidden&&!!fm&&!fm.hidden})})()"""))
+        confere('1.52: Revisão e Modelo ML ficam escondidos em “Avançado” e aparecem quando ligado em Ajustes', r['hid'] and r['mlHid'] and r['show'], r)
+        r = J(await ev("""(async()=>{const st=strats.find(s=>s.id==='zrv2');st.ativo=true;st.sombra=false;st.condicoes=[{m:'dif_aprov',op:'>=',v:40},{m:'prob_casa',op:'>=',v:20}];LS.set('rt_strats2',strats);
+          const F=aaFind(st);const out={found:!!F};if(F){out.to=F.to;out.m=F.c.m;out.step=Math.abs(F.to-F.from)/Math.abs(F.from);out.vol=Math.abs(F.aft.n/F.bef.n-1);out.acc=[F.bef.acc,F.aft.acc]}
+          /* liga sozinho depois de 4 semanas com dados */
+          const H=hist(),t0=Date.now()-30*864e5;for(let i=0;i<45;i++)H['99'+i+':zrv2']={s:'zrv2',d:ymd(new Date(Date.now()-i%20*864e5)),r:i%5?'g':'r',fid:990000+i};LS.set(HK(),H);
+          LS.set('rt_autoaj',{since:Date.now()-5*864e5,mode:'auto',on:false,last:{},log:[]});await aaTick(true);out.early=aaSt().on;
+          LS.set('rt_autoaj',{since:t0,mode:'auto',on:false,last:{},log:[]});strats.filter(s=>s.id!=='zrv2').forEach(s=>s.__a=s.ativo);strats.forEach(s=>{if(s.id!=='zrv2')s.ativo=false});
+          await aaTick(true);const A=aaSt();out.on=A.on;out.log=A.log.filter(x=>x.kind==='aj').length;out.applied=JSON.stringify(st.condicoes);
+          /* desfaz se os sinais reais depois pioram */
+          if(A.log[0]&&A.log[0].kind==='aj'){const L=A.log[0];L.t=Date.now()-3*864e5;LS.set('rt_autoaj',A);const H2=hist();for(let i=0;i<35;i++)H2['98'+i+':zrv2']={s:'zrv2',d:ymd(new Date()),r:i%2?'g':'r',fid:980000+i};LS.set(HK(),H2);
+            await aaCheckRevert(A);LS.set('rt_autoaj',A);out.rev=!!A.log.find(x=>x.kind==='rev');out.back=JSON.stringify(st.condicoes)===L.before}
+          strats.forEach(s=>{if(s.__a!==undefined){s.ativo=s.__a;delete s.__a}});aaUI&&(document.querySelector('#aaB')?aaUI():0);
+          return JSON.stringify(out)})()"""))
+        confere('1.52: ajuste automático: só limite, até 10%, volume ±20%, acerto não cai; liga sozinho só depois de 4 semanas com dados; desfaz se piorar', r['found'] and r['m'] == 'dif_aprov' and r['step'] <= .1001 and r['vol'] <= .2 and r['acc'][1] >= r['acc'][0] and not r['early'] and r['on'] and r['log'] == 1 and r['rev'] and r['back'], r)
+        r = J(await ev("""JSON.stringify((()=>{location.hash='#analises';render();mlUI();const tr=[...document.querySelectorAll('#mlB tbody tr')].find(t=>/Lay 0x3/.test(t.textContent));return{lay:tr?tr.children[2].textContent.trim():null}})())"""))
+        confere('1.52: painel do ML não compara lay com o “modelo atual” (o resultado do lay inclui as saídas)', r['lay'] in (None, '—'), r)
         DET = r"""(()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;for(let p=e;p;p=p.parentElement){const q=getComputedStyle(p);if(q.display==='none'||q.visibility==='hidden')return null}return r};
           const txt=e=>e.textContent.trim().replace(/\s+/g,' ').slice(0,24);
           const tb=e=>{const R=document.createRange();R.selectNodeContents(e);const L=[...R.getClientRects()].filter(r=>r.width>.5&&r.height>.5);if(!L.length)return null;return{l:Math.min(...L.map(r=>r.left)),r:Math.max(...L.map(r=>r.right)),t:Math.min(...L.map(r=>r.top)),b:Math.max(...L.map(r=>r.bottom))}};
