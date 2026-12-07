@@ -1,3 +1,9 @@
+Versão 1.50.1 — odds 1X2 ao lado dos times
+
+- Cards e painel da mesa: coluna "Odd" com a odd de vitória de cada time antes do jogo (a última vista antes de começar). O favorito fica em verde, e a odd do empate aparece no cabeçalho da coluna (ex.: "X 3,60").
+- Lista: linha "mandante · empate · visitante" embaixo da liga, com o favorito em destaque.
+- Sem odd aparece "—". Jogos com odds baixadas antes da 1.50 podem ter só a do mandante até a próxima coleta.
+
 Versão 1.50.0 — filtro "Mandante pelo mercado" (contra a zebra)
 
 - Filtro novo "Mandante pelo mercado": chance de vitória do mandante pela odd 1X2 antes do jogo, já sem a margem da casa. Acima de ~50% o mandante é o favorito; abaixo de ~35% o favorito é o visitante.

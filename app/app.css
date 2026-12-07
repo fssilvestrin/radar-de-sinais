@@ -2316,3 +2316,14 @@ dialog.gloss::backdrop{background:rgba(0,0,0,.55)}
 .rev.closed .rv-top{margin-bottom:0}
 .rev.closed .rv-top .sub{display:none}
 .rv-more{display:block;margin-top:4px;color:var(--dim);font-size:var(--fs-xs)}
+/* 1.50.1 · odds 1X2 ao lado dos times */
+.cx.std{grid-template-columns:62px 58px 60px 104px!important}
+.tms.nork .cx.std{grid-template-columns:62px 60px 104px!important}
+.cx.std .od{font-weight:600;font-size:var(--fs-sm);color:var(--mute);font-variant-numeric:tabular-nums}
+.cx.std .od.fav{color:var(--brand);font-weight:700}
+html.light .cx.std .od.fav{color:var(--g)}
+.cx.std.cxh .od{flex-direction:column;gap:2px;line-height:1}
+.cx.std.cxh .od span{font:600 var(--fs-2xs)/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.cx.std.cxh .od small{font:500 var(--fs-2xs)/1 var(--sans);color:var(--dim);letter-spacing:0;text-transform:none;white-space:nowrap}
+.l3-o{font-size:var(--fs-xs);color:var(--mute);font-variant-numeric:tabular-nums}
+.l3-o b{color:var(--brand);font-weight:700}
