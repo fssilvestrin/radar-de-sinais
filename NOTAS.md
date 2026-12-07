@@ -1,3 +1,11 @@
+Versão 1.47.0 — visual padronizado
+
+- Uma tabela de cores só para o tema escuro e uma para o claro (antes eram 8 tabelas sobrepostas).
+- Tamanhos de fonte e arredondamentos seguem uma escala única; alguns números grandes ficaram um pouco menores.
+- Minuto do ao vivo em amarelo-claro, separado do dourado do Hot (no tema claro, verde-oliva).
+- 276 regras de estilo sem uso removidas: o CSS caiu de 2.538 para 2.230 linhas.
+- Minha banca: a curva "Evolução da banca" fica vermelha quando o resultado é negativo, e os números negativos usam o mesmo sinal de menos do resto do app.
+
 Versão 1.46.0 — conferência única e tela mais leve
 
 - Conferência de resultados num módulo só (src/16-conferencia.js): odd do sinal, resultado em % da banca, sinais sem odd real, fechamento e o total por jogo. Hoje, Mesa, Lista, Desempenho, banca e Telegram usam as mesmas funções.
