@@ -2490,3 +2490,32 @@ html.light #vHoje .kpis>.kpi,html.light #vDes .kpis>.kpi,html.light #vBk .bk-k>d
 .btsvg .pdot{cursor:default}.btsvg .pdot:hover{r:5}
 .pl-note,#vDes .note.lead:has(+#plBox){display:none!important}
 .l3-e{width:52px;justify-content:flex-end}
+
+/* ===== 1.43 ===== */
+/* estado neutro da entrada */
+.ens{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:650;white-space:nowrap;border:1px solid}
+.ens.ok{color:var(--brand);border-color:rgba(var(--brand-rgb),.35);background:rgba(var(--brand-rgb),.07)}
+.ens.no{color:var(--mute);border-color:var(--line2)}
+.sgb-h{flex-wrap:wrap;row-gap:6px}
+/* direção do mercado na Inicial */
+.oc.ini .ar{font-style:normal;font-size:.8em;margin-left:4px;font-weight:700}
+.oc.ini .ar.up{color:var(--mute)}.oc.ini .ar.dn{color:var(--mute)}
+/* o que o time disputa */
+.nm .mot{display:block;font-size:10.5px;font-weight:500;line-height:1.2;margin-top:1px;color:var(--dim);text-transform:none;letter-spacing:0}
+.nm .mot.up{color:var(--brand)}.nm .mot.down{color:var(--r)}
+.tms .tm>.nm{flex-wrap:wrap}
+/* idade dos dados ao vivo */
+.tl2-a{font-size:11px;color:var(--dim);white-space:nowrap}
+/* menos caixa dentro de caixa: faixa de informações e bloco da estratégia sem borda própria */
+.istrip{border:0!important;padding:0!important;border-radius:0!important}
+.c3 .tl2{padding-top:12px;border-top:1px solid var(--line)}
+.c3 .tl2:empty{display:none}
+.ms-c .sgb{border:0!important;border-radius:0!important;padding:0 0 12px!important}
+.ms-c .sgb+.sgb{border-top:1px solid var(--line)!important;padding-top:12px!important}
+.ms-c .ms-lv{padding:12px 20px 4px;border-top:1px solid var(--line)}
+.ms-c .ms-lv:empty{display:none}
+.ms-c .ms-lv .tl2,.ms-c .ms-lv .istrip{margin-left:0;margin-right:0}
+#vAna #allG{margin:0 0 18px}
+.c3 .sgb{border:0!important;border-radius:0!important;padding:0!important}
+.c3 .sgb+.sgb{border-top:1px solid var(--line)!important;padding-top:12px!important;margin-top:12px}
+.ms-c .ms-lv{padding-bottom:14px}

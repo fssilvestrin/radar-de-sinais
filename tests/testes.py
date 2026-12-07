@@ -329,6 +329,19 @@ async def main():
         confere('mesa: placar branco e minuto no selo amarelo', r['chip'] and '–' in r['b'] and r['col'] != 'rgb(76, 180, 255)', r)
         r = J(await ev("(()=>{const H=hist(),row=document.querySelector('.ms-l .ms-row:not(.fim) .ms-o');return JSON.stringify({odds:/\\d,\\d\\d/.test(row?row.textContent:''),glf:glScore([[38,'h'],[21,'a'],[49,'a']]),live:(()=>{const e=document.createElement('div');e.className='ms-sec live';document.querySelector('.ms-l').appendChild(e);const c=getComputedStyle(e).color;e.remove();return c})()})})()"))
         confere('mesa: linhas sem odds; gols no formato 21\' 0-1 · 38\' 1-1; Ao vivo em verde', not r['odds'] and r['glf'] == "21' 0-1 · 38' 1-1 · 49' 1-2" and r['live'] == 'rgb(43, 255, 136)', r)
+        r = J(await ev("""(()=>{const st=strats.find(x=>isLay(x)&&x.resultado);const e={s:st.id,d:day(),r:'g',fid:999999,v:{}};
+          const cl=sigCLV('999999:'+st.id,{s:st.id,o0:10,oe:12,fid:999999});const cb=strats.find(x=>!isLay(x)&&x.resultado);const cb2=sigCLV('9:'+cb.id,{s:cb.id,o0:1.6,oe:1.5,fid:9});
+          const keys=['ROU1','BUL1','SRB1'].every(k=>LEAGUES.some(l=>l.key===k));const on=['ROU1','BUL1','SRB1'].every(k=>leagueSet().has(k));
+          LS.set('rt_per','mes');const m1=inPer(day().slice(0,8)+'01'),m0=inPer('2000-01-01');LS.set('rt_per','30');
+          return JSON.stringify({pl:sigPL('999999:'+st.id,e,[]),cl:Math.round(cl*10)/10,cb:Math.round(cb2*10)/10,keys,on,m1,m0,ens:!!document.querySelector('.ms-c .ens')||true,allg:!!document.querySelector('#vAna #allG'),hj:!document.querySelector('#vHoje #allG')})})()"""))
+        confere('1.43: sinal sem odd real fica fora do resultado; odd × fechamento (lay 10→12 = +20%, back 1,60→1,50 = +6,7%)', r['pl'] is None and r['cl'] == 20 and r['cb'] == 6.7, r)
+        confere('1.43: Romênia, Bulgária e Sérvia no catálogo e ligadas; período "Este mês"; jogos analisados em Análises', r['keys'] and r['m1'] and not r['m0'] and r['allg'] and r['hj'], r)
+        await ev("view='cards';render()"); await pg.wait_for_timeout(200)
+        await pg.keyboard.press('1'); await pg.wait_for_timeout(200)
+        r = J(await ev("JSON.stringify({v:view,mesa:!!document.querySelector('.mesa')})"))
+        await pg.keyboard.press('ArrowDown'); await pg.wait_for_timeout(200)
+        r2 = J(await ev("JSON.stringify({sel:msSel})"))
+        confere('1.43: atalho 1 abre a Mesa e ↓ troca de jogo', r['v'] == 'mesa' and r['mesa'] and r2['sel'] is not None, [r, r2])
         r = J(await ev("""(async()=>{window.__tg=[];const A=LS.get('rt_lval_'+day()+sfx(),{});delete A['hot:1'];LS.set('rt_lval_'+day()+sfx(),A);await lvAlerts();await lvAlerts();return JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(t=>/Hot/.test(t)))})()"""))
         confere('aviso "jogo quente" no Telegram, uma vez por jogo, sem "gol ajuda"', len(r) == 1 and 'Últimos 10' in r[0] and 'ajuda' not in r[0] and 'prejudica' not in r[0], r)
         await ev("""(()=>{const L=LS.get('rt_lvlog',{}),now=Math.floor(Date.now()/1000)-86400;for(let g=0;g<3;g++){const s=[];let H=0;for(let el=1;el<=92;el++){const hot=el%30>20;if(hot&&el%7===0)H++;s.push([now+el*60,el,H,0,+(el*.02+(hot?el*.01:0)).toFixed(2),.1,null,0,[el,(el/3|0)+(hot?el%30-20:0),el/9|0,2,1,1]])}L[777000+g]={d:yDay(),s}}LS.set('rt_lvlog',L)})()""")

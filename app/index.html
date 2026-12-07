@@ -49,14 +49,10 @@
   <div class="view" role="group" aria-label="Competição"><button type="button" data-c="all">Tudo<em></em></button><button type="button" data-c="liga">Ligas<em></em></button><button type="button" data-c="copa">Copas<em></em></button></div><button type="button" class="vtog" data-valf="1" aria-pressed="false" title="Só sinais em que a odd do mercado está a favor">Só com valor</button><span class="sp"></span><div class="view" role="group" aria-label="Forma de ver"><button type="button" data-v="mesa" title="Mesa: lista, jogo aberto e pendentes" aria-label="Mesa"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><button type="button" data-v="list" title="Lista" aria-label="Lista"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button type="button" data-v="cards" title="Cards" aria-label="Cards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button></div></div>
  <div class="chips" id="seg" role="group" aria-label="Filtrar por estratégia"></div>
  <div id="list"></div>
- <details class="games" id="allG"><summary><h2>Todos os jogos analisados</h2><span class="tg"></span></summary>
-  <div class="inner"><div class="row-btn" style="margin:0 0 12px"><button type="button" class="sm" id="bCsvJ">Exportar jogos de hoje (CSV)</button></div>
-  <div class="panel scroll"><table><thead><tr><th>Hora</th><th>Jogo</th><th class="num">Tabela</th><th class="num">Gols esp.</th><th class="num">BTTS</th><th class="num">Gol HT</th><th class="num">0x1</th><th class="num">0x3</th><th class="num">Casa vence</th><th>Sinais</th></tr></thead><tbody id="tb"></tbody></table></div></div>
- </details>
  </section>
 
  <div id="fbar" hidden>
- <div class="filters"><label class="sel"><span>Período</span><select id="perF"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="all">Tudo</option></select></label>
+ <div class="filters"><label class="sel"><span>Período</span><select id="perF"><option value="1">Hoje</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="mes">Este mês</option><option value="90">90 dias</option><option value="all">Tudo</option></select></label>
   <label class="sel"><span>Liga ou copa</span><select id="lgF"></select></label><div class="sel"><span>Estratégia</span><details class="msel" id="stFd"><summary id="stFs">Todas</summary><div class="msel-m" id="stFm"></div></details></div><button type="button" class="vtog" id="vF" aria-pressed="false" title="Só as entradas em que a odd do mercado antes do jogo estava a favor (acima da justa no back, abaixo no lay)">Só com valor</button><button type="button" class="sm" id="bCsvH">Exportar histórico (CSV)</button></div>
  </div>
  <section id="vDes" hidden>
@@ -83,12 +79,16 @@
  <p class="note lead">Se dava para entrar quando o aviso chegou, quanto você seguiu e quanto custaram os sinais que pulou.</p>
  <div class="panel scroll" id="alqBox" style="padding:14px 20px"></div>
  <h2>Por estratégia</h2>
- <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num" title="Acerto do mesmo mercado em todos os jogos analisados e conferidos no período">Base</th><th class="num">Vantagem</th><th class="num">Necessário</th><th title="Acerto acumulado dia a dia e comparação dos últimos 7 dias com os 7 anteriores">Tendência</th><th>Situação</th></tr></thead><tbody id="perf"></tbody></table></div>
- <details class="howto"><summary>Como ler esta tabela</summary><p class="note"><b>Base</b>: quanto o mesmo mercado acertaria em todos os jogos analisados, com as mesmas regras de saída. <b>Vantagem</b>: acerto menos base, em pontos; é o que o filtro acrescenta. <b>Necessário</b>: acerto mínimo para não perder, pela odd média (back) ou pela perda na saída (lay) que você define em Ajustes, com a comissão. Estratégias em <b>sombra</b> são analisadas e conferidas, mas não aparecem como sinal nem mandam aviso; ficam fora do acerto geral. <b>Margem</b> (embaixo do acerto): faixa onde o acerto real provavelmente está, com 95% de confiança. A situação só diz “acima” ou “abaixo” do necessário quando a margem inteira fica de um lado; senão, “ainda incerto”.</p></details>
+ <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num" title="Acerto da estratégia menos a base: o acerto do mesmo mercado em todos os jogos analisados e conferidos no período">Vantagem</th><th class="num">Necessário</th><th class="num" title="A primeira odd do mercado vista para o sinal contra a odd de fechamento (uns 10 min antes do jogo). Positivo em média = o sinal pega odd melhor que o mercado no fim: é o melhor indício de vantagem real.">Fechamento</th><th class="num" title="Maior sequência de Reds seguidos no período">Seq. Red</th><th title="Acerto acumulado dia a dia e comparação dos últimos 7 dias com os 7 anteriores">Tendência</th><th>Situação</th></tr></thead><tbody id="perf"></tbody></table></div>
+ <details class="howto"><summary>Como ler esta tabela</summary><p class="note"><b>Fechamento</b>: a primeira odd do mercado vista para o sinal contra a odd de fechamento (uns 10 min antes do jogo). Se ficar positiva em média ao longo de muitos sinais, a estratégia pega preço melhor que o mercado no fim — o indício mais forte de vantagem real. <b>Seq. Red</b>: a maior sequência de Reds seguidos no período; nos lays, é o que mais pesa na banca. <b>Base</b>: quanto o mesmo mercado acertaria em todos os jogos analisados, com as mesmas regras de saída. <b>Vantagem</b>: acerto menos base, em pontos; é o que o filtro acrescenta. <b>Necessário</b>: acerto mínimo para não perder, pela odd média (back) ou pela perda na saída (lay) que você define em Ajustes, com a comissão. Estratégias em <b>sombra</b> são analisadas e conferidas, mas não aparecem como sinal nem mandam aviso; ficam fora do acerto geral. <b>Margem</b> (embaixo do acerto): faixa onde o acerto real provavelmente está, com 95% de confiança. A situação só diz “acima” ou “abaixo” do necessário quando a margem inteira fica de um lado; senão, “ainda incerto”.</p></details>
 
  </section>
  <section id="vAna" hidden>
  <div class="hero"><div><nav class="subnav" aria-label="Laboratório"><a href="#analises">Análises</a><a href="#backtest">Backtest</a></nav><h1>Análises</h1><p class="sub">Por que você ganha ou perde: força dos sinais, ligas, filtros, modelo × mercado, ao vivo e saídas.</p></div></div>
+ <details class="games" id="allG"><summary><h2>Jogos analisados hoje</h2><span class="tg"></span></summary>
+  <div class="inner"><div class="row-btn" style="margin:0 0 12px"><button type="button" class="sm" id="bCsvJ">Exportar jogos de hoje (CSV)</button></div>
+  <div class="panel scroll"><table><thead><tr><th>Hora</th><th>Jogo</th><th class="num">Tabela</th><th class="num">Gols esp.</th><th class="num">BTTS</th><th class="num">Gol HT</th><th class="num">0x1</th><th class="num">0x3</th><th class="num">Casa vence</th><th>Sinais</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+ </details>
  <nav class="toc" id="anaToc" aria-label="Seções desta página"></nav>
  <h2>Acerto por força</h2>
  <p class="note lead">Os sinais com mais folga nos filtros acertam mais? Verde: acima do necessário · vermelho: abaixo · cinza: menos de 5 sinais.</p>
@@ -420,7 +420,10 @@ const CAT=[
  ['JPN','Japão',['japan'],[98,'J1 League',/^j1 league$/],[99,'J2 League',/^j2 league$/]],
  ['KOR','Coreia do Sul',['south-korea','south korea','korea republic'],[292,'K League 1',/^k league 1$/],[293,'K League 2',/^k league 2$/]],
  ['SWE','Suécia',['sweden'],[113,'Allsvenskan',/^allsvenskan$/],[114,'Superettan',/^superettan$/]],
- ['CHI','Chile',['chile'],[265,'Primera División',/^primera divisi[oó]n$/],[266,'Primera B',/^primera b$/]]
+ ['CHI','Chile',['chile'],[265,'Primera División',/^primera divisi[oó]n$/],[266,'Primera B',/^primera b$/]],
+ ['ROU','Romênia',['romania'],[283,'Superliga',/^(liga i|superliga|superliga romania)$/],[284,'Liga II',/^liga ii$/]],
+ ['BUL','Bulgária',['bulgaria'],[172,'Parva Liga',/^(first league|parva liga|efbet liga)$/],[173,'Vtora Liga',/^(second league|vtora liga)$/]],
+ ['SRB','Sérvia',['serbia'],[286,'Super Liga',/^(super liga|superliga|mozzart bet super liga)$/],[287,'Prva Liga',/^prva liga$/]]
 ];
 const CUPS=[['CUP_UCL','Champions League','Europa',['world'],2,/^uefa champions league$/],['CUP_UEL','Europa League','Europa',['world'],3,/^uefa europa league$/],
  ['CUP_LIB','Libertadores','América do Sul',['world'],13,/^(conmebol )?(copa )?libertadores$/],['CUP_CDB','Copa do Brasil','Brasil',['brazil'],73,/^copa do brasil$/],
@@ -560,6 +563,8 @@ if(!LS.get('rt_mig18',false)){LS.set('rt_view','mesa');LS.set('rt_mig18',true)}
 /* 1.37 · visual minimalista: uma visão só (mesa; cards em tela estreita), sem botões de Entrei no Telegram, ao vivo de volta a cada 2 min */
 if(!LS.get('rt_mig20',false)){LS.set('rt_view','mesa');cfg.tgBtn=false;if(+cfg.lvMin===1)cfg.lvMin=2;LS.set('rt_cfg',cfg);LS.set('rt_mig20',true)}
 /* 1.40 · sem "Mudou o cenário" no Telegram e sem modo foco */
+/* 1.43: liga a 1ª divisão de Romênia, Bulgária e Sérvia */
+if(!LS.get('rt_mig22',false)){try{const L=new Set(String(cfg.leagues||'').split(',').filter(Boolean));if(L.size){['ROU1','BUL1','SRB1'].forEach(k=>L.add(k));cfg.leagues=[...L].join(',');LS.set('rt_cfg',cfg)}}catch(e){}LS.set('rt_mig22',true)}
 if(!LS.get('rt_mig21',false)){cfg.tgLvSt=false;LS.set('rt_cfg',cfg);LS.set('rt_focus',false);LS.set('rt_mig21',true)}
 if(!LS.get('rt_mig19',false)){LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
 if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}
@@ -906,7 +911,7 @@ function applyFixtures(map){
  for(const[k,p]of Object.entries(pend)){const x=map.get(p.fid);if(!x)continue;
   const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x);if(!res)continue;
   delete pend[k];if(res.r==='v'){voidK.push(k);continue}
-  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p)});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
+  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p),o0:oddFirst(p)});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
   const res={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v')res[s.id]=q.r});base[id]={fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x,sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]};delete reg[id]});
@@ -1734,7 +1739,7 @@ let sortO='hora',top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
 let rows=[],sigs=[],filt=[],busy=false,view=innerWidth<900?'cards':LS.get('rt_view','mesa');const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
-const inPer=d=>{const p=perF();return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
+const inPer=d=>{const p=perF();if(p==='mes')return d>=day().slice(0,8)+'01';return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
 const histF=a=>histLg(a).filter(e=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&(!vF||histVal(e)===true));
 const baseF=()=>histLg(Object.values(LS.get(BK2(),{}))).filter(e=>inPer(e.d));
 const layOdd=st=>{const o=+st.odd_media;if(o>1)return o;const pl=String((st.resultado||{}).placar||'');return{'0,1':8,'1,0':6.5,'0,3':30,'1,1':7,'0,0':11}[pl]||12};
@@ -1772,7 +1777,9 @@ function crest(t,cls){return'';const nm=String(t.name||''),W=nm.split(/[\s.\-]+/
 const LGF=LS.get('rt_lgflag',{});
 function lgFlag(f){return'';if(L.flag&&LGF[L.id]!==L.flag){LGF[L.id]=L.flag;try{LS.set('rt_lgflag',LGF)}catch(e){}}
  const u=LGF[L.id]||'https://media.api-sports.io/football/leagues/'+L.id+'.png';return '<img class="lgf'+(LGF[L.id]?'':' lgl')+'" src="'+esc(u)+'" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()">'}
-const nmHtml=t=>'<span class="nm">'+crest(t)+'<span class="nmt">'+esc(t.name)+'</span></span>';
+const nmHtml=(t,c)=>'<span class="nm">'+crest(t)+'<span class="nmt">'+esc(t.name)+'</span>'+motTag(c)+'</span>';
+/* contexto da tabela só quando o time ainda disputa algo (título, vaga ou rebaixamento) */
+const motTag=c=>c&&c.so===0&&c.lab&&c.tone&&c.tone!=='none'?'<small class="mot '+c.tone+'">'+esc(c.lab.replace(/^Na zona: /,'').toLowerCase())+'</small>':'';
 const cxHtml=c=>{if(!c)return'<span class="cx std"><i class="rk"></i><i class="ap"></i><span class="fm"></span></span>';
  const rk=c.rank?'<i class="rk '+(c.tone||'none')+'" title="'+esc((c.rank+'º na tabela')+(c.lab?' · '+c.lab:''))+'">'+c.rank+'º</i>':'<i class="rk"></i>';
  const ap=c.ap!=null?'<i class="ap" style="--h:'+Math.round(Math.max(0,Math.min(100,c.ap))*1.2)+'" title="Aproveitamento na liga: '+c.ap+'% dos pontos disputados">'+c.ap+'%</i>':'<i class="ap"></i>';
@@ -1889,7 +1896,7 @@ const lgHtml=(f,val,gr)=>'<div class="lgline">'+(gr&&gr.rank?'<span class="rkb" 
 /* nos lays a odd disponível é a da casa de apostas (paga menos que a Exchange no placar exato): não marca "valor" */
 function valOf(s){const m=mktOf(s),fj=fairOf(s);if(!m||fj==null||isLay(s.st))return null;return m.o>=fj}
 function gResult(gr,h){const rs=gr.ss.map(s=>h[s.k]?.r);if(rs.some(r=>!r))return'';return rs.every(r=>r==='g')?'g':rs.every(r=>r==='r')?'r':''}
-function card(gr,h,stm){const r=gResult(gr,h),one=t=>'<div class="tm">'+nmHtml(t.t)+cxHtml(t.c)+'</div>';
+function card(gr,h,stm){const r=gResult(gr,h),one=t=>'<div class="tm">'+nmHtml(t.t,t.c)+cxHtml(t.c)+'</div>';
  if(view!=='list')return card3(gr,h,stm,one,r);
  return '<article class="card'+(r?' r-'+r:'')+(gr.ss.length>1?' multi':'')+(gr.soon?' soon':'')+hotCls(gr)+'" data-fid="'+gr.id+'">'+
   '<div class="c-top"><div>'+lgHtml(gr.f,gr.ss.some(s=>valOf(s)===true),gr)+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Posição</i><i class="ap">Aprov.</i><span class="fm">Forma recente</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div>'+glHtml(gr,stm)+xdHtml(gr)+'</div>'+scoreHtml(gr,stm)+'</div>'+
@@ -1907,15 +1914,19 @@ function card2(gr,h,stm,one,r){const xd=xdParts(gr),gl=glInner(gr,stm),row=gl||x
 /* ===== 1.40 · estratégia + odds (justa, entrar, mercado, inicial), jogo quente e gol em 10' ===== */
 function iniOf(s){if(s.past)return null;const k=mktKey(s.st),o=LS.get(OK(),{})[s.f.fixture.id],m=o&&(o.m0||o.m);return k&&m&&m[k]?+m[k].o:null}
 function oddsOf(s,h){const S=msState(s,h),now=S.m?S.m.o:null,ini=iniOf(s),dir=now&&ini?(now>ini*1.005?'up':now<ini*.995?'dn':''):'',lim=S.mn||(S.lay?layOdd(s.st):null);return Object.assign(S,{now,ini,dir,lim,inLim:lim&&now?(S.lay?now<=lim:now>=lim):null})}
-const ARW={up:'<i class="ar up" title="subiu desde o início">↑</i>',dn:'<i class="ar dn" title="caiu desde o início">↓</i>'};
+const ARW={up:'<i class="ar up" title="O mercado subiu desde a primeira odd vista">↑</i>',dn:'<i class="ar dn" title="O mercado caiu desde a primeira odd vista">↓</i>'};
 function oddsRow(s,h,big){const O=oddsOf(s,h),lim=O.lim,c=(l,v,cls)=>'<div class="oc '+cls+'"><small>'+l+'</small><b>'+v+'</b></div>';
- return '<div class="odr'+(big?' big':'')+'">'+c('Justa',O.ref!=null?oddBR(O.ref):'—','fj')+c('Entrada',lim?(O.lay?'≤ ':'≥ ')+oddBR(lim):'—','en')+c('Inicial',O.ini?oddBR(O.ini):'—','ini')+'</div>'}
+ const jl=!s.past&&O.m&&O.m.live&&fairLive(s)!=null;
+ return '<div class="odr'+(big?' big':'')+'">'+c(jl?'Justa ao vivo':'Justa',O.ref!=null?oddBR(O.ref):'—','fj')+c('Entrada',lim?(O.lay?'≤ ':'≥ ')+oddBR(lim):'—','en')+c('Inicial',O.ini?oddBR(O.ini)+(ARW[O.dir]||''):'—','ini')+'</div>'}
+/* estado neutro da entrada: a odd de agora (mercado ou ao vivo) está dentro ou fora da Entrada */
+function entSt(s,h){try{const e=h[s.k];if(s.past||e&&e.r)return'';const O=oddsOf(s,h);if(O.inLim==null)return'';const t=(O.m&&O.m.live?'odd ao vivo ':'odd agora ')+oddBR(O.now);
+ return '<span class="ens '+(O.inLim?'ok':'no')+'" title="'+esc(t)+' · Entrada '+(O.lay?'≤ ':'≥ ')+oddBR(O.lim)+'">'+(O.inLim?'Dentro da entrada':'Fora da entrada')+'</span>'}catch(e){return''}}
 /* bolinha do resultado do jogo (lista e linhas da mesa); o % aparece ao passar o mouse */
 function resDot(g,h){const r=gResult(g,h)||(g.ss.some(q=>h[q.k]?.r==='r')?'r':g.ss.some(q=>h[q.k]?.r==='g')&&g.ss.every(q=>h[q.k]?.r)?'g':'');if(!r)return'';const B=bets();let pl=0,any=0;g.ss.forEach(q=>{const e=h[q.k];if(!e||!e.r||e.r==='v')return;const p=sigPL(q.k,e,B);if(p){pl+=p.pl;any=1}});
  return '<i class="rdot '+r+'" title="'+(r==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+'"></i>'}
 function resChip(s,h){const e=h[s.k];if(!e||!e.r)return'';const q=e.r!=='v'?sigPL(s.k,e,bets()):null;return '<span class="rsc '+e.r+'">'+(e.r==='g'?'Green':e.r==='r'?'Red':'Anulado')+(q?' · '+plTxt(q.pl):'')+'</span>'}
 const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'"><i></i>'+esc(s.st.nome)+'</span>';
-function sigBlock(s,h,big){return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
+function sigBlock(s,h,big){return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
 function hotTag(g){try{return hotOf(g)?'<span class="hot-tag">'+ICO.bolt+'Hot</span>':''}catch(e){return''}}
 /* padrão do ao vivo: placar em destaque + selo amarelo do minuto */
 const liveTxt=x=>x.s==='HT'?'Intervalo':x.s==='1H'?x.e+"' · 1º tempo":x.s==='2H'?x.e+"' · 2º tempo":(x.e||'')+"' · prorrogação";
@@ -1923,7 +1934,7 @@ const minChip=(x,short)=>'<span class="mnc">'+esc(short?(x.s==='HT'?'Int.':(x.e|
 /* linha do tempo minimalista: 0' a 90', intervalo, minuto atual e os gols */
 function tl2(g,stm){const fid=g.id,x=stm[fid];if(!x||!(LIVE.includes(x.s)||FIN.includes(x.s)))return'';let gl=x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;
  const fin=FIN.includes(x.s),el=x.s==='HT'?45:Math.min(+(x.e||(LV[fid]&&LV[fid].el))||0,90),w=fin?100:Math.max(1,el/90*100);
- return '<div class="tl2'+(fin?' fin':'')+'"><div class="tl2-b"><i style="width:'+w.toFixed(1)+'%"></i><u style="left:50%" title="Intervalo"></u>'+(gl||[]).map(([m,sd])=>'<b class="'+sd+'" style="left:'+Math.min(100,m/90*100).toFixed(1)+'%" title="Gol '+esc(sd==='h'?g.f.teams.home.name:g.f.teams.away.name)+' aos '+m+'\'"></b>').join('')+'</div><span class="tl2-m">'+(fin?'Fim':x.s==='HT'?'Int.':el+"'")+'</span>'+hotTag(g)+'</div>'}
+ return '<div class="tl2'+(fin?' fin':'')+'"><div class="tl2-b"><i style="width:'+w.toFixed(1)+'%"></i><u style="left:50%" title="Intervalo"></u>'+(gl||[]).map(([m,sd])=>'<b class="'+sd+'" style="left:'+Math.min(100,m/90*100).toFixed(1)+'%" title="Gol '+esc(sd==='h'?g.f.teams.home.name:g.f.teams.away.name)+' aos '+m+'\'"></b>').join('')+'</div><span class="tl2-m">'+(fin?'Fim':x.s==='HT'?'Int.':el+"'")+'</span>'+(()=>{const L=LV[fid];if(fin||!L||!L.t)return'';const m=Math.floor((Date.now()-L.t)/60000);return m>=2?'<span class="tl2-a" title="Estatísticas ao vivo atualizadas há '+m+' min">dados de '+m+' min</span>':''})()+hotTag(g)+'</div>'}
 /* faixa de informações: chance de gol em 10', gols com minuto e expulsões */
 const G10IC='<svg class="ic-g10" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.8l2.4 1.6M9.5 3h5M12 3v2.5"/></svg>';
 /* gols na ordem, com o placar depois de cada um: 21' 0-1 · 38' 1-1 */
@@ -1947,7 +1958,7 @@ function redTxt(g){const lv=LV[g.id];return lv&&LIVE.includes(lv.st)&&lv.red&&(l
 function card3(gr,h,stm,one,r){
  return '<article class="card c3'+(r?' r-'+r:'')+(gr.soon?' soon':'')+hotCls(gr)+'" data-fid="'+gr.id+'">'+
   '<div class="c2-hd"><div class="c2-l"><div class="c2-top">'+lgHtml(gr.f,false,null)+favBtn(gr.id)+'</div>'+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+'">'+(gr.ctx?.h||gr.ctx?.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>':'')+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div></div>'+scoreBox(gr,stm)+'</div>'+
-  tl2(gr,stm)+infoStrip(gr,stm)+'<div class="sgs3">'+gr.ss.map(s=>sigBlock(s,h)).join('')+'</div></article>'}
+  '<div class="sgs3">'+gr.ss.map(s=>sigBlock(s,h)).join('')+'</div>'+tl2(gr,stm)+infoStrip(gr,stm)+'</article>'}
 /* linha da lista */
 function scoreCol(g,stm){const x=stm[g.id],f=g.f,ko=f.fixture.timestamp,now=Date.now()/1000;
  if(x&&LIVE.includes(x.s)&&now-x.t/1000<3600)return '<div class="scc live"><b>'+esc(x.h)+'–'+esc(x.a)+'</b>'+minChip(x,true)+hotTag(g)+'</div>';
@@ -2026,7 +2037,7 @@ function renderCore(){
  if(sortO==='melhor'){groups.filter(g=>g.st!=='fim').sort((a,b)=>b.nota-a.nota||a.f.fixture.timestamp-b.f.fixture.timestamp).forEach((g,i)=>g.rank=i+1)}
  const ord=(a,b)=>sortO==='melhor'?(b.nota-a.nota)||(a.f.fixture.timestamp-b.f.fixture.timestamp):sortO==='forca'?(b.fz-a.fz)||(a.f.fixture.timestamp-b.f.fixture.timestamp):(a.f.fixture.timestamp-b.f.fixture.timestamp)||(b.fz-a.fz);
  if(!groups.length&&busy&&today&&!qF&&!rows.length)$('#list').innerHTML='<div class="grp prox"><i></i>Analisando os jogos do dia…</div><div class="grid">'+'<div class="skel"></div>'.repeat(4)+'</div>';
- else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
+ else if(!groups.length)$('#list').innerHTML='<div class="empty">'+(qF?'Nenhum jogo encontrado para “'+esc(qF)+'”.':compF!=='all'&&base.length?'Nenhum sinal em '+(compF==='copa'?'copas':'ligas')+(today?' hoje':' neste dia')+'.':tmr?(LS.get(TMK(),null)?'Nenhum jogo de amanhã passou nos filtros até agora.':'A prévia de amanhã ainda não foi calculada.'):!today?'Nenhum sinal registrado neste dia.':rows.length?'Nenhum jogo de hoje passou nos filtros'+(!filt.length?'':filt.length>1?' destas estratégias':' desta estratégia')+'. '+rows.length+(rows.length===1?' jogo analisado':' jogos analisados')+' — a lista completa está em Análises → Jogos analisados hoje.':leagueSet().size?'A análise roda sozinha no horário da agenda, ou clique em “Analisar agora”.':'Nenhuma liga escolhida. Abra Ajustes e marque as ligas.')+'</div>';
  else if(view==='mesa')$('#list').innerHTML=msHtml(groups,h,stm);
   else{const SEC=[['fav','Acompanhando'],['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']],inS=(x,k)=>k==='fav'?x.st!=='fim'&&isFav(x.id):k==='fim'?x.st==='fim':x.st===k&&!isFav(x.id);
   $('#list').innerHTML=SEC.map(([g,t])=>{const it=groups.filter(x=>inS(x,g)).sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
@@ -2171,9 +2182,9 @@ function msDet(g,h){const s=g.ss[0],xd=xdParts(g),D=msStratD(s),cmp=msCmp(g),row
   row('cmp','Casa × fora','',cmp)+
   row('st','Estratégia · 90 dias','',(D?'<p class="msd-x">'+(D.acc!=null?'Acerto de '+D.acc+'% em '+D.n+(D.n===1?' sinal':' sinais')+' nos últimos 90 dias'+(D.nec!=null?'; esta estratégia precisa de '+Math.round(D.nec)+'% para dar lucro.':'.'):'Ainda sem resultados nos últimos 90 dias.')+'</p>':'')+msStrat(s))+
   (xd?row('xd',esc(xd.lab),'','<div class="xd-b">'+xd.body+'</div>',false):'')+'</div>'}
-function msCenter(g,h,stm){if(!g)return '<div class="ms-empty">Escolha um jogo na lista.</div>';const f=g.f,c=g.ctx||{},one=t=>'<div class="tm">'+nmHtml(t.t)+cxHtml(t.c)+'</div>';
+function msCenter(g,h,stm){if(!g)return '<div class="ms-empty">Escolha um jogo na lista.</div>';const f=g.f,c=g.ctx||{},one=t=>'<div class="tm">'+nmHtml(t.t,t.c)+cxHtml(t.c)+'</div>';
  return '<div class="ms-hd2"><div class="c2-l"><div class="c2-top">'+lgHtml(f,false,null)+favBtn(g.id)+'</div><div class="tms'+(c.h?.rank||c.a?.rank?'':' nork')+'">'+(c.h||c.a?'<div class="tm tmh"><span></span><span class="cx std cxh"><i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>':'')+one({t:f.teams.home,c:c.h})+one({t:f.teams.away,c:c.a})+'</div></div>'+scoreBox(g,stm)+'</div>'+
-  '<div class="ms-lv">'+tl2(g,stm)+infoStrip(g,stm)+'</div><div class="msds">'+g.ss.map(s=>sigBlock(s,h,true)).join('')+'</div>'+msDet(g,h)}
+  '<div class="msds">'+g.ss.map(s=>sigBlock(s,h,true)).join('')+'</div><div class="ms-lv">'+tl2(g,stm)+infoStrip(g,stm)+'</div>'+msDet(g,h)}
 /* coluna da direita: só o que ainda vai acontecer; some quando não há nada */
 let AG={A:[],X:[],W:[],P:[],xp:''};
 const msPend=()=>AG.A.length+AG.X.length+AG.W.length+AG.P.length;
@@ -2707,11 +2718,18 @@ if(DESK&&window.radar.onUpd){window.radar.onUpd(updUI);try{updUI(window.radar.up
  $('#updChk').addEventListener('click',()=>window.radar.updCheck())}
 /* ===== resultado em % da banca ===== */
 function oddOfEntry(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st),o=LS.get('rt_odds_'+p.d+sfx(),{})[p.fid];return k&&o&&o.m&&o.m[k]?o.m[k].o:null}catch(e){return null}}
+/* primeira odd do mercado vista para o sinal (a "Inicial") */
+function oddFirst(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st),o=LS.get('rt_odds_'+p.d+sfx(),{})[p.fid],m=o&&(o.m0||o.m);return k&&m&&m[k]?+m[k].o:null}catch(e){return null}}
+/* odd do sinal × odd de fechamento (CLV do sinal), em %: positivo = pegou odd melhor que a do fechamento */
+function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const c=closeOdd(e.fid??fidOfK(k),st)??(e.oe>1?+e.oe:null);let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
+/* sinal resolvido sem odd real do mercado (fica fora do resultado) */
+const noRealOdd=(k,e,B)=>!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B));
 function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca'};
  if(!e||!e.r)return null;const st=strats.find(s=>s.id===e.s);if(!st)return null;
  const C=bkCfg(),c=(+cfg.comissao||0)/100,lay=isLay(st),stake=lay?+C.lay||5:+C.stake||2;
  let odd=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]}),src='odd do mercado antes do jogo';
- if(!(odd>1)){const fj=fairOf({st,v:e.v||{}});if(fj){odd=fj;src='odd justa do modelo'}else{odd=lay?layOdd(st):+st.odd_media;src=lay?'odd do lay da estratégia':'odd média da estratégia'}}
+ /* sem odd real do mercado, o sinal não entra no resultado (a odd justa do próprio modelo deixaria a conta otimista) */
+ if(!(odd>1))return null;
  if(!(odd>1))return null;let u;
  if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
  else u=e.r==='g'?(odd-1)*(1-c):-1;
@@ -2730,7 +2748,7 @@ function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.fil
  const keyset=new Set(A.map(hsig));const bsel=lgF!=='all'||vF?'none':stF.length?stF:'all',R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)),bsel)}));
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
- {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');$('#kPrl').textContent='em % da banca · '+R.length+(R.length===1?' dia':' dias');K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
+ {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;$('#kPrl').textContent='em % da banca · '+R.length+(R.length===1?' dia':' dias')+(nx?' · '+nx+' sem odd real':'')}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
  /* curva desde o primeiro dia: começa em 0% na véspera; "Pior dia" só quando houve dia negativo */
  const P=[['início',0]].concat(pts.map(([d,v])=>[dd(d),v])),lab=[dd(R[0].d),dd(R[R.length-1].d)],sh=worst.pl<0&&worst.d!==best.d;
  el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span>'+(sh?'<span>Pior dia <b class="neg">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span>':'')+'</div>'+
@@ -2866,10 +2884,11 @@ function renderDes(all){
  const PR=strats.map((s,i)=>({s,i})).filter(o=>!stF.length||stF.includes(o.s.id)).map(({s,i})=>{const e=AA.filter(x=>x.s===s.id),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
   const bb=B.filter(x=>x.res&&x.res[s.id]),bg=bb.filter(x=>x.res[s.id]==='g').length,base=bb.length?bg/bb.length*100:null,nec=needed(s);
   const van=acc!=null&&base!=null?acc-base:null,[sit,cls]=verdict(n,gg,nec);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
+  const cl=e.map(x=>sigCLV(x._k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null;let rs=0,cur=0;e.slice().sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||''))).forEach(x=>{if(x.r==='r'){cur++;if(cur>rs)rs=cur}else if(x.r==='g')cur=0});
   const kk=s.ativo&&!s.sombra?0:s.ativo?1:2;return{kk,html:'<tr'+(kk?' class="mute"':'')+'><td data-l="Estratégia"><span class="nm"><i class="sw" style="background:'+COLORS[i%COLORS.length]+';color:'+COLORS[i%COLORS.length]+'"></i>'+esc(s.nome)+(s.ativo?(s.sombra?' <span class="tag">sombra</span>':''):' <span class="dim">· desligada</span>')+(+s.forca_min?' <span class="tag">força '+(+s.forca_min)+'+</span>':'')+'</span></td>'+
-   '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td><td class="num" data-l="Base">'+pc0(base)+'</td>'+
-   '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
- $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="8">Em teste (sombra) e desligadas</td></tr>':'')+r.html).join('');
+   '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td>'+
+   '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+(base!=null?'<small class="ci">base '+Math.round(base)+'%</small>':'')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td class="num '+(clv==null?'dim':clv>=0?'pos':'neg')+'" data-l="Odd × fechamento" title="'+(cl.length?'Média de '+cl.length+' sinais: a primeira odd vista contra a de fechamento. Positivo = o sinal pega odd melhor que o mercado no fechamento.':'Ainda sem odd de fechamento registrada')+'">'+(clv==null?'—':(clv>0?'+':'')+clv.toFixed(1).replace('.',',')+'%')+(cl.length&&cl.length<30?' <small class="dim">'+cl.length+'</small>':'')+'</td><td class="num'+(rs>=3?' neg':'')+'" data-l="Pior sequência de Red">'+(n?rs:'—')+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
+ $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="9">Em teste (sombra) e desligadas</td></tr>':'')+r.html).join('');
  $('#kOk').textContent=ev?ok+' de '+ev:'—';$('#kOkl').textContent=ev?'confirmadas pela margem de erro (10+ sinais)':'nenhuma com 10+ sinais ainda';
  /* acerto por força */
  {const FX=[[0,39,'No limite','0–39'],[40,69,'Média','40–69'],[70,100,'Alta','70–100']],ss=strats.filter(s=>A.some(e=>e.s===s.id));
@@ -3319,6 +3338,12 @@ let alarmAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);od
 setInterval(()=>{tgPoll()},20000);setTimeout(()=>tgPoll(),4000);
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.ctrlKey||e.metaKey||e.altKey||t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(location.hash&&location.hash!=='#hoje')return;
+ /* atalhos do Hoje: 1/2/3 = mesa/lista/cards · ↑/↓ = jogo anterior/próximo na Mesa · F = favoritar o jogo aberto */
+ const V={'1':'mesa','2':'list','3':'cards'}[e.key];if(V){if(innerWidth<900&&V!=='cards')return;e.preventDefault();view=V;LS.set('rt_view',view);render();return}
+ if(view!=='mesa')return;const R=[...document.querySelectorAll('.ms-l [data-msf]')];if(!R.length)return;const ids=R.map(x=>x.dataset.msf),i=ids.indexOf(String(msSel));
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=Math.max(0,Math.min(ids.length-1,(i<0?0:i+(e.key==='ArrowDown'?1:-1))));msSel=+ids[j]||ids[j];LS.set('rt_mssel',msSel);render();const r=document.querySelector('.ms-l [data-msf="'+ids[j]+'"]');if(r)r.scrollIntoView({block:'nearest'});return}
+ if((e.key==='f'||e.key==='F')&&msSel!=null){e.preventDefault();favToggle(msSel);render()}});
 /* ===== 1.37 · visual minimalista: menos coisa na tela, o resto recolhido =====
    Nada deixa de ser calculado: as seções só mudam de lugar ou ficam fechadas até você abrir. */
 const FOLD=LS.get('rt_fold',{});

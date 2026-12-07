@@ -61,7 +61,7 @@ function applyFixtures(map){
  for(const[k,p]of Object.entries(pend)){const x=map.get(p.fid);if(!x)continue;
   const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x);if(!res)continue;
   delete pend[k];if(res.r==='v'){voidK.push(k);continue}
-  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p)});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
+  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p),o0:oddFirst(p)});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
   const res={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v')res[s.id]=q.r});base[id]={fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x,sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]};delete reg[id]});

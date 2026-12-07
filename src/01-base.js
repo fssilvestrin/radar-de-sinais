@@ -66,7 +66,10 @@ const CAT=[
  ['JPN','Japão',['japan'],[98,'J1 League',/^j1 league$/],[99,'J2 League',/^j2 league$/]],
  ['KOR','Coreia do Sul',['south-korea','south korea','korea republic'],[292,'K League 1',/^k league 1$/],[293,'K League 2',/^k league 2$/]],
  ['SWE','Suécia',['sweden'],[113,'Allsvenskan',/^allsvenskan$/],[114,'Superettan',/^superettan$/]],
- ['CHI','Chile',['chile'],[265,'Primera División',/^primera divisi[oó]n$/],[266,'Primera B',/^primera b$/]]
+ ['CHI','Chile',['chile'],[265,'Primera División',/^primera divisi[oó]n$/],[266,'Primera B',/^primera b$/]],
+ ['ROU','Romênia',['romania'],[283,'Superliga',/^(liga i|superliga|superliga romania)$/],[284,'Liga II',/^liga ii$/]],
+ ['BUL','Bulgária',['bulgaria'],[172,'Parva Liga',/^(first league|parva liga|efbet liga)$/],[173,'Vtora Liga',/^(second league|vtora liga)$/]],
+ ['SRB','Sérvia',['serbia'],[286,'Super Liga',/^(super liga|superliga|mozzart bet super liga)$/],[287,'Prva Liga',/^prva liga$/]]
 ];
 const CUPS=[['CUP_UCL','Champions League','Europa',['world'],2,/^uefa champions league$/],['CUP_UEL','Europa League','Europa',['world'],3,/^uefa europa league$/],
  ['CUP_LIB','Libertadores','América do Sul',['world'],13,/^(conmebol )?(copa )?libertadores$/],['CUP_CDB','Copa do Brasil','Brasil',['brazil'],73,/^copa do brasil$/],
@@ -206,6 +209,8 @@ if(!LS.get('rt_mig18',false)){LS.set('rt_view','mesa');LS.set('rt_mig18',true)}
 /* 1.37 · visual minimalista: uma visão só (mesa; cards em tela estreita), sem botões de Entrei no Telegram, ao vivo de volta a cada 2 min */
 if(!LS.get('rt_mig20',false)){LS.set('rt_view','mesa');cfg.tgBtn=false;if(+cfg.lvMin===1)cfg.lvMin=2;LS.set('rt_cfg',cfg);LS.set('rt_mig20',true)}
 /* 1.40 · sem "Mudou o cenário" no Telegram e sem modo foco */
+/* 1.43: liga a 1ª divisão de Romênia, Bulgária e Sérvia */
+if(!LS.get('rt_mig22',false)){try{const L=new Set(String(cfg.leagues||'').split(',').filter(Boolean));if(L.size){['ROU1','BUL1','SRB1'].forEach(k=>L.add(k));cfg.leagues=[...L].join(',');LS.set('rt_cfg',cfg)}}catch(e){}LS.set('rt_mig22',true)}
 if(!LS.get('rt_mig21',false)){cfg.tgLvSt=false;LS.set('rt_cfg',cfg);LS.set('rt_focus',false);LS.set('rt_mig21',true)}
 if(!LS.get('rt_mig19',false)){LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
 if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}

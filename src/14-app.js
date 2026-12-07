@@ -52,11 +52,18 @@ if(DESK&&window.radar.onUpd){window.radar.onUpd(updUI);try{updUI(window.radar.up
  $('#updChk').addEventListener('click',()=>window.radar.updCheck())}
 /* ===== resultado em % da banca ===== */
 function oddOfEntry(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st),o=LS.get('rt_odds_'+p.d+sfx(),{})[p.fid];return k&&o&&o.m&&o.m[k]?o.m[k].o:null}catch(e){return null}}
+/* primeira odd do mercado vista para o sinal (a "Inicial") */
+function oddFirst(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st),o=LS.get('rt_odds_'+p.d+sfx(),{})[p.fid],m=o&&(o.m0||o.m);return k&&m&&m[k]?+m[k].o:null}catch(e){return null}}
+/* odd do sinal × odd de fechamento (CLV do sinal), em %: positivo = pegou odd melhor que a do fechamento */
+function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const c=closeOdd(e.fid??fidOfK(k),st)??(e.oe>1?+e.oe:null);let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
+/* sinal resolvido sem odd real do mercado (fica fora do resultado) */
+const noRealOdd=(k,e,B)=>!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B));
 function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca'};
  if(!e||!e.r)return null;const st=strats.find(s=>s.id===e.s);if(!st)return null;
  const C=bkCfg(),c=(+cfg.comissao||0)/100,lay=isLay(st),stake=lay?+C.lay||5:+C.stake||2;
  let odd=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]}),src='odd do mercado antes do jogo';
- if(!(odd>1)){const fj=fairOf({st,v:e.v||{}});if(fj){odd=fj;src='odd justa do modelo'}else{odd=lay?layOdd(st):+st.odd_media;src=lay?'odd do lay da estratégia':'odd média da estratégia'}}
+ /* sem odd real do mercado, o sinal não entra no resultado (a odd justa do próprio modelo deixaria a conta otimista) */
+ if(!(odd>1))return null;
  if(!(odd>1))return null;let u;
  if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
  else u=e.r==='g'?(odd-1)*(1-c):-1;
@@ -75,7 +82,7 @@ function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.fil
  const keyset=new Set(A.map(hsig));const bsel=lgF!=='all'||vF?'none':stF.length?stF:'all',R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)),bsel)}));
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
- {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');$('#kPrl').textContent='em % da banca · '+R.length+(R.length===1?' dia':' dias');K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
+ {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;$('#kPrl').textContent='em % da banca · '+R.length+(R.length===1?' dia':' dias')+(nx?' · '+nx+' sem odd real':'')}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
  /* curva desde o primeiro dia: começa em 0% na véspera; "Pior dia" só quando houve dia negativo */
  const P=[['início',0]].concat(pts.map(([d,v])=>[dd(d),v])),lab=[dd(R[0].d),dd(R[R.length-1].d)],sh=worst.pl<0&&worst.d!==best.d;
  el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span>'+(sh?'<span>Pior dia <b class="neg">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span>':'')+'</div>'+
@@ -211,10 +218,11 @@ function renderDes(all){
  const PR=strats.map((s,i)=>({s,i})).filter(o=>!stF.length||stF.includes(o.s.id)).map(({s,i})=>{const e=AA.filter(x=>x.s===s.id),n=e.length,gg=e.filter(x=>x.r==='g').length,acc=n?gg/n*100:null,w=wil(gg,n);
   const bb=B.filter(x=>x.res&&x.res[s.id]),bg=bb.filter(x=>x.res[s.id]==='g').length,base=bb.length?bg/bb.length*100:null,nec=needed(s);
   const van=acc!=null&&base!=null?acc-base:null,[sit,cls]=verdict(n,gg,nec);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
+  const cl=e.map(x=>sigCLV(x._k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null;let rs=0,cur=0;e.slice().sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||''))).forEach(x=>{if(x.r==='r'){cur++;if(cur>rs)rs=cur}else if(x.r==='g')cur=0});
   const kk=s.ativo&&!s.sombra?0:s.ativo?1:2;return{kk,html:'<tr'+(kk?' class="mute"':'')+'><td data-l="Estratégia"><span class="nm"><i class="sw" style="background:'+COLORS[i%COLORS.length]+';color:'+COLORS[i%COLORS.length]+'"></i>'+esc(s.nome)+(s.ativo?(s.sombra?' <span class="tag">sombra</span>':''):' <span class="dim">· desligada</span>')+(+s.forca_min?' <span class="tag">força '+(+s.forca_min)+'+</span>':'')+'</span></td>'+
-   '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td><td class="num" data-l="Base">'+pc0(base)+'</td>'+
-   '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
- $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="8">Em teste (sombra) e desligadas</td></tr>':'')+r.html).join('');
+   '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td>'+
+   '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+(base!=null?'<small class="ci">base '+Math.round(base)+'%</small>':'')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td class="num '+(clv==null?'dim':clv>=0?'pos':'neg')+'" data-l="Odd × fechamento" title="'+(cl.length?'Média de '+cl.length+' sinais: a primeira odd vista contra a de fechamento. Positivo = o sinal pega odd melhor que o mercado no fechamento.':'Ainda sem odd de fechamento registrada')+'">'+(clv==null?'—':(clv>0?'+':'')+clv.toFixed(1).replace('.',',')+'%')+(cl.length&&cl.length<30?' <small class="dim">'+cl.length+'</small>':'')+'</td><td class="num'+(rs>=3?' neg':'')+'" data-l="Pior sequência de Red">'+(n?rs:'—')+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
+ $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="9">Em teste (sombra) e desligadas</td></tr>':'')+r.html).join('');
  $('#kOk').textContent=ev?ok+' de '+ev:'—';$('#kOkl').textContent=ev?'confirmadas pela margem de erro (10+ sinais)':'nenhuma com 10+ sinais ainda';
  /* acerto por força */
  {const FX=[[0,39,'No limite','0–39'],[40,69,'Média','40–69'],[70,100,'Alta','70–100']],ss=strats.filter(s=>A.some(e=>e.s===s.id));
@@ -664,3 +672,9 @@ let alarmAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);od
 setInterval(()=>{tgPoll()},20000);setTimeout(()=>tgPoll(),4000);
 try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.ctrlKey||e.metaKey||e.altKey||t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(location.hash&&location.hash!=='#hoje')return;
+ /* atalhos do Hoje: 1/2/3 = mesa/lista/cards · ↑/↓ = jogo anterior/próximo na Mesa · F = favoritar o jogo aberto */
+ const V={'1':'mesa','2':'list','3':'cards'}[e.key];if(V){if(innerWidth<900&&V!=='cards')return;e.preventDefault();view=V;LS.set('rt_view',view);render();return}
+ if(view!=='mesa')return;const R=[...document.querySelectorAll('.ms-l [data-msf]')];if(!R.length)return;const ids=R.map(x=>x.dataset.msf),i=ids.indexOf(String(msSel));
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=Math.max(0,Math.min(ids.length-1,(i<0?0:i+(e.key==='ArrowDown'?1:-1))));msSel=+ids[j]||ids[j];LS.set('rt_mssel',msSel);render();const r=document.querySelector('.ms-l [data-msf="'+ids[j]+'"]');if(r)r.scrollIntoView({block:'nearest'});return}
+ if((e.key==='f'||e.key==='F')&&msSel!=null){e.preventDefault();favToggle(msSel);render()}});

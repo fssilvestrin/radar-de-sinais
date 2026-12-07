@@ -1,3 +1,25 @@
+Versão 1.43.0 — ligas novas e números mais honestos
+
+Ligas
+- Romênia (Superliga), Bulgária (Parva Liga) e Sérvia (Super Liga) entram no catálogo e já vêm ligadas. As 2ªs divisões desses países ficam disponíveis em Ajustes → Ligas, desligadas.
+
+Vantagem e resultado
+- Sinal sem odd real do mercado não entra mais no resultado (antes usava a odd justa do próprio modelo, o que deixava a conta otimista). O Desempenho mostra quantos ficaram de fora.
+- Nova coluna "Fechamento" no Desempenho: a primeira odd vista para o sinal contra a odd de fechamento. Positivo em média = a estratégia pega preço melhor que o mercado.
+- Nova coluna "Seq. Red": a maior sequência de Reds seguidos no período.
+- A Base passou para dentro da coluna Vantagem, para a tabela caber inteira.
+- Períodos "Hoje" e "Este mês" no filtro do Desempenho.
+
+Hoje
+- Card e jogo aberto da Mesa com a estratégia logo abaixo do placar; linha do tempo e informações do ao vivo embaixo, sem caixa dentro de caixa.
+- Estado neutro em cada sinal: "Dentro da entrada" ou "Fora da entrada", pela odd de agora (mercado ou ao vivo). O valor aparece ao passar o mouse.
+- "Justa ao vivo" quando a odd justa é recalculada durante o jogo.
+- Seta na Inicial mostrando se o mercado subiu ou caiu desde a primeira odd vista.
+- Abaixo do nome do time, o que ele ainda disputa (ex.: líder, briga pelo título; luta contra o rebaixamento).
+- Na linha do tempo, "dados de X min" quando as estatísticas ao vivo estão atrasadas.
+- "Todos os jogos analisados" saiu do Hoje e foi para Análises → Jogos analisados hoje.
+- Atalhos no Hoje: 1 = Mesa, 2 = Lista, 3 = Cards; ↑/↓ troca de jogo na Mesa; F favorita o jogo aberto.
+
 Versão 1.42.0 — três odds, bolinha de resultado e curva do Desempenho
 
 Hoje
