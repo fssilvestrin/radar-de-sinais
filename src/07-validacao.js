@@ -160,7 +160,7 @@ function downGap(a,b){const P=LS.get(PK(),{}),H=hist(),ks=new Set(),add=(k,e)=>{
 function downStats(days){const lim=Date.now()-days*864e5,D=LS.get('rt_down',[]).filter(x=>x.b>=lim);return{n:D.length,ms:D.reduce((s,x)=>s+(x.b-x.a),0),games:D.reduce((s,x)=>s+(x.g||0),0),miss:D.filter(x=>x.g>0).length}}
 /* mantém o computador acordado quando há jogo com sinal nas próximas 3 horas ou rolando */
 let pwrOn=null;function pwrSync(){if(!DESK||!window.radar.pwrKeep)return;const now=Date.now()/1000,st=stats(),want=cfg.noSleep!==false&&!deskPaused&&(sigs||[]).some(s=>{const ko=s.f.fixture.timestamp,x=st[s.f.fixture.id];if(x&&(FIN.includes(x.s)||VOID.includes(x.s)))return false;return ko>now-150*60&&ko<now+3*3600});
- if(want!==pwrOn){pwrOn=want;try{window.radar.pwrKeep(want)}catch(e){}}}
+ if(want!==pwrOn){pwrOn=want;try{window.radar.pwrKeep(want)}catch(e){_ce(e)}}}
 /* aviso de queda: o app avisa um serviço gratuito (healthchecks.io) a cada 5 min; se parar de avisar, o serviço manda mensagem no seu Telegram */
 let hbAt=0;function hbPing(force){if(!DESK||!window.radar.hbPing||!cfg.hbUrl||demo())return;if(!force&&Date.now()-hbAt<5*60e3)return;hbAt=Date.now();
  window.radar.hbPing(String(cfg.hbUrl)).then(ok=>{LS.set('rt_hb',{t:Date.now(),ok:!!ok});if(force)toast(ok?'Aviso de queda: sinal enviado':'Não consegui falar com o endereço do aviso de queda');hbUI()}).catch(()=>{})}

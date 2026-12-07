@@ -4,30 +4,32 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
    o resto continua no localStorage. Durante um redesenho, cada chave é lida uma vez só (RPC). */
 const HEAVY=/^rt_(hist|base|games|pend|bets|stat|lvlog)(_demo)?$/,KVON=!!(window.radar&&window.radar.desktop&&window.radar.kvGet);
 const KVM={},kvDirty=new Set();let kvT=null,RPC=null;
-function kvRaw(k){if(k in KVM)return KVM[k];let v=null;try{v=window.radar.kvGet(k)}catch(e){}
- if(v==null){const ls=localStorage.getItem(k);if(ls!=null){let ok=false;try{ok=window.radar.kvSetSync([[k,ls]])}catch(e){}if(ok){v=ls;localStorage.removeItem(k)}else return ls}}
+function kvRaw(k){if(k in KVM)return KVM[k];let v=null;try{v=window.radar.kvGet(k)}catch(e){_ce(e)}
+ if(v==null){const ls=localStorage.getItem(k);if(ls!=null){let ok=false;try{ok=window.radar.kvSetSync([[k,ls]])}catch(e){_ce(e)}if(ok){v=ls;localStorage.removeItem(k)}else return ls}}
  KVM[k]=v;return v}
 function kvFlush(sync){if(kvT){clearTimeout(kvT);kvT=null}if(!kvDirty.size)return true;const L=[...kvDirty].map(k=>[k,KVM[k]]);kvDirty.clear();
- if(sync){try{return window.radar.kvSetSync(L)}catch(e){return false}}L.forEach(([k,v])=>{try{window.radar.kvSet(k,v)}catch(e){}});return true}
+ if(sync){try{return window.radar.kvSetSync(L)}catch(e){return false}}L.forEach(([k,v])=>{try{window.radar.kvSet(k,v)}catch(e){_ce(e)}});return true}
 const SECF=['key','tgToken'];
 function rawGet(k){if(KVON&&HEAVY.test(k))return kvRaw(k);let v=localStorage.getItem(k);
  if(k==='rt_cfg'&&KVON&&window.radar.secGet){try{const o=v?JSON.parse(v):{},sc=window.radar.secGet()||{};let mig=false;SECF.forEach(f=>{if(o[f]&&!sc[f]){sc[f]=o[f];mig=true}if(sc[f])o[f]=sc[f]});
-   if(mig){window.radar.secSet(sc);const c=Object.assign({},o);SECF.forEach(f=>delete c[f]);localStorage.setItem(k,JSON.stringify(c))}v=JSON.stringify(o)}catch(e){}}
+   if(mig){window.radar.secSet(sc);const c=Object.assign({},o);SECF.forEach(f=>delete c[f]);localStorage.setItem(k,JSON.stringify(c))}v=JSON.stringify(o)}catch(e){_ce(e)}}
  return v}
 function rawSet(k,str){if(KVON&&HEAVY.test(k)){if(str==null){delete KVM[k];KVM[k]=null}else KVM[k]=str;kvDirty.add(k);if(!kvT)kvT=setTimeout(()=>kvFlush(false),400);return}
- if(k==='rt_cfg'&&KVON&&window.radar.secSet&&str!=null){try{const o=JSON.parse(str),sc={};SECF.forEach(f=>{sc[f]=o[f]||'';delete o[f]});window.radar.secSet(sc);str=JSON.stringify(o)}catch(e){}}
+ if(k==='rt_cfg'&&KVON&&window.radar.secSet&&str!=null){try{const o=JSON.parse(str),sc={};/* só grava o segredo que veio na configuração (nunca apaga com vazio por falta de leitura) */SECF.forEach(f=>{if(f in o&&o[f]!=null)sc[f]=String(o[f]);delete o[f]});if(Object.keys(sc).length)window.radar.secSet(sc);str=JSON.stringify(o)}catch(e){_ce(e)}}
  if(str==null)localStorage.removeItem(k);else localStorage.setItem(k,str)}
 window.addEventListener('beforeunload',()=>kvFlush(true));
 const LS={get(k,d){if(RPC&&k in RPC)return RPC[k];try{const v=rawGet(k);const o=v==null?d:JSON.parse(v);if(RPC&&HEAVY.test(k))RPC[k]=o;return o}catch(e){return d}},
  set(k,v){if(RPC)delete RPC[k];try{rawSet(k,JSON.stringify(v));LS.full=0}catch(e){if(!LS.full){LS.full=1;setTimeout(()=>{try{showErr('Não consegui salvar os dados: o armazenamento interno do programa está cheio. Faça um backup e avise para eu ajustar.')}catch(_){}},0)}logErr&&logErr('armazenamento',e)}if(window.__bkHook&&/^rt_/.test(k))window.__bkHook(k);if(k==='rt_strats2'&&window.__frz)window.__frz()}};
 /* registro de erros (Ajustes › Diagnóstico) */
+/* erro esperado/ignorado: guarda só a contagem e os últimos 20, sem avisar (antes eram engolidos sem rastro) */
+var ERRQ=0,ERRQL=[];function _ce(e){try{ERRQ++;ERRQL.unshift(String(e&&e.message||e).slice(0,160));if(ERRQL.length>20)ERRQL.length=20}catch(_){}}
 const ERRS=[];function logErr(onde,e){try{ERRS.unshift({t:Date.now(),onde,msg:String(e&&e.message||e).slice(0,300)});ERRS.length=Math.min(ERRS.length,60);localStorage.setItem('rt_errlog',JSON.stringify(ERRS.slice(0,30)))}catch(_){}}
-try{(JSON.parse(localStorage.getItem('rt_errlog')||'[]')||[]).forEach(x=>ERRS.push(x))}catch(e){}
+try{(JSON.parse(localStorage.getItem('rt_errlog')||'[]')||[]).forEach(x=>ERRS.push(x))}catch(e){_ce(e)}
 const DESK=!!(window.radar&&window.radar.desktop);
 if(LS.get('rt_theme','dark')==='light')document.documentElement.classList.add('light');
 if(DESK){document.documentElement.classList.add('desk');
  try{const has=Object.keys(localStorage).some(k=>k.startsWith('rt_')&&!/^rt_(pre_|tab_|req_|first_|errlog)/.test(k))||(KVON&&window.radar.kvKeys().length>0);const raw=window.radar.load();
-  if(!has&&raw){const j=JSON.parse(raw);if(j&&j.dados){Object.entries(j.dados).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){}});kvFlush(true)}}}catch(e){}}
+  if(!has&&raw){const j=JSON.parse(raw);if(j&&j.dados){Object.entries(j.dados).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){_ce(e)}});kvFlush(true)}}}catch(e){_ce(e)}}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=()=>ymd(new Date());
 const r1=x=>x==null||!isFinite(x)?null:Math.round(x*10)/10;
@@ -210,7 +212,7 @@ if(!LS.get('rt_mig18',false)){LS.set('rt_view','mesa');LS.set('rt_mig18',true)}
 if(!LS.get('rt_mig20',false)){LS.set('rt_view','mesa');cfg.tgBtn=false;if(+cfg.lvMin===1)cfg.lvMin=2;LS.set('rt_cfg',cfg);LS.set('rt_mig20',true)}
 /* 1.40 · sem "Mudou o cenário" no Telegram e sem modo foco */
 /* 1.43: liga a 1ª divisão de Romênia, Bulgária e Sérvia */
-if(!LS.get('rt_mig22',false)){try{const L=new Set(String(cfg.leagues||'').split(',').filter(Boolean));if(L.size){['ROU1','BUL1','SRB1'].forEach(k=>L.add(k));cfg.leagues=[...L].join(',');LS.set('rt_cfg',cfg)}}catch(e){}LS.set('rt_mig22',true)}
+if(!LS.get('rt_mig22',false)){try{const L=new Set(String(cfg.leagues||'').split(',').filter(Boolean));if(L.size){['ROU1','BUL1','SRB1'].forEach(k=>L.add(k));cfg.leagues=[...L].join(',');LS.set('rt_cfg',cfg)}}catch(e){_ce(e)}LS.set('rt_mig22',true)}
 if(!LS.get('rt_mig21',false)){cfg.tgLvSt=false;LS.set('rt_cfg',cfg);LS.set('rt_focus',false);LS.set('rt_mig21',true)}
 if(!LS.get('rt_mig19',false)){LS.set('rt_cfg',cfg);LS.set('rt_mig19',true)}
 if(!LS.get('rt_mig17',false)){const st=strats.find(x=>x.id==='e_lay00');if(st&&st.resultado){const S=(st.resultado.saidas||[]).filter(e=>!(e.tipo==='min'&&String(e.placar)==='0,0'));S.push({tipo:'min',min:70,placar:[0,0],res:-50});st.resultado.saidas=S;st.perda_saida=50;LS.set('rt_strats2',strats)}LS.set('rt_mig17',true)}

@@ -35,7 +35,7 @@ function planApply(old,p,manual){const pro=p.lim>100,was=!!old&&old.lim>100;let 
   ['rt_tab_blocked','rt_first_blocked','rt_evblk','rt_odds_blocked','rt_inj_blocked','rt_lu_blocked','rt_ids_blk'].forEach(k=>LS.set(k,''))}
  else if(was){if(+cfg.maxPre>90){cfg.maxPre=90;ch=true}if(+cfg.liveMin<10){cfg.liveMin=10;ch=true}}
  if(ch)LS.set('rt_cfg',cfg);
- if(pro&&!was){toast('Plano '+p.nome+' detectado: '+p.lim.toLocaleString('pt-BR')+' requisições por dia');try{deskNotify('Plano '+p.nome+' ativado','Agora o app analisa até '+cfg.maxPre+' jogos por dia, atualiza o placar a cada '+cfg.liveMin+' min e usa tabela, escalações e “marcou primeiro”.')}catch(e){}}
+ if(pro&&!was){toast('Plano '+p.nome+' detectado: '+p.lim.toLocaleString('pt-BR')+' requisições por dia');try{deskNotify('Plano '+p.nome+' ativado','Agora o app analisa até '+cfg.maxPre+' jogos por dia, atualiza o placar a cada '+cfg.liveMin+' min e usa tabela, escalações e “marcou primeiro”.')}catch(e){_ce(e)}}
  else if(!pro&&was)toast('Voltou ao plano grátis: limites ajustados para 100 por dia')
  else if(manual)toast('Plano '+(p.nome||'?')+' · '+p.lim.toLocaleString('pt-BR')+' requisições por dia')}
 function planUI(){const el=$('#planBox');if(!el)return;const p=planOf();
@@ -50,7 +50,7 @@ async function throttle(){for(;;){const now=Date.now();callTs=callTs.filter(t=>n
 async function api(path,retry){
  if(rc()>=cfg.limite){apiAlert('limit');throw new Error('Limite de '+cfg.limite+' requisições de hoje atingido. A API zera à meia-noite UTC (21h em Brasília).')}
  await throttle();rcSet(rc()+1);meter();quotaCheck();
- let r;try{r=await fetch(API+path,{headers:{'x-apisports-key':cfg.key}})}catch(e){
+ let r;try{/* tempo-limite de 20 s: uma conexão presa não trava a análise */const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);try{r=await fetch(API+path,{headers:{'x-apisports-key':cfg.key},signal:ac.signal})}finally{clearTimeout(to)}}catch(e){if(e&&e.name==='AbortError')logErr('API','sem resposta em 20 s: '+path.split('?')[0]);
   if(!retry){callTs=Array(RPM).fill(Date.now());await waitUntil(61000,'A API pediu uma pausa (limite por minuto), tento de novo em');return api(path,true)}
   apiNetFail();throw new Error('Não consegui falar com a API-Football — sem internet ou o navegador bloqueou a chamada.')}
  {const ml=+r.headers.get('x-ratelimit-limit'),dl=+r.headers.get('x-ratelimit-requests-limit');

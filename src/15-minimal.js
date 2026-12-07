@@ -5,12 +5,11 @@ const FOLD=LS.get('rt_fold',{});
 function foldGroup(root,key,title,nodes,sub){const d=document.createElement('details');d.className='fold';d.dataset.fold=key;if(FOLD[key])d.open=true;
  const s=document.createElement('summary');s.innerHTML='<b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
  d.appendChild(s);const b=document.createElement('div');b.className='fold-b';nodes.forEach(n=>b.appendChild(n));d.appendChild(b);
- d.addEventListener('toggle',()=>{FOLD[key]=d.open;try{LS.set('rt_fold',FOLD)}catch(e){}});return d}
+ d.addEventListener('toggle',()=>{FOLD[key]=d.open;try{LS.set('rt_fold',FOLD)}catch(e){_ce(e)}});return d}
 function foldH2(root,prefix){const kids=[...root.children],out=[];let cur=null;
  kids.forEach(n=>{if(n.tagName==='H2'){cur={h:n,nodes:[]};out.push(cur);return}if(cur)cur.nodes.push(n)});
  out.forEach((g,i)=>{const lead=g.nodes.find(n=>n.matches&&n.matches('p.note.lead')),sub=lead?lead.textContent.trim():'',nodes=g.nodes.filter(n=>n!==lead);
   if(lead)lead.remove();const key=prefix+':'+(g.h.id||g.h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'));const d=foldGroup(root,key,g.h.textContent.trim(),nodes,sub);g.h.replaceWith(d)});}
-function foldOpen(k){const d=document.querySelector('details.fold[data-fold="'+k+'"]');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
 function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalista · '+n,e)}};try{
  T('laboratório',()=>{const ana=$('#vAna'),des=$('#vDes'),bt=$('#vBt');
  /* Laboratório: validação, você × sinal e qualidade dos alertas saem de Resultados e vêm para cá, junto com o Backtest */

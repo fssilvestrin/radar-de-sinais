@@ -8,7 +8,7 @@ function calPts(list,key,fn){const P=[];list.forEach(([x,sc])=>{if(!x||!sc)retur
  const br=P.reduce((s,[p,o])=>s+(p-o)**2,0)/P.length,bias=(P.reduce((s,x)=>s+x[0],0)-P.reduce((s,x)=>s+x[1],0))/P.length*100;return{n:P.length,bins,br,bias}}
 async function calUI(){const el=$('#calC');if(!el)return;
  if(!$('#calM').options.length)$('#calM').innerHTML=CALM.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('');$('#calM').value=calSel;
- if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){}}
+ if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){_ce(e)}}
  const M=CALM.find(m=>m[0]===calSel),sc=x=>{const f=x.fo;return f?[f.goals.home,f.goals.away,f.score.halftime.home,f.score.halftime.away]:null};
  const BQ=btRecs.some(x=>x.xd)?btRecs.filter(x=>x.xd):btRecs;const S=[['Simples · histórico','#7cc4ff',calPts(BQ.map(x=>[x.x,sc(x)]),M[2],M[3])],['Avançado · histórico','#2bff88',calPts(btRecs.map(x=>[x.xd,sc(x)]),M[2],M[3])],
   ['Seus jogos','#ffc857',calPts(Object.values(LS.get(BK2(),{})).map(x=>[x.x,x.sc]),M[2],M[3])]].filter(s=>s[2].bins);
@@ -27,7 +27,7 @@ async function calUI(){const el=$('#calC');if(!el)return;
 let btSt=null;
 /* exportação completa do backtest para análise externa: uma linha por jogo */
 async function btExport(){const b=$('#btExp');if(b.disabled)return;b.disabled=true;const t0=b.textContent;b.textContent='Gerando…';
- try{if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){}}if(!btRecs.length){toast('Baixe o backtest primeiro (botão Baixar e testar)');return}
+ try{if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){_ce(e)}}if(!btRecs.length){toast('Baixe o backtest primeiro (botão Baixar e testar)');return}
   await btEvLoad();btFill();const m=cfg.modelo==='dc'?'dc':'simples',SS=strats.filter(s=>s.resultado);
   const DCK=VK.filter(k=>/^p_|^prob_|btts_est|media_gols_esperada|^dc_/.test(k));
   const cols=['data','liga','fixture_id','mandante','visitante','ht_casa','ht_fora','ft_casa','ft_fora','gols_minutos',...VK,...DCK.map(k=>'dc.'+k)];
@@ -110,8 +110,8 @@ function btGamesHtml(st,P){const L=P.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)
 async function btGlFetch(all){const D=strats.find(s=>s.id===btSt);if(!D)return;await btEvLoad();const P0=btPass(D,btView(btModel||(cfg.modelo==='dc'?'dc':'s'))).sort((a,b)=>a.d<b.d?1:-1),P=all?P0:P0.slice(0,btListN),ids=P.filter(q=>q.x.fid&&(!btEv[q.x.fid]||!q.x.nm&&!btNm[q.x.fid])).map(q=>q.x.fid);let done=0;
  for(let i=0;i<ids.length;i+=20){if(!budgetOk(3)){toast('Parei para não estourar o limite de hoje');break}
   try{const r=await api('fixtures?ids='+ids.slice(i,i+20).join('-'));(r||[]).forEach(x=>{btEv[x.fixture.id]=goalsOf(x).map(q=>[q.min,q.sd]);btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});done+=20;
-   if(all){const b=$('[data-btgw]');if(b)b.textContent='Buscando… '+Math.min(done,ids.length)+' de '+ids.length;if(done%400===0){try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){}}}}catch(e){toast(planBlocked(e)?'Os lances dos jogos antigos não vieram no seu plano da API':'Parei: '+e.message);break}}
- try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){}btKey='';btFill();btPage()}
+   if(all){const b=$('[data-btgw]');if(b)b.textContent='Buscando… '+Math.min(done,ids.length)+' de '+ids.length;if(done%400===0){try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){_ce(e)}}}}catch(e){toast(planBlocked(e)?'Os lances dos jogos antigos não vieram no seu plano da API':'Parei: '+e.message);break}}
+ try{await idb.set('btev',btEv);await idb.set('btnm',btNm)}catch(e){_ce(e)}btKey='';btFill();btPage()}
 function btPage(){const el=$('#btBody');if(!el)return;
  if(!btRecs.length){el.innerHTML=btBusy?'':'<div class="empty"><b>Nenhuma temporada baixada ainda</b><br>Escolha as temporadas acima e clique em “Baixar e testar”.</div>';return}
  btFill();const model=btModel||(cfg.modelo==='dc'?'dc':'s'),BR=btView(model),ss=strats.filter(s=>s.resultado);
@@ -190,7 +190,7 @@ function bkHint(){const tp=$('#bkT').value,r=$('#bkR').value;$('#bkStL').textCon
  $('#bkPrev').innerHTML=betDone(e)&&e.oi>1&&e.st?'Resultado: <b class="'+(betPL(e)>=0?'pos':'neg')+'">'+pctBR(betPL(e),2)+' da banca</b>':r==='a'?($('#bkJ').dataset.k?'Em aberto: o resultado entra sozinho quando o app conferir o sinal':'Em aberto: edite a entrada depois para colocar o resultado'):''}
 function mobUI(){const el=$('#mobUrls');if(!el||!DESK||!window.radar.mobInfo)return;const I=window.radar.mobInfo(),port=8787;
  el.innerHTML=cfg.mobOn?(I.ips.length?I.ips.map(ip=>'<span class="dot ok"></span>No celular, abra: <b style="user-select:all">http://'+ip+':'+port+'/?t='+I.tok+'</b>').join('<br>'):'Não achei o endereço do PC na rede.'):'<span class="dot"></span>Desligado'}
-function mobInit(){if(!DESK||!window.radar.mobSet)return;window.radar.mobSet(!!cfg.mobOn,8787);if(!mobInit.done){mobInit.done=1;window.radar.onMobEnter(d=>{const b=enterBet(d.k,+d.o,'pelo celular');if(b){toast('Anotado pelo celular: '+b.snome+' a '+oddBR(b.oi));render()}})}}
+function mobInit(){if(!DESK||!window.radar.mobSet)return;window.radar.mobSet(!!cfg.mobOn,8787);}
 setTimeout(mobInit,1500);
 function riskUI(){if(!$('#kOn'))return;$('#kOn').checked=cfg.kOn!==false;$('#kFrac').value=cfg.kFrac||.25;$('#kCapB').value=cfg.kCapB||3;$('#kCapL').value=cfg.kCapL||6;$('#expDia').value=cfg.expDia||20;$('#expCen').value=cfg.expCen||12;
  const E=expNow(),f=x=>String(+x.toFixed(1)).replace('.',',');$('#expNowT').innerHTML='<span class="dot '+(E.tot>(+cfg.expDia||20)?'wa':'ok')+'"></span>Aberto agora: <b>'+f(E.tot)+'%</b> da banca'+Object.entries(E.cen).filter(([c])=>c!=='outros').map(([c,v])=>' · '+c+' '+f(v)+'%').join('')}

@@ -1,13 +1,14 @@
 /* ===== 1.32 · lucratividade, confiança, risco e rotina ===== */
 /* odds de fechamento: uns 10 min antes do apito, para todo jogo com sinal (inclusive sombra) */
 let CLOSE=new Map(),closeAt=0,clBusy=false;
-async function closeLoad(){if(Date.now()-closeAt<120e3)return CLOSE;const M=new Map();for(let k=0;k<200;k++){const d=ymd(new Date(Date.now()-k*864e5));let db=null;try{db=await idb.get('close:'+d)}catch(e){}if(db)for(const id in db)if(!M.has(+id))M.set(+id,db[id])}CLOSE=M;closeAt=Date.now();return M}
+async function closeLoad(){if(Date.now()-closeAt<120e3)return CLOSE;const M=new Map();for(let k=0;k<200;k++){const d=ymd(new Date(Date.now()-k*864e5));let db=null;try{db=await idb.get('close:'+d)}catch(e){_ce(e)}if(db)for(const id in db)if(!M.has(+id))M.set(+id,db[id])}CLOSE=M;closeAt=Date.now();return M}
 async function closeCollect(){if(clBusy||demo()||!isPro()||cfg.closeOn===false)return;clBusy=true;
  try{const now=Date.now()/1000,P=LS.get(PK(),{}),k='close:'+day(),db=(await idb.get(k))||{};
   const ids=[...new Set(Object.values(P).filter(p=>p.fid&&p.ts>=now-3*60&&p.ts<=now+12*60).map(p=>+p.fid))].filter(id=>!db[id]);
-  let n=0;for(const id of ids){if(!budgetOk(3)||n>=25)break;try{const m=parseOdds(await api('odds?fixture='+id)),o={};for(const q in m)o[q]=m[q].o;db[id]={t:Date.now(),o};n++}catch(e){if(planBlocked(e))break;logErr('odds de fechamento',e)}}
+  let n=0;for(const id of ids){if(!budgetOk(3)||n>=25)break;try{const m=parseOdds(await api('odds?fixture='+id)),o={},b={};for(const q in m){o[q]=m[q].o;b[q]=m[q].bk}db[id]={t:Date.now(),o,b};n++}catch(e){if(planBlocked(e))break;logErr('odds de fechamento',e)}}
   if(n){await idb.set(k,db);closeAt=0}}catch(e){logErr('odds de fechamento',e)}finally{clBusy=false}}
 const fidOfK=k=>+String(k).split(':')[0];
+function closeBk(fid,st){const c=CLOSE.get(+fid),k=st&&mktKey(st);return c&&k&&c.b?c.b[k]||null:null}
 function closeOdd(fid,st){const c=CLOSE.get(+fid),k=st&&mktKey(st);return c&&k&&c.o&&c.o[k]>1?+c.o[k]:null}
 /* CLV: a sua odd contra a de fechamento. Back: entrou a 1,60 e fechou 1,50 = +6,7%. Lay: layou a 10 e fechou 12 = +20%. */
 function clvBet(b){if(!b||!b.k||!(b.oi>1))return null;const st=strats.find(s=>s.id===b.sid);if(!st)return null;const c=closeOdd(fidOfK(b.k),st);if(!c)return null;return(b.tipo==='lay'?c/b.oi-1:b.oi/c-1)*100}
@@ -42,7 +43,7 @@ function btReval(){if(!btRecs||!btRecs.length)return'';const B=btView(cfg.modelo
  LS.set('rt_reval',{t:Date.now(),res:out.map(x=>({id:x.st.id,sit:x.sit}))});
  return '<h2>Revalidação</h2><p class="note lead">O último ano do backtest (desde '+cut.split('-').reverse().join('/')+') comparado com os anos anteriores. Liga e mercado mudam; uma estratégia que perde força aparece aqui antes de pesar na banca.</p><div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Antes</th><th class="num">Último ano</th><th class="num">Margem</th><th class="num">Necessário</th><th>Situação</th></tr></thead><tbody>'+
   out.map(x=>'<tr><td>'+esc(x.st.nome)+'</td><td class="num">'+(x.oa==null?'—':Math.round(x.oa)+'% <small class="dim">'+x.o[1]+'</small>')+'</td><td class="num">'+(x.ra==null?'—':Math.round(x.ra)+'% <small class="dim">'+x.r[1]+'</small>')+'</td><td class="num">'+(x.r[1]?Math.round(x.wr[0])+'–'+Math.round(x.wr[1])+'%':'—')+'</td><td class="num">'+(x.nec==null?'—':Math.round(x.nec)+'%')+'</td><td class="'+x.cl+'">'+x.sit+'</td></tr>').join('')+'</tbody></table></div>'}
-function revalRemind(){try{const r=LS.get('rt_reval',null),k='rt_revrm_'+day();if(LS.get(k,false))return;if(!r||Date.now()-r.t>30*864e5){LS.set(k,true);toast('Faz mais de 30 dias sem revalidar as estratégias: abra o Backtest e rode o teste')}}catch(e){}}
+function revalRemind(){try{const r=LS.get('rt_reval',null),k='rt_revrm_'+day();if(LS.get(k,false))return;if(!r||Date.now()-r.t>30*864e5){LS.set(k,true);toast('Faz mais de 30 dias sem revalidar as estratégias: abra o Backtest e rode o teste')}}catch(e){_ce(e)}}
 /* movimento da odd: abertura → mais recente antes do jogo, gravado no resultado */
 function mvOf(fid,d,st){try{const o=LS.get('rt_odds_'+d+sfx(),{})[fid],k=mktKey(st);if(!o||!o.m0||!o.m||!k||!o.m0[k]||!o.m[k])return null;const a=+o.m0[k].o,b=+o.m[k].o;if(!(a>1&&b>1))return null;return+((b-a)/a*100).toFixed(1)}catch(e){return null}}
 function mvUI(){const el=$('#mvB');if(!el)return;const H=Object.values(hist()).filter(e=>e.r&&e.mv!=null&&inPer(e.d)),by={};
@@ -55,7 +56,7 @@ const ELO_HFA=60;
 function eloMap(){return(LS.get('rt_elo',null)||{r:{}}).r}
 function eloUpdate(R,h,a,gh,ga){const eh=R[h]??1500,ea=R[a]??1500,ex=1/(1+Math.pow(10,-(eh+ELO_HFA-ea)/400)),s=gh>ga?1:gh<ga?0:.5,m=Math.log(Math.abs(gh-ga)+1)+1,d=20*m*(s-ex);R[h]=eh+d;R[a]=ea-d}
 function eloLive(hid,aid,H,A){try{const E=LS.get('rt_elo',null);if(!E||!E.r||E.r[hid]==null||E.r[aid]==null)return;const k='rt_elodone',D=LS.get(k,{});const key=hid+'-'+aid+'-'+day();if(D[key])return;D[key]=1;eloUpdate(E.r,hid,aid,H,A);E.r[hid]=Math.round(E.r[hid]);E.r[aid]=Math.round(E.r[aid]);LS.set('rt_elo',E);
- const ks=Object.keys(D);if(ks.length>400)ks.slice(0,ks.length-300).forEach(x=>delete D[x]);LS.set(k,D)}catch(e){}}
+ const ks=Object.keys(D);if(ks.length>400)ks.slice(0,ks.length-300).forEach(x=>delete D[x]);LS.set(k,D)}catch(e){_ce(e)}}
 /* gravação do ao vivo de todos os jogos com sinal (para calibrar a justa ao vivo e testar as saídas) */
 function lvLog(){try{const L=LS.get('rt_lvlog',{}),now=Date.now(),lim=ymd(new Date(now-45*864e5));for(const fid in L)if(L[fid].d<lim)delete L[fid];
  for(const fid in LV){const lv=LV[fid];if(!lv||!LIVE.includes(lv.st)||now-lv.t>90e3)continue;const o=LVO[fid],e=L[fid]=L[fid]||{d:day(),s:[]},last=e.s[e.s.length-1],el=lv.st==='HT'?45:+lv.el||0,ps=lvSide(lv);if(last&&last[1]===el&&last[2]===lv.H&&last[3]===lv.A&&String(last[8])===String(ps))continue;

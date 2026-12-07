@@ -2,7 +2,7 @@
    O sinal continua nascendo no pré-jogo; o ao vivo só ajuda a decidir a hora e a odd de entrar e sair. */
 const LV={},LVO={};let lvLoadedD='';
 const lvK=d=>'rt_lv_'+(d||day())+sfx();
-function lvLoad(){const d=day();if(lvLoadedD===d)return;lvLoadedD=d;[yDay(),d].forEach(x=>{try{Object.assign(LV,LS.get(lvK(x),{}))}catch(e){}})}
+function lvLoad(){const d=day();if(lvLoadedD===d)return;lvLoadedD=d;[yDay(),d].forEach(x=>{try{Object.assign(LV,LS.get(lvK(x),{}))}catch(e){_ce(e)}})}
 const lvOn=()=>!demo()&&cfg.lvOn!==false&&isPro();
 /* lê estatísticas, expulsões e placar do intervalo que já vêm na busca por ids */
 function lvParse(x){const hid=x.teams?.home?.id,S={h:{},a:{}},num=q=>{const v=parseFloat(String(q??'').replace('%',''));return isFinite(v)?v:null};
@@ -50,14 +50,14 @@ function lvOddsParse(resp){const out={};(resp||[]).forEach(g=>{const fid=g.fixtu
    else if(/fulltime result|match winner|^1x2$|full time result/.test(n)){if(vl==='home'||vl==='1')k='home'}
    else if(/final score|correct score|exact score/.test(n)&&!half1&&!half2){const q=val.match(/^(\d+)\s*[:\-]\s*(\d+)$/);if(q)k='cs'+q[1]+':'+q[2]}
    if(k&&(m[k]==null||o.main))m[k]=odd})});out[fid]={t:Date.now(),m}});
- try{LS.set('rt_lvmk',[...lvMkSeen].filter(Boolean).slice(0,80))}catch(e){}return out}
+ try{LS.set('rt_lvmk',[...lvMkSeen].filter(Boolean).slice(0,80))}catch(e){_ce(e)}return out}
 function lvOdd(s){const o=LVO[s.f.fixture.id],k=mktKey(s.st);return o&&k&&o.m[k]>1&&Date.now()-o.t<6*60e3?o.m[k]:null}
 /* estado do sinal ao vivo: confirmado, atenção ou cancelado (antes de você entrar) */
 function lvStatus(s){const f=s.f,lv=LV[f.fixture.id],st=s.st,r=st.resultado||{},why=[];let lvl='ok';const up=x=>{if(x==='cancel'||lvl==='ok')lvl=x};
  const K=typeof keyOut==='function'?keyOut(f).filter(k=>!k.duv):[],depT=st.dep==='h'?f.teams.home:st.dep==='a'?f.teams.away:null;
  /* escalação: artilheiro fora ou time muito mexido do lado de quem a estratégia depende = cancelado; do outro lado = atenção */
  K.forEach(k=>{const crit=depT&&k.tm===depT.name;up(crit?'cancel':'warn');why.push('artilheiro fora: '+k.n+' ('+k.tm+')')});
- try{const Lu=luOf(f);if(Lu)[['h',Lu.h,f.teams.home],['a',Lu.a,f.teams.away]].forEach(([sd,x,T])=>{if(x&&x.chg>=5){const crit=st.dep===sd;up(crit?'cancel':'warn');why.push(T.name+' com '+x.chg+' mudanças no time titular')}})}catch(e){}
+ try{const Lu=luOf(f);if(Lu)[['h',Lu.h,f.teams.home],['a',Lu.a,f.teams.away]].forEach(([sd,x,T])=>{if(x&&x.chg>=5){const crit=st.dep===sd;up(crit?'cancel':'warn');why.push(T.name+' com '+x.chg+' mudanças no time titular')}})}catch(e){_ce(e)}
  if(cfg.movCancel){const mv=oddMove(s);if(mv&&!mv.fav&&Math.abs(mv.pct)>=5){up('cancel');why.push('odd foi contra ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'% desde a abertura)')}}
  if(!lv||!(LIVE.includes(lv.st)))return why.length?{lvl,why}:null;
  const H=lv.H,A=lv.A,el=lv.st==='HT'?45:+lv.el||0;
@@ -95,7 +95,7 @@ async function lvAlerts(){if(!lvOn())return;const ak='rt_lval_'+day()+sfx(),A=LS
   const h=hist()[k];if(h&&h.r)continue;const el=lv.st==='HT'?45:+lv.el||0,a=A[k]=A[k]||{},jogo=s.f.teams.home.name+' x '+s.f.teams.away.name,pl=lv.H+'x'+lv.A+' aos '+el+"'";
   const lay=isLay(st),fj=fairLive(s),lo=lvOdd(s),mn=+st.odd_media||null;
   /* botão de entrar com a odd do momento: a mensagem do jogo é atualizada quando a odd ao vivo muda 3%+ */
-  if(cfg.tgBtn&&tg&&lo&&!ent){const F=tgFind(k);if(F&&!F.d){const pr=(F.G.klo||{})[k];if(!pr||Math.abs(lo/pr-1)>=.03){F.G.klo=F.G.klo||{};F.G.klo[k]=lo;tgSaveFound(F);try{await tgEdit(F.fid)}catch(e){}}}}
+  if(cfg.tgBtn&&tg&&lo&&!ent){const F=tgFind(k);if(F&&!F.d){const pr=(F.G.klo||{})[k];if(!pr||Math.abs(lo/pr-1)>=.03){F.G.klo=F.G.klo||{};F.G.klo[k]=lo;tgSaveFound(F);try{await tgEdit(F.fid)}catch(e){_ce(e)}}}}
   /* 2 · odd boa (só antes de entrar e dentro da janela do mercado) */
   const win=r.tipo==='over_ht'?el<=38:el<=80;
   if(cfg.tgLvOdd!==false&&!ent&&win&&lo&&fj){const good=lay?lo<=fj&&(!mn||lo<=mn):lo>=fj&&(!mn||lo>=mn);
@@ -143,16 +143,6 @@ function hotCls(gr){try{const h=hotOf(gr);return h?' hot hot-'+h.c:''}catch(e){r
 const n1=x=>(+x||0).toFixed(1).replace('.',',');
 /* bloco ao vivo do card e da mesa (1.37: uma linha só; o jogo todo fica em "Jogo todo") */
 const lvdOpen=new Set();
-function lvBar(gr,big){const lv=LV[gr.id];if(!lv||!lv.S||!(LIVE.includes(lv.st)||FIN.includes(lv.st)))return'';const S=lv.S,g=(o,k)=>o[k]==null?'—':String(o[k]).replace('.',','),live=LIVE.includes(lv.st);
- const xh=xgOf(S.h),xa=xgOf(S.a),tot=(xh||0)+(xa||0),ph=tot>0?Math.round((xh||0)/tot*100):50,real=S.h.xg!=null;
- const red=lv.red&&(lv.red.h||lv.red.a)?'<span class="lv-red">'+(lv.red.h?'Expulsão no mandante':'')+(lv.red.h&&lv.red.a?' · ':'')+(lv.red.a?'Expulsão no visitante':'')+'</span>':'';
- const W=live?lvWin(gr.id,10):null,hot=live?hotOf(gr):null,O=live?openSigs(gr):[],s0=O[0]||gr.ss[0],p10=live?p10Of(s0&&s0.v,lv,W):null,age=Math.max(0,Math.round((Date.now()-lv.t)/60e3));
- const line=(hot?'<span class="lv-hot">'+ICO.bolt+'Hot</span>':'')+
-  (live?(W?'<span>Últimos '+W.span+'\' <b>xG '+n1(W.h.xg)+'–'+n1(W.a.xg)+' · no gol '+W.h.sog+'–'+W.a.sog+'</b></span>':'<span class="dim">Últimos 10\': juntando dados</span>'):'')+
-  (p10!=null?'<span title="Estimativa do modelo ao vivo: ritmo do jogo, ajustado (com peso limitado) pelos últimos 10 minutos.">Gol nos próximos 10\' <b class="lv-p10">'+Math.round(p10*100)+'%</b></span>':'')+red+
-  (live&&age>=4?'<span class="lv-age old">dados de '+age+' min atrás</span>':'');
- const all='<span>Domínio <b>'+ph+'%</b> · '+(100-ph)+'%</span><span>Chutes <b>'+g(S.h,'sh')+'–'+g(S.a,'sh')+'</b></span><span>No gol <b>'+g(S.h,'sog')+'–'+g(S.a,'sog')+'</b></span><span>Escanteios <b>'+g(S.h,'ck')+'–'+g(S.a,'ck')+'</b></span><span>'+(real?'xG':'xG est.')+' <b>'+(xh==null?'—':n1(xh)+'–'+n1(xa))+'</b></span>';
- return '<div class="lvx'+(big?' big':'')+'"><div class="lv-line">'+line+'<details class="lvd" data-lvd="'+gr.id+'"'+(lvdOpen.has(String(gr.id))?' open':'')+'><summary>Jogo todo</summary><div class="lv-all">'+all+'</div></details></div></div>'}
 /* conferência do jogo quente e da chance de gol em 10' (Laboratório › Ao vivo), com o ao vivo gravado */
 function hotCalUI(){const el=$('#hotB');if(!el)return;const L=LS.get('rt_lvlog',{}),H=hist(),V={};for(const k in H){const e=H[k];if(e&&e.v&&e.fid!=null&&!V[e.fid])V[e.fid]=e.v}
  const A={hot:{n:0,g:0},cold:{n:0,g:0}},B=[[0,.2],[.2,.3],[.3,.4],[.4,1.01]].map(b=>({lo:b[0],hi:b[1],n:0,g:0,p:0}));let ng=0;

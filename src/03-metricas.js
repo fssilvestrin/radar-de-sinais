@@ -104,12 +104,6 @@ const TC=[
 ];
 const deacc=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const STOP=/^(fc|cf|ac|as|sc|cd|ca|ec|se|afc|club|clube|de|da|do|del|futebol|football|calcio|sv|vfb|vfl|tsg|rb|rcd|ssc|ogc|losc|stade|rc|us|ud|sd|sk|fk|nk|bk|1)$/;
-function teamLook(name){const raw=deacc(name),str=raw.split(' ').filter(w=>!STOP.test(w)).join(' ');
- const hit=k=>[raw,str].some(n=>n===k||n.startsWith(k+' ')||n.endsWith(' '+k)||(k.includes(' ')&&n.includes(k)));
- const e=TC.find(t=>hit(t[0]));
- const w=(str||raw).split(' ').filter(Boolean),code=e?.[3]||(w.length>1?(w[0][0]+w[1].slice(0,2)):(w[0]||'?').slice(0,3)).toUpperCase();
- if(e)return{c1:e[1],c2:e[2],code};
- const hue=[...raw].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)%360,h=Math.abs(hue);return{c1:'hsl('+h+' 38% 30%)',c2:'hsl('+h+' 55% 62%)',code}}
 const lum=c=>{if(!/^#/.test(c))return 0;const n=parseInt(c.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b};
 
 /* tabela de classificação */

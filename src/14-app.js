@@ -30,7 +30,7 @@ async function tmrRun(manual){if(tmrBusy||busy||demo())return;const D=tmrDay();t
   const lgs=[...new Map(out.fx.filter(f=>!f._cup).map(f=>[f.league.id,f.league.season||new Date().getFullYear()])).entries()];
   if(lgs.length){tmrMsg('Calculando força dos times…');const L=await lgModels(lgs);out.fx.forEach(f=>applyModel(out.x[f.fixture.id],L.out[f.league.id],f.teams.home.id,f.teams.away.id,true))}
   if(lgs.length&&isPro()&&LS.get('rt_tab_blocked','')!==day()){tmrMsg('Buscando tabelas…');try{const tb=await tables(new Map(lgs));out.fx.forEach(f=>{const t=tb.out[f.league.id];if(!t)return;const ch=ctx(t,f.teams.home.id),ca=ctx(t,f.teams.away.id),v=out.x[f.fixture.id],o=out.ctx[f.fixture.id];
-    out.ctx[f.fixture.id]={h:cxMerge(o.h,ch),a:cxMerge(o.a,ca)};v.h_posicao=ch?.rank??null;v.a_posicao=ca?.rank??null;v.h_sem_objetivo=ch?.so??null;v.a_sem_objetivo=ca?.so??null;v.dif_posicao=ch&&ca?Math.abs(ch.rank-ca.rank):null})}catch(e){}}
+    out.ctx[f.fixture.id]={h:cxMerge(o.h,ch),a:cxMerge(o.a,ca)};v.h_posicao=ch?.rank??null;v.a_posicao=ca?.rank??null;v.h_sem_objetivo=ch?.so??null;v.a_sem_objetivo=ca?.so??null;v.dif_posicao=ch&&ca?Math.abs(ch.rank-ca.rank):null})}catch(e){_ce(e)}}
   const lazyS=strats.filter(s=>s.ativo&&s.condicoes.some(x=>LAZY.has(x.m)));
   if(isPro()&&lazyS.length)for(const f of out.fx){const v=out.x[f.fixture.id];if(!lazyS.some(s=>s.condicoes.filter(x=>!LAZY.has(x.m)).every(x=>test(x,v))))continue;
    tmrMsg('Buscando quem marca primeiro: '+f.teams.home.name+'…');try{const o=await firstPct(f);if(o.blocked)break;v.h_marcou_primeiro_casa_pct=o.pct}catch(e){break}}
@@ -41,21 +41,25 @@ async function tmrRun(manual){if(tmrBusy||busy||demo())return;const D=tmrDay();t
   else if(tmrSigs.length)deskNotify('Prévia de amanhã',tmrSigs.length+(tmrSigs.length===1?' sinal previsto':' sinais previstos')+' em '+new Set(tmrSigs.map(s=>s.f.fixture.id)).size+' jogos.')}
  catch(e){if(manual)toast('Não consegui calcular a prévia: '+e.message)}finally{tmrBusy=false;tmrMsg('');render()}}
 
-try{tmrBuild()}catch(e){}
+try{tmrBuild()}catch(e){_ce(e)}
 /* atualização automática */
 function updUI(u){if(!DESK)return;u=u||{};const bar=$('#updBar');if(!bar)return;bar.hidden=u.state!=='ready';{const b=$('#bAj');if(b)b.classList.toggle('has-upd',u.state==='ready'||u.state==='available'||u.state==='downloading')}
  if(u.state==='ready')$('#updTx').innerHTML='<b>Versão '+esc(u.ver)+' pronta.</b> Reinicie para atualizar — leva alguns segundos e seus dados continuam iguais.';
  const st=$('#updSt');if(st)st.textContent='Versão atual '+(u.cur||'')+' · '+({checking:'procurando…',downloading:'baixando a '+u.ver+' ('+(u.pct||0)+'%)',ready:'versão '+u.ver+' pronta para instalar',none:'você está na versão mais recente',error:'não consegui verificar ('+(u.err||'')+')',idle:'ainda não verificado'}[u.state]||'');
  const b=$('#updChk');if(b)b.disabled=u.state==='checking'||u.state==='downloading'}
-if(DESK&&window.radar.onUpd){window.radar.onUpd(updUI);try{updUI(window.radar.updGet())}catch(e){}
+if(DESK&&window.radar.onUpd){window.radar.onUpd(updUI);try{updUI(window.radar.updGet())}catch(e){_ce(e)}
  $('#updGo').addEventListener('click',()=>{const b=$('#updGo');b.disabled=true;b.textContent='Instalando…';window.radar.updInstall()});
  $('#updChk').addEventListener('click',()=>window.radar.updCheck())}
 /* ===== resultado em % da banca ===== */
-function oddOfEntry(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st),o=LS.get('rt_odds_'+p.d+sfx(),{})[p.fid];return k&&o&&o.m&&o.m[k]?o.m[k].o:null}catch(e){return null}}
+function oddOfEntry(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].o:null}
 /* primeira odd do mercado vista para o sinal (a "Inicial") */
-function oddFirst(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st),o=LS.get('rt_odds_'+p.d+sfx(),{})[p.fid],m=o&&(o.m0||o.m);return k&&m&&m[k]?+m[k].o:null}catch(e){return null}}
+/* odds do sinal procuradas no dia do jogo e nos vizinhos (jogo perto da meia-noite grava a odd no dia anterior) */
+function oddRec(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st);if(!k)return null;const d0=new Date(p.d+'T12:00:00');for(const dd of [0,-1,1]){const d=ymd(new Date(d0.getTime()+dd*864e5)),o=LS.get('rt_odds_'+d+sfx(),{})[p.fid];if(o&&(o.m&&o.m[k]||o.m0&&o.m0[k]))return{k,o}}return null}catch(e){return null}}
+function oddBk(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].bk||null:null}
+function oddFirstBk(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?m[R.k].bk||null:null}
+function oddFirst(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?+m[R.k].o:null}
 /* odd do sinal × odd de fechamento (CLV do sinal), em %: positivo = pegou odd melhor que a do fechamento */
-function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const c=closeOdd(e.fid??fidOfK(k),st)??(e.oe>1?+e.oe:null);let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
+function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const fid=e.fid??fidOfK(k),cb=closeBk(fid,st),ob=e.ob||e.bk||null;/* só compara odds da mesma casa */let c=closeOdd(fid,st);if(c&&cb&&ob&&cb!==ob)c=null;if(!c&&e.oe>1&&(!e.bk||!ob||e.bk===ob))c=+e.oe;let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
 /* sinal resolvido sem odd real do mercado (fica fora do resultado) */
 const noRealOdd=(k,e,B)=>!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B));
 function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca'};
@@ -82,7 +86,7 @@ function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.fil
  const keyset=new Set(A.map(hsig));const bsel=lgF!=='all'||vF?'none':stF.length?stF:'all',R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)),bsel)}));
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
- {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;$('#kPrl').textContent='em % da banca · '+R.length+(R.length===1?' dia':' dias')+(nx?' · '+nx+' sem odd real':'')}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
+ {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;$('#kPrl').textContent=(nx?'':'em % da banca · ')+R.length+(R.length===1?' dia':' dias')+(nx?' · '+nx+' sem odd real':'');$('#kPrl').title='Em % da banca. Sinais sem odd real do mercado ficam fora do resultado (contam no acerto).'}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
  /* curva desde o primeiro dia: começa em 0% na véspera; "Pior dia" só quando houve dia negativo */
  const P=[['início',0]].concat(pts.map(([d,v])=>[dd(d),v])),lab=[dd(R[0].d),dd(R[R.length-1].d)],sh=worst.pl<0&&worst.d!==best.d;
  el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span>'+(sh?'<span>Pior dia <b class="neg">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span>':'')+'</div>'+
@@ -110,7 +114,7 @@ async function calTick(){if(calBusy||busy||!sigs.length)return;if(!demo()&&!isPr
  try{const now=Date.now()/1000,hid=new Set(LS.get('rt_hide_'+day(),[])),all=LS.get(CK(),{}),T=[];
   sigs.forEach(s=>{if(hid.has(s.k)||s.f.fixture.timestamp<now-600)return;[s.f.teams.home.id,s.f.teams.away.id].forEach(t=>{if(!all[t]&&!T.includes(t))T.push(t)})});
   let n=0;for(const t of T){if(n>=12||busy)break;if(!(await fetchCal(t))&&!demo())break;n++}
-  if(n&&!document.querySelector('.more[open]'))render()}catch(e){}finally{calBusy=false}}
+  if(n&&!document.querySelector('.more[open]'))render()}catch(e){_ce(e)}finally{calBusy=false}}
 
 /* ===== rotação: titulares que mudaram em relação ao último jogo ===== */
 const PLK=()=>'rt_plu_'+day()+sfx();
@@ -128,14 +132,14 @@ const rotTxt=x=>x&&x.chg>=0?(x.chg===0?'mesmo time do último jogo':x.chg+(x.chg
 
 /* ===== minuto dos gols (estatística da temporada na liga) ===== */
 const tstMem={};
-async function teamMin(tid,lid,season){const k='tst:'+tid+':'+lid+':'+season;if(tstMem[k])return tstMem[k];let c=null;try{c=await idb.get(k)}catch(e){}
+async function teamMin(tid,lid,season){const k='tst:'+tid+':'+lid+':'+season;if(tstMem[k])return tstMem[k];let c=null;try{c=await idb.get(k)}catch(e){_ce(e)}
  if(c&&Date.now()-c.t<7*864e5){tstMem[k]=c;return c}
  if(demo()||!isPro()||LS.get('rt_tst_blocked','')===day()||!budgetOk(3))return c||null;
  try{const r=await api('teams/statistics?league='+lid+'&season='+season+'&team='+tid),G=r&&r.goals;if(!G)return c||null;
   const sum=(M,keys)=>keys.reduce((a,q)=>a+(+(M&&M[q]&&M[q].total)||0),0),K1=['0-15','16-30','31-45'],K75=['76-90','91-105'],ALL=['0-15','16-30','31-45','46-60','61-75','76-90','91-105','106-120'];
   const tot=sum(G.for?.minute,ALL)+sum(G.against?.minute,ALL);
   c={t:Date.now(),n:tot,p1t:tot?(sum(G.for?.minute,K1)+sum(G.against?.minute,K1))/tot*100:null,p75:tot?(sum(G.for?.minute,K75)+sum(G.against?.minute,K75))/tot*100:null};
-  tstMem[k]=c;try{await idb.set(k,c)}catch(e){}return c}
+  tstMem[k]=c;try{await idb.set(k,c)}catch(e){_ce(e)}return c}
  catch(e){if(planBlocked(e))LS.set('rt_tst_blocked',day());return c||null}}
 async function minMetrics(rows){let used=0;const R=rows.filter(r=>!r.f._cup);
  for(const r of R){const lid=r.f.league.id,S=r.f.league.season||new Date().getFullYear();const before=rc();
@@ -146,12 +150,12 @@ async function minMetrics(rows){let used=0;const R=rows.filter(r=>!r.f._cup);
 
 /* entradas de hoje seguem o modo sombra atual da estratégia */
 function syncSh(){try{const d=day(),fix=o=>{let ch=false;for(const k in o){const e=o[k];if(!e||e.d!==d)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;const want=!!st.sombra||!!e.cr;if(!!e.sh!==want){if(want)e.sh=true;else delete e.sh;ch=true}}return ch};
- const p=LS.get(PK(),{}),h=hist();if(fix(p))LS.set(PK(),p);if(fix(h))LS.set(HK(),h)}catch(e){}}
+ const p=LS.get(PK(),{}),h=hist();if(fix(p))LS.set(PK(),p);if(fix(h))LS.set(HK(),h)}catch(e){_ce(e)}}
 syncSh();
 /* Lay 1x0 com as saídas novas: os sinais de hoje já conferidos voltam para a fila e são conferidos de novo (1 consulta por lote de 20 jogos) */
 {const ids=LS.get('rt_relay10',null);if(Array.isArray(ids)){try{const h=hist(),p=LS.get(PK(),{}),d=day();let n=0;
  Object.entries(h).forEach(([k,e])=>{if(!ids.includes(e.s)||e.d!==d||!e.auto||!e.fid)return;const st=strats.find(x=>x.id===e.s);const q=Object.assign({},e,{rule:st.resultado});['r','auto','motivo','placar','pl','oe'].forEach(f=>delete q[f]);p[k]=q;delete h[k];n++});
- if(n){LS.set(HK(),h);LS.set(PK(),p)}}catch(e){}LS.set('rt_relay10',null);localStorage.removeItem('rt_relay10')}}
+ if(n){LS.set(HK(),h);LS.set(PK(),p)}}catch(e){_ce(e)}LS.set('rt_relay10',null);localStorage.removeItem('rt_relay10')}}
 /* simulador de filtros */
 let simSid=null,simVals=null,simBuilt=null;
 function simInit(force){const ss=strats.filter(s=>s.resultado);if(!ss.length||!$('#simS'))return;if(!simSid||!ss.some(s=>s.id===simSid))simSid=ss[0].id;
@@ -222,7 +226,8 @@ function renderDes(all){
   const kk=s.ativo&&!s.sombra?0:s.ativo?1:2;return{kk,html:'<tr'+(kk?' class="mute"':'')+'><td data-l="Estratégia"><span class="nm"><i class="sw" style="background:'+COLORS[i%COLORS.length]+';color:'+COLORS[i%COLORS.length]+'"></i>'+esc(s.nome)+(s.ativo?(s.sombra?' <span class="tag">sombra</span>':''):' <span class="dim">· desligada</span>')+(+s.forca_min?' <span class="tag">força '+(+s.forca_min)+'+</span>':'')+'</span></td>'+
    '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td>'+
    '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+(base!=null?'<small class="ci">base '+Math.round(base)+'%</small>':'')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td class="num '+(clv==null?'dim':clv>=0?'pos':'neg')+'" data-l="Odd × fechamento" title="'+(cl.length?'Média de '+cl.length+' sinais: a primeira odd vista contra a de fechamento. Positivo = o sinal pega odd melhor que o mercado no fechamento.':'Ainda sem odd de fechamento registrada')+'">'+(clv==null?'—':(clv>0?'+':'')+clv.toFixed(1).replace('.',',')+'%')+(cl.length&&cl.length<30?' <small class="dim">'+cl.length+'</small>':'')+'</td><td class="num'+(rs>=3?' neg':'')+'" data-l="Pior sequência de Red">'+(n?rs:'—')+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
- $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="9">Em teste (sombra) e desligadas</td></tr>':'')+r.html).join('');
+ {/* sombra e desligadas recolhidas por padrão: a tabela mostra primeiro o que está operando */const sh=LS.get('rt_pshow',false),nk=PR.filter(r=>r.kk).length;
+  $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="9"><button type="button" class="pstg" data-pshow="1" aria-expanded="'+sh+'">Em teste (sombra) e desligadas <em>'+nk+'</em> <span>'+(sh?'esconder':'mostrar')+'</span></button></td></tr>':'')+(r.kk&&!sh?'':r.html)).join('')}
  $('#kOk').textContent=ev?ok+' de '+ev:'—';$('#kOkl').textContent=ev?'confirmadas pela margem de erro (10+ sinais)':'nenhuma com 10+ sinais ainda';
  /* acerto por força */
  {const FX=[[0,39,'No limite','0–39'],[40,69,'Média','40–69'],[70,100,'Alta','70–100']],ss=strats.filter(s=>A.some(e=>e.s===s.id));
@@ -341,7 +346,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   render();
   prog(null);$('#info').textContent='';if(!demo())toast(used?'Análise concluída · '+used+(used===1?' requisição usada':' requisições usadas'):'Tudo já estava analisado — nenhuma requisição gasta');
   if(!demo()){try{await settle(false)}catch(e){logErr('conferência',e)}
-   try{if(await fetchOdds(sigs))render()}catch(e){}
+   try{if(await fetchOdds(sigs))render()}catch(e){_ce(e)}
    tgTick();liveTick(false);
    const sent=new Set(LS.get('rt_sent_'+day(),[])),fresh=sigs.filter(s=>!sent.has(s.k));
    if(cfg.tgLista&&fresh.length&&await telegram('Radar de Sinais — '+fresh.length+' sinal(is) novo(s)\n\n'+fresh.map(line).join('\n')))LS.set('rt_sent_'+day(),[...sent,...fresh.map(s=>s.k)])}
@@ -350,7 +355,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
  finally{busy=false;prog(null);$('#bRun').disabled=$('#bRe').disabled=false;meter()}}
 
 /* ajustes */
-function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgB').checked=cfg.tgBtn!==false;$('#fTgS').checked=cfg.tgSaida!==false;if($('#fMob')){$('#fMob').checked=!!cfg.mobOn;mobUI()}$('#fQOn').checked=!!cfg.qOn;$('#fQDe').value=cfg.qDe||'23:30';$('#fQAte').value=cfg.qAte||'08:00';$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||1;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;$('#fTgHot').checked=cfg.tgHot!==false;$('#fHotXg').value=cfg.hotXg??.45;$('#fHotSog').value=cfg.hotSog??3;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;$('#fMix').checked=cfg.mixOn!==false;$('#fBtHold').checked=cfg.btHold!==false;$('#fFwdN').value=FWDN();if(DESK){$('#fNoSleep').checked=cfg.noSleep!==false;$('#fHb').value=cfg.hbUrl||'';hbUI()}bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){}}
+function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgB').checked=cfg.tgBtn!==false;$('#fTgS').checked=cfg.tgSaida!==false;if($('#fMob')){$('#fMob').checked=!!cfg.mobOn;mobUI()}$('#fQOn').checked=!!cfg.qOn;$('#fQDe').value=cfg.qDe||'23:30';$('#fQAte').value=cfg.qAte||'08:00';$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||1;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;$('#fTgHot').checked=cfg.tgHot!==false;$('#fHotXg').value=cfg.hotXg??.45;$('#fHotSog').value=cfg.hotSog??3;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;$('#fMix').checked=cfg.mixOn!==false;$('#fBtHold').checked=cfg.btHold!==false;$('#fFwdN').value=FWDN();if(DESK){$('#fNoSleep').checked=cfg.noSleep!==false;$('#fHb').value=cfg.hbUrl||'';hbUI()}bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){_ce(e)}}
  const ls=leagueSet();
  $('#lgs').innerHTML='<div class="lgr lgh2"><span>País</span><span>1ª divisão</span><span>2ª divisão</span></div>'+CAT.map(([k,pais])=>{const a=LEAGUES.find(l=>l.key===k+'1'),b=LEAGUES.find(l=>l.key===k+'2');
   return '<div class="lgr"><span class="pa">'+esc(pais)+'</span>'+[a,b].map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+'</span></label>').join('')+'</div>'}).join('');
@@ -365,7 +370,7 @@ function fzSuggest(st){let P=null,src='',un='';
  for(let t=10;t<=70;t+=10){const K=P.filter(x=>x.fz>=t),E=P.filter(x=>x.fz<t);if(K.length<Math.max(20,P.length*.3)||E.length<10)continue;const ks=K.reduce((a,x)=>a+x.u,0);/* só corta faixa que perdeu de forma clara: pior que −3% por sinal */if(tot-ks< -0.03*E.length*sc&&ks>best.keep)best={t,keep:ks,n:K.length,ex:tot-ks,exn:E.length}}
  return Object.assign(best,{src,un,N:P.length,tot})}
 let fzSugBusy=false;
-async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){}}
+async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.length&&!demo()){try{await btLoad(false)}catch(e){_ce(e)}}
  const nb=x=>(x>0?'+':'')+x.toFixed(1).replace('.',',');
  strats.forEach((st,i)=>{const b=$('#fzs'+i);if(!b)return;const q=fzSuggest(st);if(!q){b.hidden=false;b.className='fzs none';b.textContent='';b.dataset.v='';b.title='Ainda sem dados para sugerir (precisa do backtest baixado ou de 30+ sinais conferidos)';return}const cur=+st.forca_min||0;b.hidden=false;
   if(q.t===0){b.textContent='sem corte';b.className='fzs ok';b.dataset.v='';b.title='Nenhuma faixa de força deu prejuízo '+q.src+' ('+q.N+' sinais). Não precisa de força mínima.'}
@@ -399,8 +404,6 @@ function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x
  if(!secs.length)return;const G=[...new Set(secs.map(gr))];if(!G.includes(secK))secK=G[0];secs.forEach(x=>x.classList.toggle('off',gr(x)!==secK));
  $('#shnav').innerHTML=G.map(g=>'<button type="button" data-sk="'+esc(g)+'" aria-pressed="'+(g===secK)+'">'+esc(g)+'</button>').join('');$('#ov .sheet').scrollTop=0}
 /* índice da página de Análises */
-function tocUI(){const el=$('#anaToc');if(!el||el.dataset.ok)return;const H=$$('#vAna h2');H.forEach((x,i)=>x.id=x.id||'ana'+i);el.innerHTML=H.map(x=>'<a href="#'+x.id+'" data-toc="'+x.id+'">'+esc(x.textContent)+'</a>').join('');el.dataset.ok=1;
- el.addEventListener('click',e=>{const a=e.target.closest('[data-toc]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.toc)?.scrollIntoView({behavior:'smooth',block:'start'})})}
 const open=()=>{fill();shnav();$('#ov').classList.add('on');setTimeout(()=>$('#bX').focus(),50)},close=()=>$('#ov').classList.remove('on');
 /* editor de estratégias sem JSON */
 let edI=null,edDraft=null,stSel=LS.get('rt_stsel',null),stOpen=LS.get('rt_stopen',null);
@@ -422,6 +425,12 @@ function edField(t){if(edI==null||!edDraft)return;if(t.dataset.ef){edDraft[t.dat
 function validate(a){if(!Array.isArray(a))return'O JSON precisa ser uma lista [ … ].';
  for(const s of a){if(!s.id||!s.nome)return'Toda estratégia precisa de "id" e "nome".';if(!Array.isArray(s.condicoes)||!s.condicoes.length)return'"'+s.nome+'": falta "condicoes".';
   for(const c of s.condicoes){if(!METRICS[c.m])return'"'+s.nome+'": métrica desconhecida "'+c.m+'".';if(!OPS.includes(c.op))return'"'+s.nome+'": operador inválido "'+c.op+'".'}
+  /* filtros contraditórios: valor vazio, "entre" invertido ou mínimo acima do máximo na mesma métrica */
+  {const lo={},hi={},nm=m=>(typeof LBL!=='undefined'&&LBL[m])||m;for(const c of s.condicoes){const num=x=>x===''||x==null?NaN:Number(x),v=c.op==='entre'?(Array.isArray(c.v)?c.v.map(num):[NaN,NaN]):[num(c.v)];if(v.some(x=>!isFinite(x)))return'"'+s.nome+'": o filtro "'+nm(c.m)+'" está sem valor.';
+   if(c.op==='entre'&&v[0]>v[1])return'"'+s.nome+'": em "'+nm(c.m)+'", o primeiro valor do "entre" é maior que o segundo.';
+   const L=c.op==='entre'?v[0]:c.op==='>='||c.op==='>'||c.op==='=='?v[0]:null,H=c.op==='entre'?v[1]:c.op==='<='||c.op==='<'||c.op==='=='?v[0]:null;
+   if(L!=null)lo[c.m]=Math.max(lo[c.m]??-Infinity,L);if(H!=null)hi[c.m]=Math.min(hi[c.m]??Infinity,H);
+   if(lo[c.m]!=null&&hi[c.m]!=null&&lo[c.m]>hi[c.m])return'"'+s.nome+'": os filtros de "'+nm(c.m)+'" se contradizem (mínimo '+lo[c.m]+' acima do máximo '+hi[c.m]+'). Nenhum jogo passaria.'}}
   if(s.prob&&!METRICS[s.prob])return'"'+s.nome+'": "prob" desconhecida.';if(s.resultado&&!TIPOS.includes(s.resultado.tipo))return'"'+s.nome+'": tipo de resultado inválido.';if(s.resultado?.tipo==='lay_placar'&&!(Array.isArray(s.resultado.placar)&&s.resultado.placar.length===2))return'"'+s.nome+'": "placar" deve ser [casa, fora].';if(s.resultado?.saidas&&!(Array.isArray(s.resultado.saidas)&&s.resultado.saidas.every(e=>(e.tipo==='ht'||e.tipo==='min'&&+e.min>0)&&Array.isArray(e.placar)&&e.placar.length===2&&isFinite(+e.res))))return'"'+s.nome+'": "saidas" inválidas (cada uma: {tipo: "ht" ou "min", min, placar: [casa, fora], res: %}).';s.mercado=s.mercado||s.nome;s.ativo=s.ativo!==false}return''}
 const refresh=()=>{if(rows.length||demo())run(false);else render()};
 
@@ -527,6 +536,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.edadd){edDraft.condicoes.push({m:'media_gols_esperada',op:'>=',v:2.5});edRender();return}
  if(d.eddel!=null){edDraft.condicoes.splice(+d.eddel,1);edRender();return}
  if(d.edcancel){edI=null;edDraft=null;edRender();return}
+ if(d.pshow){LS.set('rt_pshow',!LS.get('rt_pshow',false));render();return}
  if(d.edsave){const m=validate([edDraft]);if(m){$('#edMsg').textContent=m;return}strats[edI]=edDraft;LS.set('rt_strats2',strats);toast(edDraft.nome+' salva. Vale a partir da próxima análise.');edI=null;edDraft=null;stratsUI();simInit(true);refresh();setup();return}
  if(d.btgl){b.disabled=true;b.textContent='Buscando…';btGlFetch();return}
  if(d.liverf){b.disabled=true;liveTick(true).finally(()=>{b.disabled=false});return}
@@ -550,11 +560,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 /* ===== programa de Windows: agenda, notificações, bandeja ===== */
 let deskPaused=false,lastDay=day();
-if(DESK){try{deskPaused=!!window.radar.prefs().paused}catch(e){}$$('[data-desk]').forEach(x=>x.hidden=false);$$('[data-web]').forEach(x=>x.hidden=true);
- try{$('#ver').textContent='v'+window.radar.info().version}catch(e){}}
+if(DESK){try{deskPaused=!!window.radar.prefs().paused}catch(e){_ce(e)}$$('[data-desk]').forEach(x=>x.hidden=false);$$('[data-web]').forEach(x=>x.hidden=true);
+ try{$('#ver').textContent='v'+window.radar.info().version}catch(e){_ce(e)}}
 const agMin=()=>{const m=/^(\d\d):(\d\d)$/.exec(cfg.agHora||'10:00');return m?+m[1]*60+ +m[2]:600};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function cloudUI(){if(!DESK||!$('#cloudP'))return;let p='';try{p=window.radar.info().cloudDir||''}catch(e){}$('#cloudP').textContent=p?'Copiando para: '+p:'Nenhuma pasta escolhida.';$('#cloudClr').hidden=!p;$('#cloudPick').textContent=p?'Trocar pasta':'Escolher pasta da nuvem'}
+function cloudUI(){if(!DESK||!$('#cloudP'))return;let p='';try{p=window.radar.info().cloudDir||''}catch(e){_ce(e)}$('#cloudP').textContent=p?'Copiando para: '+p:'Nenhuma pasta escolhida.';$('#cloudClr').hidden=!p;$('#cloudPick').textContent=p?'Trocar pasta':'Escolher pasta da nuvem'}
 function sideStatus(){const el=$('#sst');if(!el)return;const it=[];
  if(DESK){const done=LS.get('rt_ag_done','')===day(),at=cfg.agHora||'10:00';
   const fails=LS.get('rt_ag_fail',0);
@@ -570,13 +580,13 @@ function miniTick(){if(!DESK)return;try{const hid=new Set(LS.get('rt_hide_'+day(
  /* Hot e chance de gol em 10': os mesmos números do app */
  Object.values(G).forEach(g=>{const gg={id:g.fid,f:g._ss[0].f,ss:g._ss};delete g._ss;if(!g.live)return;try{g.hot=!!hotOf(gg)}catch(e){g.hot=false}try{const p=g10Of(gg);g.p10=p==null?null:Math.round(p*100)}catch(e){g.p10=null}});
  const games=Object.values(G).sort((a,b)=>(b.live?1:0)-(a.live?1:0)||a.ko-b.ko);
- window.radar.miniData({theme:document.documentElement.classList.contains('light')?'light':'dark',games,msg:demo()?'Modo demonstração: coloque sua chave em Ajustes.':rows.length?'Nenhum sinal pela frente hoje.':'Aguardando a análise do dia…'})}catch(e){}}
+ window.radar.miniData({theme:document.documentElement.classList.contains('light')?'light':'dark',games,msg:demo()?'Modo demonstração: coloque sua chave em Ajustes.':rows.length?'Nenhum sinal pela frente hoje.':'Aguardando a análise do dia…'})}catch(e){_ce(e)}}
 function trayStatus(){if(!DESK)return;miniTick();const hid=new Set(LS.get('rt_hide_'+day(),[])),v=sigs.filter(s=>!hid.has(s.k)),now=Date.now()/1000,
   nx=v.filter(s=>s.f.fixture.timestamp>now).sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp)[0];
  {const stm=stats();let st='idle',nl=0;v.forEach(s=>{const x=stm[s.f.fixture.id];if(!x||!LIVE.includes(x.s)||Date.now()-x.t>3600e3)return;nl++;if(st!=='alert')st='live';const p=s.st.resultado?.placar;if(isLay(s.st)&&p&&x.h===p[0]&&x.a===p[1]&&!hist()[s.k]?.r)st='alert'});
-  if(trayStatus.last!==st){trayStatus.last=st;try{window.radar.trayState(st)}catch(e){}}trayStatus.nl=nl}
- try{window.radar.status('Radar de Sinais · '+(rows.length?v.length+(v.length===1?' sinal hoje':' sinais hoje'):'aguardando análise')+(nx?' · próximo '+hm(nx.f.fixture.timestamp):'')+(trayStatus.nl?' · '+trayStatus.nl+' ao vivo':'')+(trayStatus.last==='alert'?' · lay no placar!':'')+(deskPaused?' · avisos pausados':''))}catch(e){}}
-function deskNotify(t,b,fid){if(DESK&&cfg.ntOn&&!deskPaused)try{window.radar.notify(t,b,fid||0)}catch(e){}}
+  if(trayStatus.last!==st){trayStatus.last=st;try{window.radar.trayState(st)}catch(e){_ce(e)}}trayStatus.nl=nl}
+ try{window.radar.status('Radar de Sinais · '+(rows.length?v.length+(v.length===1?' sinal hoje':' sinais hoje'):'aguardando análise')+(nx?' · próximo '+hm(nx.f.fixture.timestamp):'')+(trayStatus.nl?' · '+trayStatus.nl+' ao vivo':'')+(trayStatus.last==='alert'?' · lay no placar!':'')+(deskPaused?' · avisos pausados':''))}catch(e){_ce(e)}}
+function deskNotify(t,b,fid){if(DESK&&cfg.ntOn&&!deskPaused)try{window.radar.notify(t,b,fid||0)}catch(e){_ce(e)}}
 async function autoRun(manual){if(busy||demo())return;const ok=await run(false);
  if(ok===false){const n=LS.get('rt_ag_fail',0)+1;LS.set('rt_ag_fail',n);if(!manual&&rc()<cfg.limite){LS.set('rt_ag_retry',Date.now()+15*60e3);LS.set('rt_ag_done','')}if(n===3)deskNotify('A análise automática está falhando','Tentei 3 vezes. '+String($('#err').innerText||'').slice(0,140)+' Continuo tentando a cada 15 minutos.');sideStatus();return}
  LS.set('rt_ag_fail',0);const hid=new Set(LS.get('rt_hide_'+day(),[])),v=sigs.filter(s=>!hid.has(s.k));
@@ -611,8 +621,8 @@ if(DESK){
   else if(c==='ajustes'){location.hash='#hoje';open()}
   else if(/^jogo:\d+$/.test(c)){goGame(+c.slice(5))}});
  $('#bkOpen').addEventListener('click',()=>window.radar.openBackups());
- $('#cloudPick').addEventListener('click',async()=>{let p=null;try{p=await window.radar.cloudPick()}catch(e){}if(p){bkWrite();toast('Cópia na nuvem ativada')}cloudUI()});
- $('#cloudClr').addEventListener('click',()=>{try{window.radar.cloudClear()}catch(e){}setTimeout(cloudUI,100);toast('Cópia na nuvem desligada')});
+ $('#cloudPick').addEventListener('click',async()=>{let p=null;try{p=await window.radar.cloudPick()}catch(e){_ce(e)}if(p){bkWrite();toast('Cópia na nuvem ativada')}cloudUI()});
+ $('#cloudClr').addEventListener('click',()=>{try{window.radar.cloudClear()}catch(e){_ce(e)}setTimeout(cloudUI,100);toast('Cópia na nuvem desligada')});
  $('#bkDl2').addEventListener('click',bkDownload);
  $('#bkFile2').addEventListener('change',e=>{const f=e.target.files[0];if(f)bkPick(f,'#bkInfo2');e.target.value=''});
  $('#oFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)bkPick(f,'#oInfo');e.target.value=''});
@@ -626,9 +636,9 @@ $('#simS').addEventListener('change',e=>{simSid=e.target.value;simVals=null;simI
 $('#simF').addEventListener('input',e=>{const t=e.target;if(!simVals)return;if(t.id==='simFz'){simVals.fz=t.value;simRun();return}const i=t.dataset.sv;if(i==null)return;const v=parseFloat(t.value);if(!isFinite(v))return;const c=simVals.c[+i];if(c.op==='entre')c.v[+t.dataset.j]=v;else c.v=v;simRun()});
 $('#simApply').addEventListener('click',()=>{const st=strats.find(s=>s.id===simSid);if(!st||!simVals)return;st.condicoes=JSON.parse(JSON.stringify(simVals.c));const f=parseFloat(simVals.fz);if(isFinite(f)&&f>0)st.forca_min=f;else delete st.forca_min;LS.set('rt_strats2',strats);toast('Filtros de '+st.nome+' atualizados. Valem a partir da próxima análise.');stratsUI();simInit(true);render()});
 $('#simReset').addEventListener('click',()=>{simVals=null;simInit(true)});
-function setTheme(t){document.documentElement.classList.toggle('light',t==='light');LS.set('rt_theme',t);try{window.radar.setTheme(t)}catch(e){}drawChart();miniTick()}
+function setTheme(t){document.documentElement.classList.toggle('light',t==='light');LS.set('rt_theme',t);try{window.radar.setTheme(t)}catch(e){_ce(e)}drawChart();miniTick()}
 $('#bTheme').addEventListener('click',()=>setTheme(document.documentElement.classList.contains('light')?'dark':'light'));
-if(DESK){try{window.radar.setTheme(LS.get('rt_theme','dark'))}catch(e){}$('#bMini').addEventListener('click',()=>{try{window.radar.miniToggle()}catch(e){}setTimeout(miniTick,800)})}
+if(DESK){try{window.radar.setTheme(LS.get('rt_theme','dark'))}catch(e){_ce(e)}$('#bMini').addEventListener('click',()=>{try{window.radar.miniToggle()}catch(e){_ce(e)}setTimeout(miniTick,800)})}
 $('#bRep').addEventListener('click',async e=>{const b=e.currentTarget,mo=$('#repM').value;if(!mo)return;b.disabled=true;b.textContent='Gerando…';
  try{const p=await window.radar.reportPdf(reportHtml(mo),'Radar-relatorio-'+mo+'.pdf');if(p)toast('Relatório salvo')}catch(er){toast('Não consegui gerar o PDF')}b.disabled=false;b.textContent='Gerar PDF'});
 $('#q').addEventListener('input',e=>{qF=e.target.value.trim();render()});
@@ -670,7 +680,7 @@ route();setup();render();bkInit();
 setInterval(()=>{if(!busy&&!$('#ov').classList.contains('on')&&!document.querySelector('.more[open]')&&!document.activeElement?.closest?.('.trf,.sim,.ntf,.sed,.rep'))render()},60000);
 let alarmAt=0;setInterval(()=>{aliveTick();if(!busy){tgTick();liveTick(false);oddsCollect();calTick();planCheck(false);closeCollect();quietDigest().catch(()=>{});if(Date.now()-alarmAt>6*3600e3){alarmAt=Date.now();alarmTick();closeLoad().then(()=>{mktCalNow();lvCalNow()})}}},30000);setTimeout(revalRemind,8000);setTimeout(aliveTick,5000);
 setInterval(()=>{tgPoll()},20000);setTimeout(()=>tgPoll(),4000);
-try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){}
+try{if(!demo()){const p=planOf();if(!p||Date.now()-p.t>6*3600e3)setTimeout(()=>planCheck(false),1500)}}catch(e){_ce(e)}
 if(demo()||LS.get('rt_pre_'+day(),null))run(false);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.ctrlKey||e.metaKey||e.altKey||t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(location.hash&&location.hash!=='#hoje')return;
  /* atalhos do Hoje: 1/2/3 = mesa/lista/cards · ↑/↓ = jogo anterior/próximo na Mesa · F = favoritar o jogo aberto */
@@ -678,3 +688,26 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.ctrlKey||e.metaKey
  if(view!=='mesa')return;const R=[...document.querySelectorAll('.ms-l [data-msf]')];if(!R.length)return;const ids=R.map(x=>x.dataset.msf),i=ids.indexOf(String(msSel));
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=Math.max(0,Math.min(ids.length-1,(i<0?0:i+(e.key==='ArrowDown'?1:-1))));msSel=+ids[j]||ids[j];LS.set('rt_mssel',msSel);render();const r=document.querySelector('.ms-l [data-msf="'+ids[j]+'"]');if(r)r.scrollIntoView({block:'nearest'});return}
  if((e.key==='f'||e.key==='F')&&msSel!=null){e.preventDefault();favToggle(msSel);render()}});
+/* erros não tratados vão para o registro de diagnóstico (Ajustes) */
+window.addEventListener('error',e=>{try{logErr('tela',(e.error&&e.error.message)||e.message)}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{logErr('tarefa',e.reason&&e.reason.message||e.reason)}catch(_){}});
+
+/* glossário: botão na barra lateral e tecla ? */
+const GLOSS=[['Justa','A odd que o modelo considera correta para o mercado. Ao vivo, é recalculada com o placar, o minuto e o ritmo do jogo ("Justa ao vivo").'],
+ ['Entrada','O limite de odd da estratégia: ≥ no back (entrar só a partir dela) e ≤ no lay (layar só até ela).'],
+ ['Inicial','A primeira odd do mercado vista para o sinal. A seta mostra se o mercado subiu ou caiu desde então.'],
+ ['Dentro / fora da entrada','Se a odd de agora (mercado antes do jogo ou ao vivo) está dentro do limite da Entrada. Nos lays, a referência é o preço de back das casas; o preço real de lay na exchange costuma ser um pouco maior.'],
+ ['Força','De 0 a 100: o quanto o jogo passou com folga nos filtros da estratégia. Acima de 60 é folga boa.'],
+ ['Hot','Jogo ao vivo com pressão acima dos limites (chutes e xG nos últimos 10 minutos). Borda dourada piscando.'],
+ ["Gol em 10'","Estimativa do modelo ao vivo para sair gol nos próximos 10 minutos de bola rolando. Não aparece no intervalo."],
+ ['Green / Red','Resultado do sinal conferido automaticamente pelo placar. Bolinha cinza = Green e Red no mesmo jogo sem odd real para somar.'],
+ ['Sem odd real','Sinal sem odd do mercado registrada. Conta no acerto, mas fica fora do resultado em % da banca.'],
+ ['Base e Vantagem','Base: acerto do mesmo mercado em todos os jogos analisados. Vantagem: acerto da estratégia menos a base.'],
+ ['Fechamento','Primeira odd vista contra a odd de fechamento, só entre odds da mesma casa. Positivo em média = a estratégia pega preço melhor que o mercado no fim.'],
+ ['Seq. Red','Maior sequência de Reds seguidos no período.'],
+ ['Sombra','Estratégia em teste: gera e confere sinais, mas não avisa nem entra no resultado principal.'],
+ ['Atalhos','1, 2, 3: Mesa, Lista, Cards · ↑ ↓: trocar de jogo na Mesa · F: favoritar · /: buscar · ?: este glossário']];
+function glossOpen(){let d=$('#glossD');if(!d){d=document.createElement('dialog');d.id='glossD';d.className='gloss';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-gx]'))d.close()})}
+ d.innerHTML='<div class="gl-h"><h2>Glossário</h2><button type="button" class="iconb" data-gx="1" aria-label="Fechar">✕</button></div><dl>'+GLOSS.map(([t,x])=>'<dt>'+esc(t)+'</dt><dd>'+esc(x)+'</dd>').join('')+'</dl>';if(!d.open)d.showModal()}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='?'||t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;e.preventDefault();glossOpen()});
+{const f=document.querySelector('.side-foot .sbtn');if(f&&!$('#bGloss')){const b=document.createElement('button');b.type='button';b.className='iconb';b.id='bGloss';b.title='Glossário (tecla ?)';b.innerHTML='<b class="gq">?</b><span>Glossário</span>';b.addEventListener('click',glossOpen);f.appendChild(b)}}

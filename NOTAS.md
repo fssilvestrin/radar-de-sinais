@@ -1,3 +1,36 @@
+Versão 1.44.0 — correções da auditoria
+
+Números
+- Resultado do dia mostra quantos sinais ficaram sem odd real (e por isso fora do resultado). No Desempenho, o mesmo aviso fica no Resultado.
+- Mesa: encerrado sem odd real aparece como "sem odd", não mais como "+0,00%".
+- O total dos Encerrados explica (ao passar o mouse) que soma só jogos encerrados.
+- Bolinha de resultado: jogo com Green e Red usa a cor do saldo; sem odd real para somar, fica cinza.
+- Fechamento compara só odds da mesma casa de apostas; a casa passa a ser gravada junto com a odd.
+- Jogos perto da meia-noite: a odd do sinal é procurada também no dia vizinho.
+- Ver "Ontem" respeita os sinais ocultados naquele dia.
+
+Ao vivo
+- Sem chance de gol em 10' no intervalo, em suspensão ou nos pênaltis.
+- Textos próprios para Suspenso, Interrompido, Pênaltis e intervalo da prorrogação (antes apareciam como "prorrogação").
+
+Segurança e confiabilidade
+- Removido o endereço da página do celular que ainda anotava entradas na banca (sobra do "Entrei"). A chave do link do celular é conferida em tempo constante.
+- Página do celular com os mesmos nomes do app: Justa, Entrada e Inicial.
+- Chamadas à API com tempo-limite de 20 s: uma conexão presa não trava mais a análise.
+- Falhas antes ignoradas em silêncio agora são contadas no Diagnóstico (Ajustes); erros não tratados vão para o registro.
+- O cofre nunca apaga a chave da API ou o token do Telegram por falta de leitura.
+
+Estratégias
+- O editor recusa filtros contraditórios (mínimo acima do máximo), "entre" invertido e filtro sem valor.
+
+Desempenho
+- Estratégias em sombra e desligadas ficam recolhidas na tabela, com um botão para mostrar.
+
+Uso
+- Glossário com todos os termos e atalhos: botão na barra lateral ou tecla ?.
+- Com a janela minimizada ou na bandeja, a tela redesenha no máximo 1 vez por minuto; bandeja, janela flutuante e celular continuam atualizados.
+- Removidas 20 funções antigas que não eram mais usadas.
+
 Versão 1.43.0 — ligas novas e números mais honestos
 
 Ligas

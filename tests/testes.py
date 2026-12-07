@@ -2,6 +2,7 @@
 Abre o app num Chrome sem tela, com a API-Football, o Telegram e os arquivos do programa simulados,
 e confere as regras de resultado, banca, Telegram, backtest, armazenamento e as telas.
 Uso: python tests/testes.py   (precisa de: pip install playwright && python -m playwright install chromium)"""
+import os
 import asyncio, json, os, sys, shutil
 from playwright.async_api import async_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -342,6 +343,22 @@ async def main():
         await pg.keyboard.press('ArrowDown'); await pg.wait_for_timeout(200)
         r2 = J(await ev("JSON.stringify({sel:msSel})"))
         confere('1.43: atalho 1 abre a Mesa e ↓ troca de jogo', r['v'] == 'mesa' and r['mesa'] and r2['sel'] is not None, [r, r2])
+        r = J(await ev("""(()=>{const o={};o.susp=liveTxt({s:'SUSP',e:60});o.pen=liveTxt({s:'P',e:120});o.ht=minShort({s:'HT'});
+          o.mix=resDot({ss:[{k:'a'},{k:'b'}]},{a:{r:'g'},b:{r:'r'}});LV[424242]={st:'HT',el:45,t:Date.now()};o.g10=g10Of({id:424242,ss:[],f:{}});delete LV[424242];
+          const st=strats.find(x=>x.resultado&&!isLay(x));const d0=ymd(new Date(Date.now()-864e5));const ok=LS.get('rt_odds_'+d0+sfx(),{});const kk=mktKey(st);ok[515151]={m:{[kk]:{o:2.1,bk:'Betfair'}},m0:{[kk]:{o:2.3,bk:'Betfair'}}};LS.set('rt_odds_'+d0+sfx(),ok);
+          o.nb=oddOfEntry({s:st.id,d:day(),fid:515151});o.nb0=oddFirst({s:st.id,d:day(),fid:515151});o.bk=oddBk({s:st.id,d:day(),fid:515151});
+          CLOSE.set(616161,{o:{[kk]:1.9},b:{[kk]:'Pinnacle'}});o.clvx=sigCLV('616161:'+st.id,{s:st.id,o0:2.2,ob:'Betfair',fid:616161});CLOSE.set(616162,{o:{[kk]:2.0},b:{[kk]:'Betfair'}});o.clv=Math.round(sigCLV('616162:'+st.id,{s:st.id,o0:2.2,ob:'Betfair',fid:616162})*10)/10;
+          return JSON.stringify(o)})()"""))
+        confere('1.44: status suspenso/pênaltis com texto próprio; sem chance de gol no intervalo', r['susp'].startswith('Suspenso') and r['pen'] == 'Pênaltis' and r['ht'] == 'Int.' and r['g10'] is None, r)
+        confere('1.44: resultado misto sem odd real vira bolinha cinza; odds achadas no dia vizinho (meia-noite)', 'rdot m' in r['mix'] and r['nb'] == 2.1 and r['nb0'] == 2.3 and r['bk'] == 'Betfair', r)
+        confere('1.44: fechamento só compara odds da mesma casa', r['clvx'] is None and r['clv'] == 10, r)
+        src_main = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'main.js'), encoding='utf-8').read()
+        confere('1.44: página do celular sem o endpoint que anotava entradas', "u.pathname === '/e'" not in src_main and 'timingSafeEqual' in src_main)
+        r = J(await ev("""(()=>{const st=JSON.parse(JSON.stringify(strats.find(x=>x.condicoes&&x.condicoes.length)));const m=st.condicoes[0].m;
+          const a=Object.assign({},st,{condicoes:[{m,op:'>=',v:5},{m,op:'<=',v:2}]}),b=Object.assign({},st,{condicoes:[{m,op:'entre',v:[3,1]}]}),c=Object.assign({},st,{condicoes:[{m,op:'>=',v:''}]}),ok=Object.assign({},st,{condicoes:[{m,op:'>=',v:1},{m,op:'<=',v:2}]});
+          glossOpen();const g=document.querySelector('#glossD[open] dl');const gn=g?g.querySelectorAll('dt').length:0;document.querySelector('#glossD').close();
+          return JSON.stringify({a:validate([a]),b:validate([b]),c:validate([c]),ok:validate([ok]),gn,btn:!!document.querySelector('#bGloss')})})()"""))
+        confere('1.44: editor recusa filtros contraditórios, "entre" invertido e valor vazio; glossário abre', 'contradizem' in (r['a'] or '') and 'maior' in (r['b'] or '') and 'sem valor' in (r['c'] or '') and not r['ok'] and r['gn'] >= 10 and r['btn'], r)
         r = J(await ev("""(async()=>{window.__tg=[];const A=LS.get('rt_lval_'+day()+sfx(),{});delete A['hot:1'];LS.set('rt_lval_'+day()+sfx(),A);await lvAlerts();await lvAlerts();return JSON.stringify(window.__tg.map(x=>x[1].text||'').filter(t=>/Hot/.test(t)))})()"""))
         confere('aviso "jogo quente" no Telegram, uma vez por jogo, sem "gol ajuda"', len(r) == 1 and 'Últimos 10' in r[0] and 'ajuda' not in r[0] and 'prejudica' not in r[0], r)
         await ev("""(()=>{const L=LS.get('rt_lvlog',{}),now=Math.floor(Date.now()/1000)-86400;for(let g=0;g<3;g++){const s=[];let H=0;for(let el=1;el<=92;el++){const hot=el%30>20;if(hot&&el%7===0)H++;s.push([now+el*60,el,H,0,+(el*.02+(hot?el*.01:0)).toFixed(2),.1,null,0,[el,(el/3|0)+(hot?el%30-20:0),el/9|0,2,1,1]])}L[777000+g]={d:yDay(),s}}LS.set('rt_lvlog',L)})()""")

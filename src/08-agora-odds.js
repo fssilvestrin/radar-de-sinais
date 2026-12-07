@@ -17,7 +17,7 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
 /* celular: o Radar serve uma página simples na rede de casa (Ajustes › Celular) */
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
  const L=(sigs||[]).map(s=>{const lv=LV[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
-  pl:lv&&(LIVE.includes(lv.st)||FIN.includes(lv.st))?lv.H+'x'+lv.A+(LIVE.includes(lv.st)?' '+(lv.st==='HT'?'INT':lv.el+"'"):' fim'):null,fj:(fairLive(s)||fairOf(s)||null),mn:+s.st.odd_media||null,o:lo||(m?m.o:null),ol:!!lo,r:e&&e.r||null,ent:lvEntered(s.k)||null,stt:S&&S.lvl!=='ok'?S.lvl:null,why:S?S.why.join(' · '):''}}).sort((a,b)=>a.ko-b.ko);
+  pl:lv&&(LIVE.includes(lv.st)||FIN.includes(lv.st))?lv.H+'x'+lv.A+(LIVE.includes(lv.st)?' '+(lv.st==='HT'?'INT':lv.el+"'"):' fim'):null,fj:(fairLive(s)||fairOf(s)||null),mn:+s.st.odd_media||(isLay(s.st)?layOdd(s.st):null),ini:iniOf(s),o:lo||(m?m.o:null),ol:!!lo,r:e&&e.r||null,ent:lvEntered(s.k)||null,stt:S&&S.lvl!=='ok'?S.lvl:null,why:S?S.why.join(' · '):''}}).sort((a,b)=>a.ko-b.ko);
  window.radar.mobPush(JSON.stringify({t:Date.now(),d:day(),L,exp:expNow().tot}))}catch(e){logErr('celular',e)}}
 
 /* odds do mercado e desfalques (só jogos com sinal) */
@@ -35,7 +35,7 @@ async function fetchOdds(list,force){if(!cfg.oddsOn||!list.length)return 0;const
   if(demo()){const m={};list.filter(x=>x.f.fixture.id===id).forEach(x=>{const k=mktKey(x.st),fj=fairOf(x);if(k&&fj)m[k]={o:+(fj*(0.86+((id*7+k.length*3)%32)/100)).toFixed(2),bk:'Betfair'}});ok[id]={t:Date.now(),m};continue}
   if(LS.get('rt_odds_blocked','')===day()||!budgetOk(1))break;
   try{const r=await api('odds?fixture='+id),pv=ok[id];let m0=pv&&(pv.m0||pv.m),t0=pv&&(pv.t0||pv.t);
-   if(!m0){try{const db=await idb.get('odds:'+day()),q=db&&db[id];if(q){m0={};for(const kk in q.o)m0[kk]={o:q.o[kk]};t0=q.t}}catch(e){}}
+   if(!m0){try{const db=await idb.get('odds:'+day()),q=db&&db[id];if(q){m0={};for(const kk in q.o)m0[kk]={o:q.o[kk]};t0=q.t}}catch(e){_ce(e)}}
    const mm=parseOdds(r);ok[id]={t:Date.now(),m:mm,m0:m0||mm,t0:t0||Date.now()};oddsSave(id,mm);n++}catch(e){if(planBlocked(e)){LS.set('rt_odds_blocked',day());toast('As odds do mercado não vieram no seu plano da API')}break}}
  LS.set(OK(),ok);return n}
 async function fetchInj(id){const inj=LS.get(IK(),{});if(inj[id])return;
@@ -74,14 +74,13 @@ async function preTick(){if(preBusy||busy||demo()||!sigs.length)return;preBusy=t
    if(cfg.oddsOn&&left<=16*60&&left>60&&!d2.has(id)){await oddsStep(id);if(!d1.has(id)){await fetchInj(id);await fetchTop(sigs.find(s=>s.f.fixture.id===id).f);d1.add(id);LS.set('rt_prechk_'+day()+sfx(),[...d1])}d2.add(id);LS.set('rt_prechk2_'+day()+sfx(),[...d2]);ch=true}
    if(cfg.luOn!==false&&left<=40*60&&left>-10*60&&!dl.has(id)&&Date.now()-(lt[id]||0)>(isPro()?5:15)*60000){lt[id]=Date.now();LS.set('rt_lutry_'+day(),lt);
     const ok=await fetchLu(id);if(ok&&(isPro()||demo()))await rotFor(id);if(ok||!isPro()&&left<=25*60||left<=0){dl.add(id);LS.set('rt_luchk_'+day()+sfx(),[...dl])}if(ok)ch=true}}
-  if(ch&&!document.querySelector('.more[open]'))render()}catch(e){}finally{preBusy=false}}
+  if(ch&&!document.querySelector('.more[open]'))render()}catch(e){_ce(e)}finally{preBusy=false}}
 /* odd justa = 1 ÷ probabilidade do modelo, corrigida pelo backtest (quando há 150+ jogos: frequência real ÷ prevista) */
 const calibK=st=>{const c=LS.get('rt_calib',{})[st.id];return c&&c.n>=150?c.k:1};
 /* 1.33: com a odd do mercado do jogo, a justa vira a previsão combinada modelo + mercado (Análises › Modelo × mercado) */
 function fairOf(s){const fj=fairModel(s);if(fj==null||cfg.mixOn===false||!s.f||s.past)return fj;const m=mktOf(s);if(!m||!(m.o>1))return fj;return 1/pMix(s.st,1/fj,m.o)}
 function mktOf(s){if(s.past)return null;const k=mktKey(s.st),o=LS.get(OK(),{})[s.f.fixture.id];return k&&o&&o.m&&o.m[k]?o.m[k]:null}
 const oddBR=x=>(+x).toFixed(2).replace('.',',');
-function mktTxt(s){const m=mktOf(s),fj=fairOf(s);if(!m)return'';const lay=isLay(s.st),val=fj&&(lay?null:m.o>=fj),mv=oddMove(s);return '\nMercado '+oddBR(m.o)+' ('+m.bk+')'+(fj?val?' — tem valor ✅':' — sem valor ⚠️':'')+(mv?'\nAbriu '+oddBR(mv.a)+' → '+oddBR(mv.b)+' ('+(mv.pct>0?'+':'')+mv.pct.toFixed(0)+'%'+(mv.fav?', a favor':', contra')+')':'')+(m.avg?'\nMédia das casas '+oddBR(m.avg):'')}
 function injList(f){const inj=LS.get(IK(),{})[f.fixture.id];if(!inj)return null;const side=t=>inj.filter(x=>x.t===t).map(x=>x.n+(x.re?' ('+String(x.re).toLowerCase()+')':'')+(x.ty==='Questionable'?' — dúvida':''));return{h:side(f.teams.home.id),a:side(f.teams.away.id)}}
 function injHtml(f){const L=injList(f);if(!L)return'';if(!L.h.length&&!L.a.length)return'<div class="inj none">Sem desfalques informados pela API</div>';
  return '<div class="inj"><b>Desfalques</b>'+(L.h.length?'<span><em>'+esc(f.teams.home.name)+'</em> '+esc(L.h.join(', '))+'</span>':'')+(L.a.length?'<span><em>'+esc(f.teams.away.name)+'</em> '+esc(L.a.join(', '))+'</span>':'')+'</div>'}
@@ -111,10 +110,10 @@ let sumBusy=false;
 async function sumTick(){if(sumBusy||demo()||!tgOk()||!cfg.tgResumo||deskPaused)return;sumBusy=true;
  try{const d=new Date(),m=d.getHours()*60+d.getMinutes(),td=day(),yd=ymd(new Date(Date.now()-864e5)),target=m>=23*60+45?td:yd,fresh=target===td||m<12*60;
   if(fresh&&LS.get('rt_tgsum','')<target){LS.set('rt_tgsum',target);const t=resumoTxt(target);if(t)await telegram(t)}
-  if(fresh&&new Date(target+'T12:00').getDay()===0&&LS.get('rt_tgsem','')<target){LS.set('rt_tgsem',target);const t=semanaTxt(target);if(t)await telegram(t)}}catch(e){}finally{sumBusy=false}}
+  if(fresh&&new Date(target+'T12:00').getDay()===0&&LS.get('rt_tgsem','')<target){LS.set('rt_tgsem',target);const t=semanaTxt(target);if(t)await telegram(t)}}catch(e){_ce(e)}finally{sumBusy=false}}
 if(localStorage.getItem('rt_test')){window.__rt={resumoTxt,semanaTxt,perdaDe,mktKey,parseOdds,judge};window.__ev=x=>eval(x)}
 const APIA={key:['Problema com a chave da API','A API-Football recusou a chave. Confira em Ajustes → Dados.'],limit:['Limite diário da API atingido','Placar ao vivo, odds e conferência param até a API zerar.'],
  net:['Sem conexão com a API-Football','3 falhas seguidas em 15 minutos: sem internet ou a API fora do ar. Os sinais e avisos ao vivo ficam parados até voltar.'],quota:['Cota da API perto do fim','Mais de 90% das requisições de hoje já foram usadas; o ao vivo fica mais espaçado até zerar.']};
 function apiAlert(kind){const k='rt_apialert_'+kind;if(LS.get(k,'')===day())return;LS.set(k,day());const[t,b]=APIA[kind]||APIA.key;
- try{deskNotify(t,b)}catch(e){}try{if(tgOk()&&!demo())tgCall('sendMessage',{chat_id:cfg.tgChat,text:'⚠️ '+t+'\n'+b}).catch(()=>{})}catch(e){}}
+ try{deskNotify(t,b)}catch(e){_ce(e)}try{if(tgOk()&&!demo())tgCall('sendMessage',{chat_id:cfg.tgChat,text:'⚠️ '+t+'\n'+b}).catch(()=>{})}catch(e){_ce(e)}}
 

@@ -20,11 +20,11 @@ let btRecs=[],btBusy=false,btInfo=null;
 const BT_SEASONS=()=>{const y=new Date().getFullYear();return[y-4,y-3,y-2,y-1]};
 function btLeagues(){const on=leagueSet();return LEAGUES.filter(l=>on.has(l.key)&&!l.cup&&l.id)}
 function btSel(){const s=LS.get('rt_bt_seasons',null);return Array.isArray(s)?s:BT_SEASONS().slice(1,3)}
-async function btGet(lid,season,fetchIt){const k='bt:'+lid+':'+season;let d=null;try{d=await idb.get(k)}catch(e){}if(d&&(!fetchIt||!d.length||d[0].length>=8))return d;if(!fetchIt)return d;
+async function btGet(lid,season,fetchIt){const k='bt:'+lid+':'+season;let d=null;try{d=await idb.get(k)}catch(e){_ce(e)}if(d&&(!fetchIt||!d.length||d[0].length>=8))return d;if(!fetchIt)return d;
  const r=await api('fixtures?league='+lid+'&season='+season);
  d=(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;
   return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away,x.score?.halftime?.home??null,x.score?.halftime?.away??null,x.fixture.id,x.teams.home.name,x.teams.away.name]}).sort((a,b)=>a[0]-b[0]);
- try{await idb.set(k,d)}catch(e){}return d}
+ try{await idb.set(k,d)}catch(e){_ce(e)}return d}
 function btPois(v,hp,ap){const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);
  if(![v.h_gols_pro_casa,v.h_gols_contra_casa,v.a_gols_pro_fora,v.a_gols_contra_fora].every(x=>x!=null))return;
  const hgp=sh(v.h_gols_pro_casa,hp,1.45),hgc=sh(v.h_gols_contra_casa,hp,1.15),agp=sh(v.a_gols_pro_fora,ap,1.15),agc=sh(v.a_gols_contra_fora,ap,1.45);
@@ -64,12 +64,12 @@ function btBuild(lgLabel,seasons){/* seasons: [{season,fx}] em ordem */
    if(gh>ga)H.pts+=3;else if(gh<ga)A.pts+=3;else{H.pts++;A.pts++}
    eloUpdate(ER,hid,aid,gh,ga);
    (h2h[pk]=h2h[pk]||[]).push([gh,ga,hh!=null&&ha!=null?hh+ha:null])}}
- try{const E=LS.get('rt_elo',null)||{r:{}};for(const id in ER)E.r[id]=Math.round(ER[id]);E.t=Date.now();LS.set('rt_elo',E)}catch(e){}
+ try{const E=LS.get('rt_elo',null)||{r:{}};for(const id in ER)E.r[id]=Math.round(ER[id]);E.t=Date.now();LS.set('rt_elo',E)}catch(e){_ce(e)}
  return out}
 const btViews={};let btModel=null;
 function btView(m){if(m!=='dc')return btRecs;const k=btRecs.length+':'+btKey;if(btViews.k!==k){btViews.k=k;btViews.v=btRecs.filter(r=>r.xd).map(r=>Object.assign({},r,{x:r.xd,_v:null}))}return btViews.v}
 async function btLoad(fetchIt){const L=btLeagues(),S=btSel().slice().sort();let have=0,miss=0,got=0,stop='';const recs=[];
- for(const l of L){const seasons=[];for(const s of S){let fx=null;try{fx=await btGet(l.id,s,false)}catch(e){}
+ for(const l of L){const seasons=[];for(const s of S){let fx=null;try{fx=await btGet(l.id,s,false)}catch(e){_ce(e)}
    if(!fx&&fetchIt&&!stop){if(demo()){stop='demo'}else if(!budgetOk(1)){stop='limite'}else{try{prog(Math.min(.98,got/Math.max(1,btInfo?.need||1)),'Baixando histórico: '+l.nome+' '+s+'…');fx=await btGet(l.id,s,true);got++}catch(e){stop=planBlocked(e)?'plano':e.message}}}
    if(fx){have++;seasons.push({season:s,fx})}else miss++}
   if(seasons.length)recs.push(...btBuild(l.pais+' · '+l.nome,seasons))}
@@ -113,9 +113,9 @@ async function btEvRun(){if(btEvBusy||demo())return;await btEvLoad();const I=btE
    (r||[]).forEach(x=>{const t=e=>(e.time?.elapsed||0)+(e.time?.extra||0)/100,hid=x.teams?.home?.id;
     btEv[x.fixture.id]=(x.events||[]).filter(e=>e.type==='Goal'&&e.detail!=='Missed Penalty').sort((a,b)=>t(a)-t(b)).map(e=>[e.time?.elapsed||0,e.team?.id===hid?'h':'a',e.detail==='Own Goal'?1:0]);got.add(x.fixture.id);if(btNm)btNm[x.fixture.id]=[x.teams?.home?.name,x.teams?.away?.name]});
    n+=20;/* jogo que não veio na resposta fica para a próxima busca (antes ficava 'sem lances' para sempre) */
-   if(n%200===0){try{await idb.set('btev',btEv)}catch(e){}}btEvUI(Math.min(n,I.ids.length),I.ids.length)}}
+   if(n%200===0){try{await idb.set('btev',btEv)}catch(e){_ce(e)}}btEvUI(Math.min(n,I.ids.length),I.ids.length)}}
  catch(e){if(planBlocked(e))toast('Os lances dos jogos antigos não vieram no seu plano da API');else toast('Parei: '+e.message)}
- finally{try{await idb.set('btev',btEv);if(btNm)await idb.set('btnm',btNm)}catch(e){}btEvBusy=false;btKey='';btFill();btPage();btEvUI()}}
+ finally{try{await idb.set('btev',btEv);if(btNm)await idb.set('btnm',btNm)}catch(e){_ce(e)}btEvBusy=false;btKey='';btFill();btPage();btEvUI()}}
 function btEvUI(done,tot){const el=$('#btEv');if(!el)return;const I=btEvInfo();if(!I||!I.amb&&!I.noid){el.hidden=true;return}el.hidden=false;
  if(btEvBusy){el.innerHTML='<span>Buscando o minuto dos gols… '+(tot?done+' de '+tot+' jogos':'')+'</span>';return}
  const ok=I.amb-I.miss;
@@ -124,13 +124,6 @@ function btEvUI(done,tot){const el=$('#btEv');if(!el)return;const I=btEvInfo();i
 
 const btConds=c=>c.map(x=>x.m==='api_over'?Object.assign({},x,{opcional:true}):x);
 /* estratégias em que o backtest não reproduz exatamente o filtro ao vivo */
-function btApxTag(st){const w=[];const c=st.condicoes||[];if(c.some(x=>x.m==='prob_casa'||x.m==='prob_fora'))w.push('a probabilidade de vitória ao vivo vem da API e no backtest vem do modelo do app');if(c.some(x=>LAZY.has(x.m)))w.push('o filtro “mandante marcou primeiro” não existe para jogos antigos e fica de fora');
- const k=(LS.get('rt_calib',{})[st.id]||{});if(k.n>=150)w.push('odd justa corrigida pelo backtest: fator '+k.k.toFixed(2).replace('.',',')+' em '+k.n+' jogos');
- return w.length?' <span class="tag'+(w.length===1&&/^odd justa/.test(w[0])?' dim':'')+'" title="'+esc(w.join('. '))+'">'+(w.every(x=>/^odd justa/.test(x))?'justa calibrada':'aproximado')+'</span>':''}
-function btEval(){btFill();const BR=btView(btModel||(cfg.modelo==='dc'?'dc':'s'));const R=strats.filter(s=>s.resultado).map((st,i)=>{const B=BR.filter(x=>x.res&&x.res[st.id]),bg=B.filter(x=>x.res[st.id]==='g').length;
-  const o=simEval(st,btConds(st.condicoes),st.forca_min,BR),nec=needed(st),acc=o.n?o.g/o.n*100:null,w=wil(o.g,o.n),[sit,cls]=verdict(o.n,o.g,nec),base=B.length?bg/B.length*100:null;
-  return '<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+(st.ativo?'':' <span class="dim">· desligada</span>')+btApxTag(st)+'</span></td><td class="num">'+o.n+'</td><td class="num big">'+pc0(acc)+(o.n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td><td class="num">'+pc0(base)+'</td><td class="num '+(acc!=null&&base!=null?(acc-base>=3?'pos':acc-base<=-3?'neg':''):'')+'">'+(acc!=null&&base!=null?(acc-base>0?'+':'')+Math.round(acc-base)+' pts':'—')+'</td><td class="num">'+pc0(nec)+'</td><td><span class="sit '+cls+'">'+sit+'</span></td></tr>'}).join('');
- return '<div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num">Base</th><th class="num">Vantagem</th><th class="num">Necessário</th><th>Situação</th></tr></thead><tbody>'+R+'</tbody></table></div>'}
 function btUI(){const el=$('#btS');if(!el)return;if(!btEv)btEvLoad().then(()=>{btKey='';btFill();btUI()});else btEvUI();$('#btM').value=btModel||(cfg.modelo==='dc'?'dc':'s');const S=btSel(),L=btLeagues();
  el.innerHTML=BT_SEASONS().map(y=>'<label class="lc"><input type="checkbox" data-bts="'+y+'"'+(S.includes(y)?' checked':'')+'><span>'+y+(y===BT_SEASONS()[3]&&!isPro()?' <small class="dim">(pode precisar do plano pago)</small>':'')+'</span></label>').join('');
  $('#btL').textContent=L.length+' ligas marcadas em Ajustes (sem as copas)';
@@ -143,7 +136,7 @@ async function btRun(){if(btBusy||btEvBusy)return;if(demo()){toast('Coloque sua 
  catch(e){toast('Não consegui baixar: '+e.message)}finally{btBusy=false;b.disabled=false;b.textContent='Baixar e testar'}}
 let simSrc='base';
 function simSrcUI(){const el=$('#simSrc');if(!el)return;el.innerHTML='<option value="base">Seus jogos conferidos</option>'+(btRecs.length?'<option value="bt">Histórico de temporadas ('+btRecs.length+' jogos)</option>':'');if(simSrc==='bt'&&!btRecs.length)simSrc='base';el.value=simSrc}
-(async()=>{try{if(!demo()){await btEvLoad();const r=await btLoad(false);if(btRecs.length){btUI();simSrcUI()}}}catch(e){}})();
+(async()=>{try{if(!demo()){await btEvLoad();const r=await btLoad(false);if(btRecs.length){btUI();simSrcUI()}}}catch(e){_ce(e)}})();
 
 /* ===== modelo avançado de gols (Dixon-Coles com peso maior para jogos recentes) ===== */
 const DC_HL=120*86400,DC_K=2.5;
@@ -181,9 +174,9 @@ function lgApply(v,lg){if(!lg||lg.N<20)return;v.liga_media_gols=r1(lg.gpg);v.lig
 const lgMem={};
 async function lgModels(lgs){const out={};let used=0;if(demo())return{out,used};
  for(const[lid,season]of lgs){const k='lgfx:'+lid+':'+season;let m=lgMem[k];
-  if(!m||m.d!==day()){let c=null;try{c=await idb.get(k)}catch(e){}
+  if(!m||m.d!==day()){let c=null;try{c=await idb.get(k)}catch(e){_ce(e)}
    if(!c||c.d!==day()){if(LS.get('rt_lgfx_blocked','')===day()||!budgetOk(3))continue;
-    try{used++;const r=await api('fixtures?league='+lid+'&season='+season);c={d:day(),fx:(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away]}).sort((a,b)=>a[0]-b[0])};try{await idb.set(k,c)}catch(e){}}
+    try{used++;const r=await api('fixtures?league='+lid+'&season='+season);c={d:day(),fx:(r||[]).filter(x=>['FT','AET','PEN'].includes(x.fixture?.status?.short)).map(x=>{const ft=x.score?.fulltime,aet=x.fixture.status.short!=='FT'&&ft?.home!=null;return[x.fixture.timestamp,x.teams.home.id,x.teams.away.id,aet?ft.home:x.goals.home,aet?ft.away:x.goals.away]}).sort((a,b)=>a[0]-b[0])};try{await idb.set(k,c)}catch(e){_ce(e)}}
     catch(e){if(planBlocked(e))LS.set('rt_lgfx_blocked',day());continue}}
    const F=dcFit(c.fx,c.fx.length,Date.now()/1000);m=lgMem[k]={d:day(),F};}
   out[lid]=m}
@@ -192,7 +185,7 @@ function applyModel(v,m,hid,aid,live){if(!m||!m.F)return;if(cfg.modelo==='dc'){c
 
 /* ===== odds de todos os jogos analisados (base própria de odds) ===== */
 let ocBusy=false;
-async function oddsSave(id,m){try{const k='odds:'+day(),db=(await idb.get(k))||{},o={};for(const q in m)o[q]=m[q].o;db[id]={t:Date.now(),o};await idb.set(k,db)}catch(e){}}
+async function oddsSave(id,m){try{const k='odds:'+day(),db=(await idb.get(k))||{},o={};for(const q in m)o[q]=m[q].o;db[id]={t:Date.now(),o};await idb.set(k,db)}catch(e){_ce(e)}}
 async function oddsCollect(){if(ocBusy||busy||demo()||!isPro()||cfg.oddsAll===false)return;ocBusy=true;
  try{const c=LS.get('rt_pre_'+day()+sfx(),null);if(!c||!c.fx||!c.pred)return;const now=Date.now()/1000,dk='rt_oc_'+day(),done=new Set(LS.get(dk,[]));
   const ids=c.fx.filter(f=>c.pred[f.fixture.id]&&f.fixture.timestamp>now+10*60&&!done.has(f.fixture.id)).map(f=>f.fixture.id);if(!ids.length)return;
@@ -200,10 +193,10 @@ async function oddsCollect(){if(ocBusy||busy||demo()||!isPro()||cfg.oddsAll===fa
   for(const id of ids){if(busy||!budgetOk(5)||n>=60)break;
    try{const m=parseOdds(await api('odds?fixture='+id)),o={};for(const q in m)o[q]=m[q].o;if(!db[id])db[id]={t:Date.now(),o}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
    done.add(id);n++}
-  await idb.set(k,db);LS.set(dk,[...done]);oddsMemAt=0}catch(e){}finally{ocBusy=false}}
+  await idb.set(k,db);LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
 let oddsMem=new Map(),oddsMemAt=0;
 async function oddsLoad(){if(Date.now()-oddsMemAt<5*60000)return oddsMem;const M=new Map();
- for(let k=0;k<180;k++){const d=ymd(new Date(Date.now()-k*864e5));let db=null;try{db=await idb.get('odds:'+d)}catch(e){}if(db)for(const id in db)if(!M.has(+id))M.set(+id,db[id].o)}
+ for(let k=0;k<180;k++){const d=ymd(new Date(Date.now()-k*864e5));let db=null;try{db=await idb.get('odds:'+d)}catch(e){_ce(e)}if(db)for(const id in db)if(!M.has(+id))M.set(+id,db[id].o)}
  oddsMem=M;oddsMemAt=Date.now();return M}
 /* lucro com a odd real: back em unidades apostadas; lay em % da responsabilidade (com a perda de saída da estratégia) */
 function roiOf(st,x,r){if(!x.fid)return null;const o=oddsMem.get(+x.fid),k=mktKey(st),odd=o&&k?o[k]:null;if(!odd||odd<=1)return null;const c=(+cfg.comissao||0)/100;

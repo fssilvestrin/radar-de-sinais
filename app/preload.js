@@ -15,7 +15,6 @@ contextBridge.exposeInMainWorld('radar', {
   mobSet: (on, port) => ipcRenderer.send('mob:set', on, port),
   mobInfo: () => ipcRenderer.sendSync('mob:info'),
   mobNewTok: () => ipcRenderer.sendSync('mob:newtok'),
-  onMobEnter: fn => ipcRenderer.on('mob:enter', (e, d) => fn(d)),
   notify: (t, b, fid) => ipcRenderer.send('notify', t, b, fid || 0),
   prefs: () => ipcRenderer.sendSync('prefs:get'),
   setPrefs: p => ipcRenderer.send('prefs:set', p),

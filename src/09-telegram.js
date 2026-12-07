@@ -3,17 +3,11 @@ const tgOk=()=>!!cfg.tgToken&&!!cfg.tgChat&&/^\d+:[\w-]+$/.test(cfg.tgToken);
 async function telegram(text,detail){if(!tgOk())return detail?{ok:false,why:'Token ou chat_id faltando ou com formato errado.'}:false;
  if(window.radar&&window.radar.tg){const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:String(text).slice(0,4096)});return detail?{ok:!!(j&&j.ok),why:j&&j.description||''}:!!(j&&j.ok)}
  const url='https://api.telegram.org/bot'+cfg.tgToken+'/sendMessage',body=()=>new URLSearchParams({chat_id:cfg.tgChat,text});
- try{const r=await fetch(url,{method:'POST',body:body()});let j=null;try{j=await r.json()}catch(e){}
+ try{const r=await fetch(url,{method:'POST',body:body()});let j=null;try{j=await r.json()}catch(e){_ce(e)}
   const ok=r.ok&&(!j||j.ok!==false);return detail?{ok,why:j?.description||('erro '+r.status)}:ok}
  catch(e){try{await fetch(url,{method:'POST',body:body(),mode:'no-cors'});return detail?{ok:true,unsure:true}:true}catch(e2){return detail?{ok:false,why:'sem conexão'}:false}}}
 const saidaFor=st=>{const t=saidaTxt(st);return t?'Saída '+t:SAIDA[st.id]||''};
 const SAIDA={lay11:"Saída: se estiver 1x1 aos 70'",lay00:"Saída: se estiver 0x0 aos 60'",lay01:"Saída: se estiver 0x1 aos 70'",lay03:'Saída: se o visitante marcar primeiro no 1º tempo'};
-function lembrete(list){return lembrete0(list)+keyTxt(list[0].f)+calTxt(list[0].f)+injTxt(list[0].f)+luTxt(list[0].f)}
-function lembrete0(list){const f=list[0].f,min=Math.max(0,Math.round((f.fixture.timestamp-Date.now()/1000)/60));
- return '⏰ '+(min>0?'Começa em '+min+' min':'Começando agora')+' ('+hm(f.fixture.timestamp)+')\n'+f.teams.home.name+' x '+f.teams.away.name+'\n'+lgName(f)+'\n\n'+
-  list.map(s=>{const v=s.v,fj=s.st.prob&&v[s.st.prob]>0?(100/v[s.st.prob]).toFixed(2):null;
-   const mets=s.st.condicoes.filter(c=>v[c.m]!=null&&!/jogos/.test(c.m)).slice(0,4).map(c=>(LBL[c.m]||c.m)+' '+String(v[c.m]).replace('.',',')+(isP(c.m)?'%':'')).join(' · ');
-   return '▶ '+s.st.nome+' — '+s.st.mercado+(fj?'\nOdd justa '+fj.replace('.',',')+' (entre só acima)':'')+(saidaFor(s.st)?'\n'+saidaFor(s.st):'')+mktTxt(s)+(mets?'\n'+mets:'')}).join('\n\n')}
 /* ===== Telegram: uma mensagem por jogo, com botões, saídas e resultado ===== */
 async function tgCall(method,params){if(!tgOk())return{ok:false,description:'sem token'};
  if(window.radar&&window.radar.tg){try{return await window.radar.tg(cfg.tgToken,method,params)}catch(e){return{ok:false,description:'sem conexão'}}}
@@ -23,7 +17,7 @@ const TGM=()=>'rt_tgm_'+day()+sfx();
 const tgSt=()=>LS.get(TGM(),{}),tgSave=o=>LS.set(TGM(),o);
 const brOdd=x=>oddBR(x);
 /* linhas de uma estratégia: decisão primeiro */
-function tgSigLines(s){const st=s.st,lay=isLay(st),fj=fairOf(s),m=mktOf(s);let O={};try{O=oddsOf(s,hist())}catch(e){}
+function tgSigLines(s){const st=s.st,lay=isLay(st),fj=fairOf(s),m=mktOf(s);let O={};try{O=oddsOf(s,hist())}catch(e){_ce(e)}
  /* mesmos nomes e números do app: Justa, Entrada, Mercado, Inicial */
  const head='▶ '+st.nome.toUpperCase();
  const l2='   Justa '+(fj!=null?brOdd(fj):'—')+' · Entrada '+(O.lim?(lay?'≤ ':'≥ ')+brOdd(O.lim):'—')+' · Inicial '+(O.ini?brOdd(O.ini):'—');

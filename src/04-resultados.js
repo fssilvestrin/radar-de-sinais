@@ -61,12 +61,12 @@ function applyFixtures(map){
  for(const[k,p]of Object.entries(pend)){const x=map.get(p.fid);if(!x)continue;
   const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x);if(!res)continue;
   delete pend[k];if(res.r==='v'){voidK.push(k);continue}
-  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p),o0:oddFirst(p)});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
+  h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p),o0:oddFirst(p),bk:oddBk(p),ob:oddFirstBk(p),rv:143});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
   const res={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v')res[s.id]=q.r});base[id]={fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x,sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]};delete reg[id]});
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
-  try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){}}
+  try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){_ce(e)}}
  if(voidK.length){const B=bets();let ch=false;B.forEach(b=>{if(b.k&&voidK.includes(b.k)&&b.res==='a'){b.res='v';b.nota=((b.nota||'')+' · jogo adiado/cancelado').replace(/^ · /,'');ch=true}});if(ch)LS.set(BTK,B)}
  LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);if(newK.length)tgResults(newK).catch(e=>logErr('telegram resultado',e));return n}
 async function settle(manual){
@@ -99,9 +99,9 @@ async function settle(manual){
 function prunePre(){try{const today=day(),keys=Object.keys(localStorage).filter(k=>/^rt_pre_\d{4}-\d\d-\d\d(_demo)?$/.test(k));if(!keys.length)return;
  const reg=LS.get('rt_games',{}),base=LS.get('rt_base',{});let ch=false;
  keys.forEach(k=>{const d=k.slice(7,17);if(d>=today)return;if(!k.endsWith('_demo')){const c=LS.get(k,null);
-   if(c&&c.pred&&Array.isArray(c.fx))c.fx.forEach(f=>{const id=f.fixture.id,p=c.pred[id],t=base[id]||reg[id];if(!p||!t||t.x)return;try{const L=lgOf(f.league);t.x=packV(Object.assign(metrics(p),L&&L.cup?minCopa(p):{_cup:0}));ch=true}catch(e){}})}
+   if(c&&c.pred&&Array.isArray(c.fx))c.fx.forEach(f=>{const id=f.fixture.id,p=c.pred[id],t=base[id]||reg[id];if(!p||!t||t.x)return;try{const L=lgOf(f.league);t.x=packV(Object.assign(metrics(p),L&&L.cup?minCopa(p):{_cup:0}));ch=true}catch(e){_ce(e)}})}
   localStorage.removeItem(k)});
- if(ch){LS.set('rt_games',reg);LS.set('rt_base',base)}}catch(e){}}
+ if(ch){LS.set('rt_games',reg);LS.set('rt_base',base)}}catch(e){_ce(e)}}
 prunePre();
 /* chaves de um dia só (odds, tabelas, mensagens, avisos...): apaga as antigas; antes nunca eram apagadas */
 function pruneDaily(){try{const now=Date.now(),cut=n=>ymd(new Date(now-n*864e5)),KEEP={hide:400,tgm:7,req:3,pre:99999,tmr:99999};let n=0;
