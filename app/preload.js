@@ -3,6 +3,7 @@ contextBridge.exposeInMainWorld('radar', {
   desktop: true,
   load: () => ipcRenderer.sendSync('data:load'),
   save: s => ipcRenderer.send('data:save', s),
+  saveOdds: s => ipcRenderer.send('odds:save', s),
   kvGet: k => ipcRenderer.sendSync('kv:get', k),
   kvKeys: () => ipcRenderer.sendSync('kv:keys'),
   kvSet: (k, v) => ipcRenderer.send('kv:set', k, v),

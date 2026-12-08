@@ -1,3 +1,9 @@
+Versão 1.57.0 — backup da base de odds
+
+- A base de odds reais (que cresce todo dia e alimenta a coluna "Com odd real" do Backtest) passa a ter backup próprio: radar-odds.json, uma vez por dia, na pasta de backups e na nuvem (se ligada). Não leva chave da API nem token.
+- Para recuperar num computador novo: Ajustes → Backup → "Restaurar de um arquivo" e escolha radar-odds.json. As odds são somadas às que já existem (nada é trocado).
+- O painel de backup mostra quantos jogos a base tem e quando foi salva.
+
 Versão 1.56.0 — Banca com odd de saída na linha
 
 - Banca: o lápis edita a entrada na própria linha (odd de entrada, odd de saída, stake e resultado). Enter salva, Esc cancela.

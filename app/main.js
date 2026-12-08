@@ -251,6 +251,14 @@ ipcMain.on('data:save', (e, s) => {
     }
   } catch (er) {}
 });
+/* 1.57 · base de odds reais (cresce por meses): um arquivo próprio, uma vez por dia, na pasta de backups e na nuvem */
+ipcMain.on('odds:save', (e, s) => {
+  try {
+    if (typeof s !== 'string' || !s.startsWith('{') || !s.includes('"tipo":"odds"')) return;
+    writeAtomic(path.join(BK, 'radar-odds.json'), s);
+    if (prefs.cloudDir) { try { const d = path.join(prefs.cloudDir, 'Radar de Sinais'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'radar-odds.json'), s); } catch (er) {} }
+  } catch (er) {}
+});
 ipcMain.on('notify', (e, t, b, fid) => notify(String(t || ''), String(b || ''), Number(fid) || 0));
 ipcMain.on('prefs:get', e => { e.returnValue = prefs; });
 ipcMain.on('prefs:set', (e, p) => {

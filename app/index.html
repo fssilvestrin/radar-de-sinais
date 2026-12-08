@@ -241,7 +241,7 @@
    <div class="fld" style="max-width:240px;margin-top:4px"><label for="fLiveM">A cada quantos minutos</label><input type="number" id="fLiveM" min="1" max="60"><small>1 requisição por vez (até 20 jogos). Só confere o placar dos jogos com sinal para marcar Green/Red — nada de estratégia ao vivo.</small></div>
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="fOdds"><span>Odd do mercado, desfalques e escalações</span><small>1h antes: odd + desfalques · 40 min: escalações · 15 min: odd de novo, com aviso se virar “tem valor”</small></label>
   </section>
-  <section class="sec" data-desk hidden><h4>Backup automático</h4><p>Tudo (histórico, estratégias e ajustes) fica salvo num arquivo do programa, atualizado no máximo a cada minuto quando algo muda, com uma cópia por dia dos últimos 30 dias. A chave da API e o token do Telegram não vão para o backup: ficam num cofre do Windows.</p>
+  <section class="sec" data-desk hidden><h4>Backup automático</h4><p>Tudo (histórico, estratégias e ajustes) fica salvo num arquivo do programa, atualizado no máximo a cada minuto quando algo muda, com uma cópia por dia dos últimos 30 dias. A chave da API e o token do Telegram não vão para o backup: ficam num cofre do Windows. A base de odds reais vai num arquivo próprio, <b>radar-odds.json</b>, uma vez por dia; para recuperar, escolha esse arquivo em “Restaurar de um arquivo” (ele soma com o que já existe).</p>
    <p class="bks" id="bkSt2"></p><p class="path" id="bkPath"></p>
    <div class="row-btn"><button type="button" id="bkOpen">Abrir pasta de backups</button><button type="button" id="bkDl2">Exportar backup</button><label class="btnlike">Restaurar de um arquivo<input type="file" id="bkFile2" accept=".json,application/json" hidden></label></div>
    <div id="bkInfo2"></div>
@@ -1888,7 +1888,9 @@ window.__bkHook=k=>{if(!BK_SKIP.test(k)&&!/^rt_(stat|errlog)/.test(k))bkSchedule
 window.addEventListener('beforeunload',()=>{if(bkTimer&&bkState==='desk'){clearTimeout(bkTimer);bkTimer=null;try{window.radar.save(JSON.stringify(snapshotAll()))}catch(e){_ce(e)}}});
 function bkDownload(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshotAll())],{type:'application/json'}));a.download='radar-backup-'+day()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 let bkPending=null;
-async function bkPick(file,box){box=box||(DESK?'#bkInfo2':'#bkInfo');try{const j=JSON.parse(await file.text());if(j.app!=='radar-de-sinais'||!j.dados)throw 0;bkPending=j;
+async function bkPick(file,box){box=box||(DESK?'#bkInfo2':'#bkInfo');try{const j=JSON.parse(await file.text());
+  if(j.app==='radar-de-sinais'&&j.tipo==='odds'&&j.dias){const n=await oddsImport(j);$(box).innerHTML='<p>Base de odds recuperada: <b>'+n.toLocaleString('pt-BR')+'</b> jogos novos somados aos que já existiam.</p>';toast('Base de odds recuperada');return}
+  if(j.app!=='radar-de-sinais'||!j.dados)throw 0;bkPending=j;
   const n=Object.keys(j.dados).filter(k=>/^rt_hist/.test(k)).reduce((a,k)=>a+Object.keys(JSON.parse(j.dados[k]||'{}')).length,0);
   $(box).innerHTML='<p>Backup de <b>'+esc(new Date(j.salvo).toLocaleString('pt-BR'))+'</b> com <b>'+n+'</b> resultados no histórico. Restaurar substitui todos os dados atuais.</p><div class="row-btn"><button type="button" class="pri" data-bkok>Restaurar este backup</button><button type="button" data-bkno>Cancelar</button></div>'}
  catch(e){$(box).innerHTML='<p class="neg">Esse arquivo não é um backup do Radar de Sinais.</p>'}}
@@ -1916,16 +1918,35 @@ function rqDiagHtml(){const o=LS.get('rt_reqcat',{}),ds=Object.keys(o).sort(),d=
  h+='<h5 class="dg-h">xG disponível por liga <span class="dim">· últimos jogos de cada liga</span></h5>';
  h+=L.length?'<table class="dg-t"><tbody>'+L.map(m=>{const n=m.ids.length,x=m.ids.filter(i=>XG[i]).length,p=Math.round(x/n*100);return[p,'<tr><td>'+esc(lgNameOf(m.lid))+'</td><td><b>'+p+'%</b></td><td class="dim">'+x+' de '+n+'</td><td class="dg-bar"><i class="'+(p<50?'lo':'')+'" style="width:'+p+'%"></i></td></tr>']}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+'</tbody></table><p class="dim">Jogo sem xG usa os gols no lugar. Com cobertura baixa, os filtros de xG da liga ficam quase iguais aos de gols.</p>':'<p class="dim">Aparece depois da análise do dia.</p>';
  return h}
-function bkUI(){diagUI();{const r=$('#diagRq');if(r)r.innerHTML=rqDiagHtml()}if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2');if(e2)e2.innerHTML='<span class="dot ok"></span>Salvando sozinho'+(l?' · último às '+new Date(l).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+function bkOddsTxt(){const o=LS.get('rt_bkodds',null);return o?' · base de odds: '+o.n.toLocaleString('pt-BR')+' jogos, salva às '+new Date(o.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' (radar-odds.json)':''}
+function bkUI(){diagUI();{const r=$('#diagRq');if(r)r.innerHTML=rqDiagHtml()}if(DESK){cloudUI();const l=LS.get('rt_bk_last',0),e2=$('#bkSt2');if(e2)e2.innerHTML='<span class="dot ok"></span>Salvando sozinho'+(l?' · último às '+new Date(l).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+bkOddsTxt();
   try{const inf=window.radar.info();$('#bkPath').textContent=inf.backupDir}catch(e){_ce(e)}$('#bkBar').hidden=true;return}
  const el=$('#bkSt');if(!el)return;const last=LS.get('rt_bk_last',0),t=last?new Date(last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
- const M={on:'<span class="dot ok"></span>Salvando sozinho na pasta <b>'+esc(bkDir?.name||'')+'</b>'+(t?' · último às '+t:''),paused:'<span class="dot wa"></span>Pausado: o navegador pede sua permissão de novo nesta sessão.',off:'<span class="dot"></span>Desligado.',nosupport:'<span class="dot"></span>Este navegador não deixa salvar sozinho numa pasta. Use “Baixar backup agora” de vez em quando.'};
+ const M={on:'<span class="dot ok"></span>Salvando sozinho na pasta <b>'+esc(bkDir?.name||'')+'</b>'+(t?' · último às '+t:'')+bkOddsTxt(),paused:'<span class="dot wa"></span>Pausado: o navegador pede sua permissão de novo nesta sessão.',off:'<span class="dot"></span>Desligado.',nosupport:'<span class="dot"></span>Este navegador não deixa salvar sozinho numa pasta. Use “Baixar backup agora” de vez em quando.'};
  el.innerHTML=M[bkState]||'';
  $('#bkPick').textContent=bkState==='on'?'Trocar pasta':bkState==='paused'?'Reativar backup':'Escolher pasta';$('#bkPick').hidden=bkState==='nosupport';
  const bar=$('#bkBar');if(bar){bar.hidden=!(bkState==='paused'||(bkState==='off'&&!demo()&&!LS.get('rt_bk_nag',false)));
   bar.querySelector('span').textContent=bkState==='paused'?'Backup automático pausado. O navegador pede sua permissão uma vez por sessão.':'Ative o backup automático para não perder o histórico se o navegador for limpo.';
   bar.querySelector('button').textContent=bkState==='paused'?'Reativar':'Escolher pasta'}}
 
+
+/* ===== 1.57 · backup da base de odds reais =====
+   As odds ficam no banco interno do app (não entram no backup geral). Uma vez por dia elas vão para um arquivo próprio,
+   radar-odds.json, na pasta de backups (e na nuvem, se ligada). Não leva chave nem token: só fixture, horário e odds.
+   Para recuperar num computador novo: Ajustes → Backup → escolher o arquivo radar-odds.json (soma com o que já existe). */
+async function oddsDump(){const K=(await idb.keys()).filter(k=>typeof k==='string'&&/^odds:\d{4}-\d\d-\d\d$/.test(k)).sort(),dias={};let n=0;
+ for(const k of K){const db=await idb.get(k);if(db&&typeof db==='object'){dias[k.slice(5)]=db;n+=Object.keys(db).length}}
+ return{app:'radar-de-sinais',tipo:'odds',versao:1,salvo:new Date().toISOString(),jogos:n,dias}}
+async function oddsBackup(force){try{if(!force&&LS.get('rt_bkodds_day','')===day())return false;const o=await oddsDump();if(!o.jogos)return false;const s=JSON.stringify(o);
+  if(DESK&&window.radar&&window.radar.saveOdds){window.radar.saveOdds(s)}
+  else if(bkState==='on'&&bkDir){const w=await(await bkDir.getFileHandle('radar-odds.json',{create:true})).createWritable();await w.write(s);await w.close()}
+  else return false;
+  LS.set('rt_bkodds_day',day());LS.set('rt_bkodds',{t:Date.now(),n:o.jogos});try{bkUI()}catch(e){_ce(e)}return true}catch(e){_ce(e);return false}}
+/* soma as odds de um radar-odds.json com as que já existem (o que já existe não é trocado) */
+async function oddsImport(j){let n=0;for(const d in (j.dias||{})){if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const k='odds:'+d,db=(await idb.get(k))||{},add=j.dias[d]||{};let ch=false;
+  for(const id in add){if(!db[id]&&add[id]&&add[id].o){db[id]=add[id];n++;ch=true}}if(ch)await idb.set(k,db)}
+ try{oddsMemAt=0;await oddsLoad()}catch(e){_ce(e)}return n}
+setTimeout(()=>oddsBackup(false),5*60e3);setInterval(()=>oddsBackup(false),3*3600e3);
 /* render */
 let sortO='hora',top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);

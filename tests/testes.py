@@ -761,6 +761,18 @@ async def main():
         confere('1.56: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.57: backup da base de odds')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)
+        r = J(await ev("""(async()=>{await idb.set('odds:2026-01-02',{501:{t:1,o:{home:1.8,'ft1.5':1.3}},502:{t:2,o:{home:2.1}}});await idb.set('odds:2026-01-03',{503:{t:3,o:{away:3}}});
+          LS.set('rt_bkodds_day','');window.__oddsBk=null;const ok=await oddsBackup(false),again=await oddsBackup(false),j=JSON.parse(window.__oddsBk||'{}'),txt=JSON.stringify(j);
+          await idb.set('odds:2026-01-02',{501:{t:9,o:{home:9.9}}});await idb.set('odds:2026-01-03',{});const n=await oddsImport(j),d2=await idb.get('odds:2026-01-02'),d3=await idb.get('odds:2026-01-03');
+          bkUI();return JSON.stringify({ok,again,tipo:j.tipo,jogos:j.jogos,sec:/"key"|tgToken|abc/.test(txt),n,keep:d2[501].o.home,got:!!d2[502]&&!!d3[503],st:(document.querySelector('#bkSt2')||{}).textContent||''})})()"""))
+        confere('1.57: base de odds vai para radar-odds.json uma vez por dia, sem chave nem token, e o arquivo recupera somando com o que existe',
+                r['ok'] and not r['again'] and r['tipo'] == 'odds' and r['jogos'] >= 3 and not r['sec'] and r['n'] == 2 and r['keep'] == 9.9 and r['got'] and 'radar-odds.json' in r['st'], r)
+        confere('1.57: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)
