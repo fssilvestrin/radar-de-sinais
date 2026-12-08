@@ -1,3 +1,8 @@
+Versão 1.65.0 — ao vivo logo abaixo do placar
+
+- No card e na mesa, a linha do tempo, a chance de gol nos próximos 10', os avisos (artilheiro fora, time mexido, desfalques, pouco descanso), os gols com minuto e as expulsões ficam logo abaixo do placar, antes dos sinais.
+- Correção: a setinha da oportunidade secundária não recolhia quando havia entrada anotada. Agora recolhe; recolhida, mostra o selo "Entrei a" com a odd.
+
 Versão 1.64.0 — oportunidades secundárias entram na conta
 
 - As oportunidades secundárias que aparecem nos cards passam a contar como os outros sinais, com ou sem entrada anotada: em "Sinais hoje", no acerto do dia, em Encerrados (Green/Red), no resultado do dia e no Desempenho de cada estratégia.

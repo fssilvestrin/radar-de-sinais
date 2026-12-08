@@ -876,6 +876,10 @@ async def main():
         confere('1.63: clicar no nome abre odds e Minha odd; clicar de novo recolhe', r['a'] and r['b'], r)
         r = J(await ev("""JSON.stringify((()=>{render();const P=LS.get(PK(),{}),nAlt=Object.values(P).filter(e=>e.alt&&!e.sh&&e.d===day()).length;return{kS:+document.querySelector('#kS').textContent,sig:sigs.length,nAlt}})())"""))
         confere('1.64: "Sinais hoje" soma os sinais e as oportunidades secundárias dos cards', r['nAlt'] > 0 and r['kS'] == r['sig'] + r['nAlt'], r)
+        r = J(await ev("""(async()=>{const k=sigs[0].f.fixture.id+':e_lay01';enterBet(k,8.4,'card');moSt().open={};render();const q=()=>document.querySelector('article.card .sgb.alt[data-k="'+k+'"]');const a=q().classList.contains('op');
+          q().querySelector('[data-altt]').click();await new Promise(r=>setTimeout(r,150));const b=!q().classList.contains('op')&&/Entrei a/.test(q().textContent);
+          q().querySelector('[data-altt]').click();await new Promise(r=>setTimeout(r,150));const c=q().classList.contains('op');moSt().open={};render();return JSON.stringify({a,b,c})})()"""))
+        confere('1.65: secundária com entrada abre aberta, recolhe pela setinha (com selo "Entrei a") e reabre', r['a'] and r['b'] and r['c'], r)
         for v in ('mesa', 'list'):
             await ev(f"view='{v}';LS.set('rt_view','{v}');render()"); await pg.wait_for_timeout(400)
             n = await ev("document.querySelectorAll('.ms-c .alt3, .l3-alt').length")
@@ -902,6 +906,21 @@ async def main():
         r = J(await ev("""JSON.stringify((()=>{fill();const el=document.querySelector('#par2');return{n:el.querySelectorAll('input[data-p2]').length,on:el.querySelectorAll('input[data-p2]:checked').length}})())"""))
         confere('1.62: Ajustes lista os pares com o resultado do backtest, os 7 recomendados ligados', r['n'] >= 7 and r['on'] == 7, r)
         confere('1.62: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
+    print('1.65: ao vivo logo abaixo do placar')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        await ev(r"""(async()=>{localStorage.setItem('__plan','pro');cfg.limite=7500;const now=Math.floor(Date.now()/1000),id=sigs[0].f.fixture.id;sigs.forEach(s=>{if(s.f.fixture.id===id)s.f.fixture.timestamp=now-80*60});
+          window.__lvFx={[id]:f=>Object.assign(f,{fixture:Object.assign(f.fixture,{status:{short:'2H',elapsed:78}}),goals:{home:2,away:1},score:{halftime:{home:1,away:1}}})};liveLast=0;await liveTick(true);
+          const S=LS.get(SK(),{});S[id]=Object.assign(S[id]||{},{gl:[[27,'a'],[41,'h'],[70,'h']]});LS.set(SK(),S);render();return 1})()"""); await pg.wait_for_timeout(800)
+        for v in ('cards', 'mesa'):
+            await ev(f"view='{v}';LS.set('rt_view','{v}');render()"); await pg.wait_for_timeout(500)
+            sel = 'article.card' if v == 'cards' else '.ms-c'
+            r = J(await ev("""JSON.stringify((()=>{const c=document.querySelector('""" + sel + """'),tl=c&&c.querySelector('.tl2'),sg=c&&c.querySelector('.sgb'),gl=c&&c.querySelector('.is-g');
+              return{tl:!!tl,gl:gl?gl.textContent:'',before:!!(tl&&sg&&(tl.compareDocumentPosition(sg)&Node.DOCUMENT_POSITION_FOLLOWING))}})())"""))
+            confere(f'1.65: linha do tempo e gols com minuto antes dos sinais ({v})', r['tl'] and '70' in r['gl'] and r['before'], r)
+        confere('1.65: sem erros na tela', not erros, erros[:3])
         await b.close()
 
     print('1.63: recomendação revista dos pares')

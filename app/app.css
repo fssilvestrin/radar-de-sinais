@@ -2471,3 +2471,8 @@ html.light #vHoje .tools .view button[aria-pressed=true]::after{background:var(-
 .p2-r i{font-style:normal;color:var(--dim)}
 .p2-r small{display:block;color:var(--dim);font-size:var(--fs-xs)}
 .p2-r.off{opacity:.55}
+/* 1.65: ao vivo logo abaixo do placar; selo da entrada na oportunidade secundária recolhida */
+.c3 .lv-top{display:flex;flex-direction:column;gap:8px;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.c3 .lv-top .tl2{padding-top:0;border-top:0}
+.ms-c .ms-lv{padding:10px 20px 12px;border-top:0;border-bottom:1px solid var(--line)}
+.alt-in{font-size:var(--fs-2xs);font-weight:600;color:var(--ink);padding:2px 8px;border:1px solid var(--line2);border-radius:var(--r-pill);white-space:nowrap}

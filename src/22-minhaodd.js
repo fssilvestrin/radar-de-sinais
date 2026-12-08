@@ -5,9 +5,11 @@
    (function: este arquivo é lido depois da primeira montagem da tela; o estado fica guardado na própria função) */
 function moSt(){return moSt.s||(moSt.s={edit:{},draft:{},open:{}})}
 /* 1.63: alternativa ("também passou") recolhida: só o nome; um clique abre odds e Minha odd */
-function altOpen(s){try{return!!(moSt().open[s.k]||bets().some(x=>x.k===s.k))}catch(e){return false}}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-altt]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.altt,M=moSt();
- if(M.open[k])delete M.open[k];else M.open[k]=1;render()},true);
+/* 1.65: com entrada anotada abre aberta, mas a setinha recolhe também (open: 1 aberta, 0 recolhida) */
+function altOpen(s){try{const o=moSt().open[s.k];return o===1||(o!==0&&bets().some(x=>x.k===s.k))}catch(e){return false}}
+function altBet(s){try{const b=bets().find(x=>x.k===s.k);return b&&+b.oi>1?'<span class="alt-in">Entrei a '+oddBR(+b.oi)+'</span>':''}catch(e){return''}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-altt]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.altt,M=moSt(),op=t.getAttribute('aria-expanded')==='true';
+ M.open[k]=op?0:1;render()},true);
 function moNum(v){const x=parseFloat(String(v??'').trim().replace(',','.'));return isFinite(x)?x:null}
 function moFmt(x,d){return x==null?'':String(Math.round(x*Math.pow(10,d??2))/Math.pow(10,d??2)).replace('.',',')}
 function moStakeDef(s,O){try{const o=O&&(O.now>1?O.now:O.lim>1?O.lim:null);if(o>1&&s.f){const v=stakeOf(s,o);if(v>0)return v}}catch(e){_ce(e)}const C=bkCfg();return isLay(s.st)?+C.lay||5:+C.stake||2}
