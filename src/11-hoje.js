@@ -11,6 +11,10 @@ const layOdd=st=>{const o=+st.odd_media;if(o>1)return o;const pl=String((st.resu
 const layLoss=st=>{const S=st.resultado?.saidas;if(Array.isArray(S)&&S.length){const L=S.filter(e=>e.res<0).map(e=>-e.res);if(L.length)return L.reduce((a,b)=>a+b,0)/L.length/100}return(+st.perda_saida||50)/100};
 /* perda média real dos Reds conferidos (inclui os jogos que viraram o placar do lay depois da saída = −100%) */
 let _llC={t:0,m:{}};
+/* 1.58 · resultado de uma entrada em unidades (back: 1 = valor apostado; lay: 1 = responsabilidade), o mesmo cálculo em
+   Backtest, Desempenho, Validação e simulações. pl = resultado da saída em % (vem da conferência); odd = odd real quando existe */
+function unitOf(st,r,pl,odd){if(!st||(r!=='g'&&r!=='r'))return null;const c=(+cfg.comissao||0)/100;if(pl!=null&&pl!==''&&isFinite(+pl)){const p=+pl;return p/100*(p>0?1-c:1)}
+ if(isLay(st)){const o=odd>1?+odd:layOdd(st);return r==='g'?(1-c)/(o-1):-layLoss(st)}const o=odd>1?+odd:+st.odd_media;if(!(o>1))return null;return r==='g'?(o-1)*(1-c):-1}
 const hasExit=st=>Array.isArray(st?.resultado?.saidas)&&st.resultado.saidas.length>0;
 /* back com saída (1.53): perde só parte da entrada nas saídas */
 function backLoss(st){return hasExit(st)?(layLossReal(st)??layLoss(st)):1}

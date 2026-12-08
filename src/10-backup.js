@@ -40,6 +40,8 @@ function bkRestore(){if(!bkPending)return;const cur=JSON.parse(rawGet('rt_cfg')|
  const put=D=>{let bad=0;Object.entries(D).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){bad++}});if(!kvFlush(true))bad++;return bad};
  wipe();const bad=put(bkPending.dados);
  if(bad){wipe();put(before);logErr('restaurar backup',bad+' itens não couberam');bkPending=null;toast('Não consegui restaurar tudo, então mantive os seus dados como estavam');return}
+ /* 1.58: um backup de antes da 1.53 volta como estava (a troca de estratégias não roda de novo por cima dele) */
+ try{if(rawGet('rt_mig23')==null)rawSet('rt_mig23','true')}catch(e){_ce(e)}
  try{const c=JSON.parse(rawGet('rt_cfg')||'{}');let ch=false;['key','tgToken','tgChat'].forEach(f=>{if(!c[f]&&cur[f]){c[f]=cur[f];ch=true}});if(ch)rawSet('rt_cfg',JSON.stringify(c))}catch(e){_ce(e)}
  location.reload()}
 function diagUI(){const el=$('#diagL');if(!el)return;let ls=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}

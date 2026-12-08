@@ -11,7 +11,7 @@ function frzSync(quiet){try{const F=LS.get('rt_frz',{}),ch=[];let dirty=false;
  if(dirty)LS.set('rt_frz',F);if(ch.length&&!quiet)toast('Regras mudaram: o teste de validação recomeçou para '+ch.join(', '));return F}catch(e){logErr('regras congeladas',e);return{}}}
 /* entradas que contam no teste da versão atual */
 function fwdEntries(st,F){F=F||LS.get('rt_frz',{})[st.id];if(!F)return[];const H=hist(),out=[];
- for(const k in H){const e=H[k];if(e.s!==st.id||!e.r||e.r==='v')continue;if(e.hv?e.hv!==F.h:e.d<F.t)continue;if(!st.sombra&&e.sh)continue;out.push([k,e])}return out}
+ for(const k in H){const e=H[k];if(e.s!==st.id||!e.r||e.r==='v')continue;if(e.hv?(e.hv!==F.h&&!(F.hs||[]).includes(e.hv)):e.d<F.t)continue;if(!st.sombra&&e.sh)continue;out.push([k,e])}return out}
 const mci=a=>{const n=a.length;if(!n)return null;const m=a.reduce((x,y)=>x+y,0)/n;if(n<2)return{m,lo:null,hi:null,n};const sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(n-1)),h=1.96*sd/Math.sqrt(n);return{m,lo:m-h,hi:m+h,n}};
 /* resultado por entrada em unidades (back: 1 = valor apostado; lay: 1 = responsabilidade) e CLV do sinal */
 function fwdStats(st){const F=LS.get('rt_frz',{})[st.id];if(!F)return null;const E=fwdEntries(st,F),B=bets(),C=bkCfg(),lay=isLay(st),d0=lay?+C.lay||5:+C.stake||2,U=[],CL=[],NR=[];let g=0,yr=0,nY=0;
@@ -34,7 +34,7 @@ function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3
  const F=frzSync(true),act=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado),nSh=strats.filter(s=>s.ativo&&s.sombra&&s.resultado).length,N=FWDN();if(!act.length){el.innerHTML='<p class="dim" style="margin:0">Nenhuma estratégia ativa.</p>';return}
  const f2=x=>x==null?'—':pctBR(x*100,1),ci=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo*100,0)+' a '+pctBR(o.hi*100,0)+'</small>':'',ciC=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo,1)+' a '+pctBR(o.hi,1)+'</small>':'';
  const rows=act.map(st=>{const S=fwdStats(st),[sit,cls]=fwdVerdict(S),o=F[st.id]||{},pg=Math.min(100,(S?S.n:0)/N*100);
-  return '<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+'</span><small class="dim fwv">versão '+(o.v||1)+' · desde '+String(o.t||day()).split('-').reverse().join('/')+'</small></td>'+
+  return '<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+'</span><small class="dim fwv">versão '+(o.v||1)+(o.mv?'.'+o.mv:'')+' · desde '+String(o.t||day()).split('-').reverse().join('/')+'</small></td>'+
    '<td class="num"><span class="fwp" title="'+(S?S.n:0)+' de '+N+' entradas"><i style="width:'+pg+'%"></i></span>'+(S?S.n:0)+'</td>'+
    '<td class="num">'+pc0(S&&S.acc)+(S&&S.n>=5?'<small class="ci">'+Math.round(S.w[0])+'–'+Math.round(S.w[1])+'%</small>':'')+'</td><td class="num" title="Acerto da estratégia no período recente do backtest: o que ela prometia">'+pc0(S&&S.bt)+'</td><td class="num"'+(S&&S.necReal?' title="Calculado com as odds em que você entrou"':'')+'>'+pc0(S&&S.nec)+(S&&S.necReal?'<small class="ci">nas suas odds</small>':'')+'</td>'+
    '<td class="num '+(S&&S.u?S.u.m>=0?'pos':'neg':'')+'" title="Resultado médio por entrada: no back, em % do valor apostado; no lay, em % da responsabilidade. Usa a sua entrada quando existe, senão a odd do mercado antes do jogo.">'+(S&&S.u?f2(S.u.m)+ci(S.u):'—')+'</td>'+
@@ -195,3 +195,7 @@ function fwdWatch(){try{frzSync(true);const M=LS.get('rt_fwdv',{}),act=strats.fi
   if(old===undefined){M[key]=big?sit:'';ch=true;return}if(big&&old!==sit){msg.push(st.nome+': '+sit.toLowerCase()+' ('+S.n+' entradas, acerto '+Math.round(S.acc)+'%'+(S.bt!=null?', backtest '+Math.round(S.bt)+'%':'')+', precisa '+Math.round(S.nec)+'%)')}if((big?sit:'')!==old){M[key]=big?sit:'';ch=true}});
  if(ch)LS.set('rt_fwdv',M);if(msg.length){const t='📋 Validação das estratégias\n'+msg.join('\n');try{toast(msg[0].slice(0,120))}catch(e){_ce(e)}try{if(tgOk())telegram(t)}catch(e){_ce(e)}}}catch(e){_ce(e)}}
 setTimeout(fwdWatch,180e3);setInterval(fwdWatch,30*60e3);
+
+/* 1.58 · ajuste pequeno (o do ajuste automático, até 10% num limite) não zera a validação: vira versão menor (1.1, 1.2…)
+   e os sinais da versão anterior continuam contando */
+function frzMinor(){try{const F=LS.get('rt_frz',{});let ch=false;strats.filter(s=>s.resultado).forEach(st=>{const o=F[st.id],h=stHash(st);if(!o||o.h===h)return;o.hs=(o.hs||[]).concat([o.h]).slice(-20);o.h=h;o.mv=(o.mv||0)+1;ch=true});if(ch)LS.set('rt_frz',F)}catch(e){_ce(e)}}

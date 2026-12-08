@@ -217,11 +217,12 @@ async function oddsSave(id,m){try{const k='odds:'+day(),db=(await idb.get(k))||{
 async function oddsCollect(){if(ocBusy||busy||demo()||!isPro()||cfg.oddsAll===false)return;ocBusy=true;
  try{const c=LS.get('rt_pre_'+day()+sfx(),null);if(!c||!c.fx||!c.pred)return;const now=Date.now()/1000,dk='rt_oc_'+day(),done=new Set(LS.get(dk,[]));
   const ids=c.fx.filter(f=>c.pred[f.fixture.id]&&f.fixture.timestamp>now+10*60&&!done.has(f.fixture.id)).map(f=>f.fixture.id);if(!ids.length)return;
-  const k='odds:'+day(),db=(await idb.get(k))||{};let n=0;
+  const k='odds:'+day();let n=0;
   for(const id of ids){if(busy||!budgetOk(5)||n>=60)break;
-   try{const m=parseOdds(await api('odds?fixture='+id,false,'Backtest')),o={};for(const q in m)o[q]=m[q].o;if(!db[id])db[id]={t:Date.now(),o}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
+   /* 1.58: grava jogo a jogo, relendo o dia antes (antes gravava o dia inteiro no fim e apagava as odds salvas no meio pelos sinais) */
+   try{const m=parseOdds(await api('odds?fixture='+id,false,'Backtest')),o={};for(const q in m)o[q]=m[q].o;const db=(await idb.get(k))||{};if(!db[id]){db[id]={t:Date.now(),o};await idb.set(k,db)}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
    done.add(id);n++}
-  await idb.set(k,db);LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
+  LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
 var oddsMem=new Map(),oddsMemAt=0;
 /* 1.55: lê todos os dias guardados (antes só os últimos 180): a base de odds reais cresce sem limite de tempo */
 var oddsDays=0,oddsFirst='';
@@ -231,10 +232,8 @@ async function oddsLoad(){if(Date.now()-oddsMemAt<5*60000)return oddsMem;const M
  for(const k of K){let db=null;try{db=await idb.get(k)}catch(e){_ce(e)}if(db){let any=false;for(const id in db)if(!M.has(+id)){M.set(+id,db[id].o);any=true}if(any){nd++;first=k.slice(5)}}}
  oddsMem=M;oddsDays=nd;oddsFirst=first;oddsMemAt=Date.now();return M}
 /* lucro com a odd real: back em unidades apostadas; lay em % da responsabilidade (com a perda de saída da estratégia) */
-function roiOf(st,x,r){if(!x.fid)return null;const o=oddsMem.get(+x.fid),k=mktKey(st),odd=o&&k?o[k]:null;if(!odd||odd<=1)return null;const c=(+cfg.comissao||0)/100;
- /* saídas (lays e Over 0.5 FT): o resultado da saída vem da regra, em % da responsabilidade ou da entrada */
- const pl=x.pl&&x.pl[st.id]!=null?+x.pl[st.id]:null;if(pl!=null)return pl/100*(pl>0?1-c:1);
- if(isLay(st)){const p=layLoss(st);return r==='g'?(1-c)/(odd-1):-p}return r==='g'?(odd-1)*(1-c):-1}
+function roiOf(st,x,r){if(!x.fid)return null;const o=oddsMem.get(+x.fid),k=mktKey(st),odd=o&&k?o[k]:null;if(!odd||odd<=1)return null;
+ return unitOf(st,r,x.pl&&x.pl[st.id]!=null?x.pl[st.id]:null,odd)}
 
 /* ===== artilheiros fora (desfalques que pesam) ===== */
 const TK=()=>'rt_top_'+day();

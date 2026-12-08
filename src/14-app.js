@@ -20,7 +20,7 @@ function tmrBarUI(){const el=$('#tmrBar');if(!el)return;const on=viewDay===tmrDa
   demo()?'A prévia de amanhã precisa da chave da API.':isPro()?'A prévia de amanhã ainda não foi calculada (ela roda sozinha depois da 2ª análise).':'A prévia de amanhã ainda não foi calculada. Custa 1 requisição por jogo (até '+est+' hoje).';
  const b=$('#tmrGo');b.hidden=demo();b.disabled=tmrBusy||busy;b.textContent=tmrBusy?'Calculando…':c?'Atualizar prévia':'Calcular prévia'}
 async function tmrRun(manual){if(tmrBusy||busy||demo())return;const D=tmrDay();tmrBusy=true;tmrMsg('Buscando os jogos de amanhã…');
- try{const fx0=await api('fixtures?date='+D+'&timezone=America/Sao_Paulo');
+ try{const fx0=await api('fixtures?date='+D+'&timezone='+TZ()+'');
   const pool=fx0.filter(f=>{const l=lgOf(f.league);if(l){f.league.label=l.pais+' · '+l.nome;f._t=l.tier;f._o=l.ord;f._cup=!!l.cup}return!!l&&f.fixture.status.short==='NS'}).sort((a,b)=>a._t-b._t||a._o-b._o||a.fixture.timestamp-b.fixture.timestamp);
   const cap=isPro()?(+cfg.maxPre||400):Math.min(+cfg.maxPre||90,Math.max(0,(+cfg.limite||100)-rc()-reserva()-10));
   const todo=pool.slice(0,cap),out={t:Date.now(),n:pool.length,fx:[],x:{},ctx:{}},tp={};let i=0;
@@ -62,7 +62,7 @@ function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.fil
  const keyset=new Set(A.map(hsig));const bsel=lgF!=='all'||vF?'none':stF.length?stF:'all',R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)),bsel)}));
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
- {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;$('#kPrl').textContent=(nx?'':'em % da banca · ')+R.length+(R.length===1?' dia':' dias')+(nx?' · '+nx+' sem odd real':'');$('#kPrl').title='Em % da banca. Sinais sem odd real do mercado ficam fora do resultado (contam no acerto).'}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
+ {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;const nR=R.reduce((a,r)=>a+r.n,0),nA=A.filter(e=>!e.sh&&e.r&&e.r!=='v').length;$('#kPrl').textContent=(nx?'':'em % da banca · ')+R.length+(R.length===1?' dia':' dias')+(nA&&nR<nA?' · '+nR+' de '+nA+' sinais':'')+(nx?' ('+nx+' sem odd real)':'');$('#kPrl').title='Em % da banca. Sinais sem odd real do mercado ficam fora do resultado (contam no acerto).'}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
  /* curva desde o primeiro dia: começa em 0% na véspera; "Pior dia" só quando houve dia negativo */
  const P=[['início',0]].concat(pts.map(([d,v])=>[dd(d),v])),lab=[dd(R[0].d),dd(R[R.length-1].d)],sh=worst.pl<0&&worst.d!==best.d;
  el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span>'+(sh?'<span>Pior dia <b class="neg">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span>':'')+'</div>'+
@@ -266,7 +266,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   const ls=leagueSet();if(!ls.size){rows=[];sigs=[];render();$('#info').textContent='Nenhuma liga escolhida em Ajustes.';return}
   sigs.forEach(x=>delete x.fz);
   if(demo())c.fx=DEMO.fixtures();
-  else if(!c.fx||refetch){$('#info').textContent='Buscando jogos do dia…';c.fx=await api('fixtures?date='+day()+'&timezone=America/Sao_Paulo');used++;LS.set(key,c)}
+  else if(!c.fx||refetch){$('#info').textContent='Buscando jogos do dia…';c.fx=await api('fixtures?date='+day()+'&timezone='+TZ()+'');used++;LS.set(key,c)}
   const now=Date.now()/1000;
   const pool=c.fx.filter(f=>{const l=lgOf(f.league);if(l){f.league.label=l.pais+' · '+l.nome;f._t=l.tier;f._o=l.ord;f._cup=!!l.cup}return!!l}).sort((a,b)=>a.fixture.timestamp-b.fixture.timestamp);
   const cand=pool.filter(f=>!c.pred[f.fixture.id]&&(demo()||f.fixture.status.short==='NS'&&f.fixture.timestamp>now-300));

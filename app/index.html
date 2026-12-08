@@ -192,8 +192,8 @@
     <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
     <div class="fld" style="max-width:260px"><label for="fCopaFz">Força mínima nas copas</label><input type="number" id="fCopaFz" min="0" max="100" step="5"><small>Jogos de copa só viram sinal com força igual ou acima (o backtest não testa copas). 0 = mesma regra das ligas.</small></div>
     <label class="chk rule-c"><input type="checkbox" id="fMov"><span>Cancelar quando a odd for contra<small>Se a odd do mercado andar 5% ou mais contra a entrada entre a abertura e o jogo (cair num lay, subir num back), o sinal vira “Cancelado”. Veja em Análises › Movimento da odd se isso ajuda nas suas estratégias antes de ligar.</small></span></label>
-    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só a de maior prioridade vira sinal (Back mandante forte → Lay 0x0 → Over 1.5 → Lay 1x0 → Over 0.5 HT → Lay 0x1). As outras aparecem no cartão como “também passou”. Ligado, substitui a regra de baixo.</small></span></label>
-    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>Over 0.5 HT, Over 1.5, Over 2.5, Ambas Marcam, Gol no 2º tempo e Lay 0x0 apostam no mesmo cenário (sair gol). Under e BTTS Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
+    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só uma vira sinal: primeiro pelo nível (principal, depois secundária, depois reserva) e, no mesmo nível, pela prioridade e pela força. As outras aparecem no cartão como “também passou”. Ligado, substitui a regra de baixo.</small></span></label>
+    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>As que apostam em sair gol (Over 0.5 HT, Over 0.5 FT, Over 1.5, Ambas Marcam) estão no mesmo cenário; Under 2.5 e Ambas Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
    </div>
    <details class="js"><summary>Editar filtros em JSON</summary>
     <textarea id="fJs" spellcheck="false"></textarea>
@@ -395,6 +395,8 @@ if(DESK){document.documentElement.classList.add('desk');
   if(!has&&raw){const j=JSON.parse(raw);if(j&&j.dados){Object.entries(j.dados).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){_ce(e)}});kvFlush(true)}}}catch(e){_ce(e)}}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=()=>ymd(new Date());
+/* 1.58: o mesmo fuso do relógio do computador nas buscas de jogos (antes era fixo em São Paulo) */
+const TZ=()=>{try{return encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo')}catch(e){return'America%2FSao_Paulo'}};
 const r1=x=>x==null||!isFinite(x)?null:Math.round(x*10)/10;
 const nf=x=>{if(x==null||x==='')return null;const v=parseFloat(String(x).replace('%',''));return isFinite(v)?v:null};
 const pct=(a,b)=>a==null||!b?null:a/b*100;
@@ -869,7 +871,7 @@ const MINJ=new Set(['h_jogos_casa','a_jogos_fora']);
 /* copas: mínimo automático pela fase da competição (jogos que cada time já fez nela) */
 function minCopa(p){const a=p?.teams?.home?.league?.fixtures?.played?.total,b=p?.teams?.away?.league?.fixtures?.played?.total,n=Math.min(a??0,b??0);
  return{_cup:1,_cupN:n,_minC:n<=4?1:n<=8?2:n<=11?3:4}}
-function test(c,vals){const x=c.m==='merc_casa'?(vals.merc_casa??vals.prob_casa):vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||MLM.has(c.m)||(LAZY.has(c.m)&&skipLazy());let v=c.v;
+function test(c,vals){const x=c.m==='merc_casa'?(vals.merc_casa??vals.prob_casa):vals[c.m];if(x==null)return!!c.opcional||MKTM.has(c.m)||MLM.has(c.m)||c.m==='elo_dif'/* 1.58: sem Elo (backtest não baixado), não barra */||(LAZY.has(c.m)&&skipLazy());let v=c.v;
  if(vals._cup&&MINJ.has(c.m)&&(c.op==='>='||c.op==='>')&&typeof v==='number')v=Math.min(v,vals._minC??2);
  switch(c.op){case'>=':return x>=v;case'<=':return x<=v;case'>':return x>v;case'<':return x<v;case'==':return x==v;case'!=':return x!=v;case'entre':return x>=v[0]&&x<=v[1]}return false}
 const passes=(s,v)=>s.condicoes.every(c=>test(c,v));
@@ -882,7 +884,7 @@ function corrGrp(st){if(cfg.umPorJogo!==false)return'jogo';const r=st.resultado|
 const CORR_NOME={gols:'gols no jogo',poucos:'poucos gols',jogo:'o mesmo jogo'};
 /* fica só o sinal mais forte de cada grupo; devolve {keep, drop:[{st,por}]} */
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
-function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,better=(a,b)=>pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
+function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
  hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||better(st,best[g]))best[g]=st});
  const keep=hits.filter(st=>st.sombra||best[corrGrp(st)]===st),drop=hits.filter(st=>!keep.includes(st)).map(st=>({st,por:best[corrGrp(st)],g:corrGrp(st)}));return{keep,drop}}
 
@@ -1022,6 +1024,8 @@ const HK=()=>'rt_hist'+sfx(),PK=()=>'rt_pend'+sfx(),SK=()=>'rt_stat'+sfx(),hist=
 const isLay=st=>st?.resultado?.tipo==='lay_placar';
 const snap=s=>({s:s.st.id,n:s.st.nome,mk:s.st.mercado,d:day(),ts:s.f.fixture.timestamp,lg:lgName(s.f),hn:s.f.teams.home.name,an:s.f.teams.away.name,j:s.f.teams.home.name+' x '+s.f.teams.away.name,v:s.v,fz:s.fz??forca(s),hv:stHash(s.st),pj:(f=>f?+(100/f).toFixed(2):null)(fairModel(s))});
 function mark(k,r){const h=hist(),s=sigs.find(x=>x.k===k),pend=LS.get(PK(),{});
+ /* 1.58: Green/Red à mão só depois que o jogo começou (um clique errado antes fixava um resultado falso) */
+ {const ts=(s&&s.f&&s.f.fixture.timestamp)||(pend[k]&&pend[k].ts)||(h[k]&&h[k].ts)||null;if(ts&&ts>Date.now()/1000){toast('O jogo ainda não começou: marque o resultado depois do apito');return}}
  if(h[k])h[k]=Object.assign(h[k],{r,auto:false});else if(pend[k]){h[k]=Object.assign({},pend[k],{r,auto:false});delete h[k].rule;delete pend[k];LS.set(PK(),pend)}else if(s)h[k]=Object.assign(snap(s),{r,auto:false});else return;
  if(h[k]&&h[k].oe==null)h[k].oe=oddOfEntry({s:h[k].s,d:h[k].d,fid:h[k].fid??+String(k).split(':')[0]});
  LS.set(HK(),h);betsSync();render();toast('Marcado como '+(r==='g'?'Green':'Red'))}
@@ -1118,7 +1122,7 @@ async function settle(manual){
  else{const want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Resultados')).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
   if(!viaIds){const dates=[...new Set(due.map(d=>d.d||day()))].sort();
-  for(const d of dates)(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Resultados')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
+  for(const d of dates)(await api('fixtures?date='+d+'&timezone='+TZ()+'',false,'Resultados')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
   liveLast=Date.now();LS.set('rt_live_at',Date.now());
   /* lays que só dá para decidir com os lances: busca o jogo sozinho (1 requisição cada) */
   const amb=[...new Set(Object.values(pend).filter(p=>{const x=map.get(p.fid),rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule;return x&&rule&&(rule.tipo==='lay_placar'||Array.isArray(rule.saidas)&&rule.saidas.length)&&FIN.includes(x.fixture?.status?.short)&&judge(rule,x)===null}).map(p=>p.fid))];
@@ -1159,7 +1163,7 @@ const MKs=s=>{const a=[49,88,110,120];if(cfg.tgSaida&&tgOk())exitsOf(s.st).forEa
  liveLast=Date.now();
  try{const map=new Map(),want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Ao vivo')).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
-  if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Ao vivo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
+  if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone='+TZ()+'',false,'Ao vivo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
   map.forEach((x,fid)=>{LV[fid]=lvParse(x)});lvLog();{const d=day(),keep={};Object.keys(LV).forEach(fid=>{if(act.some(o=>o.fid==fid&&o.d===d))keep[fid]=LV[fid]});LS.set(lvK(),Object.assign(LS.get(lvK(),{}),keep))}
   if(lvOn()&&rc()<cap&&LS.get('rt_lvodds_blk','')!==day()){const inp=ids.filter(id=>LV[id]&&LIVE.includes(LV[id].st));
    if(inp.length){try{const resp=inp.length<=2?(await Promise.all(inp.map(id=>api('odds/live?fixture='+id)))).flat():(await api('odds/live')).filter(g=>inp.includes(g.fixture?.id));Object.assign(LVO,lvOddsParse(resp))}
@@ -1373,8 +1377,8 @@ function youUI(){const el=$('#youBox');if(!el)return;if(Date.now()-closeAt>120e3
   ids.map(id=>tr(esc(nm(id)),S[id])).join('')+tr('Total',T,1)+'</tbody></table><p class="note" style="margin:10px 0 0">Resultados em % da banca. <b>Diferença</b> = o que você fez menos o que o sinal fez: positivo quando você entra melhor que a odd de antes do jogo; negativo mostra vazamento (odd pior, entradas fora da regra, sinais pulados que deram green). <b>CLV</b> precisa de algumas semanas de odds de fechamento.</p>'}
 /* alarme: estratégia ativa abaixo do necessário com confiança (90 dias, 30+ sinais) */
 function alarmList(){const l0=ymd(new Date(Date.now()-90*864e5)),f0=faseIni(),lim=f0&&f0>l0?f0:l0,H=Object.values(hist()),out=[];
- strats.filter(s=>s.ativo&&!s.sombra).forEach(st=>{const e=H.filter(x=>x.s===st.id&&!x.sh&&x.r&&x.d>=lim),n=e.length,g=e.filter(x=>x.r==='g').length,nec=needed(st);if(n<30||nec==null)return;const w=wil(g,n);if(w[1]<nec)out.push({st,n,g,acc:g/n*100,w,nec})});return out}
-function alarmUI(){const el=$('#alarmBox');if(!el)return;const L=alarmList();el.hidden=!L.length;el.innerHTML=L.map(a=>'<div class="alarm">'+ICO.down+'<b>'+esc(a.st.nome)+'</b> está abaixo do necessário com confiança: acerto '+Math.round(a.acc)+'% (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%) em '+a.n+' sinais; precisa de '+Math.round(a.nec)+'%. <button type="button" class="sm" data-sombra="'+esc(a.st.id)+'">Passar para sombra</button></div>').join('')}
+ strats.filter(s=>s.ativo&&!s.sombra).forEach(st=>{const e=H.filter(x=>x.s===st.id&&!x.sh&&x.r&&x.d>=lim),n=e.length,g=e.filter(x=>x.r==='g').length,nec=needed(st);if(n<30||nec==null)return;const w=wil(g,n);if(w[1]<nec)out.push({st,n,g,acc:g/n*100,w,nec,desde:lim})});return out}
+function alarmUI(){const el=$('#alarmBox');if(!el)return;const L=alarmList();el.hidden=!L.length;el.innerHTML=L.map(a=>'<div class="alarm">'+ICO.down+'<b>'+esc(a.st.nome)+'</b> está abaixo do necessário com confiança: acerto '+Math.round(a.acc)+'% (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%) em '+a.n+' sinais desde '+a.desde.split('-').reverse().slice(0,2).join('/')+'; precisa de '+Math.round(a.nec)+'%. <button type="button" class="sm" data-sombra="'+esc(a.st.id)+'">Passar para sombra</button></div>').join('')}
 async function alarmTick(){try{const L=alarmList(),A=LS.get('rt_alarm',{}),now=Date.now();for(const a of L){if(now-(A[a.st.id]||0)<7*864e5)continue;A[a.st.id]=now;const t='📉 '+a.st.nome+' abaixo do necessário: '+Math.round(a.acc)+'% em '+a.n+' sinais (margem '+Math.round(a.w[0])+'–'+Math.round(a.w[1])+'%), precisa de '+Math.round(a.nec)+'%. Sugestão: passar para sombra em Estratégias.';
   toast(t.slice(0,90));if(tgOk())await tgCall('sendMessage',{chat_id:cfg.tgChat,text:t})}LS.set('rt_alarm',A)}catch(e){logErr('alarme',e)}}
 /* 1.49: aviso quando uma estratégia muda de situação (com os resultados reais de todo o histórico) e quando um filtro passa a cortar jogos bons no backtest */
@@ -1469,7 +1473,7 @@ function frzSync(quiet){try{const F=LS.get('rt_frz',{}),ch=[];let dirty=false;
  if(dirty)LS.set('rt_frz',F);if(ch.length&&!quiet)toast('Regras mudaram: o teste de validação recomeçou para '+ch.join(', '));return F}catch(e){logErr('regras congeladas',e);return{}}}
 /* entradas que contam no teste da versão atual */
 function fwdEntries(st,F){F=F||LS.get('rt_frz',{})[st.id];if(!F)return[];const H=hist(),out=[];
- for(const k in H){const e=H[k];if(e.s!==st.id||!e.r||e.r==='v')continue;if(e.hv?e.hv!==F.h:e.d<F.t)continue;if(!st.sombra&&e.sh)continue;out.push([k,e])}return out}
+ for(const k in H){const e=H[k];if(e.s!==st.id||!e.r||e.r==='v')continue;if(e.hv?(e.hv!==F.h&&!(F.hs||[]).includes(e.hv)):e.d<F.t)continue;if(!st.sombra&&e.sh)continue;out.push([k,e])}return out}
 const mci=a=>{const n=a.length;if(!n)return null;const m=a.reduce((x,y)=>x+y,0)/n;if(n<2)return{m,lo:null,hi:null,n};const sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(n-1)),h=1.96*sd/Math.sqrt(n);return{m,lo:m-h,hi:m+h,n}};
 /* resultado por entrada em unidades (back: 1 = valor apostado; lay: 1 = responsabilidade) e CLV do sinal */
 function fwdStats(st){const F=LS.get('rt_frz',{})[st.id];if(!F)return null;const E=fwdEntries(st,F),B=bets(),C=bkCfg(),lay=isLay(st),d0=lay?+C.lay||5:+C.stake||2,U=[],CL=[],NR=[];let g=0,yr=0,nY=0;
@@ -1492,7 +1496,7 @@ function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3
  const F=frzSync(true),act=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado),nSh=strats.filter(s=>s.ativo&&s.sombra&&s.resultado).length,N=FWDN();if(!act.length){el.innerHTML='<p class="dim" style="margin:0">Nenhuma estratégia ativa.</p>';return}
  const f2=x=>x==null?'—':pctBR(x*100,1),ci=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo*100,0)+' a '+pctBR(o.hi*100,0)+'</small>':'',ciC=o=>o&&o.lo!=null?'<small class="ci">'+pctBR(o.lo,1)+' a '+pctBR(o.hi,1)+'</small>':'';
  const rows=act.map(st=>{const S=fwdStats(st),[sit,cls]=fwdVerdict(S),o=F[st.id]||{},pg=Math.min(100,(S?S.n:0)/N*100);
-  return '<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+'</span><small class="dim fwv">versão '+(o.v||1)+' · desde '+String(o.t||day()).split('-').reverse().join('/')+'</small></td>'+
+  return '<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+'</span><small class="dim fwv">versão '+(o.v||1)+(o.mv?'.'+o.mv:'')+' · desde '+String(o.t||day()).split('-').reverse().join('/')+'</small></td>'+
    '<td class="num"><span class="fwp" title="'+(S?S.n:0)+' de '+N+' entradas"><i style="width:'+pg+'%"></i></span>'+(S?S.n:0)+'</td>'+
    '<td class="num">'+pc0(S&&S.acc)+(S&&S.n>=5?'<small class="ci">'+Math.round(S.w[0])+'–'+Math.round(S.w[1])+'%</small>':'')+'</td><td class="num" title="Acerto da estratégia no período recente do backtest: o que ela prometia">'+pc0(S&&S.bt)+'</td><td class="num"'+(S&&S.necReal?' title="Calculado com as odds em que você entrou"':'')+'>'+pc0(S&&S.nec)+(S&&S.necReal?'<small class="ci">nas suas odds</small>':'')+'</td>'+
    '<td class="num '+(S&&S.u?S.u.m>=0?'pos':'neg':'')+'" title="Resultado médio por entrada: no back, em % do valor apostado; no lay, em % da responsabilidade. Usa a sua entrada quando existe, senão a odd do mercado antes do jogo.">'+(S&&S.u?f2(S.u.m)+ci(S.u):'—')+'</td>'+
@@ -1653,6 +1657,10 @@ function fwdWatch(){try{frzSync(true);const M=LS.get('rt_fwdv',{}),act=strats.fi
   if(old===undefined){M[key]=big?sit:'';ch=true;return}if(big&&old!==sit){msg.push(st.nome+': '+sit.toLowerCase()+' ('+S.n+' entradas, acerto '+Math.round(S.acc)+'%'+(S.bt!=null?', backtest '+Math.round(S.bt)+'%':'')+', precisa '+Math.round(S.nec)+'%)')}if((big?sit:'')!==old){M[key]=big?sit:'';ch=true}});
  if(ch)LS.set('rt_fwdv',M);if(msg.length){const t='📋 Validação das estratégias\n'+msg.join('\n');try{toast(msg[0].slice(0,120))}catch(e){_ce(e)}try{if(tgOk())telegram(t)}catch(e){_ce(e)}}}catch(e){_ce(e)}}
 setTimeout(fwdWatch,180e3);setInterval(fwdWatch,30*60e3);
+
+/* 1.58 · ajuste pequeno (o do ajuste automático, até 10% num limite) não zera a validação: vira versão menor (1.1, 1.2…)
+   e os sinais da versão anterior continuam contando */
+function frzMinor(){try{const F=LS.get('rt_frz',{});let ch=false;strats.filter(s=>s.resultado).forEach(st=>{const o=F[st.id],h=stHash(st);if(!o||o.h===h)return;o.hs=(o.hs||[]).concat([o.h]).slice(-20);o.h=h;o.mv=(o.mv||0)+1;ch=true});if(ch)LS.set('rt_frz',F)}catch(e){_ce(e)}}
 /* painel "Agora": o que fazer neste momento */
 function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.innerHTML='';AG={A:[],X:[],W:[],P:[],xp:''};return}const now=Date.now()/1000,H=hist(),A=[],X=[],W=[],P=[];
  (sigs||[]).forEach(s=>{const k=s.k,e=H[k];if(e&&e.r)return;const st=s.st,lv=LV[s.f.fixture.id],live=lv&&LIVE.includes(lv.st),ent=lvEntered(k),jogo=esc(s.f.teams.home.name+' x '+s.f.teams.away.name),lay=isLay(st);
@@ -1900,6 +1908,8 @@ function bkRestore(){if(!bkPending)return;const cur=JSON.parse(rawGet('rt_cfg')|
  const put=D=>{let bad=0;Object.entries(D).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){bad++}});if(!kvFlush(true))bad++;return bad};
  wipe();const bad=put(bkPending.dados);
  if(bad){wipe();put(before);logErr('restaurar backup',bad+' itens não couberam');bkPending=null;toast('Não consegui restaurar tudo, então mantive os seus dados como estavam');return}
+ /* 1.58: um backup de antes da 1.53 volta como estava (a troca de estratégias não roda de novo por cima dele) */
+ try{if(rawGet('rt_mig23')==null)rawSet('rt_mig23','true')}catch(e){_ce(e)}
  try{const c=JSON.parse(rawGet('rt_cfg')||'{}');let ch=false;['key','tgToken','tgChat'].forEach(f=>{if(!c[f]&&cur[f]){c[f]=cur[f];ch=true}});if(ch)rawSet('rt_cfg',JSON.stringify(c))}catch(e){_ce(e)}
  location.reload()}
 function diagUI(){const el=$('#diagL');if(!el)return;let ls=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}
@@ -1960,6 +1970,10 @@ const layOdd=st=>{const o=+st.odd_media;if(o>1)return o;const pl=String((st.resu
 const layLoss=st=>{const S=st.resultado?.saidas;if(Array.isArray(S)&&S.length){const L=S.filter(e=>e.res<0).map(e=>-e.res);if(L.length)return L.reduce((a,b)=>a+b,0)/L.length/100}return(+st.perda_saida||50)/100};
 /* perda média real dos Reds conferidos (inclui os jogos que viraram o placar do lay depois da saída = −100%) */
 let _llC={t:0,m:{}};
+/* 1.58 · resultado de uma entrada em unidades (back: 1 = valor apostado; lay: 1 = responsabilidade), o mesmo cálculo em
+   Backtest, Desempenho, Validação e simulações. pl = resultado da saída em % (vem da conferência); odd = odd real quando existe */
+function unitOf(st,r,pl,odd){if(!st||(r!=='g'&&r!=='r'))return null;const c=(+cfg.comissao||0)/100;if(pl!=null&&pl!==''&&isFinite(+pl)){const p=+pl;return p/100*(p>0?1-c:1)}
+ if(isLay(st)){const o=odd>1?+odd:layOdd(st);return r==='g'?(1-c)/(o-1):-layLoss(st)}const o=odd>1?+odd:+st.odd_media;if(!(o>1))return null;return r==='g'?(o-1)*(1-c):-1}
 const hasExit=st=>Array.isArray(st?.resultado?.saidas)&&st.resultado.saidas.length>0;
 /* back com saída (1.53): perde só parte da entrada nas saídas */
 function backLoss(st){return hasExit(st)?(layLossReal(st)??layLoss(st)):1}
@@ -2552,11 +2566,12 @@ async function oddsSave(id,m){try{const k='odds:'+day(),db=(await idb.get(k))||{
 async function oddsCollect(){if(ocBusy||busy||demo()||!isPro()||cfg.oddsAll===false)return;ocBusy=true;
  try{const c=LS.get('rt_pre_'+day()+sfx(),null);if(!c||!c.fx||!c.pred)return;const now=Date.now()/1000,dk='rt_oc_'+day(),done=new Set(LS.get(dk,[]));
   const ids=c.fx.filter(f=>c.pred[f.fixture.id]&&f.fixture.timestamp>now+10*60&&!done.has(f.fixture.id)).map(f=>f.fixture.id);if(!ids.length)return;
-  const k='odds:'+day(),db=(await idb.get(k))||{};let n=0;
+  const k='odds:'+day();let n=0;
   for(const id of ids){if(busy||!budgetOk(5)||n>=60)break;
-   try{const m=parseOdds(await api('odds?fixture='+id,false,'Backtest')),o={};for(const q in m)o[q]=m[q].o;if(!db[id])db[id]={t:Date.now(),o}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
+   /* 1.58: grava jogo a jogo, relendo o dia antes (antes gravava o dia inteiro no fim e apagava as odds salvas no meio pelos sinais) */
+   try{const m=parseOdds(await api('odds?fixture='+id,false,'Backtest')),o={};for(const q in m)o[q]=m[q].o;const db=(await idb.get(k))||{};if(!db[id]){db[id]={t:Date.now(),o};await idb.set(k,db)}}catch(e){if(planBlocked(e)){LS.set('rt_oc_'+day(),ids);break}}
    done.add(id);n++}
-  await idb.set(k,db);LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
+  LS.set(dk,[...done]);oddsMemAt=0}catch(e){_ce(e)}finally{ocBusy=false}}
 var oddsMem=new Map(),oddsMemAt=0;
 /* 1.55: lê todos os dias guardados (antes só os últimos 180): a base de odds reais cresce sem limite de tempo */
 var oddsDays=0,oddsFirst='';
@@ -2566,10 +2581,8 @@ async function oddsLoad(){if(Date.now()-oddsMemAt<5*60000)return oddsMem;const M
  for(const k of K){let db=null;try{db=await idb.get(k)}catch(e){_ce(e)}if(db){let any=false;for(const id in db)if(!M.has(+id)){M.set(+id,db[id].o);any=true}if(any){nd++;first=k.slice(5)}}}
  oddsMem=M;oddsDays=nd;oddsFirst=first;oddsMemAt=Date.now();return M}
 /* lucro com a odd real: back em unidades apostadas; lay em % da responsabilidade (com a perda de saída da estratégia) */
-function roiOf(st,x,r){if(!x.fid)return null;const o=oddsMem.get(+x.fid),k=mktKey(st),odd=o&&k?o[k]:null;if(!odd||odd<=1)return null;const c=(+cfg.comissao||0)/100;
- /* saídas (lays e Over 0.5 FT): o resultado da saída vem da regra, em % da responsabilidade ou da entrada */
- const pl=x.pl&&x.pl[st.id]!=null?+x.pl[st.id]:null;if(pl!=null)return pl/100*(pl>0?1-c:1);
- if(isLay(st)){const p=layLoss(st);return r==='g'?(1-c)/(odd-1):-p}return r==='g'?(odd-1)*(1-c):-1}
+function roiOf(st,x,r){if(!x.fid)return null;const o=oddsMem.get(+x.fid),k=mktKey(st),odd=o&&k?o[k]:null;if(!odd||odd<=1)return null;
+ return unitOf(st,r,x.pl&&x.pl[st.id]!=null?x.pl[st.id]:null,odd)}
 
 /* ===== artilheiros fora (desfalques que pesam) ===== */
 const TK=()=>'rt_top_'+day();
@@ -2641,7 +2654,7 @@ function btPass(st,B){const conds=btConds(st.condicoes),fz=+st.forca_min||0,out=
  B.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.x)return;const v=typeof revV==='function'?revV(st,x,revUsesMl(st.condicoes)):bvx(x);
   if(!conds.every(c=>v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)))return;const f=forca({st,v});if(fz&&(f??0)<fz)return;out.push({d:x.d,lg:x.lg,r,fz:f,pl:x.pl?x.pl[st.id]:null,x})});
  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-function btUnit(st,r,pl){const c=(+cfg.comissao||0)/100;if(isLay(st)){const p=layLoss(st),o=layOdd(st);if(pl!=null)return pl/100*(pl>0?1-c:1);return r==='g'?(1-c)/(o-1):-p}const o=+st.odd_media;if(!(o>1))return null;if(pl!=null)return pl/100*(pl>0?1-c:1);return r==='g'?(o-1)*(1-c):-1}
+function btUnit(st,r,pl){return unitOf(st,r,pl,null)}
 function btStats(st,P){const n=P.length,g=P.filter(x=>x.r==='g').length;let cum=0,pk=0,dd=0,run=0,mr=0,ok=true;const curve=[];
  P.forEach(x=>{const u=btUnit(st,x.r,x.pl);if(u==null){ok=false;return}cum+=u;pk=Math.max(pk,cum);dd=Math.max(dd,pk-cum);curve.push([x.d,cum]);if(x.r==='r'){run++;mr=Math.max(mr,run)}else run=0});
  return{n,g,acc:n?g/n*100:null,w:wil(g,n),lucro:ok&&n?cum:null,yld:ok&&n?cum/n*100:null,dd,mr,curve}}
@@ -2709,13 +2722,13 @@ function btPage(){const el=$('#btBody');if(!el)return;
  btFill();const model=btModel||(cfg.modelo==='dc'?'dc':'s'),BR=btView(model),ss=strats.filter(s=>s.resultado);
  const R=ss.map(st=>{const P=btPass(st,BR),S=btStats(st,P),RO=(()=>{let n=0,u=0;if(typeof oddsMem!=='undefined'&&oddsMem.size)P.forEach(q=>{const v=roiOf(st,q.x,q.r);if(v!=null){n++;u+=v}});return{n,y:n?u/n*100:null}})(),nec=needed(st),B=BR.filter(x=>x.res&&x.res[st.id]),bg=B.filter(x=>x.res[st.id]==='g').length,[sit,cls]=verdict(S.n,S.g,nec);return{st,P,S,RO,nec,base:B.length?bg/B.length*100:null,sit,cls}});
  if(!btSt||!ss.some(s=>s.id===btSt))btSt=(R.slice().sort((a,b)=>(b.S.n>=30)-(a.S.n>=30)||(b.S.yld??-1e9)-(a.S.yld??-1e9))[0]||{}).st?.id||null;
- const ns=new Set(BR.map(x=>x.lg)).size,seas=new Set(BR.map(x=>x.d.slice(0,4))).size,okN=R.filter(r=>r.cls==='ok').length,best=R.filter(r=>r.S.n>=30&&r.S.yld!=null).sort((a,b)=>b.S.yld-a.S.yld)[0];
+ const ns=new Set(BR.map(x=>x.lg)).size,seas=new Set(BR.map(x=>x.d.slice(0,4))).size,okN=R.filter(r=>r.cls==='ok').length,yR=r=>r.RO&&r.RO.n>=100&&r.RO.y!=null?r.RO.y:r.S.yld,best=R.filter(r=>r.S.n>=30&&yR(r)!=null).sort((a,b)=>yR(b)-yR(a))[0];
  let h='<div class="kpis kpis4"><div class="kpi main"><span>Jogos testados</span><b>'+BR.length.toLocaleString('pt-BR')+'</b><small>'+ns+' ligas · '+seas+' anos de jogos · modelo '+(model==='dc'?'avançado':'simples')+(typeof oddsMem!=='undefined'&&oddsMem.size?' · '+BR.filter(x=>x.fid&&oddsMem.has(+x.fid)).length.toLocaleString('pt-BR')+' com odd real':'')+'</small></div>'+
   '<div class="kpi"><span>Acima do necessário</span><b>'+okN+' de '+R.length+'</b><small>confirmadas pela margem de erro</small></div>'+
-  '<div class="kpi"><span>Melhor yield</span><b class="'+(best&&best.S.yld>=0?'pos':'neg')+'">'+(best?nBR(best.S.yld)+'%':'—')+'</b><small>'+(best?esc(best.st.nome)+' · '+best.S.n+' sinais':'nenhuma com 30+ sinais')+'</small></div></div>';
+  '<div class="kpi"><span>Melhor yield</span><b class="'+(best&&yR(best)>=0?'pos':'neg')+'">'+(best?nBR(yR(best))+'%':'—')+'</b><small>'+(best?esc(best.st.nome)+' · '+(best.RO&&best.RO.n>=100?'com odd real ('+best.RO.n+' jogos)':'odd fixa, tende a ser otimista'):'nenhuma com 30+ sinais')+'</small></div></div>';
  h+='<div id="btSel"></div>';
  h+='<h2>Resumo por estratégia</h2><p class="note lead">Clique numa linha para ver os gráficos dela. Lucro em unidades: no back, 1 unidade = o valor apostado (com a odd média da estratégia); no lay, 1 unidade = a responsabilidade (com a odd do lay e a perda na saída). <b>Com odd real</b>: o mesmo cálculo só nos jogos em que o app guardou a odd do mercado antes do jogo'+(typeof oddsMem!=='undefined'&&oddsMem.size?' ('+oddsMem.size.toLocaleString('pt-BR')+' jogos guardados'+(oddsFirst?' desde '+oddsFirst.split('-').reverse().join('/'):'')+')':'')+'. Essa base cresce sozinha todo dia e, com o tempo, é o número que vale.</p>'+
-  '<div class="panel scroll"><table class="pt btt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num">Base</th><th class="num">Necessário</th><th class="num">Lucro</th><th class="num">Yield</th><th class="num" title="Yield só nos jogos em que o app guardou a odd real do mercado antes do jogo (a base de odds cresce todo dia)">Com odd real</th><th>Situação</th></tr></thead><tbody>'+
+  '<div class="panel scroll"><table class="pt btt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num">Base</th><th class="num">Necessário</th><th class="num" title="Com a odd que você definiu na estratégia (odd fixa). Nos backs, os filtros escolhem favoritos e a odd real costuma ser menor: este número tende a ser otimista">Lucro<small class="ci">odd fixa</small></th><th class="num" title="Com a odd fixa da estratégia">Yield<small class="ci">odd fixa</small></th><th class="num" title="Yield só nos jogos em que o app guardou a odd real do mercado antes do jogo (a base de odds cresce todo dia)">Com odd real</th><th>Situação</th></tr></thead><tbody>'+
   R.map(r=>'<tr data-btst="'+esc(r.st.id)+'"'+(r.st.id===btSt?' class="on"':'')+'><td><span class="nm"><i class="sw" style="background:'+scol(r.st)+'"></i>'+esc(r.st.nome)+(r.st.sombra?' <span class="tag">sombra</span>':'')+(r.st.ativo?'':' <span class="dim">· desligada</span>')+'</span></td><td class="num">'+r.S.n+'</td><td class="num big">'+pc0(r.S.acc)+(r.S.n>=5?'<small class="ci">'+Math.round(r.S.w[0])+'–'+Math.round(r.S.w[1])+'%</small>':'')+'</td><td class="num">'+pc0(r.base)+'</td><td class="num">'+pc0(r.nec)+'</td><td class="num '+(r.S.lucro==null?'':r.S.lucro>=0?'pos':'neg')+'">'+(r.S.lucro==null?'—':nBR(r.S.lucro)+' un.')+'</td><td class="num '+(r.S.yld==null?'':r.S.yld>=0?'pos':'neg')+'">'+(r.S.yld==null?'—':nBR(r.S.yld)+'%')+'</td><td class="num '+(r.RO.n>=30&&r.RO.y!=null?r.RO.y>=0?'pos':'neg':'dim')+'">'+(r.RO.n?nBR(r.RO.y)+'%<small class="ci">'+r.RO.n+' jogos</small>':'—')+'</td><td><span class="sit '+r.cls+'">'+r.sit+'</span></td></tr>').join('')+'</tbody></table></div>';
  const D=R.find(r=>r.st.id===btSt);
  if(D){const S=D.S,col=scol(D.st),P=D.P;
@@ -2861,7 +2874,7 @@ function tmrBarUI(){const el=$('#tmrBar');if(!el)return;const on=viewDay===tmrDa
   demo()?'A prévia de amanhã precisa da chave da API.':isPro()?'A prévia de amanhã ainda não foi calculada (ela roda sozinha depois da 2ª análise).':'A prévia de amanhã ainda não foi calculada. Custa 1 requisição por jogo (até '+est+' hoje).';
  const b=$('#tmrGo');b.hidden=demo();b.disabled=tmrBusy||busy;b.textContent=tmrBusy?'Calculando…':c?'Atualizar prévia':'Calcular prévia'}
 async function tmrRun(manual){if(tmrBusy||busy||demo())return;const D=tmrDay();tmrBusy=true;tmrMsg('Buscando os jogos de amanhã…');
- try{const fx0=await api('fixtures?date='+D+'&timezone=America/Sao_Paulo');
+ try{const fx0=await api('fixtures?date='+D+'&timezone='+TZ()+'');
   const pool=fx0.filter(f=>{const l=lgOf(f.league);if(l){f.league.label=l.pais+' · '+l.nome;f._t=l.tier;f._o=l.ord;f._cup=!!l.cup}return!!l&&f.fixture.status.short==='NS'}).sort((a,b)=>a._t-b._t||a._o-b._o||a.fixture.timestamp-b.fixture.timestamp);
   const cap=isPro()?(+cfg.maxPre||400):Math.min(+cfg.maxPre||90,Math.max(0,(+cfg.limite||100)-rc()-reserva()-10));
   const todo=pool.slice(0,cap),out={t:Date.now(),n:pool.length,fx:[],x:{},ctx:{}},tp={};let i=0;
@@ -2903,7 +2916,7 @@ function plUI(A){const el=$('#plBox');if(!el)return;const days=[...new Set(A.fil
  const keyset=new Set(A.map(hsig));const bsel=lgF!=='all'||vF?'none':stF.length?stF:'all',R=days.map(d=>({d,...dayPL(d,e=>keyset.has(hsig(e)),bsel)}));
  let cum=0;const pts=R.map(r=>{cum+=r.pl;return[r.d,cum]}),pos=R.filter(r=>r.pl>0).length,best=R.slice().sort((a,b)=>b.pl-a.pl)[0],worst=R.slice().sort((a,b)=>a.pl-b.pl)[0],C=bkCfg();
  const dd=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
- {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;$('#kPrl').textContent=(nx?'':'em % da banca · ')+R.length+(R.length===1?' dia':' dias')+(nx?' · '+nx+' sem odd real':'');$('#kPrl').title='Em % da banca. Sinais sem odd real do mercado ficam fora do resultado (contam no acerto).'}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
+ {const K=(id,v,c)=>{const b=$('#'+id);if(b){b.textContent=v;b.className=c||''}};K('kPr',plTxt(cum),cum>0?'pos':cum<0?'neg':'');{const H=hist(),B=bets(),nx=Object.entries(H).filter(([k,e])=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&noRealOdd(k,e,B)).length;const nR=R.reduce((a,r)=>a+r.n,0),nA=A.filter(e=>!e.sh&&e.r&&e.r!=='v').length;$('#kPrl').textContent=(nx?'':'em % da banca · ')+R.length+(R.length===1?' dia':' dias')+(nA&&nR<nA?' · '+nR+' de '+nA+' sinais':'')+(nx?' ('+nx+' sem odd real)':'');$('#kPrl').title='Em % da banca. Sinais sem odd real do mercado ficam fora do resultado (contam no acerto).'}K('kDp',pos+' de '+R.length);$('#kDpl').textContent=Math.round(pos/R.length*100)+'% dos dias';K('kMd',plTxt(cum/R.length),cum>0?'pos':cum<0?'neg':'')}
  /* curva desde o primeiro dia: começa em 0% na véspera; "Pior dia" só quando houve dia negativo */
  const P=[['início',0]].concat(pts.map(([d,v])=>[dd(d),v])),lab=[dd(R[0].d),dd(R[R.length-1].d)],sh=worst.pl<0&&worst.d!==best.d;
  el.innerHTML='<div class="pl-bw"><span>Melhor dia <b class="'+(best.pl>=0?'pos':'neg')+'">'+plTxt(best.pl)+'</b> '+dd(best.d)+'</span>'+(sh?'<span>Pior dia <b class="neg">'+plTxt(worst.pl)+'</b> '+dd(worst.d)+'</span>':'')+'</div>'+
@@ -3107,7 +3120,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   const ls=leagueSet();if(!ls.size){rows=[];sigs=[];render();$('#info').textContent='Nenhuma liga escolhida em Ajustes.';return}
   sigs.forEach(x=>delete x.fz);
   if(demo())c.fx=DEMO.fixtures();
-  else if(!c.fx||refetch){$('#info').textContent='Buscando jogos do dia…';c.fx=await api('fixtures?date='+day()+'&timezone=America/Sao_Paulo');used++;LS.set(key,c)}
+  else if(!c.fx||refetch){$('#info').textContent='Buscando jogos do dia…';c.fx=await api('fixtures?date='+day()+'&timezone='+TZ()+'');used++;LS.set(key,c)}
   const now=Date.now()/1000;
   const pool=c.fx.filter(f=>{const l=lgOf(f.league);if(l){f.league.label=l.pais+' · '+l.nome;f._t=l.tier;f._o=l.ord;f._cup=!!l.cup}return!!l}).sort((a,b)=>a.fixture.timestamp-b.fixture.timestamp);
   const cand=pool.filter(f=>!c.pred[f.fixture.id]&&(demo()||f.fixture.status.short==='NS'&&f.fixture.timestamp>now-300));
@@ -3637,11 +3650,10 @@ function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))retu
  let odd=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]}),src='odd do mercado antes do jogo';
  /* sem odd real do mercado, o sinal não entra no resultado (a odd justa do próprio modelo deixaria a conta otimista) */
  if(!(odd>1))return null;let u;
- if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
- else u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(odd-1)*(1-c):-1;
+ u=unitOf(st,e.r,e.pl,odd);if(u==null)return null;
  return{pl:stake*u,src,odd}}
 function dayPL(d,filterFn,betSel,onlyK){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
- (histByDay()[d]||[]).forEach(([k,e])=>{if(e.sh||hid.has(k)||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
+ (histByDay()[d]||[]).forEach(([k,e])=>{if(e.sh||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
  const keys=new Set(Object.keys(h)),bs=betSel===undefined?(filterFn?'none':'all'):betSel;B.forEach(b=>{if(b.d!==d||!betDone(b)||b.k&&keys.has(b.k)||bs==='none'||bs!=='all'&&!(Array.isArray(bs)?bs.includes(b.sid):b.sid===bs))return;pl+=betPL(b);n++;src['sua entrada na banca']=(src['sua entrada na banca']||0)+1});
  const ab=Object.entries(pend).filter(([k,p])=>p.d===d&&!p.sh&&!h[k]&&(!onlyK||onlyK.has(k))).length;return{pl,n,ab,src}}
 
@@ -4033,7 +4045,7 @@ function aaFind(st){const R=revRecs(st);if(!R)return null;const C=st.condicoes||
    if(!best||gain>best.gain)best={i,c,from:c.v,to:p.t,C2,bef:c0,aft:te,gain};break}});
  return best}
 async function aaNotify(t){try{toast(t.slice(0,120))}catch(e){_ce(e)}try{if(tgOk())await telegram(t)}catch(e){_ce(e)}}
-function aaSave(){LS.set('rt_strats2',strats);try{syncSh()}catch(e){_ce(e)}try{stratsUI()}catch(e){_ce(e)}}
+function aaSave(){LS.set('rt_strats2',strats);try{frzMinor()}catch(e){_ce(e)}try{syncSh()}catch(e){_ce(e)}try{stratsUI()}catch(e){_ce(e)}}
 /* desfaz um ajuste se os 30 sinais reais seguintes acertarem menos (3+ pontos) que antes */
 async function aaCheckRevert(o){for(const L of o.log){if(L.rev||L.ok||L.kind!=='aj')continue;const st=strats.find(s=>s.id===L.sid);if(!st){L.ok=true;continue}
   const dT=ymd(new Date(L.t)),E=Object.values(hist()).filter(e=>stEntry(st,e)&&(e.r==='g'||e.r==='r')),aft=E.filter(e=>e.d>=dT),bef=E.filter(e=>e.d<dT).slice(-100);if(aft.length<AA_REV_N)continue;
@@ -4091,7 +4103,9 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const acc0=()=>({n:0,g:0,u:0,ok:true}),A={sel:acc0(),out:acc0(),all:acc0()},nSel=[],nAll=[],nNv=[[],[],[]];let k=0;
  const put=(T,s)=>{const x=Rr[s.i],r=x.res[s.st.id];T.n++;if(r==='g')T.g++;const u=btUnit(s.st,r,x.pl?x.pl[s.st.id]:null);if(u==null)T.ok=false;else T.u+=u};
  for(const[,D]of byD){if(++k%40===0)await revYield();const G=[...D.values()],take=selPick(G,mx);nSel.push(take.size);nAll.push(G.length);[0,1,2].forEach(v=>nNv[v].push(G.filter(g=>take.has(g.id)&&g.nv===v).length));
-  G.forEach(g=>g.s.forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
+  /* 1.58: com "Uma entrada por jogo" (padrão), conta só o sinal que viraria entrada no jogo, como no ao vivo */
+  const one=g=>cfg.umPorJogo===false?g.s:[g.s.slice().sort((a,b)=>a.nv-b.nv||(+a.st.prio||9)-(+b.st.prio||9)||b.fz-a.fz)[0]];
+  G.forEach(g=>one(g).forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
  const fin=T=>({n:T.n,g:T.g,acc:T.n?T.g/T.n*100:null,lucro:T.ok&&T.n?T.u:null,yld:T.ok&&T.n?T.u/T.n*100:null});
  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length:0,p90=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*.9))]:0};
  return{d0:cut,d1:S[S.length-1].d,dias:byD.size,mx,sel:fin(A.sel),out:fin(A.out),all:fin(A.all),gSel:{m:avg(nSel),p90:p90(nSel),max:Math.max(0,...nSel)},gAll:{m:avg(nAll),p90:p90(nAll),max:Math.max(0,...nAll)},niv:nNv.map(a=>avg(a)),ml:act.some(s=>mlModel(s.id))}}

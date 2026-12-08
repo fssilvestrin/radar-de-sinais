@@ -3,6 +3,8 @@ const HK=()=>'rt_hist'+sfx(),PK=()=>'rt_pend'+sfx(),SK=()=>'rt_stat'+sfx(),hist=
 const isLay=st=>st?.resultado?.tipo==='lay_placar';
 const snap=s=>({s:s.st.id,n:s.st.nome,mk:s.st.mercado,d:day(),ts:s.f.fixture.timestamp,lg:lgName(s.f),hn:s.f.teams.home.name,an:s.f.teams.away.name,j:s.f.teams.home.name+' x '+s.f.teams.away.name,v:s.v,fz:s.fz??forca(s),hv:stHash(s.st),pj:(f=>f?+(100/f).toFixed(2):null)(fairModel(s))});
 function mark(k,r){const h=hist(),s=sigs.find(x=>x.k===k),pend=LS.get(PK(),{});
+ /* 1.58: Green/Red à mão só depois que o jogo começou (um clique errado antes fixava um resultado falso) */
+ {const ts=(s&&s.f&&s.f.fixture.timestamp)||(pend[k]&&pend[k].ts)||(h[k]&&h[k].ts)||null;if(ts&&ts>Date.now()/1000){toast('O jogo ainda não começou: marque o resultado depois do apito');return}}
  if(h[k])h[k]=Object.assign(h[k],{r,auto:false});else if(pend[k]){h[k]=Object.assign({},pend[k],{r,auto:false});delete h[k].rule;delete pend[k];LS.set(PK(),pend)}else if(s)h[k]=Object.assign(snap(s),{r,auto:false});else return;
  if(h[k]&&h[k].oe==null)h[k].oe=oddOfEntry({s:h[k].s,d:h[k].d,fid:h[k].fid??+String(k).split(':')[0]});
  LS.set(HK(),h);betsSync();render();toast('Marcado como '+(r==='g'?'Green':'Red'))}
@@ -99,7 +101,7 @@ async function settle(manual){
  else{const want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Resultados')).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
   if(!viaIds){const dates=[...new Set(due.map(d=>d.d||day()))].sort();
-  for(const d of dates)(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Resultados')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
+  for(const d of dates)(await api('fixtures?date='+d+'&timezone='+TZ()+'',false,'Resultados')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
   liveLast=Date.now();LS.set('rt_live_at',Date.now());
   /* lays que só dá para decidir com os lances: busca o jogo sozinho (1 requisição cada) */
   const amb=[...new Set(Object.values(pend).filter(p=>{const x=map.get(p.fid),rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule;return x&&rule&&(rule.tipo==='lay_placar'||Array.isArray(rule.saidas)&&rule.saidas.length)&&FIN.includes(x.fixture?.status?.short)&&judge(rule,x)===null}).map(p=>p.fid))];
@@ -140,7 +142,7 @@ const MKs=s=>{const a=[49,88,110,120];if(cfg.tgSaida&&tgOk())exitsOf(s.st).forEa
  liveLast=Date.now();
  try{const map=new Map(),want=new Set(ids);let viaIds=false;
   if(isPro()&&LS.get('rt_ids_blk','')!==day()){try{for(let i=0;i<ids.length;i+=20)(await api('fixtures?ids='+ids.slice(i,i+20).join('-'),false,'Ao vivo')).forEach(x=>map.set(x.fixture.id,x));viaIds=true}catch(e){if(planBlocked(e))LS.set('rt_ids_blk',day());else throw e}}
-  if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Ao vivo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
+  if(!viaIds)for(const d of [...new Set(act.map(o=>o.d))])(await api('fixtures?date='+d+'&timezone='+TZ()+'',false,'Ao vivo')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)});
   map.forEach((x,fid)=>{LV[fid]=lvParse(x)});lvLog();{const d=day(),keep={};Object.keys(LV).forEach(fid=>{if(act.some(o=>o.fid==fid&&o.d===d))keep[fid]=LV[fid]});LS.set(lvK(),Object.assign(LS.get(lvK(),{}),keep))}
   if(lvOn()&&rc()<cap&&LS.get('rt_lvodds_blk','')!==day()){const inp=ids.filter(id=>LV[id]&&LIVE.includes(LV[id].st));
    if(inp.length){try{const resp=inp.length<=2?(await Promise.all(inp.map(id=>api('odds/live?fixture='+id)))).flat():(await api('odds/live')).filter(g=>inp.includes(g.fixture?.id));Object.assign(LVO,lvOddsParse(resp))}

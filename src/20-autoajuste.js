@@ -23,7 +23,7 @@ function aaFind(st){const R=revRecs(st);if(!R)return null;const C=st.condicoes||
    if(!best||gain>best.gain)best={i,c,from:c.v,to:p.t,C2,bef:c0,aft:te,gain};break}});
  return best}
 async function aaNotify(t){try{toast(t.slice(0,120))}catch(e){_ce(e)}try{if(tgOk())await telegram(t)}catch(e){_ce(e)}}
-function aaSave(){LS.set('rt_strats2',strats);try{syncSh()}catch(e){_ce(e)}try{stratsUI()}catch(e){_ce(e)}}
+function aaSave(){LS.set('rt_strats2',strats);try{frzMinor()}catch(e){_ce(e)}try{syncSh()}catch(e){_ce(e)}try{stratsUI()}catch(e){_ce(e)}}
 /* desfaz um ajuste se os 30 sinais reais seguintes acertarem menos (3+ pontos) que antes */
 async function aaCheckRevert(o){for(const L of o.log){if(L.rev||L.ok||L.kind!=='aj')continue;const st=strats.find(s=>s.id===L.sid);if(!st){L.ok=true;continue}
   const dT=ymd(new Date(L.t)),E=Object.values(hist()).filter(e=>stEntry(st,e)&&(e.r==='g'||e.r==='r')),aft=E.filter(e=>e.d>=dT),bef=E.filter(e=>e.d<dT).slice(-100);if(aft.length<AA_REV_N)continue;

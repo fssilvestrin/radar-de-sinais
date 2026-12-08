@@ -28,7 +28,9 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const acc0=()=>({n:0,g:0,u:0,ok:true}),A={sel:acc0(),out:acc0(),all:acc0()},nSel=[],nAll=[],nNv=[[],[],[]];let k=0;
  const put=(T,s)=>{const x=Rr[s.i],r=x.res[s.st.id];T.n++;if(r==='g')T.g++;const u=btUnit(s.st,r,x.pl?x.pl[s.st.id]:null);if(u==null)T.ok=false;else T.u+=u};
  for(const[,D]of byD){if(++k%40===0)await revYield();const G=[...D.values()],take=selPick(G,mx);nSel.push(take.size);nAll.push(G.length);[0,1,2].forEach(v=>nNv[v].push(G.filter(g=>take.has(g.id)&&g.nv===v).length));
-  G.forEach(g=>g.s.forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
+  /* 1.58: com "Uma entrada por jogo" (padrão), conta só o sinal que viraria entrada no jogo, como no ao vivo */
+  const one=g=>cfg.umPorJogo===false?g.s:[g.s.slice().sort((a,b)=>a.nv-b.nv||(+a.st.prio||9)-(+b.st.prio||9)||b.fz-a.fz)[0]];
+  G.forEach(g=>one(g).forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
  const fin=T=>({n:T.n,g:T.g,acc:T.n?T.g/T.n*100:null,lucro:T.ok&&T.n?T.u:null,yld:T.ok&&T.n?T.u/T.n*100:null});
  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length:0,p90=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*.9))]:0};
  return{d0:cut,d1:S[S.length-1].d,dias:byD.size,mx,sel:fin(A.sel),out:fin(A.out),all:fin(A.all),gSel:{m:avg(nSel),p90:p90(nSel),max:Math.max(0,...nSel)},gAll:{m:avg(nAll),p90:p90(nAll),max:Math.max(0,...nAll)},niv:nNv.map(a=>avg(a)),ml:act.some(s=>mlModel(s.id))}}

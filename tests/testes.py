@@ -144,6 +144,7 @@ async def main():
         confere('mostra o painel com o aviso de otimismo', 'Com a seleção do dia' in t and 'otimista' in t and 'Ficaram de fora' in t, t[:200])
         r = await ev("[...document.querySelectorAll('#btBody .btt th')].map(x=>x.textContent).join('|')")
         confere('1.55: tabela do Backtest tem a coluna Com odd real', 'Com odd real' in r, r)
+        confere('1.58: Lucro e Yield do Backtest dizem que usam a odd fixa', 'odd fixa' in r, r)
         r = J(await ev("""(()=>{const G=(n,e)=>Array.from({length:n},(_,i)=>({id:e+'_'+i,e,fz:0}));
           return JSON.stringify([selPick(G(40,5),30).size,selPick(G(40,9),30).size,selPick(G(40,1),30).size,selPick(G(5,-1),30).size,selPick(G(10,5).concat(G(25,9)),30).size])})()"""))
         confere('no backtest usa as mesmas faixas da seleção ao vivo (20 / teto só com vantagem alta / nenhum sem vantagem)', r == [20, 30, 20, 0, 25], r)
@@ -771,6 +772,33 @@ async def main():
         confere('1.57: base de odds vai para radar-odds.json uma vez por dia, sem chave nem token, e o arquivo recupera somando com o que existe',
                 r['ok'] and not r['again'] and r['tipo'] == 'odds' and r['jogos'] >= 3 and not r['sec'] and r['n'] == 2 and r['keep'] == 9.9 and r['got'] and 'radar-odds.json' in r['st'], r)
         confere('1.57: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
+    print('1.58: correções de regra e números (auditoria)')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{const S=id=>strats.find(s=>s.id===id),o=forca;forca=x=>x.st.id==='lay03'?95:10;const k=pickHits([S('lay03'),S('u25')],{}).keep.map(s=>s.id);
+          const k2=pickHits([S('u25'),S('e_o15')],{}).keep.map(s=>s.id);forca=o;return{k,k2}})())"""))
+        confere('1.58: no mesmo jogo o nível manda: secundária vence a reserva mesmo mais fraca, principal vence a secundária', r['k'] == ['u25'] and r['k2'] == ['e_o15'], r)
+        r = J(await ev("""JSON.stringify((()=>{const c=(+cfg.comissao||0)/100,S=id=>strats.find(s=>s.id===id),stake=+bkCfg().stake||2,lay=+bkCfg().lay||5,f=S('e_o05ft'),l=S('e_lay01');oddsMem.set(88001,{'ft0.5':1.06,'cs0:1':30});
+          const a=[btUnit(f,'r',-50),roiOf(f,{fid:88001,pl:{e_o05ft:-50}},'r'),sigPL('88001:e_o05ft',{s:'e_o05ft',r:'r',pl:-50,oe:1.06},[]).pl/stake];
+          const b=[roiOf(l,{fid:88001,pl:{}},'g'),sigPL('88001:e_lay01',{s:'e_lay01',r:'g',oe:30},[]).pl/lay,unitOf(l,'g',null,30),(1-c)/29];return{a,b}})())"""))
+        confere('1.58: um cálculo só de resultado: Backtest, odd real e Desempenho dão o mesmo número', all(abs(x + 0.5) < 1e-9 for x in r['a']) and max(r['b']) - min(r['b']) < 1e-9, r)
+        r = J(await ev("""JSON.stringify((()=>{const s=sigs[0],k=s.k,h0=JSON.stringify(hist()[k]||null);s.f.fixture.timestamp=Math.floor(Date.now()/1000)+3600;mark(k,'g');return{same:JSON.stringify(hist()[k]||null)===h0,t:document.querySelector('#toast').textContent}})())"""))
+        confere('1.58: Green/Red à mão bloqueado antes do jogo começar', r['same'] and 'ainda não começou' in r['t'], r)
+        r = J(await ev("""JSON.stringify((()=>{const d=ymd(new Date(Date.now()-3*864e5)),h=hist();h['66001:e_o15']={s:'e_o15',d,fid:66001,r:'g',oe:1.3,auto:true,v:{}};LS.set(HK(),h);const a=dayPL(d,null,'none').n;LS.set('rt_hide_'+d,['66001:e_o15']);const b=dayPL(d,null,'none').n;return{a,b}})())"""))
+        confere('1.58: ocultar um sinal não tira ele do resultado (mesma base do acerto)', r['a'] == r['b'] and r['a'] >= 1, r)
+        r = J(await ev("""JSON.stringify((()=>{frzSync(true);const st=strats.find(s=>s.id==='e_o15'),F0=LS.get('rt_frz',{})[st.id],h=hist();h['67001:e_o15']={s:'e_o15',d:day(),fid:67001,r:'g',auto:true,v:{},hv:F0.h};LS.set(HK(),h);
+          const c=st.condicoes.find(x=>x.m==='p_placar_01');c.v=+(c.v*1.05).toFixed(2);aaSave();const F1=LS.get('rt_frz',{})[st.id];frzSync(true);const F2=LS.get('rt_frz',{})[st.id];
+          return{v:F2.v,v0:F0.v,mv:F2.mv,kept:fwdEntries(st).some(([k])=>k==='67001:e_o15')}})())"""))
+        confere('1.58: ajuste automático não zera a validação (vira versão menor e os sinais anteriores continuam contando)', r['v'] == r['v0'] and r['mv'] == 1 and r['kept'], r)
+        r = J(await ev("""JSON.stringify((()=>{const h=hist();for(let i=0;i<32;i++)h['68'+i+':e_lay01']={s:'e_lay01',d:day(),fid:6800+i,r:'r',auto:true,v:{}};LS.set(HK(),h);const L=alarmList().find(a=>a.st.id==='e_lay01');alarmUI();
+          return{desde:!!L&&!!L.desde,txt:(document.querySelector('#alarmBox')||{}).textContent||''}})())"""))
+        confere('1.58: alerta de estratégia diz desde quando conta', r['desde'] and 'desde' in r['txt'], r)
+        r = J(await ev("""JSON.stringify({elo:test({m:'elo_dif',op:'>=',v:50},{}),tz:TZ().length>3,txt:(document.querySelector('#fUm')||{closest:()=>null}).closest('label').textContent})"""))
+        confere('1.58: Elo vazio não barra; busca de jogos no fuso do computador; texto das regras sem estratégias apagadas',
+                r['elo'] and r['tz'] and 'Back mandante forte' not in r['txt'] and 'nível' in r['txt'], r)
+        confere('1.58: sem erros na tela', not erros, erros[:3])
         await b.close()
 
     print('Layout: nada sobreposto, cortado ou parecendo botão')

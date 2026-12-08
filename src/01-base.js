@@ -32,6 +32,8 @@ if(DESK){document.documentElement.classList.add('desk');
   if(!has&&raw){const j=JSON.parse(raw);if(j&&j.dados){Object.entries(j.dados).forEach(([k,v])=>{try{rawSet(k,v)}catch(e){_ce(e)}});kvFlush(true)}}}catch(e){_ce(e)}}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=()=>ymd(new Date());
+/* 1.58: o mesmo fuso do relógio do computador nas buscas de jogos (antes era fixo em São Paulo) */
+const TZ=()=>{try{return encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo')}catch(e){return'America%2FSao_Paulo'}};
 const r1=x=>x==null||!isFinite(x)?null:Math.round(x*10)/10;
 const nf=x=>{if(x==null||x==='')return null;const v=parseFloat(String(x).replace('%',''));return isFinite(v)?v:null};
 const pct=(a,b)=>a==null||!b?null:a/b*100;

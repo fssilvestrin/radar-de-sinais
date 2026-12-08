@@ -1,3 +1,20 @@
+Versão 1.58.0 — correções da auditoria: regras e números
+
+- Seleção: no mesmo jogo, o nível decide qual estratégia vira sinal (principal, depois secundária, depois reserva); a prioridade antiga e a força só desempatam dentro do nível. Antes, o Lay 0x3 podia vencer uma secundária.
+- Um cálculo só de resultado por entrada para Backtest, coluna "Com odd real", Desempenho, Validação e simulações (antes eram quatro cópias que podiam divergir).
+- Backtest: Lucro e Yield dizem que usam a odd fixa da estratégia; o "Melhor yield" passa a usar a odd real quando há 100+ jogos com ela.
+- Alertas de estratégia dizem desde quando contam.
+- Green/Red à mão só depois que o jogo começou.
+- Ocultar um sinal não tira mais ele do resultado (mesma base do acerto).
+- Desempenho: o cartão Resultado mostra de quantos sinais ele é feito (ex.: 40 de 52 sinais).
+- Validação: o ajuste automático vira versão menor (1.1, 1.2…) e não zera mais a contagem.
+- Simulação "Com a seleção do dia" conta um sinal por jogo, como no ao vivo.
+- Base de odds: grava jogo a jogo (antes uma gravação podia apagar odds salvas ao mesmo tempo).
+- Filtro de Elo sem backtest baixado não barra mais todos os jogos.
+- Restaurar um backup de antes da 1.53 não refaz mais a troca de estratégias por cima dele.
+- Busca de jogos no fuso do computador (antes fixo em São Paulo).
+- Textos das regras de entrada atualizados (citavam estratégias apagadas).
+
 Versão 1.57.0 — backup da base de odds
 
 - A base de odds reais (que cresce todo dia e alimenta a coluna "Com odd real" do Backtest) passa a ter backup próprio: radar-odds.json, uma vez por dia, na pasta de backups e na nuvem (se ligada). Não leva chave da API nem token.
