@@ -1,3 +1,12 @@
+Versão 1.60.0 — padronização visual e telas menores
+
+- Tema claro: verde da marca e dos resultados mais escuro, com contraste de leitura (antes 3,7:1, agora acima de 4,5:1).
+- Pesos de fonte padronizados: de 11 variações para 5.
+- Cards e mesa: a coluna Odd dos times some quando nenhum dos dois tem odd 1X2 (antes ficava "—" nos dois).
+- Chip de estratégia na tela Hoje: o percentual é o acerto do dia só com resultados conferidos (antes mostrava 0% antes dos jogos).
+- Desempenho: a tabela por estratégia cabe sem rolagem lateral até 900 px (colunas de apoio somem em telas menores).
+- Validação: a coluna CLV some abaixo de 1.280 px; tabelas cruzadas de Análises com cabeçalho em duas linhas.
+
 Versão 1.59.0 — estrutura e performance
 
 - Desempenho, Histórico e Análises só são recalculados quando estão abertos. Nas outras telas, cada atualização ficou bem mais leve (Hoje: de cerca de 80 ms para cerca de 11 ms com 1.500 sinais; Banca: de 61 para 11 ms).

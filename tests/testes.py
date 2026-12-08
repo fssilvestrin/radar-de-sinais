@@ -817,6 +817,22 @@ async def main():
         confere('1.59: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.60: design system e responsividade')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{location.hash='#hoje';render();const t=[...document.querySelectorAll('#seg button')].map(b=>b.textContent).join('|');const nood=document.querySelectorAll('.tms.nood').length;
+          document.documentElement.classList.add('light');const q=getComputedStyle(document.documentElement);const v={brand:q.getPropertyValue('--brand').trim(),g:q.getPropertyValue('--g').trim()};document.documentElement.classList.remove('light');
+          const ws=new Set();for(const sh of document.styleSheets){try{for(const r of sh.cssRules){const w=r.style&&r.style.fontWeight;if(w)ws.add(w)}}catch(e){}}return{t,nood,v,ws:[...ws]}})())"""))
+        confere('1.60: chip do dia não mostra 0% antes dos resultados; coluna de odd some sem odd; verde do tema claro com contraste; até 5 pesos de fonte',
+                '0%' not in r['t'] and r['nood'] >= 1 and r['v']['brand'].lower() == '#06803f' and r['v']['g'].lower() == '#06763b' and not ({'450','550','620','640','800'} & set(r['ws'])), r)
+        await ev("location.hash='#desempenho';render()"); await pg.wait_for_timeout(400)
+        for w in (1280, 1024, 900):
+            await pg.set_viewport_size({'width': w, 'height': 900}); await pg.wait_for_timeout(300)
+            r = await ev("(()=>{const p=document.querySelector('#vDes .panel.scroll');return p?p.scrollWidth<=p.clientWidth+2:true})()")
+            confere(f'1.60: tabela por estratégia do Desempenho cabe sem rolagem lateral em {w} px', r, w)
+        confere('1.60: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)
