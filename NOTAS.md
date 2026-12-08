@@ -1,3 +1,10 @@
+Versão 1.59.0 — estrutura e performance
+
+- Desempenho, Histórico e Análises só são recalculados quando estão abertos. Nas outras telas, cada atualização ficou bem mais leve (Hoje: de cerca de 80 ms para cerca de 11 ms com 1.500 sinais; Banca: de 61 para 11 ms).
+- Validação das estratégias, Você × sinal e Qualidade dos alertas agora estão no HTML de Análises (antes eram movidas do Desempenho quando a tela abria).
+- A mesma falha menor repetida 20 vezes vira um erro visível em Ajustes → Diagnóstico.
+- Removido um arquivo antigo que sobrava na raiz do projeto.
+
 Versão 1.58.0 — correções da auditoria: regras e números
 
 - Seleção: no mesmo jogo, o nível decide qual estratégia vira sinal (principal, depois secundária, depois reserva); a prioridade antiga e a força só desempatam dentro do nível. Antes, o Lay 0x3 podia vencer uma secundária.

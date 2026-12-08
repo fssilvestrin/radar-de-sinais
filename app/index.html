@@ -67,17 +67,8 @@
   <div class="kpi"><span>Jogos na base de comparação</span><b id="kBn">0</b><small>todos os jogos analisados e conferidos</small></div>
  </div>
  <div id="alarmBox" hidden></div>
- <h2>Validação das estratégias</h2>
- <p class="note lead">O teste que decide se uma estratégia vale dinheiro: só os sinais da versão atual das regras, com a faixa de erro. Ajustar filtros zera a contagem.</p>
- <div class="panel scroll" id="fwdBox" style="padding:14px 20px"></div>
  <h2>Resultado em % da banca</h2>
  <div class="panel bt-c" id="plBox"></div>
- <h2>Você × sinal</h2>
- <p class="note lead">O que o sinal fez, o que você fez de verdade, quanto você bate a odd de fechamento (CLV) e quanto custaram as entradas fora da regra.</p>
- <div class="panel scroll" id="youBox" style="padding:14px 20px"></div>
- <h2>Qualidade dos alertas</h2>
- <p class="note lead">Se dava para entrar quando o aviso chegou, quanto você seguiu e quanto custaram os sinais que pulou.</p>
- <div class="panel scroll" id="alqBox" style="padding:14px 20px"></div>
  <h2>Por estratégia</h2>
  <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num" title="Acerto da estratégia menos a base: o acerto do mesmo mercado em todos os jogos analisados e conferidos no período">Vantagem</th><th class="num">Necessário</th><th class="num" title="A primeira odd do mercado vista para o sinal contra a odd de fechamento (uns 10 min antes do jogo). Positivo em média = o sinal pega odd melhor que o mercado no fim: é o melhor indício de vantagem real.">Fechamento</th><th class="num" title="Maior sequência de Reds seguidos no período">Seq. Red</th><th title="Acerto acumulado dia a dia e comparação dos últimos 7 dias com os 7 anteriores">Tendência</th><th>Situação</th></tr></thead><tbody id="perf"></tbody></table></div>
  <details class="howto"><summary>Como ler esta tabela</summary><p class="note"><b>Situação</b>: "Acima do necessário" só aparece com 50 sinais ou mais, com margem de erro acima do necessário já corrigida pelo número de estratégias testadas ao mesmo tempo (com muitas tentativas, algumas parecem boas por sorte) e, quando já há 30 odds de fechamento, sem perder para o fechamento em média. <b>Fechamento</b>: a primeira odd do mercado vista para o sinal contra a odd de fechamento (uns 10 min antes do jogo). Se ficar positiva em média ao longo de muitos sinais, a estratégia pega preço melhor que o mercado no fim — o indício mais forte de vantagem real. <b>Seq. Red</b>: a maior sequência de Reds seguidos no período; nos lays, é o que mais pesa na banca. <b>Base</b>: quanto o mesmo mercado acertaria em todos os jogos analisados, com as mesmas regras de saída. <b>Vantagem</b>: acerto menos base, em pontos; é o que o filtro acrescenta. <b>Necessário</b>: acerto mínimo para não perder, pela odd média (back) ou pela perda na saída (lay) que você define em Ajustes, com a comissão. Estratégias em <b>sombra</b> são analisadas e conferidas, mas não aparecem como sinal nem mandam aviso; ficam fora do acerto geral. <b>Margem</b> (embaixo do acerto): faixa onde o acerto real provavelmente está, com 95% de confiança. A situação só diz “acima” ou “abaixo” do necessário quando a margem inteira fica de um lado; senão, “ainda incerto”.</p></details>
@@ -90,6 +81,16 @@
   <div class="panel scroll"><table><thead><tr><th>Hora</th><th>Jogo</th><th class="num">Tabela</th><th class="num">Gols esp.</th><th class="num">BTTS</th><th class="num">Gol HT</th><th class="num">0x1</th><th class="num">0x3</th><th class="num">Casa vence</th><th>Sinais</th></tr></thead><tbody id="tb"></tbody></table></div></div>
  </details>
  <nav class="toc" id="anaToc" aria-label="Seções desta página"></nav>
+ <!-- 1.59: estas três seções moram aqui (antes eram movidas do Desempenho em tempo de execução) -->
+ <h2>Validação das estratégias</h2>
+ <p class="note lead">O teste que decide se uma estratégia vale dinheiro: só os sinais da versão atual das regras, com a faixa de erro. Ajustar filtros zera a contagem.</p>
+ <div class="panel scroll" id="fwdBox" style="padding:14px 20px"></div>
+ <h2>Você × sinal</h2>
+ <p class="note lead">O que o sinal fez, o que você fez de verdade, quanto você bate a odd de fechamento (CLV) e quanto custaram as entradas fora da regra.</p>
+ <div class="panel scroll" id="youBox" style="padding:14px 20px"></div>
+ <h2>Qualidade dos alertas</h2>
+ <p class="note lead">Se dava para entrar quando o aviso chegou, quanto você seguiu e quanto custaram os sinais que pulou.</p>
+ <div class="panel scroll" id="alqBox" style="padding:14px 20px"></div>
  <h2>Acerto por força</h2>
  <p class="note lead">Os sinais com mais folga nos filtros acertam mais? Verde: acima do necessário · vermelho: abaixo · cinza: menos de 5 sinais.</p>
  <div class="panel scroll"><table class="pt mxt"><thead id="fzH"></thead><tbody id="fzB"></tbody></table></div>
@@ -385,7 +386,9 @@ const LS={get(k,d){if(RPC&&k in RPC)return RPC[k];try{const v=rawGet(k);const o=
  set(k,v){if(RPC)delete RPC[k];if(/^rt_hist/.test(k))HGEN++;try{rawSet(k,JSON.stringify(v));LS.full=0}catch(e){if(!LS.full){LS.full=1;setTimeout(()=>{try{showErr('Não consegui salvar os dados: o armazenamento interno do programa está cheio. Faça um backup e avise para eu ajustar.')}catch(_){}},0)}logErr&&logErr('armazenamento',e)}if(window.__bkHook&&/^rt_/.test(k))window.__bkHook(k);if(k==='rt_strats2'&&window.__frz)window.__frz()}};
 /* registro de erros (Ajustes › Diagnóstico) */
 /* erro esperado/ignorado: guarda só a contagem e os últimos 20, sem avisar (antes eram engolidos sem rastro) */
-var ERRQ=0,ERRQL=[];function _ce(e){try{ERRQ++;ERRQL.unshift(String(e&&e.message||e).slice(0,160));if(ERRQL.length>20)ERRQL.length=20}catch(_){}}
+var ERRQ=0,ERRQL=[],ERRQC={};function _ce(e){try{ERRQ++;const m=String(e&&e.message||e).slice(0,160);ERRQL.unshift(m);if(ERRQL.length>20)ERRQL.length=20;
+ /* 1.59: a mesma falha "menor" repetida 20 vezes vira erro de verdade (aparece no Diagnóstico e entra no aviso de falhas) */
+ ERRQC[m]=(ERRQC[m]||0)+1;if(ERRQC[m]===20&&typeof logErr==='function')logErr('falha repetida (20x)',m)}catch(_){}}
 const ERRS=[];function logErr(onde,e){try{ERRS.unshift({t:Date.now(),onde,msg:String(e&&e.message||e).slice(0,300)});ERRS.length=Math.min(ERRS.length,60);localStorage.setItem('rt_errlog',JSON.stringify(ERRS.slice(0,30)))}catch(_){}}
 try{(JSON.parse(localStorage.getItem('rt_errlog')||'[]')||[]).forEach(x=>ERRS.push(x))}catch(e){_ce(e)}
 const DESK=!!(window.radar&&window.radar.desktop);
@@ -2230,7 +2233,8 @@ function renderCore(){
   return '<tr><td class="num">'+esc(hm(r.f.fixture.timestamp))+'</td><td>'+esc(r.f.teams.home.name)+' × '+esc(r.f.teams.away.name)+'<span class="lg">'+(isCupF(r.f)?'Copa · ':'')+esc(lgName(r.f))+'</span></td><td class="num">'+(r.ctx?.h?.rank&&r.ctx?.a?.rank?r.ctx.h.rank+'º × '+r.ctx.a.rank+'º':'—')+'</td>'+
   ['media_gols_esperada','btts_est','p_gol_ht','p_placar_01','p_placar_03','prob_casa'].map(m=>'<td class="num">'+esc(fmt(r.v[m],m))+'</td>').join('')+'<td>'+((r.hits||[]).length?esc(r.hits.map(x=>x.nome+(x.sombra?' (sombra)':'')).join(', ')):'<span class="dim">—</span>')+(nm.length?'<span class="lg">quase: '+esc(nm.join(', '))+'</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="dim">Nada analisado ainda.</td></tr>';
  afterList(h,stm);
- renderDes(all);
+ /* 1.59: Desempenho, Histórico e Análises só são calculados quando estão abertos (antes, a cada atualização de qualquer tela) */
+ if(['#desempenho','#historico','#analises'].includes(location.hash)){renderDes(all);renderDes.dirty=false}else renderDes.dirty=true;
 }
 /* animações: entrada da lista, números contando, resultado novo piscando, gol ao vivo, contagem regressiva */
 let animNext=true;const prevR=new Map(),prevSc=new Map();let animInit=false;
@@ -3514,7 +3518,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
 const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
-function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
+function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];if(renderDes.dirty&&['#desempenho','#historico','#analises'].includes(h)){try{render()}catch(e){_ce(e)}}{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
  {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
  if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();youUI();alqUI()}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
@@ -3608,10 +3612,7 @@ function foldH2(root,prefix){const kids=[...root.children],out=[];let cur=null;
   if(lead)lead.remove();const key=prefix+':'+(g.h.id||g.h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'));const d=foldGroup(root,key,g.h.textContent.trim(),nodes,sub);g.h.replaceWith(d)});}
 function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalista · '+n,e)}};try{
  T('laboratório',()=>{const ana=$('#vAna'),des=$('#vDes'),bt=$('#vBt');
- /* Laboratório: validação, você × sinal e qualidade dos alertas saem de Resultados e vêm para cá, junto com o Backtest */
- const grab=h2txt=>{const H=[...des.querySelectorAll(':scope > h2')].find(h=>h.textContent.trim()===h2txt);if(!H)return[];const out=[H];let n=H.nextElementSibling;while(n&&n.tagName!=='H2'&&!n.matches('details.howto')){out.push(n);n=n.nextElementSibling}return out};
- const anchor=$('#anaToc')||ana.querySelector('.hero');const moved=[...grab('Validação das estratégias'),...grab('Você × sinal'),...grab('Qualidade dos alertas')];
- let at=anchor;moved.forEach(n=>{at.after(n);at=n});
+ /* Laboratório: validação, você × sinal e qualidade dos alertas já estão no HTML de Análises (1.59) */
  foldH2(ana,'ana');
  const toc=$('#anaToc');if(toc)toc.hidden=true;$$('.subnav').forEach(x=>x.hidden=true);
  /* Resultados: os blocos que ficaram (resultado e por estratégia) abertos de saída */

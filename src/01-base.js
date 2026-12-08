@@ -22,7 +22,9 @@ const LS={get(k,d){if(RPC&&k in RPC)return RPC[k];try{const v=rawGet(k);const o=
  set(k,v){if(RPC)delete RPC[k];if(/^rt_hist/.test(k))HGEN++;try{rawSet(k,JSON.stringify(v));LS.full=0}catch(e){if(!LS.full){LS.full=1;setTimeout(()=>{try{showErr('Não consegui salvar os dados: o armazenamento interno do programa está cheio. Faça um backup e avise para eu ajustar.')}catch(_){}},0)}logErr&&logErr('armazenamento',e)}if(window.__bkHook&&/^rt_/.test(k))window.__bkHook(k);if(k==='rt_strats2'&&window.__frz)window.__frz()}};
 /* registro de erros (Ajustes › Diagnóstico) */
 /* erro esperado/ignorado: guarda só a contagem e os últimos 20, sem avisar (antes eram engolidos sem rastro) */
-var ERRQ=0,ERRQL=[];function _ce(e){try{ERRQ++;ERRQL.unshift(String(e&&e.message||e).slice(0,160));if(ERRQL.length>20)ERRQL.length=20}catch(_){}}
+var ERRQ=0,ERRQL=[],ERRQC={};function _ce(e){try{ERRQ++;const m=String(e&&e.message||e).slice(0,160);ERRQL.unshift(m);if(ERRQL.length>20)ERRQL.length=20;
+ /* 1.59: a mesma falha "menor" repetida 20 vezes vira erro de verdade (aparece no Diagnóstico e entra no aviso de falhas) */
+ ERRQC[m]=(ERRQC[m]||0)+1;if(ERRQC[m]===20&&typeof logErr==='function')logErr('falha repetida (20x)',m)}catch(_){}}
 const ERRS=[];function logErr(onde,e){try{ERRS.unshift({t:Date.now(),onde,msg:String(e&&e.message||e).slice(0,300)});ERRS.length=Math.min(ERRS.length,60);localStorage.setItem('rt_errlog',JSON.stringify(ERRS.slice(0,30)))}catch(_){}}
 try{(JSON.parse(localStorage.getItem('rt_errlog')||'[]')||[]).forEach(x=>ERRS.push(x))}catch(e){_ce(e)}
 const DESK=!!(window.radar&&window.radar.desktop);

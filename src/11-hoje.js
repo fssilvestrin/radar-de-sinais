@@ -271,7 +271,8 @@ function renderCore(){
   return '<tr><td class="num">'+esc(hm(r.f.fixture.timestamp))+'</td><td>'+esc(r.f.teams.home.name)+' × '+esc(r.f.teams.away.name)+'<span class="lg">'+(isCupF(r.f)?'Copa · ':'')+esc(lgName(r.f))+'</span></td><td class="num">'+(r.ctx?.h?.rank&&r.ctx?.a?.rank?r.ctx.h.rank+'º × '+r.ctx.a.rank+'º':'—')+'</td>'+
   ['media_gols_esperada','btts_est','p_gol_ht','p_placar_01','p_placar_03','prob_casa'].map(m=>'<td class="num">'+esc(fmt(r.v[m],m))+'</td>').join('')+'<td>'+((r.hits||[]).length?esc(r.hits.map(x=>x.nome+(x.sombra?' (sombra)':'')).join(', ')):'<span class="dim">—</span>')+(nm.length?'<span class="lg">quase: '+esc(nm.join(', '))+'</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="dim">Nada analisado ainda.</td></tr>';
  afterList(h,stm);
- renderDes(all);
+ /* 1.59: Desempenho, Histórico e Análises só são calculados quando estão abertos (antes, a cada atualização de qualquer tela) */
+ if(['#desempenho','#historico','#analises'].includes(location.hash)){renderDes(all);renderDes.dirty=false}else renderDes.dirty=true;
 }
 /* animações: entrada da lista, números contando, resultado novo piscando, gol ao vivo, contagem regressiva */
 let animNext=true;const prevR=new Map(),prevSc=new Map();let animInit=false;

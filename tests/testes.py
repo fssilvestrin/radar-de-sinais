@@ -801,6 +801,22 @@ async def main():
         confere('1.58: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.59: estrutura e performance')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify({ana:!!document.querySelector('#vAna #fwdBox')&&!!document.querySelector('#vAna #youBox')&&!!document.querySelector('#vAna #alqBox'),des:!!document.querySelector('#vDes #fwdBox')})"""))
+        confere('1.59: Validação, Você × sinal e Qualidade dos alertas estão no HTML de Análises (não são mais movidas)', r['ana'] and not r['des'], r)
+        await ev("location.hash='#hoje'"); await pg.wait_for_timeout(300)
+        r = J(await ev("""(async()=>{document.querySelector('#kSn').textContent='X';render();const d1=renderDes.dirty,k1=document.querySelector('#kSn').textContent;location.hash='#desempenho';await new Promise(r=>setTimeout(r,400));
+          return JSON.stringify({d1,k1,d2:renderDes.dirty,k2:document.querySelector('#kSn').textContent})})()"""))
+        confere('1.59: na tela Hoje o Desempenho não é recalculado; ao abrir o Desempenho ele se atualiza', r['d1'] is True and r['k1'] == 'X' and r['d2'] is False and r['k2'] != 'X', r)
+        r = J(await ev("""JSON.stringify((()=>{for(let i=0;i<20;i++)_ce(new Error('teste repetido'));return{onde:ERRS[0].onde,msg:ERRS[0].msg}})())"""))
+        confere('1.59: falha menor repetida 20 vezes vira erro visível no Diagnóstico', r['onde'] == 'falha repetida (20x)' and 'teste repetido' in r['msg'], r)
+        for h in ['#analises', '#historico', '#desempenho', '#hoje']:
+            await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(400)
+        confere('1.59: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)

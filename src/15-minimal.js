@@ -12,10 +12,7 @@ function foldH2(root,prefix){const kids=[...root.children],out=[];let cur=null;
   if(lead)lead.remove();const key=prefix+':'+(g.h.id||g.h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'));const d=foldGroup(root,key,g.h.textContent.trim(),nodes,sub);g.h.replaceWith(d)});}
 function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalista · '+n,e)}};try{
  T('laboratório',()=>{const ana=$('#vAna'),des=$('#vDes'),bt=$('#vBt');
- /* Laboratório: validação, você × sinal e qualidade dos alertas saem de Resultados e vêm para cá, junto com o Backtest */
- const grab=h2txt=>{const H=[...des.querySelectorAll(':scope > h2')].find(h=>h.textContent.trim()===h2txt);if(!H)return[];const out=[H];let n=H.nextElementSibling;while(n&&n.tagName!=='H2'&&!n.matches('details.howto')){out.push(n);n=n.nextElementSibling}return out};
- const anchor=$('#anaToc')||ana.querySelector('.hero');const moved=[...grab('Validação das estratégias'),...grab('Você × sinal'),...grab('Qualidade dos alertas')];
- let at=anchor;moved.forEach(n=>{at.after(n);at=n});
+ /* Laboratório: validação, você × sinal e qualidade dos alertas já estão no HTML de Análises (1.59) */
  foldH2(ana,'ana');
  const toc=$('#anaToc');if(toc)toc.hidden=true;$$('.subnav').forEach(x=>x.hidden=true);
  /* Resultados: os blocos que ficaram (resultado e por estratégia) abertos de saída */
