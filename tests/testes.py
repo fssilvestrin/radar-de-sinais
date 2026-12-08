@@ -833,6 +833,27 @@ async def main():
         confere('1.60: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.61: experiência de uso')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        await ev("location.hash='#analises'"); await pg.wait_for_timeout(500)
+        r = J(await ev("""JSON.stringify((()=>{const ana=document.querySelector('#vAna'),G=[...ana.querySelectorAll('.grp-h')].map(x=>x.textContent);const kids=[...ana.children];const iG=n=>kids.findIndex(x=>x.classList&&x.classList.contains('grp-h')&&x.textContent===n);
+          const iV=kids.findIndex(x=>x.contains(document.querySelector('#fwdBox'))),iM=kids.findIndex(x=>x.contains(document.querySelector('#mcB'))),iE=kids.findIndex(x=>x.contains(document.querySelector('#exB')));
+          return{G,ok:iG('Estratégias e entradas')<iV&&iV<iG('Modelo e mercado')&&iG('Modelo e mercado')<iM&&iM<iG('Ao vivo e saídas')&&iG('Ao vivo e saídas')<iE}})())"""))
+        confere('1.61: Análises em três grupos (Estratégias e entradas, Modelo e mercado, Ao vivo e saídas)', r['G'] == ['Estratégias e entradas', 'Modelo e mercado', 'Ao vivo e saídas'] and r['ok'], r)
+        r = J(await ev("""JSON.stringify((()=>{cfg.avancado=false;cfg.comissao=3.1;fill();advUI();const sec=[...document.querySelectorAll('#ov .sh-body .sec')],h=t=>sec.find(x=>(x.querySelector('h4')||{}).textContent===t);
+          const a={rules:!!document.querySelector('#ov #fUm')&&!document.querySelector('#vEst #fUm'),com:document.querySelector('#fCom').value,js:document.querySelector('#vEst details.js').hidden,diag:h('Diagnóstico')&&h('Diagnóstico').classList.contains('adv-off')};
+          cfg.avancado=true;advUI();a.js2=document.querySelector('#vEst details.js').hidden;a.diag2=h('Diagnóstico')&&h('Diagnóstico').classList.contains('adv-off');cfg.avancado=false;advUI();cfg.comissao=2.8;return a})())"""))
+        confere('1.61: regras de entrada em Ajustes; editor JSON e Diagnóstico só no modo avançado', r['rules'] and r['com'] == '3.1' and r['js'] and r['diag'] and r['js2'] is False and r['diag2'] is False, r)
+        r = J(await ev("""JSON.stringify((()=>{onbStep(4);const s=document.querySelector('#onb [data-step="4"]');const vis=!s.hidden;onbStep(1);return{vis,t:s.textContent.slice(0,60)}})())"""))
+        confere('1.61: introdução ganha o passo "Como usar no dia a dia"', r['vis'] and 'Como usar' in r['t'], r)
+        await ev("location.hash='#hoje';render()"); await pg.wait_for_timeout(300)
+        r = J(await ev("""(async()=>{LS.set('rt_avoff_reval','');avisoSet('reval','Faz mais de 30 dias sem revalidar as estratégias no Backtest.','Abrir o Backtest','#backtest');const a=!document.querySelector('#avisos').hidden&&document.querySelector('#avisos').textContent.includes('revalidar');
+          document.querySelector('[data-avoff="reval"]').click();await new Promise(r=>setTimeout(r,100));render();return JSON.stringify({a,b:document.querySelector('#avisos').hidden})})()"""))
+        confere('1.61: aviso de revalidar fica numa faixa no topo do Hoje até ser dispensado', r['a'] and r['b'], r)
+        confere('1.61: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)

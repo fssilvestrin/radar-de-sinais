@@ -1,3 +1,11 @@
+Versão 1.61.0 — experiência de uso
+
+- Análises organizada em três grupos: Estratégias e entradas, Modelo e mercado, Ao vivo e saídas.
+- Regras de entrada (comissão, força mínima nas copas, cancelar com odd contra, uma entrada por jogo e por tipo) saíram do meio da tela de Estratégias e foram para Ajustes → Geral → Regras de entrada.
+- Ajustes mais enxutos: Diagnóstico, Confiabilidade e Modelo aparecem só com "Mostrar ferramentas avançadas". O editor de filtros em JSON também.
+- A introdução ganhou o passo "Como usar no dia a dia" (sinais, entrada pela odd limite, Minha odd, Desempenho e Glossário).
+- O lembrete de revalidar as estratégias virou uma faixa no topo da tela Hoje, com botão para abrir o Backtest e para dispensar no dia (antes era um aviso que sumia em 7 segundos).
+
 Versão 1.60.0 — padronização visual e telas menores
 
 - Tema claro: verde da marca e dos resultados mais escuro, com contraste de leitura (antes 3,7:1, agora acima de 4,5:1).

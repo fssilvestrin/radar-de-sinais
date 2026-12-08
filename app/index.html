@@ -45,6 +45,7 @@
  <div id="err"></div>
  <div id="agora"></div>
  <p class="info" id="info" style="margin-top:16px"></p>
+ <div class="avisos" id="avisos" hidden></div>
  <div class="tools"><label class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar time ou liga" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
   <div class="view" role="group" aria-label="Competição"><button type="button" data-c="all">Tudo<em></em></button><button type="button" data-c="liga">Ligas<em></em></button><button type="button" data-c="copa">Copas<em></em></button></div><button type="button" class="vtog" data-valf="1" aria-pressed="false" title="Só sinais em que a odd do mercado está a favor">Só com valor</button><span class="sp"></span><div class="view" role="group" aria-label="Forma de ver"><button type="button" data-v="cards" title="Cards" aria-label="Cards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button><button type="button" data-v="mesa" title="Mesa: lista, jogo aberto e pendentes" aria-label="Mesa"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><button type="button" data-v="list" title="Lista" aria-label="Lista"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
  <div class="chips" id="seg" role="group" aria-label="Filtrar por estratégia"></div>
@@ -81,7 +82,7 @@
   <div class="panel scroll"><table><thead><tr><th>Hora</th><th>Jogo</th><th class="num">Tabela</th><th class="num">Gols esp.</th><th class="num">BTTS</th><th class="num">Gol HT</th><th class="num">0x1</th><th class="num">0x3</th><th class="num">Casa vence</th><th>Sinais</th></tr></thead><tbody id="tb"></tbody></table></div></div>
  </details>
  <nav class="toc" id="anaToc" aria-label="Seções desta página"></nav>
- <!-- 1.59: estas três seções moram aqui (antes eram movidas do Desempenho em tempo de execução) -->
+  <h3 class="grp-h">Estratégias e entradas</h3>
  <h2>Validação das estratégias</h2>
  <p class="note lead">O teste que decide se uma estratégia vale dinheiro: só os sinais da versão atual das regras, com a faixa de erro. Ajustar filtros zera a contagem.</p>
  <div class="panel scroll" id="fwdBox" style="padding:14px 20px"></div>
@@ -97,39 +98,41 @@
  <h2>Estratégia × liga</h2>
  <p class="note lead">Onde cada estratégia funciona e onde perde. Mesmas cores da tabela acima.</p>
  <div class="panel scroll"><table class="pt mxt"><thead id="mxH"></thead><tbody id="mxB"></tbody></table></div>
+ <h2>Quase-sinais registrados ao vivo</h2>
+ <p class="note lead">Jogos barrados por um único filtro. Se eles acertam tanto quanto os sinais, esse filtro está cortando jogos bons.</p>
+ <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th>Filtro que barrou</th><th class="num">Jogos</th><th class="num">Acerto deles</th><th class="num">Acerto dos sinais</th><th>Leitura</th></tr></thead><tbody id="nmB"></tbody></table></div>
+ <h2>Correlação entre estratégias</h2>
+ <p class="note lead">Estratégias que ganham e perdem nos mesmos dias não diversificam a banca.</p>
+ <div class="panel scroll" id="crB" style="padding:14px 20px"></div>
+ <h2>Janela de entrada</h2>
+ <p class="note lead">Como foram as suas entradas conforme o minuto em que você entrou e o ritmo do jogo naquele momento. Usa o retrato gravado a cada entrada anotada.</p>
+ <div class="panel scroll" id="entB" style="padding:14px 20px"></div>
+  <h3 class="grp-h">Modelo e mercado</h3>
  <h2>Importância dos filtros</h2>
  <p class="note lead">Para cada filtro, o acerto dos jogos que só ele barrou, medido no período mais recente do backtest. Se os barrados acertam tanto quanto os sinais, o filtro corta jogos bons; se acertam bem menos, ele está ajudando.</p>
  <div id="fiB" class="fi-g"></div>
  <h2>Modelo ML</h2>
  <p class="note lead">Um modelo por estratégia, aprendido com as estatísticas dos jogos do backtest e testado em jogos que ele não viu. Onde ele erra menos que o modelo atual, fica ligado: vira o filtro “Prob. do modelo ML” e entra nas sugestões da Revisão com dados. Nunca muda estratégia sozinho.</p>
  <div id="mlB"></div>
- <h2>Quase-sinais registrados ao vivo</h2>
- <p class="note lead">Jogos barrados por um único filtro. Se eles acertam tanto quanto os sinais, esse filtro está cortando jogos bons.</p>
- <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th>Filtro que barrou</th><th class="num">Jogos</th><th class="num">Acerto deles</th><th class="num">Acerto dos sinais</th><th>Leitura</th></tr></thead><tbody id="nmB"></tbody></table></div>
  <h2>Calibração do modelo</h2>
  <p class="note lead">Quando o modelo diz 70%, acontece mesmo 70% das vezes? Quanto mais perto da diagonal, mais confiável. Compara o modelo simples com o avançado nas temporadas baixadas no teste do histórico e nos seus jogos conferidos.</p>
  <div class="panel cal"><div class="sim-top"><label class="sel"><span>Mercado</span><select id="calM"></select></label><span class="dim" id="calN"></span></div><div class="cal-body"><div id="calC"></div><div id="calT"></div></div></div>
  <h2>Modelo × mercado</h2>
  <p class="note lead">O modelo erra mais ou menos que a odd do mercado (sem a margem) nos seus sinais? A justa usa a mistura dos dois, com o peso que errou menos.</p>
  <div class="panel scroll" id="mcB" style="padding:14px 20px"></div>
+ <h2>Movimento da odd</h2>
+ <p class="note lead">Acerto quando a odd andou a favor, ficou estável ou foi contra entre a abertura e o jogo.</p>
+ <div class="panel scroll" id="mvB" style="padding:14px 20px"></div>
+  <h3 class="grp-h">Ao vivo e saídas</h3>
  <h2>Ao vivo: calibragem</h2>
  <p class="note lead">Quando o modelo ao vivo diz 40%, acontece mesmo 40%? Usa o ao vivo gravado dos jogos com sinal.</p>
  <div class="panel scroll" id="lvcB" style="padding:14px 20px"></div>
  <h2>Ao vivo: jogo quente e gol em 10'</h2>
  <p class="note lead">Quando o raio acende, sai mais gol nos 10 minutos seguintes do que no resto do tempo? E a chance de gol em 10' que o app mostra bate com o que aconteceu?</p>
  <div class="panel scroll" id="hotB" style="padding:14px 20px"></div>
- <h2>Correlação entre estratégias</h2>
- <p class="note lead">Estratégias que ganham e perdem nos mesmos dias não diversificam a banca.</p>
- <div class="panel scroll" id="crB" style="padding:14px 20px"></div>
- <h2>Movimento da odd</h2>
- <p class="note lead">Acerto quando a odd andou a favor, ficou estável ou foi contra entre a abertura e o jogo.</p>
- <div class="panel scroll" id="mvB" style="padding:14px 20px"></div>
  <h2>Saídas dos lays</h2>
  <p class="note lead">Com o ao vivo gravado: segurar até o fim, a regra fixa de saída ou sair só quando o jogo estiver travado.</p>
  <div class="panel scroll" id="exB" style="padding:14px 20px"></div>
- <h2>Janela de entrada</h2>
- <p class="note lead">Como foram as suas entradas conforme o minuto em que você entrou e o ritmo do jogo naquele momento. Usa o retrato gravado a cada entrada anotada.</p>
- <div class="panel scroll" id="entB" style="padding:14px 20px"></div>
  <h2>Perda real na saída dos lays</h2>
  <p class="note lead">Anote as odds dos seus trades de lay e use a sua perda média real no cálculo do necessário.</p>
  <div class="panel" id="trB" style="padding:14px 20px"></div>
@@ -189,13 +192,6 @@
  <div class="panel rev" id="revB"></div>
  <div class="panel estp"><p class="note" style="margin:0 0 6px"><b>Odd mínima</b> (back) e <b>odd máxima</b> (lay): o seu limite de entrada; também é a odd usada no acerto necessário e no lucro do Backtest. <b>Saídas</b> (lay): quanto da responsabilidade você perde ao sair em cada situação. <b>Força mínima</b>: só gera sinal com folga igual ou acima (vazio = sem corte). <b>Sombra</b>: analisa e confere, mas não mostra nem avisa.</p>
 <div id="sl"></div>
-   <div class="rules">
-    <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
-    <div class="fld" style="max-width:260px"><label for="fCopaFz">Força mínima nas copas</label><input type="number" id="fCopaFz" min="0" max="100" step="5"><small>Jogos de copa só viram sinal com força igual ou acima (o backtest não testa copas). 0 = mesma regra das ligas.</small></div>
-    <label class="chk rule-c"><input type="checkbox" id="fMov"><span>Cancelar quando a odd for contra<small>Se a odd do mercado andar 5% ou mais contra a entrada entre a abertura e o jogo (cair num lay, subir num back), o sinal vira “Cancelado”. Veja em Análises › Movimento da odd se isso ajuda nas suas estratégias antes de ligar.</small></span></label>
-    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só uma vira sinal: primeiro pelo nível (principal, depois secundária, depois reserva) e, no mesmo nível, pela prioridade e pela força. As outras aparecem no cartão como “também passou”. Ligado, substitui a regra de baixo.</small></span></label>
-    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>As que apostam em sair gol (Over 0.5 HT, Over 0.5 FT, Over 1.5, Ambas Marcam) estão no mesmo cenário; Under 2.5 e Ambas Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
-   </div>
    <details class="js"><summary>Editar filtros em JSON</summary>
     <textarea id="fJs" spellcheck="false"></textarea>
     <div class="row-btn"><button type="button" class="pri" id="bJs">Salvar estratégias</button><button type="button" id="bJsR">Restaurar padrão</button><span class="info" id="iJs"></span></div>
@@ -217,6 +213,15 @@
  <nav class="shnav" id="shnav" aria-label="Seções dos ajustes"></nav>
  <div class="sh-body">
   <section class="sec upd-sec" data-desk hidden><h4>Atualizações</h4><div class="upd-top"><div><div class="upd-row"><span id="updSt" class="dim"></span><button type="button" class="sm" id="updChk">Procurar agora</button></div><small>O app confere sozinho ao abrir e a cada 4 horas, baixa em segundo plano e só instala quando você clicar em “Reiniciar e atualizar”.</small><small class="dim" style="display:block;margin-top:6px">As atualizações são baixadas sempre em <b>%LOCALAPPDATA%\Radar de Sinais\atualizacoes</b>. Para o antivírus não analisar cada versão nova, adicione uma exceção para essa pasta (no Avast: Configurações › Geral › Exceções).</small></div></div></section>
+  <section class="sec"><h4>Regras de entrada</h4><p>Valem para todas as estratégias: comissão usada nas contas, força mínima em jogos de copa e quantas entradas por jogo viram sinal.</p>
+   <div class="rules">
+    <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
+    <div class="fld" style="max-width:260px"><label for="fCopaFz">Força mínima nas copas</label><input type="number" id="fCopaFz" min="0" max="100" step="5"><small>Jogos de copa só viram sinal com força igual ou acima (o backtest não testa copas). 0 = mesma regra das ligas.</small></div>
+    <label class="chk rule-c"><input type="checkbox" id="fMov"><span>Cancelar quando a odd for contra<small>Se a odd do mercado andar 5% ou mais contra a entrada entre a abertura e o jogo (cair num lay, subir num back), o sinal vira “Cancelado”. Veja em Análises › Movimento da odd se isso ajuda nas suas estratégias antes de ligar.</small></span></label>
+    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só uma vira sinal: primeiro pelo nível (principal, depois secundária, depois reserva) e, no mesmo nível, pela prioridade e pela força. As outras aparecem no cartão como “também passou”. Ligado, substitui a regra de baixo.</small></span></label>
+    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>As que apostam em sair gol (Over 0.5 HT, Over 0.5 FT, Over 1.5, Ambas Marcam) estão no mesmo cenário; Under 2.5 e Ambas Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
+   </div>
+  </section>
   <section class="sec" data-desk hidden><h4>Programa</h4><p>O Radar fica na bandeja do Windows (perto do relógio) e trabalha sozinho enquanto o computador estiver ligado.</p>
    <label class="chk" style="margin-top:6px"><input type="checkbox" id="fAgOn"><span>Analisar os jogos sozinho todo dia</span></label>
    <div class="fld" style="max-width:200px;margin-top:4px"><label for="fAgH">Horário da análise</label><input type="time" id="fAgH"><small>Se o computador estiver desligado nesse horário, ele analisa assim que ligar. Se a análise falhar, ele tenta de novo a cada 15 minutos.</small></div>
@@ -235,7 +240,7 @@
    <div class="two">
     <div class="fld"><label for="fMax">Máx. de jogos por dia</label><input type="number" id="fMax" min="1" max="1500"><small>1 requisição por jogo.</small></div>
     <div class="fld"><label for="fCap">Teto de jogos com sinal por dia</label><input type="number" id="fCap" min="25" max="30"><small>Seleção automática: até 20 jogos de vantagem clara; do 21º ao teto, só os de vantagem alta. Os de fora viram sombra (sem aviso, resultado conferido).</small></div>
-    <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="fAdv"><span>Mostrar ferramentas avançadas</span><small>Revisão com dados, Importância dos filtros e Modelo ML. Só para consulta: a seleção do dia e o ajuste automático já usam tudo sozinhos.</small></label>
+    <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="fAdv"><span>Mostrar ferramentas avançadas</span><small>Revisão com dados, Importância dos filtros, Modelo ML, editor de filtros em JSON e, aqui em Ajustes, Diagnóstico, Confiabilidade e Modelo. A seleção do dia e o ajuste automático já usam tudo sozinhos.</small></label>
     <div class="fld"><label for="fLim">Limite diário de requisições</label><input type="number" id="fLim" min="1"></div>
    </div>
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="fLive"><span>Atualizar placar dos jogos com sinal enquanto acontecem</span></label>
@@ -325,7 +330,7 @@
  <div class="sh-foot"><button type="button" class="pri" id="bSv">Salvar ajustes</button></div>
 </div></div>
 <div class="ov" id="onb"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="onbT">
- <div class="steps"><i class="on"></i><i></i><i></i></div>
+ <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
  <div data-step="1"><h3 id="onbT">Bem-vindo ao Radar de Sinais</h3><p>O app analisa os jogos do dia nas suas ligas e mostra os que passam nos filtros de cada estratégia. Para usar dados reais, cole sua chave grátis da API-Football (dashboard.api-football.com → Account → My Access).</p>
   <div class="fld"><label for="oKey">Chave da API-Football</label><input type="password" id="oKey" autocomplete="off"></div>
   <div class="row-btn"><button type="button" class="pri" data-onb="2">Continuar</button><button type="button" class="ghost" data-onb="demo">Ver a demonstração antes</button></div></div>
@@ -335,7 +340,9 @@
   <div class="row-btn"><label class="btnlike">Escolher arquivo de backup<input type="file" id="oFile" accept=".json,application/json" hidden></label><button type="button" class="ghost" data-onb="3">Pular</button></div><div id="oInfo"></div></div>
  <div data-step="3" hidden><h3>Avisos no Telegram (opcional)</h3><p>Receba cada sinal 10 minutos antes do jogo. Crie um bot no @BotFather, pegue seu chat_id no @userinfobot e toque em “Iniciar” no seu bot.</p>
   <div class="two"><div class="fld"><label for="oTgT">Token do bot</label><input type="password" id="oTgT" autocomplete="off"></div><div class="fld"><label for="oTgC">Seu chat_id</label><input type="text" id="oTgC"></div></div>
-  <div class="row-btn"><button type="button" class="pri" data-onb="fim">Concluir</button><button type="button" class="ghost" data-onb="fim">Pular</button></div></div>
+  <div class="row-btn"><button type="button" class="pri" data-onb="4">Continuar</button><button type="button" class="ghost" data-onb="4">Pular</button></div></div>
+ <div data-step="4" hidden><h3>Como usar no dia a dia</h3><ol class="onb-g"><li><b>Veja os sinais em Hoje.</b> O app analisa os jogos sozinho no horário de Ajustes e escolhe até 20 por dia: principais primeiro, depois secundárias e reserva.</li><li><b>Entre quando a odd chegar ao limite.</b> “Entrada” é a odd mínima (back) ou máxima (lay) de cada estratégia.</li><li><b>Anote em “Minha odd”.</b> A entrada vai para a Banca e o resultado entra sozinho quando o jogo acaba.</li><li><b>Acompanhe em Desempenho.</b> Acerto, resultado e se cada estratégia está acima do que precisa. Em dúvida sobre um termo, abra o Glossário na barra lateral.</li></ol>
+  <div class="row-btn"><button type="button" class="pri" data-onb="fim">Começar</button></div></div>
 </div></div>
 <div class="ov" id="help"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="hlT">
  <h3 id="hlT">Atalhos e termos</h3>
@@ -1406,7 +1413,13 @@ function btReval(){if(!btRecs||!btRecs.length)return'';const B=btView(cfg.modelo
  LS.set('rt_reval',{t:Date.now(),res:out.map(x=>({id:x.st.id,sit:x.sit}))});
  return '<h2>Revalidação</h2><p class="note lead">O último ano do backtest (desde '+cut.split('-').reverse().join('/')+') comparado com os anos anteriores. Liga e mercado mudam; uma estratégia que perde força aparece aqui antes de pesar na banca.</p><div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th class="num">Antes</th><th class="num">Último ano</th><th class="num">Margem</th><th class="num">Necessário</th><th>Situação</th></tr></thead><tbody>'+
   out.map(x=>'<tr><td>'+esc(x.st.nome)+'</td><td class="num">'+(x.oa==null?'—':Math.round(x.oa)+'% <small class="dim">'+x.o[1]+'</small>')+'</td><td class="num">'+(x.ra==null?'—':Math.round(x.ra)+'% <small class="dim">'+x.r[1]+'</small>')+'</td><td class="num">'+(x.r[1]?Math.round(x.wr[0])+'–'+Math.round(x.wr[1])+'%':'—')+'</td><td class="num">'+(x.nec==null?'—':Math.round(x.nec)+'%')+'</td><td class="'+x.cl+'">'+x.sit+'</td></tr>').join('')+'</tbody></table></div>'}
-function revalRemind(){try{const r=LS.get('rt_reval',null),k='rt_revrm_'+day();if(LS.get(k,false))return;if(!r||Date.now()-r.t>30*864e5){LS.set(k,true);toast('Faz mais de 30 dias sem revalidar as estratégias: abra o Backtest e rode o teste')}}catch(e){_ce(e)}}
+function revalRemind(){try{const r=LS.get('rt_reval',null),k='rt_revrm_'+day();if(LS.get(k,false))return;if(!r||Date.now()-r.t>30*864e5){LS.set(k,true);avisoSet('reval','Faz mais de 30 dias sem revalidar as estratégias no Backtest.','Abrir o Backtest','#backtest')}}catch(e){_ce(e)}}
+/* 1.61 · avisos que não somem em 7 s: ficam numa faixa no topo da tela Hoje até você abrir ou dispensar (dispensar vale para o dia) */
+function avisoSet(id,txt,btn,href){const A=LS.get('rt_avisos',{});A[id]={t:Date.now(),txt,btn,href};LS.set('rt_avisos',A);try{avisosUI()}catch(e){_ce(e)}}
+function avisoOff(id){const A=LS.get('rt_avisos',{});delete A[id];LS.set('rt_avisos',A);LS.set('rt_avoff_'+id,day());try{avisosUI()}catch(e){_ce(e)}}
+function avisosUI(){const el=$('#avisos');if(!el)return;const A=LS.get('rt_avisos',{}),L=Object.entries(A).filter(([id])=>LS.get('rt_avoff_'+id,'')!==day());el.hidden=!L.length;
+ el.innerHTML=L.map(([id,a])=>'<div class="aviso">'+ICO.warn+'<span>'+esc(a.txt)+'</span>'+(a.href?'<a class="sm" href="'+esc(a.href)+'" data-avgo="'+esc(id)+'">'+esc(a.btn||'Abrir')+'</a>':'')+'<button type="button" class="ib" data-avoff="'+esc(id)+'" aria-label="Dispensar por hoje" title="Dispensar por hoje">×</button></div>').join('')}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-avoff],[data-avgo]');if(!t)return;const id=t.dataset.avoff||t.dataset.avgo;if(t.dataset.avoff){e.preventDefault();avisoOff(id)}else avisoOff(id)});
 /* movimento da odd: abertura → mais recente antes do jogo, gravado no resultado */
 function mvOf(fid,d,st){try{const o=LS.get('rt_odds_'+d+sfx(),{})[fid],k=mktKey(st);if(!o||!o.m0||!o.m||!k||!o.m0[k]||!o.m[k])return null;const a=+o.m0[k].o,b=+o.m[k].o;if(!(a>1&&b>1))return null;return+((b-a)/a*100).toFixed(1)}catch(e){return null}}
 function mvUI(){const el=$('#mvB');if(!el)return;const H=Object.values(hist()).filter(e=>e.r&&e.mv!=null&&inPer(e.d)),by={};
@@ -2166,6 +2179,7 @@ const qMatch=f=>!qF||deacc(f.teams.home.name+' '+f.teams.away.name+' '+lgName(f)
 let _rhT=0,_rhP=false;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_rhP){_rhP=false;render()}});
 function render(){if(document.hidden&&DESK){if(Date.now()-_rhT<60000){_rhP=true;setTimeout(()=>{try{trayStatus();mobPush()}catch(e){_ce(e)}},0);return}_rhT=Date.now()}const top=!RPC;if(top)RPC={};try{renderCore()}finally{if(top)RPC=null}try{nilMark()}catch(e){_ce(e)}}
 function renderCore(){
+ try{avisosUI()}catch(e){_ce(e)}
  setTimeout(trayStatus,0);meter();try{agoraUI()}catch(e){logErr('agora',e)}setTimeout(mobPush,0);
  if(viewDay>day()&&viewDay!==tmrDay())viewDay=day();
  const tmr=viewDay===tmrDay(),today=isToday(),h=hist(),stm=stats(),hidden=new Set(LS.get('rt_hide_'+viewDay,[]));
@@ -3202,7 +3216,7 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
  finally{busy=false;prog(null);$('#bRun').disabled=$('#bRe').disabled=false;meter()}}
 
 /* ajustes */
-function fill(){$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fCap').value=capMax();$('#fAdv').checked=!!cfg.avancado;try{aaUI()}catch(e){_ce(e)}$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgS').checked=cfg.tgSaida!==false;if($('#fMob')){$('#fMob').checked=!!cfg.mobOn;mobUI()}$('#fQOn').checked=!!cfg.qOn;$('#fQDe').value=cfg.qDe||'23:30';$('#fQAte').value=cfg.qAte||'08:00';$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||1;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;$('#fTgHot').checked=cfg.tgHot!==false;$('#fHotXg').value=cfg.hotXg??.45;$('#fHotSog').value=cfg.hotSog??3;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;$('#fMix').checked=cfg.mixOn!==false;$('#fBtHold').checked=cfg.btHold!==false;$('#fFwdN').value=FWDN();if(DESK){$('#fNoSleep').checked=cfg.noSleep!==false;$('#fHb').value=cfg.hbUrl||'';hbUI()}bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){_ce(e)}}
+function fill(){try{$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;$('#fUm').checked=cfg.umPorJogo!==false;$('#fMov').checked=!!cfg.movCancel}catch(e){_ce(e)}$('#fKey').value=cfg.key;$('#fMax').value=cfg.maxPre;$('#fCap').value=capMax();$('#fAdv').checked=!!cfg.avancado;try{aaUI()}catch(e){_ce(e)}$('#fLim').value=cfg.limite;planUI();$('#fModelo').value=cfg.modelo||'simples';$('#fOddsAll').checked=cfg.oddsAll!==false;$('#fTgT').value=cfg.tgToken;$('#fTgC').value=cfg.tgChat;$('#fTgA').checked=!!cfg.tgAntes;$('#fTgM').value=cfg.tgMin;$('#fTgL').checked=!!cfg.tgLista;$('#fLive').checked=!!cfg.liveOn;$('#fLiveM').value=cfg.liveMin;$('#fCom').value=cfg.comissao;$('#fOdds').checked=!!cfg.oddsOn;$('#fTgR').checked=!!cfg.tgResumo;$('#fTgV').checked=!!cfg.tgSoValor;$('#fTgS').checked=cfg.tgSaida!==false;if($('#fMob')){$('#fMob').checked=!!cfg.mobOn;mobUI()}$('#fQOn').checked=!!cfg.qOn;$('#fQDe').value=cfg.qDe||'23:30';$('#fQAte').value=cfg.qAte||'08:00';$('#fLvOn').checked=cfg.lvOn!==false;$('#fLvMin').value=cfg.lvMin||1;$('#fLvCap').value=cfg.lvCap||4000;$('#fTgLvOdd').checked=cfg.tgLvOdd!==false;$('#fTgLvSt').checked=cfg.tgLvSt!==false;$('#fTgLvPr').checked=cfg.tgLvPr!==false;$('#fTgHot').checked=cfg.tgHot!==false;$('#fHotXg').value=cfg.hotXg??.45;$('#fHotSog').value=cfg.hotSog??3;{const mk=LS.get('rt_lvmk',[]);$('#lvMk').textContent=mk.length?'Mercados ao vivo vistos: '+mk.slice(0,30).join(' · '):''};$('#fTgE').checked=cfg.tgResEdit!==false;$('#fTgRm').checked=!!cfg.tgResMsg;$('#fTgP').checked=cfg.tgPerdeu!==false;$('#fMix').checked=cfg.mixOn!==false;$('#fBtHold').checked=cfg.btHold!==false;$('#fFwdN').value=FWDN();if(DESK){$('#fNoSleep').checked=cfg.noSleep!==false;$('#fHb').value=cfg.hbUrl||'';hbUI()}bkUI();if(DESK){$('#fSom').checked=cfg.somOn!==false;$('#fAg2').checked=!!cfg.ag2On;$('#fAg2H').value=cfg.ag2Hora||'15:00'}if(DESK){$('#fAgOn').checked=!!cfg.agOn;$('#fAgH').value=cfg.agHora||'10:00';$('#fNt').checked=!!cfg.ntOn;try{$('#fAuto').checked=!!window.radar.prefs().autostart}catch(e){_ce(e)}}
  const ls=leagueSet();
  $('#lgs').innerHTML='<div class="lgr lgh2"><span>País</span><span>1ª divisão</span><span>2ª divisão</span></div>'+CAT.map(([k,pais])=>{const a=LEAGUES.find(l=>l.key===k+'1'),b=LEAGUES.find(l=>l.key===k+'2');
   return '<div class="lgr"><span class="pa">'+esc(pais)+'</span>'+[a,b].map(l=>'<label class="lc"><input type="checkbox" data-lg="'+l.key+'"'+(ls.has(l.key)?' checked':'')+'><span>'+esc(l.nome)+'</span></label>').join('')+'</div>'}).join('');
@@ -3246,7 +3260,7 @@ function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz
  $('#gl').innerHTML='<p>Cada condição: <code>{"m": métrica, "op": operador, "v": valor}</code>. Operadores: '+OPS.map(o=>'<code>'+esc(o)+'</code>').join(' ')+' (<code>entre</code> usa <code>[min, max]</code>). <code>"opcional": true</code> ignora a condição quando faltar dado. <code>"prob"</code> define a métrica usada na odd justa.</p><p><code>"resultado"</code> define como o app confere Green/Red: <code>{"tipo":"btts"}</code>, <code>{"tipo":"over_ht","linha":0.5}</code>, <code>{"tipo":"over_ft","linha":2.5}</code> ou <code>{"tipo":"lay_placar","placar":[0,1]}</code> — no lay, Red se terminar nesse placar, e ainda <code>"red_se_placar_no_minuto":70</code> e/ou <code>"red_se_visitante_marcar_primeiro_ht":true</code>. Sem <code>resultado</code>, a marcação fica manual.</p>'+Object.entries(METRICS).map(([k,d])=>'<div><code>'+esc(k)+'</code> — '+esc(d)+'</div>').join('')}
 let secK=null;
 /* 1.34: Ajustes em 4 grupos em vez de 11 abas */
-const SHG={'Ajuste automático':'Dados e modelo','Programa':'Geral','Celular':'Geral','Histórico':'Geral','Dados':'Dados e modelo','Ligas':'Dados e modelo','Modelo':'Dados e modelo','Telegram':'Avisos','Ao vivo':'Avisos','Backup':'Segurança','Confiabilidade':'Segurança','Diagnóstico':'Segurança'};
+const SHG={'Regras de entrada':'Geral','Ajuste automático':'Dados e modelo','Programa':'Geral','Celular':'Geral','Histórico':'Geral','Dados':'Dados e modelo','Ligas':'Dados e modelo','Modelo':'Dados e modelo','Telegram':'Avisos','Ao vivo':'Avisos','Backup':'Segurança','Confiabilidade':'Segurança','Diagnóstico':'Segurança'};
 function shnav(){const secs=$$('#ov .sh-body .sec').filter(x=>!x.hidden),nm=x=>x.querySelector('h4')?.textContent.replace(' automático','')||'',gr=x=>SHG[nm(x)]||'Geral';
  if(!secs.length)return;const G=[...new Set(secs.map(gr))];if(!G.includes(secK))secK=G[0];secs.forEach(x=>x.classList.toggle('off',gr(x)!==secK));
  $('#shnav').innerHTML=G.map(g=>'<button type="button" data-sk="'+esc(g)+'" aria-pressed="'+(g===secK)+'">'+esc(g)+'</button>').join('');$('#ov .sheet').scrollTop=0}
@@ -3526,6 +3540,7 @@ function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}
  if(a==='2'){const k=$('#oKey').value.trim();if(k){cfg.key=k;LS.set('rt_cfg',cfg)}onbStep(2);return}
  if(a==='3'){onbStep(3);return}
+ if(a==='4'){onbStep(4);return}
  if(a==='fim'){const t=$('#oTgT').value.trim(),c=$('#oTgC').value.trim();if(t&&c){cfg.tgToken=t;cfg.tgChat=c;LS.set('rt_cfg',cfg)}LS.set('rt_onb',true);$('#onb').classList.remove('on');setup();rows=[];sigs=[];run(false)}}
 function setup(){$('#demo').style.display=demo()?'flex':'none';meter();
  {const on=!demo()&&tgOk()&&cfg.tgAntes&&!deskPaused;$('#tgon').hidden=!on;if(on)$('#tgon').textContent='Telegram ativo · aviso '+cfg.tgMin+' min antes de cada jogo'+(DESK?'':' · deixe esta página aberta')}
@@ -3607,7 +3622,7 @@ function foldGroup(root,key,title,nodes,sub){const d=document.createElement('det
  d.appendChild(s);const b=document.createElement('div');b.className='fold-b';nodes.forEach(n=>b.appendChild(n));d.appendChild(b);
  d.addEventListener('toggle',()=>{FOLD[key]=d.open;try{LS.set('rt_fold',FOLD)}catch(e){_ce(e)}});return d}
 function foldH2(root,prefix){const kids=[...root.children],out=[];let cur=null;
- kids.forEach(n=>{if(n.tagName==='H2'){cur={h:n,nodes:[]};out.push(cur);return}if(cur)cur.nodes.push(n)});
+ kids.forEach(n=>{if(n.classList&&n.classList.contains('grp-h')){cur=null;return}/* 1.61: título de grupo não entra em nenhuma seção */if(n.tagName==='H2'){cur={h:n,nodes:[]};out.push(cur);return}if(cur)cur.nodes.push(n)});
  out.forEach((g,i)=>{const lead=g.nodes.find(n=>n.matches&&n.matches('p.note.lead')),sub=lead?lead.textContent.trim():'',nodes=g.nodes.filter(n=>n!==lead);
   if(lead)lead.remove();const key=prefix+':'+(g.h.id||g.h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'));const d=foldGroup(root,key,g.h.textContent.trim(),nodes,sub);g.h.replaceWith(d)});}
 function minimalInit(){const T=(n,f)=>{try{f()}catch(e){logErr('visual minimalista · '+n,e)}};try{
@@ -3834,7 +3849,7 @@ function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';c
   '<div class="rv-n"><div><small>'+(p.kind==='merge'?'Esta':'Hoje')+' · período recente</small>'+revStat(p.bef)+'</div>'+(aft?'<div><small>'+(p.kind==='merge'?esc((strats.find(s=>s.id===p.with)||{}).nome||'Outra'):'Com a mudança')+'</small>'+revStat(aft)+'</div>':'')+'<div><small>Precisa</small><b>'+(nec!=null?Math.round(nec)+'%':'—')+'</b><small>'+(od?'odd real em '+od+'%':'odd média')+'</small></div>'+(p.kind==='thr'&&p.curve?'<figure class="rv-f">'+revCurveSvg(p)+'<figcaption>Cada ponto é um valor do limite: mais à esquerda, mais sinais; mais alto, mais acerto. Linha vermelha = acerto necessário; tracejada = necessário + '+REV_FOLGA+' pts. ○ hoje · ● proposta</figcaption></figure>':'')+'</div>'+
   '<div class="rv-b">'+btn+(dis?'<button type="button" class="sm ghost" data-rvu="'+i+'">Voltar para a lista</button>':'<button type="button" class="sm ghost" data-rvi="'+i+'">Ignorar</button>')+'</div></article>'}
 /* 1.52: Revisão, Importância dos filtros e Modelo ML ficam em "Avançado" (Ajustes); a seleção do dia e o ajuste automático usam tudo por trás */
-function advUI(){const on=!!cfg.avancado,r=$('#revB');if(r)r.hidden=!on;document.querySelectorAll('details.fold').forEach(d=>{const t=((d.querySelector('summary b')||{}).textContent||'').trim();if(t==='Modelo ML'||t==='Importância dos filtros')d.hidden=!on})}
+function advUI(){const on=!!cfg.avancado,r=$('#revB');if(r)r.hidden=!on;{const js=$('#vEst details.js');if(js)js.hidden=!on}document.querySelectorAll('#ov .sh-body .sec').forEach(sec=>{const t=((sec.querySelector('h4')||{}).textContent||'').trim();if(['Diagnóstico','Confiabilidade','Modelo'].includes(t))sec.classList.toggle('adv-off',!on)});/* 1.61: Ajustes básicos por padrão; diagnóstico, confiabilidade e modelo no modo avançado *//* 1.61: editor JSON só no modo avançado */document.querySelectorAll('details.fold').forEach(d=>{const t=((d.querySelector('summary b')||{}).textContent||'').trim();if(t==='Modelo ML'||t==='Importância dos filtros')d.hidden=!on})}
 function revUI(){const el=$('#revB');if(!el)return;advUI();if(!cfg.avancado)return;if(!REV)REV={k:'',L:null,at:0,run:0};const op=LS.get('rt_rev_open',true);el.classList.toggle('closed',!op);
  const head='<header class="rv-top"><button type="button" class="rv-tg" data-rvt aria-expanded="'+op+'" title="'+(op?'Recolher':'Expandir')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="rv-hd"><h3>Revisão com dados</h3><p class="sub">Sugestões tiradas do backtest, com qualidade antes de quantidade: a mudança é escolhida no período mais antigo e só aparece se, no mais recente, a folga sobre o acerto necessário for de '+REV_FOLGA+' pontos ou mais e o dia cheio continuar na meta. Nada muda sem você aplicar.</p></div>';
  if(!btRecs||!btRecs.length){el.innerHTML=head+'</header><div class="rv-body"><p class="dim">Baixe o histórico na aba Backtest para a revisão rodar.</p></div>';return}
