@@ -114,11 +114,14 @@ const http = require('http'), os = require('os');
 let mobSrv = null, mobState = '{"L":[]}', mobTok = null;
 const mobTokGet = () => { if (!mobTok) { mobTok = prefs.mobTok || crypto.randomBytes(12).toString('hex'); if (!prefs.mobTok) { prefs.mobTok = mobTok; savePrefs(); } } return mobTok; };
 const mobIps = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
+/* 1.61.1: a página do celular só atende aparelhos da rede local (casa) — nunca um endereço da internet */
+function mobLocal(ip) { ip = String(ip || '').replace(/^::ffff:/, ''); return ip === '::1' || /^127\./.test(ip) || /^10\./.test(ip) || /^192\.168\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) || /^169\.254\./.test(ip) || /^f[cd][0-9a-f]{2}:/i.test(ip) || /^fe80:/i.test(ip); }
 function mobStart(port) {
   if (mobSrv) return true;
   const tok = mobTokGet();
   mobSrv = http.createServer((req, res) => {
     try {
+      if (!mobLocal(req.socket && req.socket.remoteAddress)) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Só na rede de casa.'); return; }
       const u = new URL(req.url, 'http://x'), tq = Buffer.from(String(u.searchParams.get('t') || '')), tb = Buffer.from(tok), ok = tq.length === tb.length && crypto.timingSafeEqual(tq, tb);
       if (!ok) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Link inválido. Abra o link mostrado em Ajustes › Celular.'); return; }
       if (u.pathname === '/s.json') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(mobState); return; }

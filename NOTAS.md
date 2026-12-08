@@ -1,3 +1,7 @@
+Versão 1.61.1 — celular só na rede de casa
+
+- A página do celular passa a recusar qualquer acesso que não venha da rede local (Wi-Fi de casa). Antes, ela respondia em todas as redes do computador.
+
 Versão 1.61.0 — experiência de uso
 
 - Análises organizada em três grupos: Estratégias e entradas, Modelo e mercado, Ao vivo e saídas.
