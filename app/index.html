@@ -2168,7 +2168,7 @@ function renderCore(){
    return '<details class="fimg"'+(fimOpen?' open':'')+'><summary class="grp fim"><i></i>Encerrados <em>'+it.length+(it.length===1?' jogo':' jogos')+(gg+rr?' · '+gg+' Green · '+rr+' Red':'')+'</em><span class="fimt"></span></summary>'+body+'</details>'}
   const la=g==='live'?'<span class="grp-up">'+(LS.get('rt_live_at',0)?'Atualizado às '+new Date(LS.get('rt_live_at',0)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+(cfg.liveOn&&!demo()?'<button type="button" class="grp-rf" data-liverf="1" title="Atualizar placares agora" aria-label="Atualizar placares agora"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>':'')+'</span>':'';
   const ns=it.reduce((a,x)=>a+x.ss.length,0);
-  return '<div class="grp '+g+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+'</div>'+body}).join(''))}
+  return '<div class="grp '+(g==='fav'?'fvg':g)+'"><i></i>'+t+' <em>'+it.length+(it.length===1?' jogo':' jogos')+(ns>it.length?' · '+ns+' sinais':'')+'</em>'+la+'</div>'+body}).join(''))}
  /* KPIs */
  $('#kSt').textContent=today?'Sinais hoje':tmr?'Sinais previstos':'Sinais do dia';
  $('#kJ').textContent=rows.length;$('#kJl').textContent=rows.length?(n=>'em '+n+(n===1?' liga':' ligas'))([...new Set(rows.map(r=>r.f.league.id))].length):'';
@@ -2717,7 +2717,7 @@ function btPage(){const el=$('#btBody');if(!el)return;
 
 /* ===== Minha banca: entradas pessoais, tudo em % da banca ===== */
 const BTK='rt_bets'+sfx(),BCK='rt_bank'+sfx();
-let bkEdit=null,bkPer='all',bkDelArm=null,bkAll=false;
+let bkEdit=null,bkPer='all',bkDelArm=null,bkAll=false,bkInl=null;
 const bkCfg=()=>Object.assign({valor:0,stake:2,lay:5,show:false},LS.get(BCK,{}));
 const bets=()=>LS.get(BTK,[]);
 /* mesmo padrão de sinal do resto do app: + e − (sinal de menos tipográfico) */
@@ -2758,7 +2758,7 @@ function svgMulti(series,yFmt,fixed,Wd,xl){series=series.map(x=>Object.assign({}
 function bkFormFill(e){const C=bkCfg();e=e||{};$('#bkD').value=e.d||day();$('#bkJ').value=e.jogo||'';$('#bkS').value=e.sid&&strats.some(s=>s.id===e.sid)?e.sid:'';$('#bkT').value=e.tipo||'back';
  $('#bkOi').value=e.oi??'';$('#bkOo').value=e.oo??'';$('#bkSt').value=e.st??(e.tipo==='lay'?C.lay:C.stake);$('#bkR').value=e.res||'a';$('#bkN').value=e.nota||'';$('#bkJ').dataset.k=e.k||'';
  $('#bkAdd').textContent=bkEdit?'Salvar alteração':'Anotar entrada';$('#bkCx').hidden=!bkEdit;bkHint()}
-function bkHint(){const tp=$('#bkT').value,r=$('#bkR').value;$('#bkStL').textContent=tp==='lay'?'Responsabilidade (% da banca)':'Stake (% da banca)';$('#bkOo').closest('.fld').classList.toggle('dimf',r!=='s');
+function bkHint(){const tp=$('#bkT').value,r=$('#bkR').value;$('#bkStL').textContent=tp==='lay'?'Responsabilidade (% da banca)':'Stake (% da banca)';
  const e={tipo:tp,oi:parseFloat(String($('#bkOi').value).replace(',','.')),oo:parseFloat(String($('#bkOo').value).replace(',','.')),st:parseFloat(String($('#bkSt').value).replace(',','.')),res:r};
  $('#bkPrev').innerHTML=betDone(e)&&e.oi>1&&e.st?'Resultado: <b class="'+(betPL(e)>=0?'pos':'neg')+'">'+pctBR(betPL(e),2)+' da banca</b>':r==='a'?($('#bkJ').dataset.k?'Em aberto: o resultado entra sozinho quando o app conferir o sinal':'Em aberto: edite a entrada depois para colocar o resultado'):''}
 function mobUI(){const el=$('#mobUrls');if(!el||!DESK||!window.radar.mobInfo)return;const I=window.radar.mobInfo(),port=8787;
@@ -2787,7 +2787,11 @@ function bankUI(){riskUI();const el=$('#bkBody');if(!el)return;const C=bkCfg(),a
     return '<tr><td><span class="nm"><i class="sw" style="background:'+s.col+'"></i>'+esc(s.nome)+'</span></td><td class="num">'+s.a.length+'</td><td class="num">'+pct0(w/s.a.length*100,0)+'</td><td class="num '+(p>=0?'pos':'neg')+'">'+pctBR(p)+'</td><td class="num '+(p>=0?'pos':'neg')+'">'+(sk?pctBR(p/sk*100):'—')+'</td><td class="num">'+oddBR(om)+'</td><td>'+(st&&s.a.length>=5&&Math.abs((+st.odd_media||0)-om)>=.02?'<button type="button" class="sm ghost" data-bkodd="'+esc(st.id)+'" data-v="'+om.toFixed(2)+'" title="Usa a sua odd média real no cálculo do acerto necessário">Usar '+oddBR(om)+' na estratégia</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'}
  h+='<h2>Entradas</h2>'+(B.length?'<div class="panel scroll"><table class="pt bkt"><thead><tr><th>Dia</th><th>Jogo</th><th>Estratégia</th><th class="num">Odd entrada</th><th class="num">Odd saída</th><th class="num">Stake</th><th>Resultado</th><th class="num">Lucro</th><th></th></tr></thead><tbody>'+
   (bkAll?B:B.slice(0,25)).map(e=>{const st=strats.find(s=>s.id===e.sid),p=betPL(e),R={g:['Green','ok'],r:['Red','bad'],s:['Saí antes',''],v:['Anulada',''],a:['Em aberto','wa']}[e.res]||['—',''];
-   return '<tr><td class="dim bk-d">'+brDate(e.d).slice(0,5)+'</td><td><span class="bk-j">'+esc(e.jogo||'—')+'</span>'+(e.nota?'<small class="dim bk-n">'+esc(e.nota)+'</small>':'')+'</td><td>'+(st?'<span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+'</span>':'<span class="dim">'+esc(e.snome||'Outra')+'</span>')+' <span class="tag">'+(e.tipo==='lay'?'lay':'back')+'</span></td><td class="num">'+(e.oi?oddBR(e.oi):'—')+'</td><td class="num">'+(e.oo?oddBR(e.oo):'—')+'</td><td class="num">'+pct0(+e.st,1)+'</td><td><span class="sit '+R[1]+'">'+R[0]+'</span></td><td class="num '+(betDone(e)?p>=0?'pos':'neg':'')+'">'+(betDone(e)?pctBR(p,2):'—')+'</td><td class="bk-a"><button type="button" class="ib" data-bkedit="'+e.id+'" title="Editar" aria-label="Editar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button type="button" class="ib'+(bkDelArm===e.id?' danger':'')+'" data-bkdel="'+e.id+'" title="'+(bkDelArm===e.id?'Clique de novo para apagar':'Apagar')+'" aria-label="Apagar">'+(bkDelArm===e.id?'Apagar?':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>')+'</button></td></tr>'}).join('')+'</tbody></table></div>'+(B.length>25?'<div class="row-btn" style="margin-top:10px"><button type="button" class="ghost" data-bkall="1">'+(bkAll?'Mostrar só as 25 mais recentes':'Mostrar todas as '+B.length+' entradas')+'</button></div>':'')
+   const c0='<tr'+(bkInl===e.id?' class="bk-ed"':'')+'><td class="dim bk-d">'+brDate(e.d).slice(0,5)+'</td><td><span class="bk-j">'+esc(e.jogo||'—')+'</span>'+(e.nota?'<small class="dim bk-n">'+esc(e.nota)+'</small>':'')+'</td><td>'+(st?'<span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+'</span>':'<span class="dim">'+esc(e.snome||'Outra')+'</span>')+' <span class="tag tg-'+(e.tipo==='lay'?'lay':'back')+'">'+(e.tipo==='lay'?'lay':'back')+'</span></td>';
+   /* 1.56: o lápis edita na própria linha (odd de entrada, odd de saída, stake e resultado) */
+   if(bkInl===e.id){const v=x=>x==null?'':String(x).replace('.',','),RO=[['a','Em aberto'],['g','Green'],['r','Red'],['s','Saí antes do fim'],['v','Anulada']];
+    return c0+'<td class="num"><input class="bk-in" data-bki="oi" inputmode="decimal" value="'+esc(v(e.oi))+'" aria-label="Odd de entrada"></td><td class="num"><input class="bk-in" data-bki="oo" inputmode="decimal" value="'+esc(v(e.oo))+'" placeholder="se saiu" aria-label="Odd de saída"></td><td class="num"><input class="bk-in" data-bki="st" inputmode="decimal" value="'+esc(v(e.st))+'" aria-label="Stake em % da banca"></td><td><select class="bk-in" data-bki="res" aria-label="Resultado">'+RO.map(([k,t])=>'<option value="'+k+'"'+(e.res===k?' selected':'')+'>'+t+'</option>').join('')+'</select></td><td class="num dim">—</td><td class="bk-a"><button type="button" class="ib ok" data-bkis="'+e.id+'" title="Salvar (Enter)" aria-label="Salvar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" class="ib" data-bkic="1" title="Cancelar (Esc)" aria-label="Cancelar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>'}
+   return c0+'<td class="num">'+(e.oi?oddBR(e.oi):'—')+'</td><td class="num">'+(e.oo?oddBR(e.oo):'—')+'</td><td class="num">'+pct0(+e.st,1)+'</td><td><span class="sit '+R[1]+'">'+R[0]+'</span></td><td class="num '+(betDone(e)?p>=0?'pos':'neg':'')+'">'+(betDone(e)?pctBR(p,2):'—')+'</td><td class="bk-a"><button type="button" class="ib" data-bkedit="'+e.id+'" title="Editar" aria-label="Editar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button type="button" class="ib'+(bkDelArm===e.id?' danger':'')+'" data-bkdel="'+e.id+'" title="'+(bkDelArm===e.id?'Clique de novo para apagar':'Apagar')+'" aria-label="Apagar">'+(bkDelArm===e.id?'Apagar?':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>')+'</button></td></tr>'}).join('')+'</tbody></table></div>'+(B.length>25?'<div class="row-btn" style="margin-top:10px"><button type="button" class="ghost" data-bkall="1">'+(bkAll?'Mostrar só as 25 mais recentes':'Mostrar todas as '+B.length+' entradas')+'</button></div>':'')
   :'<div class="empty">Nenhuma entrada '+(bkPer==='all'?'anotada ainda':'neste período')+'. Use o formulário acima ou o menu ⋯ de um sinal → “Anotar entrada”.</div>');
  el.innerHTML=h;if(!bkEdit&&!$('#bkD').value)bkFormFill(null)}
 function bkSave(){const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:null};
@@ -2803,6 +2807,17 @@ function bkFromSignal(k){const s=sigs.find(x=>x.k===k);const h=hist()[k],p=LS.ge
  const m=s?mktOf(s):null;bkEdit=null;location.hash='#banca';
  setTimeout(()=>{bkFormFill({jogo,sid:st?st.id:'',tipo:st&&isLay(st)?'lay':'back',oi:m?m.o:null,k,d:day(),res:h&&h.r?h.r:'a'});$('#bkOi').focus();$('#bkForm').scrollIntoView({behavior:'smooth',block:'start'})},60)}
 
+
+/* 1.56 · edição na linha da Banca. Odd de saída preenchida = "Saí antes do fim" (o lucro sai das duas odds e a entrada deixa de seguir o sinal);
+   odd de saída apagada = volta a seguir o resultado do sinal, se ele existir */
+function bkInlSave(id){const row=document.querySelector('[data-bkis="'+id+'"]');if(!row)return;const tr=row.closest('tr'),g=n=>{const el=tr.querySelector('[data-bki="'+n+'"]');return el?el.value:''},num=n=>{const x=parseFloat(String(g(n)).trim().replace(',','.'));return isFinite(x)?x:null};
+ const B=bets(),i=B.findIndex(x=>x.id===id);if(i<0)return;const e=Object.assign({},B[i]),oi=num('oi'),oo=num('oo'),st=num('st');let res=g('res');
+ if(!(oi>1)){toast('Coloque a odd de entrada');return}if(!(st>0&&st<=100)){toast('Stake entre 0 e 100%');return}if(oo!=null&&!(oo>1)){toast('Odd de saída inválida');return}
+ const hk=e.k&&hist()[e.k];
+ if(oo>1){res='s'}else if(res==='s'){if(B[i].oo>1&&hk&&hk.r)res=hk.r;else{toast('Coloque a odd em que você saiu');return}}
+ e.oi=oi;e.st=Math.round(st*100)/100;if(oo>1)e.oo=oo;else delete e.oo;e.res=res;
+ if(hk&&hk.r&&res===hk.r){e.sync=1;if(hk.pl!=null)e.plp=hk.pl;else delete e.plp}else{delete e.sync;delete e.plp}
+ B[i]=e;LS.set(BTK,B);bkInl=null;toast(res==='s'?'Entrada atualizada: saída a '+oddBR(oo):'Entrada atualizada');bankUI();try{render()}catch(x){_ce(x)}}
 /* ===== previsões guardadas de forma enxuta (só o que o app usa) ===== */
 function slimPred(p){if(!p||!p.teams)return p||{};
  const T=t=>t?{id:t.id,name:t.name,last_5:t.last_5?{goals:t.last_5.goals}:undefined,league:t.league?{form:t.league.form,fixtures:t.league.fixtures,goals:t.league.goals?{for:{average:t.league.goals.for?.average},against:{average:t.league.goals.against?.average}}:undefined,failed_to_score:t.league.failed_to_score,clean_sheet:t.league.clean_sheet}:undefined}:t;
@@ -3278,11 +3293,17 @@ $('#bkS').addEventListener('change',()=>{const st=strats.find(s=>s.id===$('#bkS'
 $('#bkT').addEventListener('change',()=>{$('#bkSt').value=$('#bkT').value==='lay'?bkCfg().lay:bkCfg().stake;bkHint()});
 $('#bkJ').addEventListener('change',()=>{const v=$('#bkJ').value.trim(),m=sigs.filter(s=>s.f.teams.home.name+' x '+s.f.teams.away.name===v);$('#bkJ').dataset.k=m.length===1?m[0].k:'';if(m.length===1&&!$('#bkS').value){$('#bkS').value=m[0].st.id;$('#bkS').dispatchEvent(new Event('change'))}});
 ['#bkOi','#bkOo','#bkSt','#bkR'].forEach(id=>{$(id).addEventListener('input',bkHint);$(id).addEventListener('change',bkHint)});
+/* 1.56: preencher a odd de saída marca "Saí antes do fim" */
+$('#bkOo').addEventListener('input',()=>{const v=parseFloat(String($('#bkOo').value).replace(',','.'));if(v>1&&$('#bkR').value!=='s'){$('#bkR').value='s';bkHint()}});
+$('#bkBody').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||t.dataset.bki==null)return;if(e.key==='Enter'){e.preventDefault();const b=t.closest('tr').querySelector('[data-bkis]');if(b)bkInlSave(b.dataset.bkis)}else if(e.key==='Escape'){bkInl=null;bankUI()}});
+$('#bkBody').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.bki==='oo'){const v=parseFloat(String(t.value).replace(',','.'));const s=t.closest('tr').querySelector('[data-bki="res"]');if(s&&v>1)s.value='s'}});
 $('#bkAdd').addEventListener('click',bkSave);
 $('#bkCx').addEventListener('click',()=>{bkEdit=null;bkFormFill(null)});
 $('#bkBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.bkall){bkAll=!bkAll;bankUI();return}
- if(t.dataset.bkedit){bkEdit=t.dataset.bkedit;bkFormFill(bets().find(x=>x.id===bkEdit));$('#bkForm').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.dataset.bkedit){bkInl=t.dataset.bkedit;bankUI();setTimeout(()=>{const q=document.querySelector('#bkBody [data-bki="oo"]');if(q)q.focus()},0);return}
+ if(t.dataset.bkis){bkInlSave(t.dataset.bkis);return}
+ if(t.dataset.bkic){bkInl=null;bankUI();return}
  if(t.dataset.bkdel){if(bkDelArm!==t.dataset.bkdel){bkDelArm=t.dataset.bkdel;bankUI();setTimeout(()=>{if(bkDelArm===t.dataset.bkdel){bkDelArm=null;bankUI()}},4000);return}LS.set(BTK,bets().filter(x=>x.id!==bkDelArm));bkDelArm=null;toast('Entrada apagada');bankUI();return}
  if(t.dataset.bkodd){const st=strats.find(s=>s.id===t.dataset.bkodd);if(!st)return;st.odd_media=+t.dataset.v;LS.set('rt_strats2',strats);toast(st.nome+': odd média agora é '+oddBR(st.odd_media));bankUI();render()}});
 $('#btBody').addEventListener('click',e=>{const tr=e.target.closest('[data-btst]');if(!tr)return;btSt=tr.dataset.btst;btListN=30;btPage();const hd=$('.bt-dh');if(hd)hd.scrollIntoView({behavior:'smooth',block:'start'})});

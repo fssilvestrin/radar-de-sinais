@@ -731,6 +731,36 @@ async def main():
         confere('1.55: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.56: banca com odd de saída na linha, etiquetas lay/back e cabeçalho Acompanhando')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{const s=sigs.find(x=>isLay(x.st))||sigs[0],k=s.k,h=hist();h[k]=Object.assign({},LS.get(PK(),{})[k]||{s:s.st.id,d:day(),fid:s.f.fixture.id},{r:'g',pl:2,auto:true});LS.set(HK(),h);
+          const bt=enterBet(k,50,'card');const B=bets();B.find(x=>x.k===k).st=10;LS.set(BTK,B);betsSync();return{k,id:bt.id,lay:isLay(s.st)}})())"""))
+        k, bid = r['k'], r['id']
+        await ev("location.hash='#banca'"); await pg.wait_for_timeout(500)
+        r = J(await ev("""JSON.stringify({lay:!!document.querySelector('#bkBody .tag.tg-lay'),c:getComputedStyle(document.querySelector('#bkBody .tag.tg-lay')||document.body).color})"""))
+        confere('1.56: etiqueta lay em rosa clarinho na Banca', r['lay'] and r['c'] == 'rgb(244, 192, 209)', r)
+        await ev(f"document.querySelector('[data-bkedit=\"{bid}\"]').click()"); await pg.wait_for_timeout(300)
+        r = J(await ev("""JSON.stringify({ed:!!document.querySelector('#bkBody tr.bk-ed'),foc:document.activeElement&&document.activeElement.dataset.bki,form:document.querySelector('#bkAdd').textContent})"""))
+        confere('1.56: o lápis abre a edição na própria linha, com o cursor na odd de saída', r['ed'] and r['foc'] == 'oo' and r['form'] == 'Anotar entrada', r)
+        await pg.keyboard.type('30'); await pg.wait_for_timeout(100)
+        sel = await ev("document.querySelector('#bkBody [data-bki=\"res\"]').value")
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        r = J(await ev(f"""JSON.stringify((()=>{{const b=bets().find(x=>x.id==='{bid}'),c=(+cfg.comissao||0)/100;return{{res:b.res,oo:b.oo,sync:!!b.sync,plp:b.plp??null,pl:betPL(b),exp:(10*(1-50/30)/(50-1))*(1)}}}})())"""))
+        confere('1.56: preencher a odd de saída marca "Saí antes do fim" e o lucro sai das duas odds (deixa de seguir a regra do sinal)',
+                sel == 's' and r['res'] == 's' and r['oo'] == 30 and not r['sync'] and r['plp'] is None and abs(r['pl'] - r['exp']) < 1e-9, r)
+        await ev(f"document.querySelector('[data-bkedit=\"{bid}\"]').click()"); await pg.wait_for_timeout(200)
+        await pg.fill('#bkBody [data-bki="oo"]', ''); await ev("document.querySelector('#bkBody [data-bkis]').click()"); await pg.wait_for_timeout(300)
+        r = J(await ev(f"""JSON.stringify((()=>{{const b=bets().find(x=>x.id==='{bid}');return{{res:b.res,oo:b.oo??null,sync:!!b.sync,plp:b.plp??null}}}})())"""))
+        confere('1.56: apagar a odd de saída volta a seguir o resultado do sinal', r['res'] == 'g' and r['oo'] is None and r['sync'] and r['plp'] == 2, r)
+        await ev("location.hash='#hoje';const id=sigs[0].f.fixture.id;favToggle(id);render()"); await pg.wait_for_timeout(500)
+        for vw in ('cards', 'list'):
+            await ev(f"view='{vw}';render()"); await pg.wait_for_timeout(300)
+            r = J(await ev("""JSON.stringify((()=>{const g=document.querySelector('#list .grp.fvg');if(!g)return{ok:false};const R=g.getBoundingClientRect(),e=g.querySelector('em').getBoundingClientRect();return{ok:true,w:R.width,h:R.height,one:Math.abs(e.top-R.top)<8&&e.height<20,old:!!document.querySelector('#list .grp.fav')}})())"""))
+            confere(f'1.56: cabeçalho "Acompanhando" alinhado numa linha só ({vw})', r['ok'] and r['w'] > 300 and r['one'] and not r['old'], r)
+        confere('1.56: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)

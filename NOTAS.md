@@ -1,3 +1,10 @@
+Versão 1.56.0 — Banca com odd de saída na linha
+
+- Banca: o lápis edita a entrada na própria linha (odd de entrada, odd de saída, stake e resultado). Enter salva, Esc cancela.
+- Preencher a odd de saída marca "Saí antes do fim": o lucro passa a sair das duas odds e a entrada deixa de seguir a regra do sinal. Apagar a odd de saída volta a seguir o resultado do sinal. O campo Odd de saída do formulário também fica sempre ativo e muda o resultado sozinho.
+- Etiquetas da Banca: lay em rosa clarinho e back em azul clarinho.
+- Corrigido o cabeçalho "Acompanhando" (jogos favoritados), que ficava desalinhado nos cards e na lista.
+
 Versão 1.55.0 — validação com o backtest, base de odds reais e ajustes de tela
 
 - Validação das estratégias (Desempenho): nova coluna Backtest com o acerto que a estratégia prometia; nova situação "Abaixo do backtest" (60+ entradas e acerto real, mesmo no topo da faixa, abaixo do backtest); com 10+ odds reais de entrada, o acerto necessário passa a ser calculado com as suas odds. Quando uma estratégia muda de situação (Aprovada, Reprovada, Abaixo do backtest), o app avisa e manda no Telegram.

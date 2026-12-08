@@ -473,11 +473,17 @@ $('#bkS').addEventListener('change',()=>{const st=strats.find(s=>s.id===$('#bkS'
 $('#bkT').addEventListener('change',()=>{$('#bkSt').value=$('#bkT').value==='lay'?bkCfg().lay:bkCfg().stake;bkHint()});
 $('#bkJ').addEventListener('change',()=>{const v=$('#bkJ').value.trim(),m=sigs.filter(s=>s.f.teams.home.name+' x '+s.f.teams.away.name===v);$('#bkJ').dataset.k=m.length===1?m[0].k:'';if(m.length===1&&!$('#bkS').value){$('#bkS').value=m[0].st.id;$('#bkS').dispatchEvent(new Event('change'))}});
 ['#bkOi','#bkOo','#bkSt','#bkR'].forEach(id=>{$(id).addEventListener('input',bkHint);$(id).addEventListener('change',bkHint)});
+/* 1.56: preencher a odd de saída marca "Saí antes do fim" */
+$('#bkOo').addEventListener('input',()=>{const v=parseFloat(String($('#bkOo').value).replace(',','.'));if(v>1&&$('#bkR').value!=='s'){$('#bkR').value='s';bkHint()}});
+$('#bkBody').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||t.dataset.bki==null)return;if(e.key==='Enter'){e.preventDefault();const b=t.closest('tr').querySelector('[data-bkis]');if(b)bkInlSave(b.dataset.bkis)}else if(e.key==='Escape'){bkInl=null;bankUI()}});
+$('#bkBody').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.bki==='oo'){const v=parseFloat(String(t.value).replace(',','.'));const s=t.closest('tr').querySelector('[data-bki="res"]');if(s&&v>1)s.value='s'}});
 $('#bkAdd').addEventListener('click',bkSave);
 $('#bkCx').addEventListener('click',()=>{bkEdit=null;bkFormFill(null)});
 $('#bkBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.bkall){bkAll=!bkAll;bankUI();return}
- if(t.dataset.bkedit){bkEdit=t.dataset.bkedit;bkFormFill(bets().find(x=>x.id===bkEdit));$('#bkForm').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.dataset.bkedit){bkInl=t.dataset.bkedit;bankUI();setTimeout(()=>{const q=document.querySelector('#bkBody [data-bki="oo"]');if(q)q.focus()},0);return}
+ if(t.dataset.bkis){bkInlSave(t.dataset.bkis);return}
+ if(t.dataset.bkic){bkInl=null;bankUI();return}
  if(t.dataset.bkdel){if(bkDelArm!==t.dataset.bkdel){bkDelArm=t.dataset.bkdel;bankUI();setTimeout(()=>{if(bkDelArm===t.dataset.bkdel){bkDelArm=null;bankUI()}},4000);return}LS.set(BTK,bets().filter(x=>x.id!==bkDelArm));bkDelArm=null;toast('Entrada apagada');bankUI();return}
  if(t.dataset.bkodd){const st=strats.find(s=>s.id===t.dataset.bkodd);if(!st)return;st.odd_media=+t.dataset.v;LS.set('rt_strats2',strats);toast(st.nome+': odd média agora é '+oddBR(st.odd_media));bankUI();render()}});
 $('#btBody').addEventListener('click',e=>{const tr=e.target.closest('[data-btst]');if(!tr)return;btSt=tr.dataset.btst;btListN=30;btPage();const hd=$('.bt-dh');if(hd)hd.scrollIntoView({behavior:'smooth',block:'start'})});
