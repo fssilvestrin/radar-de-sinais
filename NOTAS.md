@@ -1,3 +1,9 @@
+Versão 1.52.1 — Backtest com a seleção do dia
+
+- Novo bloco "Com a seleção do dia" no Backtest: roda a seleção automática nos últimos 30% das datas baixadas, só com as estratégias ligadas, e mostra jogos por dia (média, dia cheio e máximo), acerto, lucro e yield dos escolhidos, dos que ficariam de fora e de todos.
+- Usa as mesmas faixas da seleção ao vivo (até 20 com vantagem clara, até o teto só com vantagem alta, mínimo de 10 com vantagem positiva).
+- Sem olhar o resultado do próprio jogo: previsão do ML feita fora da amostra e acerto da estratégia só do período antigo. Aviso na tela: os filtros foram ajustados olhando os mesmos anos, então tende a ser um pouco otimista.
+
 Versão 1.52.0 — seleção automática do dia e ajuste automático das estratégias
 
 Seleção automática do dia

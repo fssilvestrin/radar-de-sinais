@@ -2372,3 +2372,7 @@ html.light .kv.edge b.pos{color:var(--g)}
 /* 1.52 · ajuste automático (Ajustes) */
 .aa-log{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--mute)}
 .aa-log b{color:var(--ink);font-weight:600}
+/* 1.52.1 · Backtest: seleção do dia */
+.sel-k{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}
+@media(max-width:1100px){.sel-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sel-t tr.on td{font-weight:600}

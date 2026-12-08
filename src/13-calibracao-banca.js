@@ -121,6 +121,7 @@ function btPage(){const el=$('#btBody');if(!el)return;
  let h='<div class="kpis kpis4"><div class="kpi main"><span>Jogos testados</span><b>'+BR.length.toLocaleString('pt-BR')+'</b><small>'+ns+' ligas · '+seas+' anos de jogos · modelo '+(model==='dc'?'avançado':'simples')+'</small></div>'+
   '<div class="kpi"><span>Acima do necessário</span><b>'+okN+' de '+R.length+'</b><small>confirmadas pela margem de erro</small></div>'+
   '<div class="kpi"><span>Melhor yield</span><b class="'+(best&&best.S.yld>=0?'pos':'neg')+'">'+(best?nBR(best.S.yld)+'%':'—')+'</b><small>'+(best?esc(best.st.nome)+' · '+best.S.n+' sinais':'nenhuma com 30+ sinais')+'</small></div></div>';
+ h+='<div id="btSel"></div>';
  h+='<h2>Resumo por estratégia</h2><p class="note lead">Clique numa linha para ver os gráficos dela. Lucro em unidades: no back, 1 unidade = o valor apostado (com a odd média da estratégia); no lay, 1 unidade = a responsabilidade (com a odd do lay e a perda na saída).</p>'+
   '<div class="panel scroll"><table class="pt btt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num">Acerto</th><th class="num">Base</th><th class="num">Necessário</th><th class="num">Lucro</th><th class="num">Yield</th><th>Situação</th></tr></thead><tbody>'+
   R.map(r=>'<tr data-btst="'+esc(r.st.id)+'"'+(r.st.id===btSt?' class="on"':'')+'><td><span class="nm"><i class="sw" style="background:'+scol(r.st)+'"></i>'+esc(r.st.nome)+(r.st.sombra?' <span class="tag">sombra</span>':'')+(r.st.ativo?'':' <span class="dim">· desligada</span>')+'</span></td><td class="num">'+r.S.n+'</td><td class="num big">'+pc0(r.S.acc)+(r.S.n>=5?'<small class="ci">'+Math.round(r.S.w[0])+'–'+Math.round(r.S.w[1])+'%</small>':'')+'</td><td class="num">'+pc0(r.base)+'</td><td class="num">'+pc0(r.nec)+'</td><td class="num '+(r.S.lucro==null?'':r.S.lucro>=0?'pos':'neg')+'">'+(r.S.lucro==null?'—':nBR(r.S.lucro)+' un.')+'</td><td class="num '+(r.S.yld==null?'':r.S.yld>=0?'pos':'neg')+'">'+(r.S.yld==null?'—':nBR(r.S.yld)+'%')+'</td><td><span class="sit '+r.cls+'">'+r.sit+'</span></td></tr>').join('')+'</tbody></table></div>';
@@ -141,7 +142,7 @@ function btPage(){const el=$('#btBody');if(!el)return;
    h+='<div class="panel bt-c"><div class="bt-ch"><b>Por força do sinal</b><span class="dim">sinais com mais folga acertam mais?</span></div>'+(fItems.length?hBars(fItems,D.nec):'<p class="note">Sem dados de força.</p>')+'</div></div>'}}
  h+='<p class="note" style="margin-top:18px">Aproximações: a probabilidade de vitória vem do modelo (não da previsão da API), “últimos 5” considera só jogos da liga, a “Previsão API” não existe no histórico (filtro ignorado) e “mandante marcou primeiro” conta como aprovado. Nos lays, a saída usa o minuto dos gols quando os lances já foram conferidos (linha “Saída dos lays” no topo); senão, é estimada pelo placar do intervalo e final. O lucro usa a odd média que você definiu, não a odd real de cada jogo — e os jogos filtrados costumam pagar menos que a média, então trate lucro e yield como teto.</p>';
  h+=btReval();h+=btHoldHtml(BR);
- el.innerHTML=h}
+ el.innerHTML=h;try{selBtUI()}catch(e){_ce(e)}}
 
 /* ===== Minha banca: entradas pessoais, tudo em % da banca ===== */
 const BTK='rt_bets'+sfx(),BCK='rt_bank'+sfx();

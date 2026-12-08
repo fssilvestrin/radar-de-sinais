@@ -131,6 +131,19 @@ async def main():
             await asyncio.sleep(.5)
             if await ev("btRecs.length>0&&!btBusy"): break
         confere('baixa e monta o histórico simulado', await ev('btRecs.length') > 1000)
+        print('1.52.1: backtest com a seleção do dia')
+        await ev("location.hash='#backtest'"); await asyncio.sleep(1)
+        for _ in range(60):
+            await asyncio.sleep(.5)
+            if await ev("!!(_selBt&&_selBt.r)&&!_selBtBusy"): break
+        r = J(await ev("JSON.stringify(_selBt&&_selBt.r)"))
+        confere('simula a seleção no período recente e separa escolhidos e de fora', bool(r) and r['sel']['n'] + r['out']['n'] == r['all']['n'] and r['sel']['n'] > 0 and r['gSel']['max'] <= r['mx'] and r['gSel']['m'] <= r['gAll']['m'], r)
+        t = await ev("(document.querySelector('#btSel')||{}).innerText||''")
+        confere('mostra o painel com o aviso de otimismo', 'Com a seleção do dia' in t and 'otimista' in t and 'Ficaram de fora' in t, t[:200])
+        r = J(await ev("""(()=>{const G=(n,e)=>Array.from({length:n},(_,i)=>({id:e+'_'+i,e,fz:0}));
+          return JSON.stringify([selPick(G(40,5),30).size,selPick(G(40,9),30).size,selPick(G(40,1),30).size,selPick(G(5,-1),30).size,selPick(G(10,5).concat(G(25,9)),30).size])})()"""))
+        confere('no backtest usa as mesmas faixas da seleção ao vivo (20 / teto / mínimo 10 / nenhum sem vantagem)', r == [20, 30, 10, 0, 25], r)
+        await ev("location.hash='#estrategias'"); await asyncio.sleep(.3)
         await asyncio.sleep(1.8)
         c = J(await ev("JSON.stringify(LS.get('rt_calib',{}))"))
         confere('A2 · calcula a calibragem da odd justa', len(c) > 3, c)
