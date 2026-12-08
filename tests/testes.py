@@ -854,6 +854,50 @@ async def main():
         confere('1.61: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.62: segunda entrada e "também passou"')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)
+        r = J(await ev("""JSON.stringify((()=>{const S=id=>strats.find(x=>x.id===id),ids=a=>pickHits(a.map(S),{}).keep.map(x=>x.id).join(',');const o={};
+          o.def=cfg.par2.slice().sort().join(',');o.a=ids(['e_casa','e_o05ht','e_lay01']);o.b=ids(['e_o05ft','e_o15']);
+          cfg.par2=cfg.par2.filter(k=>k!=='e_o05ht>e_casa');o.c=ids(['e_casa','e_o05ht','e_lay01']);
+          cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);cfg.umPorJogo=false;cfg.corrOn=false;o.d=ids(['e_casa','e_o05ht']);cfg.umPorJogo=true;cfg.corrOn=true;return o})())"""))
+        confere('1.62: pares liberados de fábrica (Over 0.5 HT e Lay 0x1 com Back Mandante, Over 1.5 e Over 0.5 FT)', r['def'] == ','.join(sorted(['e_o05ht>e_casa','e_o05ht>e_o15','e_o05ht>e_o05ft','e_lay01>e_casa','e_lay01>e_o15','e_lay01>e_o05ft'])), r)
+        confere('1.62: no máximo 2 entradas por jogo; a segunda é a melhor das que têm o par liberado', r['a'] == 'e_casa,e_o05ht', r)
+        confere('1.62: par desligado ou fora da lista continua com uma entrada só', r['b'] == 'e_o05ft' and r['c'] == 'e_casa,e_lay01', r)
+        confere('1.62: com "Uma entrada por jogo" desligado, os pares não mudam nada', r['d'] == 'e_casa,e_o05ht', r)
+        await ev("(()=>{['e_casa','e_o05ht','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3','4'])})()")
+        await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_lay01']||{};return{alt:!!e.alt,sh:!!e.sh,por:e.por,sig:sigs.some(s=>s.k==='1:e_lay01'),two:sigs.some(s=>s.k==='1:e_o05ht'),
+          box:document.querySelectorAll('article.card .alt3').length,txt:(document.querySelector('.alt3 .alt-h')||{}).textContent||'',menu:!!document.querySelector('.sgb.alt .more'),mo:!!document.querySelector('.sgb.alt .oc.mo')}})())"""))
+        confere('1.62: a que perdeu o jogo fica guardada como alternativa (fora da conta do dia), com quem ficou com a entrada', r['alt'] and r['sh'] and r['por'] == 'e_casa' and not r['sig'] and r['two'], r)
+        confere('1.62: o cartão mostra "Também passou" com odds e Minha odd, sem o menu de ações', r['box'] >= 1 and 'Também passou' in r['txt'] and 'Back Mandante' in r['txt'] and r['mo'] and not r['menu'], r)
+        for v in ('mesa', 'list'):
+            await ev(f"view='{v}';LS.set('rt_view','{v}');render()"); await pg.wait_for_timeout(400)
+            n = await ev("document.querySelectorAll('.ms-c .alt3, .l3-alt').length")
+            confere(f'1.62: "também passou" aparece também na {v}', n >= 1, n)
+        await ev("view='cards';LS.set('rt_view','cards')")
+        await ev("cfg.par2=cfg.par2.filter(k=>k!=='e_o05ht>e_casa');LS.set('rt_cfg',cfg);run(false)")
+        for _ in range(120):
+            await asyncio.sleep(.5)
+            if not await ev('busy'): break
+        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_o05ht']||{};return{alt:!!e.alt,sh:!!e.sh,sig:sigs.some(s=>s.k==='1:e_o05ht')}})())"""))
+        confere('1.62: desligar o par transforma a segunda entrada em alternativa', r['alt'] and r['sh'] and not r['sig'], r)
+        await ev("cfg.par2.push('e_o05ht>e_casa');LS.set('rt_cfg',cfg);run(false)")
+        for _ in range(120):
+            await asyncio.sleep(.5)
+            if not await ev('busy'): break
+        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_o05ht']||{};return{alt:!!e.alt,sh:!!e.sh,sig:sigs.some(s=>s.k==='1:e_o05ht')}})())"""))
+        confere('1.62: religar o par devolve a segunda entrada como sinal', not r['alt'] and not r['sh'] and r['sig'], r)
+        r = J(await ev("""JSON.stringify((()=>{const H=hist(),d=ymd(new Date(Date.now()-2*864e5));H['901:e_lay01']={s:'e_lay01',n:'x',d,fid:901,r:'g',sh:true,alt:true,por:'e_casa',j:'A x B',lg:'Liga'};H['902:e_lay01']={s:'e_lay01',n:'x',d,fid:902,r:'r',sh:true,j:'C x D',lg:'Liga'};H['903:e_lay01']={s:'e_lay01',n:'x',d,fid:903,r:'g',j:'E x F',lg:'Liga'};LS.set(HK(),H);
+          const ks=fwdEntries(strats.find(x=>x.id==='e_lay01'),{t:'2000-01-01',h:'zz'}).map(x=>x[0]);location.hash='#desempenho';render();const row=[...document.querySelectorAll('#perf tr')].find(t=>t.textContent.includes('Lay 0x1'));
+          return{ks,alt:row?(row.querySelector('.alt-n')||{}).textContent||'':''}})())"""))
+        confere('1.62: Validação conta as alternativas da estratégia (e continua sem as sombras comuns)', '901:e_lay01' in r['ks'] and '903:e_lay01' in r['ks'] and '902:e_lay01' not in r['ks'], r)
+        confere('1.62: Desempenho mostra as alternativas à parte, fora do acerto', '1 alternativa' in r['alt'] and '100%' in r['alt'], r)
+        r = J(await ev("""JSON.stringify((()=>{fill();const el=document.querySelector('#par2');return{n:el.querySelectorAll('input[data-p2]').length,on:el.querySelectorAll('input[data-p2]:checked').length}})())"""))
+        confere('1.62: Ajustes lista os pares com o resultado do backtest, os 6 ligados', r['n'] >= 6 and r['on'] == 6, r)
+        confere('1.62: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)

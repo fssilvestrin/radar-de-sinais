@@ -1,3 +1,10 @@
+Versão 1.62.0 — estratégias que perdiam o jogo para outra
+
+- Segunda entrada no mesmo jogo, só para pares medidos no backtest (2022–2026) que somaram lucro sem piorar a pior sequência de perdas. Ligados de fábrica: Over 0.5 HT e Lay 0x1 junto com Back Mandante, Over 1.5 ou Over 0.5 FT. No máximo 2 entradas por jogo; as duas ocupam vaga no limite do dia. Os pares ficam em Ajustes → Geral → Regras de entrada, onde dá para ligar ou desligar cada um (outros 5 pares aprovados vêm desligados).
+- "Também passou": quando uma estratégia passa num jogo mas outra fica com a entrada, ela aparece no cartão, na mesa e na lista logo abaixo dos sinais, com odds, entrada e Minha odd. Não entra na conta do dia; se você anotar uma entrada nela, vai para a Banca normalmente.
+- Essas alternativas têm o resultado conferido e contam na Validação da estratégia. No Desempenho, aparecem à parte ("+N alternativas · X%"), fora do acerto principal.
+- O Backtest (seleção do dia) também considera a segunda entrada dos pares ligados.
+
 Versão 1.61.1 — celular só na rede de casa
 
 - A página do celular passa a recusar qualquer acesso que não venha da rede local (Wi-Fi de casa). Antes, ela respondia em todas as redes do computador.
