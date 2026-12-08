@@ -125,9 +125,14 @@ async function minMetrics(rows){let used=0;const R=rows.filter(r=>!r.f._cup);
  return used}
 
 /* entradas de hoje seguem o modo sombra atual da estratégia */
-function syncSh(){try{const d=day(),fix=o=>{let ch=false;for(const k in o){const e=o[k];if(!e||e.d!==d)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;const want=!!st.sombra||!!e.cr||!!e.cap||!!e.alt;if(!!e.sh!==want){if(want)e.sh=true;else delete e.sh;ch=true}}return ch};
+function syncSh(){try{const d=day(),fix=o=>{let ch=false;for(const k in o){const e=o[k];if(!e||e.d!==d)continue;const st=strats.find(x=>x.id===e.s);if(!st||e.alt)continue;const want=!!st.sombra||!!e.cr||!!e.cap||!!e.alt;if(!!e.sh!==want){if(want)e.sh=true;else delete e.sh;ch=true}}return ch};
  const p=LS.get(PK(),{}),h=hist();if(fix(p))LS.set(PK(),p);if(fix(h))LS.set(HK(),h)}catch(e){_ce(e)}}
 syncSh();
+/* 1.64: oportunidades secundárias já guardadas (1.62/1.63, fora da conta) passam a contar quando o jogo teve sinal no dia. Uma vez só */
+if(!LS.get('rt_mig26',false)){try{const pend=LS.get(PK(),{}),h0=hist(),all=[...Object.entries(pend),...Object.entries(h0)],fidOf=(k,e)=>String(e.fid??String(k).split(':')[0]),
+  shown=new Set(all.filter(([k,e])=>e&&!e.sh&&!e.alt).map(([k,e])=>e.d+'|'+fidOf(k,e)));let a=false,b=false;
+  [[pend,0],[h0,1]].forEach(([o,t])=>Object.entries(o).forEach(([k,e])=>{if(!e||!e.alt||!e.sh)return;const st=strats.find(x=>x.id===e.s);if(st&&st.sombra)return;if(shown.has(e.d+'|'+fidOf(k,e))){delete e.sh;delete e.cr;t?b=true:a=true}}));
+  if(a)LS.set(PK(),pend);if(b)LS.set(HK(),h0)}catch(e){_ce(e)}LS.set('rt_mig26',true)}
 /* Lay 1x0 com as saídas novas: os sinais de hoje já conferidos voltam para a fila e são conferidos de novo (1 consulta por lote de 20 jogos) */
 {const ids=LS.get('rt_relay10',null);if(Array.isArray(ids)){try{const h=hist(),p=LS.get(PK(),{}),d=day();let n=0;
  Object.entries(h).forEach(([k,e])=>{if(!ids.includes(e.s)||e.d!==d||!e.auto||!e.fid)return;const st=strats.find(x=>x.id===e.s);const q=Object.assign({},e,{rule:st.resultado});['r','auto','motivo','placar','pl','oe'].forEach(f=>delete q[f]);p[k]=q;delete h[k];n++});
@@ -181,8 +186,6 @@ function reportHtml(mo){const H=Object.entries(hist()).map(([k,e])=>Object.assig
   T('Por estratégia',['Estratégia','Sinais','Green','Red','Acerto','Margem','Necessário','Situação'],sRows)+T('Por liga ou copa',['Liga ou copa','Sinais','Green','Acerto'],lRows)+T('Por força do sinal',['Força','Sinais','Acerto'],A.length?F:'')+
   T('Dia a dia',['Dia','Sinais','Green','Red','Acerto'],D)+T('Anotações',['Dia','Jogo','Estratégia','Resultado','Anotação'],NT)+
   '<p class="f">Estratégias em sombra aparecem na tabela por estratégia, mas ficam fora dos totais. Dados: API-Football; probabilidades por Poisson — referência, não garantia.</p></body></html>'}
-/* 1.62: alternativas da estratégia (jogos que ela perdeu para outra), fora do acerto principal */
-function altTd(AA,s){const e=AA.filter(x=>x.s===s.id&&x.alt&&(x.r==='g'||x.r==='r')),n=e.length;if(!n)return'';const g=e.filter(x=>x.r==='g').length;return'<small class="alt-n" title="Oportunidades secundárias: jogos em que ela também passou, mas outra estratégia ficou com a entrada. Não entram no acerto ao lado; entram na Validação.">+'+n+(n===1?' oportunidade secundária':' oportunidades secundárias')+' · '+Math.round(g/n*100)+'%</small>'}
 function renderDes(all){
  const lgsH={};all.forEach(e=>{const k=e.lg||'Sem liga';lgsH[k]=(lgsH[k]||0)+1});
  if(lgF!=='all'&&lgF!=='cups'&&lgF!=='ligas'&&!lgsH[lgF])lgF='all';
@@ -202,7 +205,7 @@ function renderDes(all){
   const van=acc!=null&&base!=null?acc-base:null,cl=e.map(x=>sigCLV(x._k,x)).filter(x=>x!=null),clv=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null,[sit,cls]=verdict(n,gg,nec,clv,cl.length);if(n>=10&&nec!=null&&!s.sombra){ev++;if(cls==='ok')ok++}
   let rs=0,cur=0;e.slice().sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||''))).forEach(x=>{if(x.r==='r'){cur++;if(cur>rs)rs=cur}else if(x.r==='g')cur=0});
   const kk=s.ativo&&!s.sombra?0:s.ativo?1:2;return{kk,html:'<tr'+(kk?' class="mute"':'')+'><td data-l="Estratégia"><span class="nm"><i class="sw" style="background:'+COLORS[i%COLORS.length]+';color:'+COLORS[i%COLORS.length]+'"></i>'+esc(s.nome)+(s.ativo?(s.sombra?' <span class="tag">sombra</span>':''):' <span class="dim">· desligada</span>')+(+s.forca_min?' <span class="tag">força '+(+s.forca_min)+'+</span>':'')+'</span></td>'+
-   '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+altTd(AA,s)+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td>'+
+   '<td class="num" data-l="Sinais">'+n+(n?' <small class="dim">'+gg+'G '+(n-gg)+'R</small>':'')+'</td><td class="num big" data-l="Acerto">'+pc0(acc)+(n>=5?'<small class="ci">'+Math.round(w[0])+'–'+Math.round(w[1])+'%</small>':'')+'</td>'+
    '<td class="num '+(van==null?'':van>=3?'pos':van<=-3?'neg':'')+'" data-l="Vantagem">'+(van==null?'—':(van>0?'+':'')+Math.round(van)+' pts')+(base!=null?'<small class="ci">base '+Math.round(base)+'%</small>':'')+'</td><td class="num" data-l="Necessário">'+pc0(nec)+'</td><td class="num '+(clv==null?'dim':clv>=0?'pos':'neg')+'" data-l="Odd × fechamento" title="'+(cl.length?'Média de '+cl.length+' sinais: a primeira odd vista contra a de fechamento. Positivo = o sinal pega odd melhor que o mercado no fechamento.':'Ainda sem odd de fechamento registrada')+'">'+(clv==null?'—':(clv>0?'+':'')+clv.toFixed(1).replace('.',',')+'%')+(cl.length&&cl.length<30?' <small class="dim">'+cl.length+'</small>':'')+'</td><td class="num'+(rs>=3?' neg':'')+'" data-l="Pior sequência de Red">'+(n?rs:'—')+'</td><td data-l="Tendência">'+trendHtml(e,COLORS[i%COLORS.length])+'</td><td data-l="Situação"><span class="sit '+cls+'" title="Acima do necessário exige 50+ sinais, margem acima do necessário com a correção por '+nTests()+' estratégias testadas ao mesmo tempo e, com 30+ odds de fechamento, não perder para o fechamento em média.">'+sit+'</span></td></tr>'}}).sort((a,b)=>a.kk-b.kk);
  {/* sombra e desligadas recolhidas por padrão: a tabela mostra primeiro o que está operando */const sh=LS.get('rt_pshow',false),nk=PR.filter(r=>r.kk).length;
   $('#perf').innerHTML=PR.map((r,j)=>(r.kk&&(!j||!PR[j-1].kk)?'<tr class="psep"><td colspan="9"><button type="button" class="pstg" data-pshow="1" aria-expanded="'+sh+'">Em teste (sombra) e desligadas <em>'+nk+'</em> <span>'+(sh?'esconder':'mostrar')+'</span></button></td></tr>':'')+(r.kk&&!sh?'':r.html)).join('')}
@@ -316,13 +319,15 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   {const pend=LS.get(PK(),{}),h0=hist(),hid=new Set(LS.get('rt_hide_'+day(),[]));
    sigs.forEach(s=>{if(s.st.resultado&&!h0[s.k]&&!pend[s.k]&&!hid.has(s.k))pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado})});
    CAP.cut.forEach(s=>{if(!s.st.resultado)return;const e=pend[s.k]||h0[s.k];if(e){if(!e.cap){e.sh=true;e.cap=true;if(h0[s.k])LS.set(HK(),h0)}return}if(hid.has(s.k))return;pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado,sh:true,cap:true})});
-   /* 1.62: a estratégia que perdeu o jogo para outra fica guardada como alternativa: confere o resultado, aparece no cartão como "também passou" e conta na Validação dela, fora da conta do dia */
-   rows.forEach(r=>(r.corr||[]).forEach(({st,por})=>{if(st.sombra||!st.resultado)return;const x={k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx};if(h0[x.k]||pend[x.k]||hid.has(x.k))return;try{x.fz=forca(x)}catch(e){_ce(e)}pend[x.k]=Object.assign(snap(x),{fid:r.f.fixture.id,hid:r.f.teams.home.id,aid:r.f.teams.away.id,rule:st.resultado,sh:true,alt:true,por:por?por.id:null})}));
+   /* 1.62: a estratégia que perdeu o jogo para outra fica guardada como oportunidade secundária: confere o resultado e aparece no cartão.
+      1.64: conta no Hoje e no Desempenho como os outros sinais sempre que o jogo aparece nos cards (jogo cortado pelo limite do dia fica de fora) */
+   const shownF=new Set(sigs.map(x=>String(x.f.fixture.id)));
+   rows.forEach(r=>(r.corr||[]).forEach(({st,por})=>{if(st.sombra||!st.resultado)return;const x={k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx};if(h0[x.k]||pend[x.k]||hid.has(x.k))return;try{x.fz=forca(x)}catch(e){_ce(e)}pend[x.k]=Object.assign(snap(x),{fid:r.f.fixture.id,hid:r.f.teams.home.id,aid:r.f.teams.away.id,rule:st.resultado,alt:true,por:por?por.id:null},shownF.has(String(r.f.fixture.id))?{}:{sh:true})}));
    rows.forEach(r=>r.hits.filter(st=>st.sombra&&st.resultado).forEach(st=>{const x={k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v};if(!h0[x.k]&&!pend[x.k])pend[x.k]=Object.assign(snap(x),{fid:r.f.fixture.id,hid:r.f.teams.home.id,aid:r.f.teams.away.id,rule:st.resultado,sh:true})}));
    LS.set(PK(),pend)}
   /* o dia conta exatamente os sinais que o app mostra: entradas de hoje de jogos já analisados que deixaram de passar
      (regra de uma entrada por aposta, força mínima, copas, filtro mudado) saem da conta e ficam guardadas como teste; se voltarem a passar, voltam */
-  {const pend=LS.get(PK(),{}),h0=hist(),d0=day(),fids=new Set(rows.map(r=>String(r.f.fixture.id))),keep=new Set(sigs.map(x=>x.k)),altK=new Map();rows.forEach(r=>(r.corr||[]).forEach(({st,por})=>altK.set(r.f.fixture.id+':'+st.id,por?por.id:null)));let cp=false,ch=false;
+  {const pend=LS.get(PK(),{}),h0=hist(),d0=day(),fids=new Set(rows.map(r=>String(r.f.fixture.id))),keep=new Set(sigs.map(x=>x.k)),keepF=new Set(sigs.map(x=>String(x.f.fixture.id))),altK=new Map();rows.forEach(r=>(r.corr||[]).forEach(({st,por})=>altK.set(r.f.fixture.id+':'+st.id,por?por.id:null)));let cp=false,ch=false;
    /* posição, aproveitamento e forma ficam guardados para os dias anteriores */
    const cx1=c=>c?{rank:c.rank||null,tone:c.tone||'none',lab:c.lab||'',ap:c.ap??null,fm:c.fm||''}:null;
    sigs.forEach(x=>{if(!x.ctx||(!x.ctx.h&&!x.ctx.a))return;const v={h:cx1(x.ctx.h),a:cx1(x.ctx.a)},js=JSON.stringify(v);[[pend,0],[h0,1]].forEach(([o,t])=>{const e=o[x.k];if(e&&JSON.stringify(e.cx)!==js){e.cx=v;t?ch=true:cp=true}})});
@@ -331,9 +336,11 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
     /* 1.51: jogo que estava fora do limite e foi liberado (teto maior ou vaga aberta) volta a ser sinal */
     if(e.cap){if(keep.has(k)){delete e.cap;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}return}
     /* 1.62: alternativa que passou a ser entrada (segunda entrada liberada ou a outra saiu) volta a ser sinal */
-    if(e.alt){if(keep.has(k)){delete e.alt;delete e.por;delete e.cr;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}return}
+    if(e.alt){if(keep.has(k)){delete e.alt;delete e.por;delete e.cr;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true;return}
+     /* 1.64: conta quando o jogo está nos cards; jogo fora do limite do dia, estratégia em sombra ou que deixou de passar ficam de fora */
+     const want=!!(st&&st.sombra)||!keepF.has(fid)||!altK.has(k);if(!!e.sh!==want){if(want)e.sh=true;else delete e.sh;t?ch=true:cp=true}if(e.cr){delete e.cr;t?ch=true:cp=true}return}
     if(e.sh&&!e.cr)return;/* sombra de verdade */
-    if(!keep.has(k)&&!e.cr){if(st&&st.sombra)return;e.sh=true;e.cr=true;const q=altK.get(k);if(q!==undefined){e.alt=true;e.por=q}t?ch=true:cp=true}
+    if(!keep.has(k)&&!e.cr){if(st&&st.sombra)return;const q=altK.get(k);if(q!==undefined){e.alt=true;e.por=q;if(keepF.has(fid))delete e.sh;else e.sh=true}else{e.sh=true;e.cr=true}t?ch=true:cp=true}
     else if(keep.has(k)&&e.cr){delete e.cr;if(!st||!st.sombra)delete e.sh;t?ch=true:cp=true}}));
    if(cp)LS.set(PK(),pend);if(ch)LS.set(HK(),h0)}
   if(demo()){await fetchOdds(sigs);for(const id of new Set(sigs.map(x=>x.f.fixture.id))){await fetchInj(id);await fetchTop(sigs.find(x=>x.f.fixture.id===id).f)}}

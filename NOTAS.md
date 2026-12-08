@@ -1,3 +1,9 @@
+Versão 1.64.0 — oportunidades secundárias entram na conta
+
+- As oportunidades secundárias que aparecem nos cards passam a contar como os outros sinais, com ou sem entrada anotada: em "Sinais hoje", no acerto do dia, em Encerrados (Green/Red), no resultado do dia e no Desempenho de cada estratégia.
+- Ficam de fora só as de jogos que não entraram nos cards (cortados pelo limite do dia) e as de estratégias em sombra. Essas continuam medindo a estratégia na Validação.
+- As oportunidades secundárias já guardadas hoje passam a contar quando o jogo teve sinal.
+
 Versão 1.63.0 — oportunidades secundárias
 
 - "Também passou" virou "Oportunidades secundárias", com título em verde, em caixa alta e com ícone, no card, na mesa e na lista.

@@ -869,11 +869,13 @@ async def main():
         await analisar(pg, ev)
         r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_lay01']||{};return{alt:!!e.alt,sh:!!e.sh,por:e.por,sig:sigs.some(s=>s.k==='1:e_lay01'),two:sigs.some(s=>s.k==='1:e_o05ht'),
           box:document.querySelectorAll('article.card .alt3').length,txt:(document.querySelector('.alt3 .alt-h')||{}).textContent||'',menu:!!document.querySelector('.sgb.alt .more'),mo:!!document.querySelector('.sgb.alt .oc.mo')}})())"""))
-        confere('1.62: a que perdeu o jogo fica guardada como alternativa (fora da conta do dia), com quem ficou com a entrada', r['alt'] and r['sh'] and r['por'] == 'e_casa' and not r['sig'] and r['two'], r)
+        confere('1.64: a que perdeu o jogo vira oportunidade secundária e conta no dia (não é sombra), com quem ficou com a entrada', r['alt'] and not r['sh'] and r['por'] == 'e_casa' and not r['sig'] and r['two'], r)
         confere('1.63: o cartão mostra "Oportunidades secundárias" recolhidas: só o nome, sem odds nem menu', r['box'] >= 1 and 'Oportunidades secundárias' in r['txt'] and not r['mo'] and not r['menu'], r)
         r = J(await ev("""(async()=>{const b=document.querySelector('article.card [data-altt]');b.click();await new Promise(r=>setTimeout(r,150));const a=!!document.querySelector('article.card .sgb.alt.op .oc.mo')&&!!document.querySelector('article.card .sgb.alt.op .odr');
           document.querySelector('article.card .sgb.alt.op [data-altt]').click();await new Promise(r=>setTimeout(r,150));return JSON.stringify({a,b:!document.querySelector('article.card .sgb.alt.op')})})()"""))
         confere('1.63: clicar no nome abre odds e Minha odd; clicar de novo recolhe', r['a'] and r['b'], r)
+        r = J(await ev("""JSON.stringify((()=>{render();const P=LS.get(PK(),{}),nAlt=Object.values(P).filter(e=>e.alt&&!e.sh&&e.d===day()).length;return{kS:+document.querySelector('#kS').textContent,sig:sigs.length,nAlt}})())"""))
+        confere('1.64: "Sinais hoje" soma os sinais e as oportunidades secundárias dos cards', r['nAlt'] > 0 and r['kS'] == r['sig'] + r['nAlt'], r)
         for v in ('mesa', 'list'):
             await ev(f"view='{v}';LS.set('rt_view','{v}');render()"); await pg.wait_for_timeout(400)
             n = await ev("document.querySelectorAll('.ms-c .alt3, .l3-alt').length")
@@ -884,7 +886,7 @@ async def main():
             await asyncio.sleep(.5)
             if not await ev('busy'): break
         r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_o05ht']||{};return{alt:!!e.alt,sh:!!e.sh,sig:sigs.some(s=>s.k==='1:e_o05ht')}})())"""))
-        confere('1.62: desligar o par transforma a segunda entrada em alternativa', r['alt'] and r['sh'] and not r['sig'], r)
+        confere('1.62: desligar o par transforma a segunda entrada em oportunidade secundária (continua contando)', r['alt'] and not r['sh'] and not r['sig'], r)
         await ev("cfg.par2.push('e_o05ht>e_casa');LS.set('rt_cfg',cfg);run(false)")
         for _ in range(120):
             await asyncio.sleep(.5)
@@ -892,10 +894,11 @@ async def main():
         r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_o05ht']||{};return{alt:!!e.alt,sh:!!e.sh,sig:sigs.some(s=>s.k==='1:e_o05ht')}})())"""))
         confere('1.62: religar o par devolve a segunda entrada como sinal', not r['alt'] and not r['sh'] and r['sig'], r)
         r = J(await ev("""JSON.stringify((()=>{const H=hist(),d=ymd(new Date(Date.now()-2*864e5));H['901:e_lay01']={s:'e_lay01',n:'x',d,fid:901,r:'g',sh:true,alt:true,por:'e_casa',j:'A x B',lg:'Liga'};H['902:e_lay01']={s:'e_lay01',n:'x',d,fid:902,r:'r',sh:true,j:'C x D',lg:'Liga'};H['903:e_lay01']={s:'e_lay01',n:'x',d,fid:903,r:'g',j:'E x F',lg:'Liga'};LS.set(HK(),H);
+          H['904:e_lay01']={s:'e_lay01',n:'x',d,fid:904,r:'g',alt:true,por:'e_casa',j:'G x H',lg:'Liga'};LS.set(HK(),H);
           const ks=fwdEntries(strats.find(x=>x.id==='e_lay01'),{t:'2000-01-01',h:'zz'}).map(x=>x[0]);location.hash='#desempenho';render();const row=[...document.querySelectorAll('#perf tr')].find(t=>t.textContent.includes('Lay 0x1'));
-          return{ks,alt:row?(row.querySelector('.alt-n')||{}).textContent||'':''}})())"""))
+          const n=AA=>histF(Object.values(hist()).filter(e=>e&&stAlive(e.s))).filter(e=>!e.sh&&e.s==='e_lay01').map(e=>e.fid);return{ks,des:n()}})())"""))
         confere('1.62: Validação conta as alternativas da estratégia (e continua sem as sombras comuns)', '901:e_lay01' in r['ks'] and '903:e_lay01' in r['ks'] and '902:e_lay01' not in r['ks'], r)
-        confere('1.62: Desempenho mostra as alternativas à parte, fora do acerto', '1 oportunidade secundária' in r['alt'] and '100%' in r['alt'], r)
+        confere('1.64: Desempenho conta as oportunidades secundárias junto com os sinais da estratégia (as de jogo fora do limite, não)', 904 in r['des'] and 903 in r['des'] and 901 not in r['des'] and 902 not in r['des'], r)
         r = J(await ev("""JSON.stringify((()=>{fill();const el=document.querySelector('#par2');return{n:el.querySelectorAll('input[data-p2]').length,on:el.querySelectorAll('input[data-p2]:checked').length}})())"""))
         confere('1.62: Ajustes lista os pares com o resultado do backtest, os 7 recomendados ligados', r['n'] >= 7 and r['on'] == 7, r)
         confere('1.62: sem erros na tela', not erros, erros[:3])
@@ -906,6 +909,10 @@ async def main():
         b, pg, ev, erros = await abrir(p, 1340, 'cards', pre="localStorage.getItem('__t163')||(localStorage.setItem('__t163','1'),localStorage.setItem('rt_cfg',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('rt_cfg')||'{}'),{par2:['e_o05ht>e_casa','btts_sim>e_o15','btts_sim>e_lay01','e_o15>e_o05ft']}))))", mig=True)
         r = J(await ev("JSON.stringify(cfg.par2.slice().sort())"))
         confere('1.63: atualização desliga os pares com Ambas Marcam, liga Over 1.5 + Back Mandante e mantém o resto', r == sorted(['e_o05ht>e_casa','e_o15>e_o05ft','e_o15>e_casa']), r)
+        r = J(await ev("""JSON.stringify((()=>{LS.set('rt_mig26',false);const H=hist(),d=day();H['951:e_casa']={s:'e_casa',d,fid:951,j:'A x B'};H['951:e_lay01']={s:'e_lay01',d,fid:951,sh:true,alt:true,j:'A x B'};H['952:e_lay01']={s:'e_lay01',d,fid:952,sh:true,alt:true,j:'C x D'};LS.set(HK(),H);return 1})())"""))
+        await pg.reload(); await pg.wait_for_timeout(2200)
+        r = J(await ev("JSON.stringify((()=>{const H=hist();return{a:!!H['951:e_lay01'].sh,b:!!H['952:e_lay01'].sh}})())"))
+        confere('1.64: secundárias já guardadas passam a contar quando o jogo teve sinal (jogo sem sinal continua fora)', r['a'] is False and r['b'] is True, r)
         confere('1.63: sem erros na tela', not erros, erros[:3])
         await b.close()
 
