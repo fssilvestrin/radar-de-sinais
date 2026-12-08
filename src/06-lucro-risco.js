@@ -99,7 +99,7 @@ function expWarn(st,add){const E=expNow(),c=cenOf(st),lt=+cfg.expDia||20,lc=+cfg
 function enterBet(k,odd,via){const s=(sigs||[]).find(x=>x.k===k),e0=hist()[k]||LS.get(PK(),{})[k]||{},st=s?s.st:strats.find(x=>x.id===(e0.s||String(k).split(':')[1]));if(!st||!(odd>1))return null;
  const lay=isLay(st),B=bets();let b=B.find(x=>x.k===k);const stake=s?stakeOf(s,odd):(lay?+bkCfg().lay||5:+bkCfg().stake||2);
  if(!b){b={id:'b'+Date.now().toString(36),t:Date.now(),d:e0.d||(s&&s.d)||day(),jogo:e0.j||(s?s.f.teams.home.name+' x '+s.f.teams.away.name:''),sid:st.id,snome:st.nome,tipo:lay?'lay':'back',oi:+odd,oo:null,st:stake,res:'a',nota:via||'',k};const sn=entrySnap(k);if(sn)b.snap=sn;B.push(b)}else b.oi=+odd;
- if(e0.r){b.res=e0.r;b.sync=1;if(lay&&e0.pl!=null)b.plp=e0.pl}LS.set(BTK,B);
+ if(e0.r){b.res=e0.r;b.sync=1;if(e0.pl!=null)b.plp=e0.pl}LS.set(BTK,B);
  const F=tgFind(k);if(F){F.G.ans=F.G.ans||{};F.G.odd=F.G.odd||{};F.G.ans[k]='e';F.G.odd[k]=+odd;tgSaveFound(F);if(!F.d)tgEdit(F.fid).catch(()=>{})}return b}
 let undoT=null;function undoToast(msg,fn){const e=$('#toast');e.innerHTML=esc(msg)+' <button type="button" class="undo">Desfazer</button>';e.classList.add('on');clearTimeout(toast.t);clearTimeout(undoT);
  e.querySelector('.undo').onclick=()=>{fn();e.classList.remove('on')};undoT=setTimeout(()=>e.classList.remove('on'),7000)}

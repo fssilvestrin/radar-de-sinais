@@ -119,9 +119,9 @@ const xdOpen=new Set(),whyOpen=new Set();
 function iniOf(s){if(s.past)return null;const k=mktKey(s.st),o=LS.get(OK(),{})[s.f.fixture.id],m=o&&(o.m0||o.m);return k&&m&&m[k]?+m[k].o:null}
 function oddsOf(s,h){const S=msState(s,h),now=S.m?S.m.o:null,ini=iniOf(s),dir=now&&ini?(now>ini*1.005?'up':now<ini*.995?'dn':''):'',lim=S.mn||(S.lay?layOdd(s.st):null);return Object.assign(S,{now,ini,dir,lim,inLim:lim&&now?(S.lay?now<=lim:now>=lim):null})}
 const ARW={up:'<i class="ar up" title="O mercado subiu desde a primeira odd vista">↑</i>',dn:'<i class="ar dn" title="O mercado caiu desde a primeira odd vista">↓</i>'};
-function oddsRow(s,h,big){const O=oddsOf(s,h),lim=O.lim,c=(l,v,cls)=>'<div class="oc '+cls+'"><small>'+l+'</small><b>'+v+'</b></div>';
+function oddsRow(s,h,big,mo){const O=oddsOf(s,h),lim=O.lim,c=(l,v,cls)=>'<div class="oc '+cls+'"><small>'+l+'</small><b>'+v+'</b></div>';
  const jl=!s.past&&O.m&&O.m.live&&fairLive(s)!=null;
- return '<div class="odr'+(big?' big':'')+'">'+c(jl?'Justa ao vivo':'Justa',O.ref!=null?oddBR(O.ref):'—','fj')+c('Entrada',lim?(O.lay?'≤ ':'≥ ')+oddBR(lim):'—','en')+c('Inicial',O.ini?oddBR(O.ini)+(ARW[O.dir]||''):'—','ini')+'</div>'}
+ return '<div class="odr'+(big?' big':'')+'">'+c(jl?'Justa ao vivo':'Justa',O.ref!=null?oddBR(O.ref):'—','fj')+c('Entrada',lim?(O.lay?'≤ ':'≥ ')+oddBR(lim):'—','en')+c('Inicial',O.ini?oddBR(O.ini)+(ARW[O.dir]||''):'—','ini')+(mo?moCell(s,h,O):'')+'</div>'}
 /* estado neutro da entrada: a odd de agora (mercado ou ao vivo) está dentro ou fora da Entrada */
 function entSt(s,h){try{const e=h[s.k];if(s.past||e&&e.r)return'';const O=oddsOf(s,h);if(O.inLim==null)return'';const t=(O.m&&O.m.live?'odd ao vivo ':'odd agora ')+oddBR(O.now);
  return '<span class="ens '+(O.inLim?'ok':'no')+'" title="'+esc(t)+' · Entrada '+(O.lay?'≤ ':'≥ ')+oddBR(O.lim)+'">'+(O.inLim?'Dentro da entrada':'Fora da entrada')+'</span>'}catch(e){return''}}
@@ -132,7 +132,7 @@ function resDot(g,h){const{pl,any,nx,R}=gamePL(g,h);if(!R.length)return'';
  return '<i class="rdot '+r+'" title="'+(mix?gg+' Green · '+rr+' Red':R[0]==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+(nx?' · '+nx+' sem odd real':'')+'"></i>'}
 function resChip(s,h){const e=h[s.k];if(!e||!e.r)return'';const q=e.r!=='v'?sigPL(s.k,e,bets()):null;return '<span class="rsc '+e.r+'">'+(e.r==='g'?'Green':e.r==='r'?'Red':'Anulado')+(q?' · '+plTxt(q.pl):'')+'</span>'}
 const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'"><i></i>'+esc(s.st.nome)+'</span>';
-function sigBlock(s,h,big){return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
+function sigBlock(s,h,big){return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
 function hotTag(g){try{return hotOf(g)?'<span class="hot-tag">'+ICO.bolt+'Hot</span>':''}catch(e){return''}}
 /* padrão do ao vivo: placar em destaque + selo amarelo do minuto */
 const liveTxt=x=>x.s==='HT'?'Intervalo':x.s==='1H'?x.e+"' · 1º tempo":x.s==='2H'?x.e+"' · 2º tempo":x.s==='ET'?(x.e||'')+"' · prorrogação":x.s==='BT'?'Intervalo da prorrogação':x.s==='P'?'Pênaltis':x.s==='SUSP'?'Suspenso'+(x.e?' aos '+x.e+"'":''):x.s==='INT'?'Interrompido'+(x.e?' aos '+x.e+"'":''):(x.e||'')+"'";

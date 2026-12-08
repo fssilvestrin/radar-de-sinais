@@ -2380,3 +2380,20 @@ html.light .kv.edge b.pos{color:var(--g)}
 .str-n b{overflow-wrap:anywhere;line-height:1.25}
 .scroll .pt .nm{white-space:normal}
 .scroll .pt td:first-child{max-width:240px}
+/* 1.54 · Minha odd no card */
+.oc.mo{gap:5px}
+.oc.mo small{display:flex;align-items:center;gap:6px;overflow:visible}
+.oc.mo em{font-style:normal;font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.mo-ed{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;color:var(--mute);cursor:pointer;display:inline-flex}
+.mo-ed:hover{color:var(--ink)}
+.mo-f{display:flex;gap:6px;align-items:center;min-width:0}
+.oc.mo input{font:500 var(--fs-md)/1 var(--sans,Inter,sans-serif);height:30px;padding:0 8px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--s1);color:var(--ink);min-width:0}
+.mo-f input{width:72px;flex:1 1 72px}
+.mo-f button{height:30px;min-height:0;padding:0 10px;flex:none}
+.mo-s{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.mo-s input{width:52px;height:26px!important;font-size:var(--fs-sm)!important}
+.mo-a{display:flex;gap:10px}
+.mo-a .lnk{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;color:var(--mute);font-size:var(--fs-xs);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.mo-err{font-style:normal;font-size:var(--fs-xs);color:var(--r)}
+.oc.mo{align-items:flex-start!important;text-align:left}
+@container (max-width:520px){.oc.mo{grid-column:1/-1;border-left:0!important;padding:10px 0 0!important;margin-top:10px;border-top:1px solid var(--line);flex-direction:row!important;flex-wrap:wrap;align-items:center!important;column-gap:14px!important}.oc.mo small{width:auto}}

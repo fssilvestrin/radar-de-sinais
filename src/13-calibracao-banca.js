@@ -155,7 +155,7 @@ const pct0=(x,d)=>x==null||!isFinite(x)?'—':x.toFixed(d??1).replace('.',',')+'
 /* lucro da entrada em % da banca */
 function betPL(e){const c=(+cfg.comissao||0)/100,st=+e.st||0,oi=+e.oi,oo=+e.oo;if(!st||!(oi>1))return 0;let x=0;
  /* lay ligado a um sinal que saiu num cenário (ex.: 0x0 aos 70' = −10% da responsabilidade) */
- if(e.tipo==='lay'&&e.plp!=null&&(e.res==='g'||e.res==='r'))return st*e.plp/100*(e.plp>0?1-c:1);
+ if(e.plp!=null&&(e.res==='g'||e.res==='r'))return st*e.plp/100*(e.plp>0?1-c:1);/* 1.54: vale também para back com saída (Over 0.5 FT: −50% da entrada) */
  if(e.tipo==='lay'){if(e.res==='g')x=st*(1-c)/(oi-1);else if(e.res==='r')x=-st;else if(e.res==='s'&&oo>1)x=st*(1-oi/oo)/(oi-1)}
  else{if(e.res==='g')x=st*(oi-1)*(1-c);else if(e.res==='r')x=-st;else if(e.res==='s'&&oo>1)x=st*(oi/oo-1)}
  if(e.res==='s'&&x>0)x*=1-c;return x}
@@ -163,9 +163,9 @@ const betDone=e=>['g','r','s'].includes(e.res);
 const betWin=e=>e.res==='g'||e.res==='s'&&betPL(e)>0;
 /* a entrada ligada a um sinal segue o resultado do histórico, inclusive correções feitas depois;
    se você mudou o resultado na própria banca (sync desligado), a banca manda */
-function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{const H=e.k&&h[e.k];if(!H||!H.r)return;const lay=e.tipo==='lay',pl=lay&&H.pl!=null?H.pl:null;
+function betsSync(){const B=bets(),h=hist();let ch=false;B.forEach(e=>{const H=e.k&&h[e.k];if(!H||!H.r)return;const lay=e.tipo==='lay',pl=H.pl!=null?H.pl:null;
   if(e.res==='a'){e.res=H.r;e.sync=1;if(pl!=null)e.plp=pl;ch=true}
-  else if(e.sync&&(e.res!==H.r||(lay&&(e.plp??null)!==pl))){e.res=H.r;if(pl!=null)e.plp=pl;else delete e.plp;ch=true}});if(ch)LS.set(BTK,B);return B}
+  else if(e.sync&&(e.res!==H.r||(e.plp??null)!==pl)){e.res=H.r;if(pl!=null)e.plp=pl;else delete e.plp;ch=true}});if(ch)LS.set(BTK,B);return B}
 function betsPer(B){if(bkPer==='all')return B;if(bkPer==='mes'){const m=day().slice(0,7);return B.filter(e=>e.d.slice(0,7)===m)}const lim=ymd(new Date(Date.now()-(+bkPer-1)*864e5));return B.filter(e=>e.d>=lim)}
 /* soma simples em % da banca, a mesma regra do resultado do dia (antes multiplicava e não batia com a soma) */
 function bankCurve(B){let b=1,pk=1,dd=0;const pts=[];B.filter(betDone).sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:a.t-c.t).forEach(e=>{b+=betPL(e)/100;pk=Math.max(pk,b);dd=Math.max(dd,(pk-b)*100);pts.push([e.d,(b-1)*100])});return{b,dd,pts}}

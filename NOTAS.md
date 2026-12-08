@@ -1,3 +1,11 @@
+Versão 1.54.0 — Minha odd no card
+
+- Cada sinal ganha a coluna "Minha odd": digite a odd em que entrou e a stake (% da banca, já sugerida pelo app) e aperte Enter ou "Anotar". A entrada vai para a Banca ligada ao sinal, com o jogo, a estratégia, back ou lay e o momento.
+- O resultado entra sozinho na Banca quando o jogo é conferido, inclusive as saídas dos lays e do Over 0.5 FT.
+- Depois de anotada, a coluna mostra "Entrei a" com a odd e a stake; o lápis corrige ou remove. Odd pior que o seu limite gera um aviso, sem bloquear. Dá para desfazer pelo aviso.
+- Na mesa, o campo fica no painel do jogo, um por estratégia. Em card estreito, desce para uma linha própria.
+- A tela pode se atualizar enquanto você digita: o campo não perde o foco nem o valor.
+
 Versão 1.53.0 — estratégias novas, níveis na seleção do dia e nova fase
 
 Estratégias
