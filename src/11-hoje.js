@@ -136,16 +136,20 @@ function resDot(g,h){const{pl,any,nx,R}=gamePL(g,h);if(!R.length)return'';
  return '<i class="rdot '+r+'" title="'+(mix?gg+' Green · '+rr+' Red':R[0]==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+(nx?' · '+nx+' sem odd real':'')+'"></i>'}
 function resChip(s,h){const e=h[s.k];if(!e||!e.r)return'';const q=e.r!=='v'?sigPL(s.k,e,bets()):null;return '<span class="rsc '+e.r+'">'+(e.r==='g'?'Green':e.r==='r'?'Red':'Anulado')+(q?' · '+plTxt(q.pl):'')+'</span>'}
 const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'"><i></i>'+esc(s.st.nome)+'</span>';
-function sigBlock(s,h,big){return '<div class="sgb'+(big?' big':'')+(s.alt?' alt':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+(s.alt?'':menuHtml(s))+'</span></div>'+oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
+function altSig(s,h,big){const op=typeof altOpen==='function'&&altOpen(s),ek=esc(s.k);
+ return '<div class="sgb alt'+(big?' big':'')+(op?' op':'')+'" data-k="'+ek+'"><button type="button" class="alt-t" data-altt="'+ek+'" aria-expanded="'+op+'" title="'+(op?'Recolher':'Ver odds e anotar entrada')+'">'+stName(s,big)+(op?resChip(s,h)+entSt(s,h):resChip(s,h))+'<svg class="alt-ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+  (op?oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s):'')+'</div>'}
+function sigBlock(s,h,big){if(s.alt)return altSig(s,h,big);return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
 /* 1.62: "também passou": estratégias que passaram no jogo mas perderam a entrada para outra. Ficam guardadas como alternativa (fora da conta do dia) */
 let ALTM=null;
 function altOf(gr){if(!ALTM||ALTM.d!==viewDay){const m={},add=(k,e)=>{if(!e||!e.alt||e.d!==viewDay||!stAlive(e.s))return;const st=strats.find(x=>x.id===e.s);if(!st)return;const fid=String(e.fid??String(k).split(':')[0]);(m[fid]=m[fid]||{})[k]={k,e,st}};
   Object.entries(LS.get(PK(),{})).forEach(([k,e])=>add(k,e));Object.entries(hist()).forEach(([k,e])=>add(k,e));ALTM={d:viewDay,m}}
  const q=ALTM.m[String(gr.id)];if(!q)return[];const now=new Set(gr.ss.map(x=>x.k));
  return Object.values(q).filter(x=>!now.has(x.k)).map(({k,e,st})=>({k,alt:true,st,v:e.v||{},f:gr.f,ctx:gr.ctx,fz:e.fz,past:!isToday(),por:e.por}))}
-function altHead(a){const p=a[0]&&a[0].por&&strats.find(x=>x.id===a[0].por);return '<div class="alt-h"><b>Também passou</b><span>'+(p?esc(p.nome)+' ficou com a entrada':'outra estratégia ficou com a entrada')+' · não entra na conta do dia</span></div>'}
+const ALT_IC='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
+function altHead(a){return '<div class="alt-h"><b>'+ALT_IC+'Oportunidades secundárias</b></div>'}
 function altBlock(gr,h,big){try{const a=altOf(gr);if(!a.length)return'';return '<div class="alt3">'+altHead(a)+a.map(s=>sigBlock(s,h,big)).join('')+'</div>'}catch(e){_ce(e);return''}}
-function altRows(gr,h){try{const a=altOf(gr);if(!a.length)return'';return '<div class="l3-alt-h">Também passou <span>· fora da conta do dia</span></div>'+a.map(s=>'<div class="l3-r l3-alt"><div class="l3-n">'+stName(s)+'</div>'+oddsRow(s,h)+'</div>').join('')}catch(e){_ce(e);return''}}
+function altRows(gr,h){try{const a=altOf(gr);if(!a.length)return'';return '<div class="l3-alt-h">'+ALT_IC+'Oportunidades secundárias</div>'+a.map(s=>'<div class="l3-r l3-alt"><div class="l3-n">'+stName(s)+'</div>'+oddsRow(s,h)+'</div>').join('')}catch(e){_ce(e);return''}}
 function hotTag(g){try{return hotOf(g)?'<span class="hot-tag">'+ICO.bolt+'Hot</span>':''}catch(e){return''}}
 /* padrão do ao vivo: placar em destaque + selo amarelo do minuto */
 const liveTxt=x=>x.s==='HT'?'Intervalo':x.s==='1H'?x.e+"' · 1º tempo":x.s==='2H'?x.e+"' · 2º tempo":x.s==='ET'?(x.e||'')+"' · prorrogação":x.s==='BT'?'Intervalo da prorrogação':x.s==='P'?'Pênaltis':x.s==='SUSP'?'Suspenso'+(x.e?' aos '+x.e+"'":''):x.s==='INT'?'Interrompido'+(x.e?' aos '+x.e+"'":''):(x.e||'')+"'";

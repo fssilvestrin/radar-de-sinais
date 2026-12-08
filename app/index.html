@@ -218,9 +218,9 @@
     <div class="fld" style="max-width:200px"><label for="fCom">Comissão (%)</label><input type="number" id="fCom" min="0" max="20" step="0.1"></div>
     <div class="fld" style="max-width:260px"><label for="fCopaFz">Força mínima nas copas</label><input type="number" id="fCopaFz" min="0" max="100" step="5"><small>Jogos de copa só viram sinal com força igual ou acima (o backtest não testa copas). 0 = mesma regra das ligas.</small></div>
     <label class="chk rule-c"><input type="checkbox" id="fMov"><span>Cancelar quando a odd for contra<small>Se a odd do mercado andar 5% ou mais contra a entrada entre a abertura e o jogo (cair num lay, subir num back), o sinal vira “Cancelado”. Veja em Análises › Movimento da odd se isso ajuda nas suas estratégias antes de ligar.</small></span></label>
-    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só uma vira sinal: primeiro pelo nível (principal, depois secundária, depois reserva) e, no mesmo nível, pela prioridade e pela força. As outras aparecem no cartão como “também passou”, com o resultado conferido e contado na Validação delas. Ligado, substitui a regra de baixo.</small></span></label>
+    <label class="chk rule-c"><input type="checkbox" id="fUm"><span>Uma entrada por jogo<small>Se mais de uma estratégia passar no mesmo jogo, só uma vira sinal: primeiro pelo nível (principal, depois secundária, depois reserva) e, no mesmo nível, pela prioridade e pela força. As outras aparecem no cartão como “Oportunidades secundárias”, com o resultado conferido e contado na Validação delas. Ligado, substitui a regra de baixo.</small></span></label>
     <div class="par2" id="par2"></div>
-    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>As que apostam em sair gol (Over 0.5 HT, Over 0.5 FT, Over 1.5, Ambas Marcam) estão no mesmo cenário; Under 2.5 e Ambas Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “também passou”.</small></span></label>
+    <label class="chk rule-c"><input type="checkbox" id="fCorr"><span>Uma entrada por tipo de aposta em cada jogo<small>As que apostam em sair gol (Over 0.5 HT, Over 0.5 FT, Over 1.5, Ambas Marcam) estão no mesmo cenário; Under 2.5 e Ambas Não também. No mesmo jogo, só a mais forte vira sinal; as outras aparecem no cartão como “Oportunidades secundárias”.</small></span></label>
    </div>
   </section>
   <section class="sec" data-desk hidden><h4>Programa</h4><p>O Radar fica na bandeja do Windows (perto do relógio) e trabalha sozinho enquanto o computador estiver ligado.</p>
@@ -899,9 +899,11 @@ const CORR_NOME={gols:'gols no jogo',poucos:'poucos gols',jogo:'o mesmo jogo'};
 const PAR2=[
  {l:'e_o05ht',w:'e_casa',on:1,bt:'+13% / +15% · 271 jogos'},{l:'e_o05ht',w:'e_o15',on:1,bt:'+10% / +8% · 1.065 jogos'},{l:'e_o05ht',w:'e_o05ft',on:1,bt:'+14% / +18% · 485 jogos'},
  {l:'e_lay01',w:'e_casa',on:1,bt:'+3% / +3% · 343 jogos'},{l:'e_lay01',w:'e_o15',on:1,bt:'+2% / +3% · 203 jogos'},{l:'e_lay01',w:'e_o05ft',on:1,bt:'+3% / +3% · 557 jogos'},
- {l:'e_o15',w:'e_casa',on:0,bt:'+12% / +18% · 265 jogos'},{l:'e_o15',w:'e_o05ft',on:0,bt:'+14% / +17% · 595 jogos'},
+ {l:'e_o15',w:'e_casa',on:1,bt:'+12% / +18% · 265 jogos'},{l:'e_o15',w:'e_o05ft',on:0,bt:'+14% / +17% · 595 jogos'},
  {l:'btts_sim',w:'e_o15',on:0,bt:'+4% / +6% · 955 jogos'},{l:'btts_sim',w:'e_lay01',on:0,bt:'+4% / +5% · 488 jogos'},{l:'btts_sim',w:'e_o05ft',on:0,bt:'+11% / +15% · 181 jogos'}];
-if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);LS.set('rt_cfg',cfg)}
+if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
+/* 1.63: recomendação revista: pares com Ambas Marcam desligados (uma não protege a outra ou amostra pequena) e Over 1.5 + Back Mandante ligado. Uma vez só */
+if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.startsWith('btts_sim>')).concat('e_o15>e_casa'))];LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
 const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&(cfg.par2||[]).includes(l.id+'>'+w.id);
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
 function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
@@ -2123,16 +2125,20 @@ function resDot(g,h){const{pl,any,nx,R}=gamePL(g,h);if(!R.length)return'';
  return '<i class="rdot '+r+'" title="'+(mix?gg+' Green · '+rr+' Red':R[0]==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+(nx?' · '+nx+' sem odd real':'')+'"></i>'}
 function resChip(s,h){const e=h[s.k];if(!e||!e.r)return'';const q=e.r!=='v'?sigPL(s.k,e,bets()):null;return '<span class="rsc '+e.r+'">'+(e.r==='g'?'Green':e.r==='r'?'Red':'Anulado')+(q?' · '+plTxt(q.pl):'')+'</span>'}
 const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'"><i></i>'+esc(s.st.nome)+'</span>';
-function sigBlock(s,h,big){return '<div class="sgb'+(big?' big':'')+(s.alt?' alt':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+(s.alt?'':menuHtml(s))+'</span></div>'+oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
+function altSig(s,h,big){const op=typeof altOpen==='function'&&altOpen(s),ek=esc(s.k);
+ return '<div class="sgb alt'+(big?' big':'')+(op?' op':'')+'" data-k="'+ek+'"><button type="button" class="alt-t" data-altt="'+ek+'" aria-expanded="'+op+'" title="'+(op?'Recolher':'Ver odds e anotar entrada')+'">'+stName(s,big)+(op?resChip(s,h)+entSt(s,h):resChip(s,h))+'<svg class="alt-ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+  (op?oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s):'')+'</div>'}
+function sigBlock(s,h,big){if(s.alt)return altSig(s,h,big);return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
 /* 1.62: "também passou": estratégias que passaram no jogo mas perderam a entrada para outra. Ficam guardadas como alternativa (fora da conta do dia) */
 let ALTM=null;
 function altOf(gr){if(!ALTM||ALTM.d!==viewDay){const m={},add=(k,e)=>{if(!e||!e.alt||e.d!==viewDay||!stAlive(e.s))return;const st=strats.find(x=>x.id===e.s);if(!st)return;const fid=String(e.fid??String(k).split(':')[0]);(m[fid]=m[fid]||{})[k]={k,e,st}};
   Object.entries(LS.get(PK(),{})).forEach(([k,e])=>add(k,e));Object.entries(hist()).forEach(([k,e])=>add(k,e));ALTM={d:viewDay,m}}
  const q=ALTM.m[String(gr.id)];if(!q)return[];const now=new Set(gr.ss.map(x=>x.k));
  return Object.values(q).filter(x=>!now.has(x.k)).map(({k,e,st})=>({k,alt:true,st,v:e.v||{},f:gr.f,ctx:gr.ctx,fz:e.fz,past:!isToday(),por:e.por}))}
-function altHead(a){const p=a[0]&&a[0].por&&strats.find(x=>x.id===a[0].por);return '<div class="alt-h"><b>Também passou</b><span>'+(p?esc(p.nome)+' ficou com a entrada':'outra estratégia ficou com a entrada')+' · não entra na conta do dia</span></div>'}
+const ALT_IC='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
+function altHead(a){return '<div class="alt-h"><b>'+ALT_IC+'Oportunidades secundárias</b></div>'}
 function altBlock(gr,h,big){try{const a=altOf(gr);if(!a.length)return'';return '<div class="alt3">'+altHead(a)+a.map(s=>sigBlock(s,h,big)).join('')+'</div>'}catch(e){_ce(e);return''}}
-function altRows(gr,h){try{const a=altOf(gr);if(!a.length)return'';return '<div class="l3-alt-h">Também passou <span>· fora da conta do dia</span></div>'+a.map(s=>'<div class="l3-r l3-alt"><div class="l3-n">'+stName(s)+'</div>'+oddsRow(s,h)+'</div>').join('')}catch(e){_ce(e);return''}}
+function altRows(gr,h){try{const a=altOf(gr);if(!a.length)return'';return '<div class="l3-alt-h">'+ALT_IC+'Oportunidades secundárias</div>'+a.map(s=>'<div class="l3-r l3-alt"><div class="l3-n">'+stName(s)+'</div>'+oddsRow(s,h)+'</div>').join('')}catch(e){_ce(e);return''}}
 function hotTag(g){try{return hotOf(g)?'<span class="hot-tag">'+ICO.bolt+'Hot</span>':''}catch(e){return''}}
 /* padrão do ao vivo: placar em destaque + selo amarelo do minuto */
 const liveTxt=x=>x.s==='HT'?'Intervalo':x.s==='1H'?x.e+"' · 1º tempo":x.s==='2H'?x.e+"' · 2º tempo":x.s==='ET'?(x.e||'')+"' · prorrogação":x.s==='BT'?'Intervalo da prorrogação':x.s==='P'?'Pênaltis':x.s==='SUSP'?'Suspenso'+(x.e?' aos '+x.e+"'":''):x.s==='INT'?'Interrompido'+(x.e?' aos '+x.e+"'":''):(x.e||'')+"'";
@@ -3076,7 +3082,7 @@ function reportHtml(mo){const H=Object.entries(hist()).map(([k,e])=>Object.assig
   T('Dia a dia',['Dia','Sinais','Green','Red','Acerto'],D)+T('Anotações',['Dia','Jogo','Estratégia','Resultado','Anotação'],NT)+
   '<p class="f">Estratégias em sombra aparecem na tabela por estratégia, mas ficam fora dos totais. Dados: API-Football; probabilidades por Poisson — referência, não garantia.</p></body></html>'}
 /* 1.62: alternativas da estratégia (jogos que ela perdeu para outra), fora do acerto principal */
-function altTd(AA,s){const e=AA.filter(x=>x.s===s.id&&x.alt&&(x.r==='g'||x.r==='r')),n=e.length;if(!n)return'';const g=e.filter(x=>x.r==='g').length;return'<small class="alt-n" title="Jogos em que ela também passou, mas outra estratégia ficou com a entrada. Não entram no acerto ao lado; entram na Validação.">+'+n+(n===1?' alternativa':' alternativas')+' · '+Math.round(g/n*100)+'%</small>'}
+function altTd(AA,s){const e=AA.filter(x=>x.s===s.id&&x.alt&&(x.r==='g'||x.r==='r')),n=e.length;if(!n)return'';const g=e.filter(x=>x.r==='g').length;return'<small class="alt-n" title="Oportunidades secundárias: jogos em que ela também passou, mas outra estratégia ficou com a entrada. Não entram no acerto ao lado; entram na Validação.">+'+n+(n===1?' oportunidade secundária':' oportunidades secundárias')+' · '+Math.round(g/n*100)+'%</small>'}
 function renderDes(all){
  const lgsH={};all.forEach(e=>{const k=e.lg||'Sem liga';lgsH[k]=(lgsH[k]||0)+1});
  if(lgF!=='all'&&lgF!=='cups'&&lgF!=='ligas'&&!lgsH[lgF])lgF='all';
@@ -3268,7 +3274,7 @@ async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.lengt
  finally{fzSugBusy=false}}
 /* 1.62: pares que podem ter segunda entrada no mesmo jogo (medidos no backtest) */
 function par2UI(){const el=$('#par2');if(!el)return;const nm=id=>(strats.find(x=>x.id===id)||{}).nome,L=PAR2.filter(p=>nm(p.l)&&nm(p.w)),on=cfg.umPorJogo!==false;
- el.innerHTML='<div class="p2-h"><b>Segunda entrada no mesmo jogo</b><small>Com “Uma entrada por jogo” ligado, estes pares podem entrar juntos (no máximo 2 entradas por jogo; as duas ocupam vaga no limite do dia). Lucro da segunda entrada no backtest: 2022–24 / 2025–26, nos jogos em que ela perdia para a primeira. Todos os da lista somaram lucro sem piorar a pior sequência de perdas.</small></div>'+
+ el.innerHTML='<div class="p2-h"><b>Segunda entrada no mesmo jogo</b><small>Com “Uma entrada por jogo” ligado, estes pares podem entrar juntos (no máximo 2 entradas por jogo; o jogo conta uma vaga só no limite do dia, mas as duas somam na exposição do dia). Lucro da segunda entrada no backtest: 2022–24 / 2025–26, nos jogos em que ela perdia para a primeira. Todos os da lista somaram lucro sem piorar a pior sequência de perdas.</small></div>'+
   L.map(p=>{const k=p.l+'>'+p.w;return '<label class="chk p2-r'+(on?'':' off')+'"><input type="checkbox" data-p2="'+esc(k)+'"'+((cfg.par2||[]).includes(k)?' checked':'')+(on?'':' disabled')+'><span>'+esc(nm(p.l))+' <i>junto com</i> '+esc(nm(p.w))+'<small>'+esc(p.bt)+'</small></span></label>'}).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.p2==null)return;const k=t.dataset.p2,a=new Set(cfg.par2||[]);t.checked?a.add(k):a.delete(k);cfg.par2=[...a];LS.set('rt_cfg',cfg);toast(t.checked?'Segunda entrada liberada para este par':'Segunda entrada desligada para este par');rows.length&&setup()});
 function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz??40;$('#fCorr').checked=cfg.corrOn!==false;$('#fUm').checked=cfg.umPorJogo!==false;$('#fMov').checked=!!cfg.movCancel;try{par2UI()}catch(e){_ce(e)}
@@ -4181,7 +4187,11 @@ async function selBtUI(){const el=$('#btSel');if(!el)return;const key=selBtKey()
    já sugerida pelo app) e a entrada vai para a Banca ligada ao sinal. O resultado entra sozinho quando o jogo é conferido
    (inclusive as saídas dos lays e do Over 0.5 FT). Depois de anotada, a coluna mostra a odd e a stake, com um botão para corrigir.
    (function: este arquivo é lido depois da primeira montagem da tela; o estado fica guardado na própria função) */
-function moSt(){return moSt.s||(moSt.s={edit:{},draft:{}})}
+function moSt(){return moSt.s||(moSt.s={edit:{},draft:{},open:{}})}
+/* 1.63: alternativa ("também passou") recolhida: só o nome; um clique abre odds e Minha odd */
+function altOpen(s){try{return!!(moSt().open[s.k]||bets().some(x=>x.k===s.k))}catch(e){return false}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-altt]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.altt,M=moSt();
+ if(M.open[k])delete M.open[k];else M.open[k]=1;render()},true);
 function moNum(v){const x=parseFloat(String(v??'').trim().replace(',','.'));return isFinite(x)?x:null}
 function moFmt(x,d){return x==null?'':String(Math.round(x*Math.pow(10,d??2))/Math.pow(10,d??2)).replace('.',',')}
 function moStakeDef(s,O){try{const o=O&&(O.now>1?O.now:O.lim>1?O.lim:null);if(o>1&&s.f){const v=stakeOf(s,o);if(v>0)return v}}catch(e){_ce(e)}const C=bkCfg();return isLay(s.st)?+C.lay||5:+C.stake||2}

@@ -167,7 +167,7 @@ async def main():
         print('Pacote novo de estratégias')
         r = J(await ev("JSON.stringify({novas:strats.filter(s=>/^e_/.test(s.id)&&s.ativo&&!s.sombra).map(s=>s.id),antigasAtivas:strats.filter(s=>!/^e_/.test(s.id)&&s.id!=='lay03'&&s.ativo&&!s.sombra).length,um:cfg.umPorJogo})"))
         confere('6 estratégias novas ativas, antigas em sombra, uma por jogo', len(r['novas']) == 6 and r['antigasAtivas'] == 0 and r['um'] is True, r)
-        r = await ev("""(()=>{const a=strats.find(s=>s.id==='e_casa'),b=strats.find(s=>s.id==='e_o15');return pickHits([b,a],{}).keep.map(s=>s.id).join(',')})()""")
+        r = await ev("""(()=>{const a=strats.find(s=>s.id==='e_casa'),b=strats.find(s=>s.id==='e_o15'),p0=cfg.par2;cfg.par2=[];const k=pickHits([b,a],{}).keep.map(s=>s.id).join(',');cfg.par2=p0;return k})()""")
         confere('uma por jogo: fica a de maior prioridade', r == 'e_casa', r)
         print('Ao vivo (plano Pro simulado)')
         await ev("localStorage.setItem('__plan','pro');cfg.limite=7500")
@@ -861,7 +861,7 @@ async def main():
           o.def=cfg.par2.slice().sort().join(',');o.a=ids(['e_casa','e_o05ht','e_lay01']);o.b=ids(['e_o05ft','e_o15']);
           cfg.par2=cfg.par2.filter(k=>k!=='e_o05ht>e_casa');o.c=ids(['e_casa','e_o05ht','e_lay01']);
           cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);cfg.umPorJogo=false;cfg.corrOn=false;o.d=ids(['e_casa','e_o05ht']);cfg.umPorJogo=true;cfg.corrOn=true;return o})())"""))
-        confere('1.62: pares liberados de fábrica (Over 0.5 HT e Lay 0x1 com Back Mandante, Over 1.5 e Over 0.5 FT)', r['def'] == ','.join(sorted(['e_o05ht>e_casa','e_o05ht>e_o15','e_o05ht>e_o05ft','e_lay01>e_casa','e_lay01>e_o15','e_lay01>e_o05ft'])), r)
+        confere('1.62: pares liberados de fábrica (Over 0.5 HT e Lay 0x1 com Back Mandante, Over 1.5 e Over 0.5 FT; Over 1.5 com Back Mandante)', r['def'] == ','.join(sorted(['e_o05ht>e_casa','e_o05ht>e_o15','e_o05ht>e_o05ft','e_lay01>e_casa','e_lay01>e_o15','e_lay01>e_o05ft','e_o15>e_casa'])), r)
         confere('1.62: no máximo 2 entradas por jogo; a segunda é a melhor das que têm o par liberado', r['a'] == 'e_casa,e_o05ht', r)
         confere('1.62: par desligado ou fora da lista continua com uma entrada só', r['b'] == 'e_o05ft' and r['c'] == 'e_casa,e_lay01', r)
         confere('1.62: com "Uma entrada por jogo" desligado, os pares não mudam nada', r['d'] == 'e_casa,e_o05ht', r)
@@ -870,7 +870,10 @@ async def main():
         r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),e=P['1:e_lay01']||{};return{alt:!!e.alt,sh:!!e.sh,por:e.por,sig:sigs.some(s=>s.k==='1:e_lay01'),two:sigs.some(s=>s.k==='1:e_o05ht'),
           box:document.querySelectorAll('article.card .alt3').length,txt:(document.querySelector('.alt3 .alt-h')||{}).textContent||'',menu:!!document.querySelector('.sgb.alt .more'),mo:!!document.querySelector('.sgb.alt .oc.mo')}})())"""))
         confere('1.62: a que perdeu o jogo fica guardada como alternativa (fora da conta do dia), com quem ficou com a entrada', r['alt'] and r['sh'] and r['por'] == 'e_casa' and not r['sig'] and r['two'], r)
-        confere('1.62: o cartão mostra "Também passou" com odds e Minha odd, sem o menu de ações', r['box'] >= 1 and 'Também passou' in r['txt'] and 'Back Mandante' in r['txt'] and r['mo'] and not r['menu'], r)
+        confere('1.63: o cartão mostra "Oportunidades secundárias" recolhidas: só o nome, sem odds nem menu', r['box'] >= 1 and 'Oportunidades secundárias' in r['txt'] and not r['mo'] and not r['menu'], r)
+        r = J(await ev("""(async()=>{const b=document.querySelector('article.card [data-altt]');b.click();await new Promise(r=>setTimeout(r,150));const a=!!document.querySelector('article.card .sgb.alt.op .oc.mo')&&!!document.querySelector('article.card .sgb.alt.op .odr');
+          document.querySelector('article.card .sgb.alt.op [data-altt]').click();await new Promise(r=>setTimeout(r,150));return JSON.stringify({a,b:!document.querySelector('article.card .sgb.alt.op')})})()"""))
+        confere('1.63: clicar no nome abre odds e Minha odd; clicar de novo recolhe', r['a'] and r['b'], r)
         for v in ('mesa', 'list'):
             await ev(f"view='{v}';LS.set('rt_view','{v}');render()"); await pg.wait_for_timeout(400)
             n = await ev("document.querySelectorAll('.ms-c .alt3, .l3-alt').length")
@@ -892,10 +895,18 @@ async def main():
           const ks=fwdEntries(strats.find(x=>x.id==='e_lay01'),{t:'2000-01-01',h:'zz'}).map(x=>x[0]);location.hash='#desempenho';render();const row=[...document.querySelectorAll('#perf tr')].find(t=>t.textContent.includes('Lay 0x1'));
           return{ks,alt:row?(row.querySelector('.alt-n')||{}).textContent||'':''}})())"""))
         confere('1.62: Validação conta as alternativas da estratégia (e continua sem as sombras comuns)', '901:e_lay01' in r['ks'] and '903:e_lay01' in r['ks'] and '902:e_lay01' not in r['ks'], r)
-        confere('1.62: Desempenho mostra as alternativas à parte, fora do acerto', '1 alternativa' in r['alt'] and '100%' in r['alt'], r)
+        confere('1.62: Desempenho mostra as alternativas à parte, fora do acerto', '1 oportunidade secundária' in r['alt'] and '100%' in r['alt'], r)
         r = J(await ev("""JSON.stringify((()=>{fill();const el=document.querySelector('#par2');return{n:el.querySelectorAll('input[data-p2]').length,on:el.querySelectorAll('input[data-p2]:checked').length}})())"""))
-        confere('1.62: Ajustes lista os pares com o resultado do backtest, os 6 ligados', r['n'] >= 6 and r['on'] == 6, r)
+        confere('1.62: Ajustes lista os pares com o resultado do backtest, os 7 recomendados ligados', r['n'] >= 7 and r['on'] == 7, r)
         confere('1.62: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
+    print('1.63: recomendação revista dos pares')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', pre="localStorage.getItem('__t163')||(localStorage.setItem('__t163','1'),localStorage.setItem('rt_cfg',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('rt_cfg')||'{}'),{par2:['e_o05ht>e_casa','btts_sim>e_o15','btts_sim>e_lay01','e_o15>e_o05ft']}))))", mig=True)
+        r = J(await ev("JSON.stringify(cfg.par2.slice().sort())"))
+        confere('1.63: atualização desliga os pares com Ambas Marcam, liga Over 1.5 + Back Mandante e mantém o resto', r == sorted(['e_o05ht>e_casa','e_o15>e_o05ft','e_o15>e_casa']), r)
+        confere('1.63: sem erros na tela', not erros, erros[:3])
         await b.close()
 
     print('Layout: nada sobreposto, cortado ou parecendo botão')

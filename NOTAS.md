@@ -1,3 +1,10 @@
+Versão 1.63.0 — oportunidades secundárias
+
+- "Também passou" virou "Oportunidades secundárias", com título em verde, em caixa alta e com ícone, no card, na mesa e na lista.
+- No card e na mesa, cada oportunidade secundária aparece recolhida, só com o nome. Um clique abre as odds (Justa, Entrada, Inicial) e o campo Minha odd; outro clique recolhe. Depois de anotar uma entrada nela, fica sempre aberta.
+- Correção do texto da 1.62: com segunda entrada, o jogo conta uma vaga só no limite do dia. As duas entradas somam na exposição do dia.
+- Pares de segunda entrada revistos: os três com Ambas Marcam foram desligados (com Over 1.5, uma nunca protege a outra; com Over 0.5 FT, amostra pequena; com Lay 0x1, lucro pequeno) e Over 1.5 + Back Mandante foi ligado. Dá para mudar em Ajustes → Geral → Regras de entrada.
+
 Versão 1.62.0 — estratégias que perdiam o jogo para outra
 
 - Segunda entrada no mesmo jogo, só para pares medidos no backtest (2022–2026) que somaram lucro sem piorar a pior sequência de perdas. Ligados de fábrica: Over 0.5 HT e Lay 0x1 junto com Back Mandante, Over 1.5 ou Over 0.5 FT. No máximo 2 entradas por jogo; as duas ocupam vaga no limite do dia. Os pares ficam em Ajustes → Geral → Regras de entrada, onde dá para ligar ou desligar cada um (outros 5 pares aprovados vêm desligados).

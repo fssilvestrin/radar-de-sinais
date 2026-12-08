@@ -3,7 +3,11 @@
    já sugerida pelo app) e a entrada vai para a Banca ligada ao sinal. O resultado entra sozinho quando o jogo é conferido
    (inclusive as saídas dos lays e do Over 0.5 FT). Depois de anotada, a coluna mostra a odd e a stake, com um botão para corrigir.
    (function: este arquivo é lido depois da primeira montagem da tela; o estado fica guardado na própria função) */
-function moSt(){return moSt.s||(moSt.s={edit:{},draft:{}})}
+function moSt(){return moSt.s||(moSt.s={edit:{},draft:{},open:{}})}
+/* 1.63: alternativa ("também passou") recolhida: só o nome; um clique abre odds e Minha odd */
+function altOpen(s){try{return!!(moSt().open[s.k]||bets().some(x=>x.k===s.k))}catch(e){return false}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-altt]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.altt,M=moSt();
+ if(M.open[k])delete M.open[k];else M.open[k]=1;render()},true);
 function moNum(v){const x=parseFloat(String(v??'').trim().replace(',','.'));return isFinite(x)?x:null}
 function moFmt(x,d){return x==null?'':String(Math.round(x*Math.pow(10,d??2))/Math.pow(10,d??2)).replace('.',',')}
 function moStakeDef(s,O){try{const o=O&&(O.now>1?O.now:O.lim>1?O.lim:null);if(o>1&&s.f){const v=stakeOf(s,o);if(v>0)return v}}catch(e){_ce(e)}const C=bkCfg();return isLay(s.st)?+C.lay||5:+C.stake||2}

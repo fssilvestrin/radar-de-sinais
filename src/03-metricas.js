@@ -60,9 +60,11 @@ const CORR_NOME={gols:'gols no jogo',poucos:'poucos gols',jogo:'o mesmo jogo'};
 const PAR2=[
  {l:'e_o05ht',w:'e_casa',on:1,bt:'+13% / +15% · 271 jogos'},{l:'e_o05ht',w:'e_o15',on:1,bt:'+10% / +8% · 1.065 jogos'},{l:'e_o05ht',w:'e_o05ft',on:1,bt:'+14% / +18% · 485 jogos'},
  {l:'e_lay01',w:'e_casa',on:1,bt:'+3% / +3% · 343 jogos'},{l:'e_lay01',w:'e_o15',on:1,bt:'+2% / +3% · 203 jogos'},{l:'e_lay01',w:'e_o05ft',on:1,bt:'+3% / +3% · 557 jogos'},
- {l:'e_o15',w:'e_casa',on:0,bt:'+12% / +18% · 265 jogos'},{l:'e_o15',w:'e_o05ft',on:0,bt:'+14% / +17% · 595 jogos'},
+ {l:'e_o15',w:'e_casa',on:1,bt:'+12% / +18% · 265 jogos'},{l:'e_o15',w:'e_o05ft',on:0,bt:'+14% / +17% · 595 jogos'},
  {l:'btts_sim',w:'e_o15',on:0,bt:'+4% / +6% · 955 jogos'},{l:'btts_sim',w:'e_lay01',on:0,bt:'+4% / +5% · 488 jogos'},{l:'btts_sim',w:'e_o05ft',on:0,bt:'+11% / +15% · 181 jogos'}];
-if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);LS.set('rt_cfg',cfg)}
+if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
+/* 1.63: recomendação revista: pares com Ambas Marcam desligados (uma não protege a outra ou amostra pequena) e Over 1.5 + Back Mandante ligado. Uma vez só */
+if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.startsWith('btts_sim>')).concat('e_o15>e_casa'))];LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
 const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&(cfg.par2||[]).includes(l.id+'>'+w.id);
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
 function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
