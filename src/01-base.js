@@ -184,8 +184,10 @@ const unpackV=x=>{const v={};(x||[]).forEach((n,i)=>{if(n!=null&&VK[i])v[VK[i]]=
 const COLORS=['#7cc4ff','#b8a4ff','#ffc857','#5eead4','#f9a8d4','#a3e635','#fb923c','#e879f9','#38bdf8','#fca5a5','#c4b5fd','#fde68a','#34d399','#f472b6','#94a3b8','#fdba74'];
 
 let cfg=Object.assign({},DEF_CFG,LS.get('rt_cfg',{}));
-/* 1.53 · nova fase: a partir desta data o Desempenho, o acerto real e o ajuste automático contam só os sinais novos (o histórico antigo fica guardado) */
+/* 1.53 · nova fase (interna): a partir desta data o acerto real usado na seleção, os alertas e o ajuste automático contam só os sinais novos. O Desempenho mostra tudo (1.55) */
 const faseIni=()=>cfg.fase0||'';
+const stAlive=id=>strats.some(s=>s.id===id);
+if(['ant','full'].includes(LS.get('rt_per','')))LS.set('rt_per','all');
 if(!LS.get('rt_mig10',false)){if(+cfg.liveMin<10)cfg.liveMin=10;LS.set('rt_cfg',cfg);LS.set('rt_mig10',true)}
 if(!LS.get('rt_mig5',false)){cfg.leagues=DEF_LEAGUES;LS.set('rt_cfg',cfg);LS.set('rt_mig5',true);LS.set('rt_mig4',true);LS.set('rt_mig6',true)}
 if(!LS.get('rt_mig7',false)){const cur=new Set(String(cfg.leagues||'').split(',').filter(Boolean));EXTRAS.forEach(c=>cur.add(c[0]));cfg.leagues=[...cur].join(',');LS.set('rt_cfg',cfg);LS.set('rt_mig7',true)}

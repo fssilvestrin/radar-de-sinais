@@ -2397,3 +2397,5 @@ html.light .kv.edge b.pos{color:var(--g)}
 .mo-err{font-style:normal;font-size:var(--fs-xs);color:var(--r)}
 .oc.mo{align-items:flex-start!important;text-align:left}
 @container (max-width:520px){.oc.mo{grid-column:1/-1;border-left:0!important;padding:10px 0 0!important;margin-top:10px;border-top:1px solid var(--line);flex-direction:row!important;flex-wrap:wrap;align-items:center!important;column-gap:14px!important}.oc.mo small{width:auto}}
+/* 1.55 · uma faixa só embaixo da opção escolhida (antes: faixa + sombra) */
+#vHoje .tools .view button[aria-pressed=true]{box-shadow:none!important}

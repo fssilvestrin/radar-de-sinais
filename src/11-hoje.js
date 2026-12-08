@@ -3,9 +3,9 @@ let sortO='hora',top10=LS.get('rt_top10',false);
 let lgF=LS.get('rt_lgf','all'),stF=(()=>{const v=LS.get('rt_stf2',null);if(Array.isArray(v))return v;const o=LS.get('rt_stf','all');return o&&o!=='all'?[o]:[]})();const histLg=a=>lgF==='all'?a:lgF==='cups'?a.filter(e=>isCupLabel(e.lg)):lgF==='ligas'?a.filter(e=>!isCupLabel(e.lg)):a.filter(e=>(e.lg||'Sem liga')===lgF);
 let rows=[],sigs=[],filt=[],busy=false,view=innerWidth<900?'cards':LS.get('rt_view','mesa');const openK=new Set();
 const perF=()=>LS.get('rt_per','30');
-/* 1.53: os períodos contam só a nova fase; "Fase anterior" e "Tudo, com a fase anterior" mostram o histórico antigo */
-const inPer=d=>{const p=perF(),f0=faseIni();if(p==='ant')return!!f0&&d<f0;if(p==='full')return true;if(f0&&d<f0)return false;if(p==='mes')return d>=day().slice(0,8)+'01';return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
-const histF=a=>histLg(a).filter(e=>inPer(e.d)&&(!stF.length||stF.includes(e.s))&&(!vF||histVal(e)===true));
+/* 1.55: Desempenho e Histórico mostram só os sinais das estratégias que existem hoje (as apagadas ficam guardadas, fora da tela) */
+const inPer=d=>{const p=perF();if(p==='mes')return d>=day().slice(0,8)+'01';return p==='all'||d>=ymd(new Date(Date.now()-(+p-1)*864e5))};
+const histF=a=>histLg(a).filter(e=>stAlive(e.s)&&inPer(e.d)&&(!stF.length||stF.includes(e.s))&&(!vF||histVal(e)===true));
 const baseF=()=>histLg(Object.values(LS.get(BK2(),{}))).filter(e=>inPer(e.d));
 const layOdd=st=>{const o=+st.odd_media;if(o>1)return o;const pl=String((st.resultado||{}).placar||'');return{'0,1':8,'1,0':6.5,'0,3':30,'1,1':7,'0,0':11}[pl]||12};
 const layLoss=st=>{const S=st.resultado?.saidas;if(Array.isArray(S)&&S.length){const L=S.filter(e=>e.res<0).map(e=>-e.res);if(L.length)return L.reduce((a,b)=>a+b,0)/L.length/100}return(+st.perda_saida||50)/100};
@@ -246,7 +246,7 @@ function renderCore(){
  $('#kJ').textContent=rows.length;$('#kJl').textContent=rows.length?(n=>'em '+n+(n===1?' liga':' ligas'))([...new Set(rows.map(r=>r.f.league.id))].length):'';
  setNum($('#kS'),String(sel.length));
  $('#kSl').textContent=(groups.length?(n=>[n.live?n.live+' ao vivo':'',n.prox?n.prox+(n.prox===1?' próximo':' próximos'):'',n.fim?n.fim+(n.fim===1?' encerrado':' encerrados'):''].filter(Boolean).join(' · '))(groups.reduce((o,g)=>(o[g.st]=(o[g.st]||0)+1,o),{})):'passaram nos filtros')+(compF!=='all'?' · só '+(compF==='copa'?'copas':'ligas'):'');
- const all=Object.values(h),fs=filt.length?{nome:fNames()}:null,selK=new Set(sel.map(s=>s.k));
+ const all=Object.values(h).filter(e=>e&&stAlive(e.s)),fs=filt.length?{nome:fNames()}:null,selK=new Set(sel.map(s=>s.k));
  $('#kPt').textContent=(today?'Acerto hoje':'Acerto do dia')+(fs?' · filtrado':'');
  const hj=Object.entries(h).filter(([k,x])=>x.d===viewDay&&!x.sh&&selK.has(k)).map(e=>e[1]),gh=hj.filter(x=>x.r==='g').length;
  $('#kP').textContent=rate(gh,hj.length);$('#kPl').textContent=hj.length?gh+' Green · '+(hj.length-gh)+' Red'+(sel.length>hj.length?' · '+(sel.length-hj.length)+' aguardando':''):(sel.length?'aguardando resultados':'sem sinais');
@@ -346,7 +346,7 @@ function msCmp(g){const v=g.ss[0].v||{},P=[['Aproveitamento','h_aprov_pct','a_ap
 /* números da estratégia nos últimos 90 dias */
 let _msdC={t:0,m:{}};
 function msStratD(s){if(Date.now()-_msdC.t>800)_msdC={t:Date.now(),m:{}};const ck=s.st.id;if(ck in _msdC.m)return _msdC.m[ck];return(_msdC.m[ck]=msStratD0(s))}
-function msStratD0(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return null;const H=hist(),l0=ymd(new Date(Date.now()-89*864e5)),f0=faseIni(),lim=f0&&f0>l0?f0:l0,E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
+function msStratD0(s){const st=strats.find(x=>x.id===s.st.id);if(!st)return null;const H=hist(),lim=ymd(new Date(Date.now()-89*864e5)),E=Object.entries(H).filter(([k,e])=>e.s===st.id&&!e.sh&&e.r&&e.r!=='v'&&e.d>=lim),g=E.filter(([,e])=>e.r==='g').length,B=bets(),C=bkCfg(),d0=isLay(st)?+C.lay||5:+C.stake||2;
  const U=E.map(([k,e])=>{const q=sigPL(k,e,B);return q?q.pl/d0:null}).filter(x=>x!=null),u=U.length?U.reduce((a,b)=>a+b,0)/U.length*100:null,F=typeof fwdStats==='function'?fwdStats(st):null;
  return{st,n:E.length,acc:E.length?Math.round(g/E.length*100):null,nec:needed(st),u,F,N:FWDN()}}
 function msStrat(s){const D=msStratD(s);if(!D)return'';const{acc,nec,u,F,N}=D;

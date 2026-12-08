@@ -2,7 +2,8 @@
 const BK_SKIP=/^rt_(alive|snd_|pre_|tab_|req_|first_|bk_|tgat_|live_at|ag_|nt_|apialert_|prechk_|odds_|inj_|ag2_)/;
 const idb=(()=>{let pr;const db=()=>pr||(pr=new Promise((res,rej)=>{const r=indexedDB.open('radar-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:async k=>{const d=await db();return new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})},
-  set:async(k,v)=>{const d=await db();return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}}})();
+  set:async(k,v)=>{const d=await db();return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})},
+  keys:async()=>{const d=await db();return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})}}})();
 let bkDir=null,bkState='off',bkTimer=null;
 const fsOk=()=>typeof window.showDirectoryPicker==='function';
 function allKeys(){const S=new Set(Object.keys(localStorage));if(KVON){try{window.radar.kvKeys().forEach(k=>S.add(k))}catch(e){_ce(e)}Object.keys(KVM).forEach(k=>{if(KVM[k]!=null)S.add(k);else S.delete(k)})}return[...S]}

@@ -1,3 +1,10 @@
+Versão 1.55.0 — validação com o backtest, base de odds reais e ajustes de tela
+
+- Validação das estratégias (Desempenho): nova coluna Backtest com o acerto que a estratégia prometia; nova situação "Abaixo do backtest" (60+ entradas e acerto real, mesmo no topo da faixa, abaixo do backtest); com 10+ odds reais de entrada, o acerto necessário passa a ser calculado com as suas odds. Quando uma estratégia muda de situação (Aprovada, Reprovada, Abaixo do backtest), o app avisa e manda no Telegram.
+- Base de odds reais: o app já guardava a odd pré-jogo de todos os jogos analisados (plano Pro); agora lê todos os dias guardados, sem o limite de 180 dias. O Backtest ganha a coluna "Com odd real" (yield só nos jogos com a odd do mercado guardada, contando as saídas) e mostra quantos jogos já têm odd real.
+- Visualização na ordem Card, Mesa, Lista; a opção escolhida tem uma faixa só.
+- Desempenho e Histórico sem "fase": os períodos (Hoje, 7, 30, mês, 90, Tudo) mostram todos os sinais das estratégias atuais. Os sinais das estratégias apagadas ficam guardados, fora da tela e do filtro.
+
 Versão 1.54.0 — Minha odd no card
 
 - Cada sinal ganha a coluna "Minha odd": digite a odd em que entrou e a stake (% da banca, já sugerida pelo app) e aperte Enter ou "Anotar". A entrada vai para a Banca ligada ao sinal, com o jogo, a estratégia, back ou lay e o momento.

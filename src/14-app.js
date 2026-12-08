@@ -696,7 +696,6 @@ const GLOSS=[['Justa','A odd que o modelo considera correta para o mercado. Ao v
  ['Hot','Jogo ao vivo com pressão acima dos limites (chutes e xG nos últimos 10 minutos). Borda dourada piscando.'],
  ['Folga','Quanto o acerto passa do acerto necessário, em pontos. A Revisão com dados só sugere mudanças que deixam pelo menos 5 pontos de folga, mesmo no pior caso da margem.'],
  ['Nível da estratégia','Ordem na seleção do dia: os jogos das principais entram primeiro; se o dia não chegar a 20, as secundárias completam, da maior para a menor vantagem; a reserva (Lay 0x3) só entra se ainda faltar. Dá para trocar o nível na tela de Estratégias.'],
- ['Nova fase','Desde a troca de estratégias da versão 1.53, o Desempenho, o acerto real usado na seleção e o ajuste automático contam só os sinais novos. O histórico antigo continua guardado: escolha “Fase anterior” no período para ver.'],
  ['Dia cheio','Quantos jogos diferentes teriam sinal num dia de grade cheia (90% dos dias têm menos), medido no backtest. A meta é 15 a 20.'],
  ['Limite do dia','Teto de jogos com sinal por dia (Ajustes, padrão 30). Um jogo com várias estratégias conta 1. Acima dele, os de sinal mais fraco viram sombra no dia, sem aviso e com o resultado conferido.'],
  ['Prob. do modelo ML','Chance de a estratégia dar Green pelo modelo de aprendizado de máquina treinado no backtest. Só vale onde o modelo está ligado (Análises › Modelo ML).'],

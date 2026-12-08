@@ -14,14 +14,21 @@ function fwdEntries(st,F){F=F||LS.get('rt_frz',{})[st.id];if(!F)return[];const H
  for(const k in H){const e=H[k];if(e.s!==st.id||!e.r||e.r==='v')continue;if(e.hv?e.hv!==F.h:e.d<F.t)continue;if(!st.sombra&&e.sh)continue;out.push([k,e])}return out}
 const mci=a=>{const n=a.length;if(!n)return null;const m=a.reduce((x,y)=>x+y,0)/n;if(n<2)return{m,lo:null,hi:null,n};const sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(n-1)),h=1.96*sd/Math.sqrt(n);return{m,lo:m-h,hi:m+h,n}};
 /* resultado por entrada em unidades (back: 1 = valor apostado; lay: 1 = responsabilidade) e CLV do sinal */
-function fwdStats(st){const F=LS.get('rt_frz',{})[st.id];if(!F)return null;const E=fwdEntries(st,F),B=bets(),C=bkCfg(),lay=isLay(st),d0=lay?+C.lay||5:+C.stake||2,U=[],CL=[];let g=0,yr=0,nY=0;
+function fwdStats(st){const F=LS.get('rt_frz',{})[st.id];if(!F)return null;const E=fwdEntries(st,F),B=bets(),C=bkCfg(),lay=isLay(st),d0=lay?+C.lay||5:+C.stake||2,U=[],CL=[],NR=[];let g=0,yr=0,nY=0;
  E.forEach(([k,e])=>{if(e.r==='g')g++;const b=B.find(x=>x.k===k&&betDone(x)&&x.res!=='v');if(b&&+b.st>0){U.push(betPL(b)/+b.st);nY++;yr+=betPL(b)}else{const q=sigPL(k,e,B);if(q&&q.src==='odd do mercado antes do jogo')U.push(q.pl/d0)}
-  let c=b?clvBet(b):null;if(c==null){const co=closeOdd(fidOfK(k),st),o=e.oe>1?+e.oe:null;if(co&&o)c=(lay?co/o-1:o/co-1)*100}if(c!=null)CL.push(c)});
- const n=E.length,nec=needed(st);return{F,n,g,acc:n?g/n*100:null,w:wil(g,n),nec,u:mci(U),clv:mci(CL),nY,yr}}
+  let c=b?clvBet(b):null;if(c==null){const co=closeOdd(fidOfK(k),st),o=e.oe>1?+e.oe:null;if(co&&o)c=(lay?co/o-1:o/co-1)*100}if(c!=null)CL.push(c);
+  const od=b&&+b.oi>1?+b.oi:e.oe>1?+e.oe:null,q=od?neededAt(st,od):null;if(q!=null)NR.push(q)});
+ /* 1.55: com 10+ odds reais de entrada, o acerto necessário passa a ser o das suas odds (não o da odd padrão da estratégia) */
+ const n=E.length,nec0=needed(st),nec=NR.length>=10?NR.reduce((a,b)=>a+b,0)/NR.length:nec0,bt=fwdBt(st);return{F,n,g,acc:n?g/n*100:null,w:wil(g,n),nec,necReal:NR.length>=10,u:mci(U),clv:mci(CL),nY,yr,bt}}
+/* acerto da estratégia no período recente do backtest (o que ela "prometia"); null sem backtest */
+var _fwB={};function fwdBt(st){try{if(typeof revRecs!=='function'||!btRecs||!btRecs.length)return null;const key=(typeof btKey!=='undefined'?btKey:'')+'|'+btRecs.length+'|'+JSON.stringify([st.condicoes,st.forca_min,st.resultado]);const c=_fwB[st.id];if(c&&c.k===key)return c.v;
+ let v=null;const R=revRecs(st);if(R){const o=revEval(st,st.condicoes||[],R.te);if(o.n>=30)v=o.acc}_fwB[st.id]={k:key,v};return v}catch(e){_ce(e);return null}}
 const FWDN=()=>Math.max(30,+cfg.fwdN||150);
 function fwdVerdict(S){const N=FWDN();if(!S||!S.n)return['Sem entradas ainda','',0];
  if(S.n>=60&&((S.u&&S.u.hi!=null&&S.u.hi<0)||(S.nec!=null&&S.w&&S.w[1]<S.nec)))return['Reprovada','bad',3];
  const ok=S.n>=N&&S.u&&S.u.lo>0&&S.clv&&S.clv.n>=30&&S.clv.lo>0&&S.nec!=null&&S.w[0]>=S.nec;if(ok)return['Aprovada','ok',2];
+ /* 1.55: acerto real claramente abaixo do que o backtest prometia (mesmo no melhor caso da faixa) */
+ if(S.n>=60&&S.bt!=null&&S.w&&S.w[1]<S.bt)return['Abaixo do backtest','wa',1];
  return['Em teste · '+S.n+' de '+N,S.n>=N?'wa':'',1]}
 function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')fwdUI()});
  const F=frzSync(true),act=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado),nSh=strats.filter(s=>s.ativo&&s.sombra&&s.resultado).length,N=FWDN();if(!act.length){el.innerHTML='<p class="dim" style="margin:0">Nenhuma estratégia ativa.</p>';return}
@@ -29,12 +36,12 @@ function fwdUI(){const el=$('#fwdBox');if(!el)return;if(Date.now()-closeAt>120e3
  const rows=act.map(st=>{const S=fwdStats(st),[sit,cls]=fwdVerdict(S),o=F[st.id]||{},pg=Math.min(100,(S?S.n:0)/N*100);
   return '<tr><td><span class="nm"><i class="sw" style="background:'+scol(st)+'"></i>'+esc(st.nome)+(st.sombra?' <span class="tag">sombra</span>':'')+'</span><small class="dim fwv">versão '+(o.v||1)+' · desde '+String(o.t||day()).split('-').reverse().join('/')+'</small></td>'+
    '<td class="num"><span class="fwp" title="'+(S?S.n:0)+' de '+N+' entradas"><i style="width:'+pg+'%"></i></span>'+(S?S.n:0)+'</td>'+
-   '<td class="num">'+pc0(S&&S.acc)+(S&&S.n>=5?'<small class="ci">'+Math.round(S.w[0])+'–'+Math.round(S.w[1])+'%</small>':'')+'</td><td class="num">'+pc0(S&&S.nec)+'</td>'+
+   '<td class="num">'+pc0(S&&S.acc)+(S&&S.n>=5?'<small class="ci">'+Math.round(S.w[0])+'–'+Math.round(S.w[1])+'%</small>':'')+'</td><td class="num" title="Acerto da estratégia no período recente do backtest: o que ela prometia">'+pc0(S&&S.bt)+'</td><td class="num"'+(S&&S.necReal?' title="Calculado com as odds em que você entrou"':'')+'>'+pc0(S&&S.nec)+(S&&S.necReal?'<small class="ci">nas suas odds</small>':'')+'</td>'+
    '<td class="num '+(S&&S.u?S.u.m>=0?'pos':'neg':'')+'" title="Resultado médio por entrada: no back, em % do valor apostado; no lay, em % da responsabilidade. Usa a sua entrada quando existe, senão a odd do mercado antes do jogo.">'+(S&&S.u?f2(S.u.m)+ci(S.u):'—')+'</td>'+
    '<td class="num '+(S&&S.clv?S.clv.m>=0?'pos':'neg':'')+'" title="Odd do sinal (ou a sua) comparada com a de fechamento">'+(S&&S.clv?pctBR(S.clv.m,1)+ciC(S.clv)+'<small class="dim"> '+S.clv.n+'</small>':'—')+'</td>'+
    '<td><span class="sit '+cls+'">'+esc(sit)+'</span></td></tr>'}).join('');
- el.innerHTML='<table class="pt fwt"><thead><tr><th>Estratégia</th><th class="num">Entradas</th><th class="num">Acerto</th><th class="num">Necessário</th><th class="num">Por entrada</th><th class="num">CLV</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<p class="note" style="margin:10px 0 0">'+(nSh?'As '+nSh+' estratégias em sombra também são contadas (sem aviso), e aparecem aqui se você tirar da sombra. ':'')+'Conta só os sinais da versão atual das regras: mudar um filtro, a odd mínima, a força mínima ou a saída abre uma versão nova e o teste recomeça. <b>Aprovada</b> = '+N+'+ entradas, resultado por entrada e CLV com a faixa de 95% toda acima de zero, e acerto acima do necessário com margem. <b>Reprovada</b> = 60+ entradas com a faixa toda abaixo de zero ou o acerto abaixo do necessário com margem. Embaixo de cada número, a faixa de 95%.</p>'+critHtml()}
+ el.innerHTML='<table class="pt fwt"><thead><tr><th>Estratégia</th><th class="num">Entradas</th><th class="num">Acerto</th><th class="num">Backtest</th><th class="num">Necessário</th><th class="num">Por entrada</th><th class="num">CLV</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<p class="note" style="margin:10px 0 0">'+(nSh?'As '+nSh+' estratégias em sombra também são contadas (sem aviso), e aparecem aqui se você tirar da sombra. ':'')+'Conta só os sinais da versão atual das regras: mudar um filtro, a odd mínima, a força mínima ou a saída abre uma versão nova e o teste recomeça. <b>Aprovada</b> = '+N+'+ entradas, resultado por entrada e CLV com a faixa de 95% toda acima de zero, e acerto acima do necessário com margem. <b>Reprovada</b> = 60+ entradas com a faixa toda abaixo de zero ou o acerto abaixo do necessário com margem. <b>Abaixo do backtest</b> = 60+ entradas e o acerto real, mesmo no topo da faixa, abaixo do que o backtest prometia. Com 10+ odds reais de entrada, o necessário é calculado com as suas odds. Quando uma estratégia muda de situação, o app avisa (e no Telegram, se ligado). Embaixo de cada número, a faixa de 95%.</p>'+critHtml()}
 /* critérios da versão final (os que não são por estratégia) */
 function critHtml(){const M=(c=>c&&Date.now()-c.t<10*60e3&&c.hn===Object.keys(hist()).length?c:mktCalNow())(LS.get('rt_mcal',null)),Q=alqStats(30),D=downStats(30),hb=!!cfg.hbUrl&&DESK,row=(ok,t,d)=>'<li class="'+(ok===true?'on':ok===false?'off':'')+'"><b>'+t+'</b><span>'+d+'</span></li>';
  const mOk=M&&M.back&&M.back.n>=100?M.back.llB<=M.back.llK+1e-9:null;
@@ -120,7 +127,7 @@ function alqStats(days,sid){const lim=ymd(new Date(Date.now()-(days-1)*864e5)),H
   const b=B.find(x=>x.k===k);if(b&&b.t&&Q[k].a[0]&&b.t>=Q[k].a[0][0])r.lv.tta.push((b.t-Q[k].a[0][0])/1000)}
  return r}
 function alqUI(){const el=$('#alqBox');if(!el)return;if(Date.now()-closeAt>120e3)closeLoad().then(()=>{if(location.hash==='#desempenho'||location.hash==='#analises')alqUI()});
- const days=['all','full','ant'].includes(perF())?3650:perF()==='mes'?31:+perF(),ids=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado).map(s=>s.id).filter(id=>!stF.length||stF.includes(id));
+ const days=perF()==='all'?3650:perF()==='mes'?31:+perF(),ids=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado).map(s=>s.id).filter(id=>!stF.length||stF.includes(id));
  const R=ids.map(id=>[id,alqStats(days,id)]).filter(([,x])=>x.pre.n||x.lv.n);if(!R.length){el.innerHTML='<p class="dim" style="margin:0">Sem sinais conferidos no período.</p>';return}
  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',md=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]},sec=x=>x==null?'—':x<90?Math.round(x)+' s':Math.round(x/60)+' min',f=x=>pctBR(x,2);
  el.innerHTML='<table class="pt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num" title="Sinais em que a odd do mercado antes do jogo já respeitava a odd mínima (ou a máxima do lay)">Odd ok no sinal</th><th class="num" title="Sinais em que a odd de fechamento (perto do apito) respeitava a odd mínima">Odd ok no apito</th><th class="num">Seguidos</th><th class="num" title="Resultado (em % da banca) dos sinais que você não seguiu; entre parênteses, só os que estavam dentro da odd mínima">Pulados deram</th><th class="num" title="Avisos de odd boa ao vivo">Avisos ao vivo</th><th class="num" title="O aviso ainda valia na atualização seguinte do ao vivo">Ainda valiam</th><th class="num" title="Idade da odd quando o aviso saiu (mediana)">Idade do dado</th><th class="num" title="Tempo entre o aviso e a entrada anotada (mediana)">Até entrar</th></tr></thead><tbody>'+
@@ -181,3 +188,10 @@ function liqAudit(){const H=hist(),B=bets(),out=[],seen={},now=Date.now();
 /* --- modo foco: Hoje só com o que decide a entrada --- */
 function focusSet(on){document.documentElement.classList.toggle('focus',!!on);LS.set('rt_focus',!!on);const b=$('#bFocus');if(b)b.setAttribute('aria-pressed',on?'true':'false');if(on&&ROUTES[location.hash]&&!['#hoje','#desempenho','#banca'].includes(location.hash))location.hash='#hoje'}
 
+
+/* 1.55 · aviso quando uma estratégia muda de situação na validação (Aprovada, Reprovada, Abaixo do backtest) */
+function fwdWatch(){try{frzSync(true);const M=LS.get('rt_fwdv',{}),act=strats.filter(s=>s.ativo&&!s.sombra&&s.resultado);let ch=false;const msg=[];
+ act.forEach(st=>{const F=LS.get('rt_frz',{})[st.id];if(!F)return;const S=fwdStats(st),[sit]=fwdVerdict(S),key=st.id+':'+F.v,big=['Aprovada','Reprovada','Abaixo do backtest'].includes(sit),old=M[key];
+  if(old===undefined){M[key]=big?sit:'';ch=true;return}if(big&&old!==sit){msg.push(st.nome+': '+sit.toLowerCase()+' ('+S.n+' entradas, acerto '+Math.round(S.acc)+'%'+(S.bt!=null?', backtest '+Math.round(S.bt)+'%':'')+', precisa '+Math.round(S.nec)+'%)')}if((big?sit:'')!==old){M[key]=big?sit:'';ch=true}});
+ if(ch)LS.set('rt_fwdv',M);if(msg.length){const t='📋 Validação das estratégias\n'+msg.join('\n');try{toast(msg[0].slice(0,120))}catch(e){_ce(e)}try{if(tgOk())telegram(t)}catch(e){_ce(e)}}}catch(e){_ce(e)}}
+setTimeout(fwdWatch,180e3);setInterval(fwdWatch,30*60e3);

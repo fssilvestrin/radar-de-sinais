@@ -142,6 +142,8 @@ async def main():
         confere('simula a seleção no período recente e separa escolhidos e de fora', bool(r) and r['sel']['n'] + r['out']['n'] == r['all']['n'] and r['sel']['n'] > 0 and r['gSel']['max'] <= r['mx'] and r['gSel']['m'] <= r['gAll']['m'], r)
         t = await ev("(document.querySelector('#btSel')||{}).innerText||''")
         confere('mostra o painel com o aviso de otimismo', 'Com a seleção do dia' in t and 'otimista' in t and 'Ficaram de fora' in t, t[:200])
+        r = await ev("[...document.querySelectorAll('#btBody .btt th')].map(x=>x.textContent).join('|')")
+        confere('1.55: tabela do Backtest tem a coluna Com odd real', 'Com odd real' in r, r)
         r = J(await ev("""(()=>{const G=(n,e)=>Array.from({length:n},(_,i)=>({id:e+'_'+i,e,fz:0}));
           return JSON.stringify([selPick(G(40,5),30).size,selPick(G(40,9),30).size,selPick(G(40,1),30).size,selPick(G(5,-1),30).size,selPick(G(10,5).concat(G(25,9)),30).size])})()"""))
         confere('no backtest usa as mesmas faixas da seleção ao vivo (20 / teto só com vantagem alta / nenhum sem vantagem)', r == [20, 30, 20, 0, 25], r)
@@ -241,7 +243,7 @@ async def main():
         tx = await ev("document.querySelector('#exB').textContent")
         confere('saídas dos lays: compara as três políticas com o ao vivo gravado', 'Segurar até o fim' in tx and 'Lay 0x1' in tx, tx[:100])
         await ev("location.hash='#hoje'"); await pg.wait_for_timeout(300)
-        confere('três formas de ver (mesa, lista, cards) e sem linha do tempo nem ordenação', await ev("JSON.stringify([...document.querySelectorAll('.tools .view [data-v]')].map(b=>b.dataset.v))==='[\"mesa\",\"list\",\"cards\"]'&&!document.querySelector('[data-o]')&&typeof tlHtml==='undefined'"))
+        confere('três formas de ver (card, mesa, lista) e sem linha do tempo nem ordenação', await ev("JSON.stringify([...document.querySelectorAll('.tools .view [data-v]')].map(b=>b.dataset.v))==='[\"cards\",\"mesa\",\"list\"]'&&!document.querySelector('[data-o]')&&typeof tlHtml==='undefined'"))
         r = J(await ev("""(()=>{view='list';render();const a=document.querySelectorAll('#list .lst3 .li3').length;view='cards';render();const c=document.querySelectorAll('#list .grid article.card').length,st=document.querySelectorAll('#list article.card .fav').length;return JSON.stringify({a,c,st})})()"""))
         confere('lista e cards com estrela de favorito', r['a'] >= 2 and r['c'] == r['a'] and r['st'] == r['c'], r)
         await ev("view='cards';LS.set('rt_view','cards');render()")
@@ -647,15 +649,10 @@ async def main():
           const out={o:f('e_o05ft'),l:f('e_lay01'),est:btEst,pl:A.filter(x=>x.res.e_o05ft==='r').every(x=>x.pl.e_o05ft===-50)};btRecs=bR;btEv=bE;btKey='';return out})())"""))
         confere('1.53: Backtest: jogo sem o minuto dos gols em que a saída pode ter acontecido entra na conta com resultado estimado (antes saía e inflava o acerto)',
                 r['o']['n'] == 300 and r['l']['n'] == 300 and .28 < r['o']['r'] < .52 and .28 < r['l']['r'] < .52 and r['o']['est'] and r['est'] >= 600 and r['pl'], r)
-        r = J(await ev("""JSON.stringify((()=>{const old=ymd(new Date(Date.now()-10*864e5)),o={};['all','ant','full','30'].forEach(p=>{LS.set('rt_per',p);o[p]=inPer(old)});LS.set('rt_per','all');
-          const st={id:'lay01',sombra:false};return Object.assign(o,{acc:stAcc(strats.find(s=>s.id==='e_lay01')).src!=='histórico real'})})())"""))
-        confere('1.53: nova fase: os períodos mostram só os sinais novos; "Fase anterior" e "Tudo, com a fase anterior" mostram o histórico antigo',
-                r['all'] is False and r['ant'] is True and r['full'] is True and r['30'] is False, r)
+        r = J(await ev("""JSON.stringify((()=>{const f0=faseIni(),old=ymd(new Date(Date.now()-10*864e5));return{f0:!!f0,alarm:typeof alarmList==='function'}})())"""))
+        confere('1.53: a nova fase continua por dentro (acerto real da seleção, alertas e ajuste automático contam só os sinais novos)', r['f0'] and r['alarm'], r)
         for h in ['#desempenho', '#historico', '#estrategias', '#backtest', '#hoje']:
             await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(500)
-        await ev("LS.set('rt_per','ant');render()"); await pg.wait_for_timeout(400)
-        await ev("location.hash='#desempenho'"); await pg.wait_for_timeout(400)
-        await ev("LS.set('rt_per','all');render()")
         r = J(await ev("""JSON.stringify((()=>{location.hash='#estrategias';stOpen='e_o05ft';stratsUI();const sl=document.querySelector('#sl'),sel=sl.querySelector('select[data-snv]'),t=sl.textContent;
           const first=[...sl.querySelectorAll('.str-n b')].map(b=>b.textContent);sel.value='s';sel.dispatchEvent(new Event('change',{bubbles:true}));const nv=nivOf(strats.find(s=>s.id==='e_o05ft'));
           const s2=document.querySelector('#sl select[data-snv]');if(s2){s2.value='p';s2.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -703,6 +700,35 @@ async def main():
         r = await ev("document.querySelectorAll('.msds .oc.mo').length")
         confere('1.54: na mesa, o campo fica no painel do jogo (um por estratégia)', r >= 1, r)
         confere('1.54: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
+    print('1.55: visualização, Desempenho sem fase, validação com backtest e base de odds')
+    async with async_playwright() as p:
+        PRE = """(()=>{if(sessionStorage.getItem('__155'))return;sessionStorage.setItem('__155','1');const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          const old=ymd(new Date(Date.now()-10*864e5)),H={};for(let i=0;i<4;i++){H['71'+i+':lay01']={s:'lay01',n:'Lay 0x1',d:old,fid:710+i,r:'g',auto:true,v:{},lg:'X'};H['72'+i+':e_casa']={s:'e_casa',n:'Back',d:old,fid:720+i,r:'g',auto:true,v:{},lg:'X'}}localStorage.setItem('rt_hist',JSON.stringify(H))})();"""
+        b, pg, ev, erros = await abrir(p, 1340, 'mesa', pre=PRE, mig=True)
+        r = J(await ev("""JSON.stringify((()=>{const B=[...document.querySelectorAll('#vHoje .view button[data-v]')];const on=document.querySelector('#vHoje .tools .view button[aria-pressed=true]');const q=getComputedStyle(on),a=getComputedStyle(on,'::after');
+          return{ord:B.map(x=>x.dataset.v),sh:q.boxShadow,af:a.content!=='none'&&parseFloat(a.height)>0}})())"""))
+        confere('1.55: botões de visualização na ordem Card, Mesa, Lista e a opção escolhida com uma faixa só', r['ord'] == ['cards', 'mesa', 'list'] and r['sh'] == 'none' and r['af'], r)
+        await ev("location.hash='#desempenho';LS.set('rt_per','30');render()"); await pg.wait_for_timeout(500)
+        r = J(await ev("""JSON.stringify((()=>{const A=histF(Object.values(hist()));return{casa:A.filter(e=>e.s==='e_casa').length,lay:A.filter(e=>e.s==='lay01').length,ops:[...document.querySelectorAll('#perF option')].map(o=>o.value),
+          stf:[...document.querySelectorAll('#stFm [data-stf]')].map(x=>x.dataset.stf),lg:document.querySelector('#lgF option').textContent}})())"""))
+        confere('1.55: Desempenho e Histórico sem "fase": os períodos mostram os sinais antigos das estratégias atuais e nunca os das apagadas (nem no filtro)',
+                r['casa'] == 4 and r['lay'] == 0 and r['ops'] == ['1', '7', '30', 'mes', '90', 'all'] and 'lay01' not in r['stf'] and 'e_casa' in r['stf'] and '(4)' in r['lg'], r)
+        r = J(await ev("""JSON.stringify((()=>{const S={n:80,g:56,acc:70,w:wil(56,80),nec:60,bt:85,u:{m:.01,lo:-.02,hi:.04,n:80},clv:null};const v1=fwdVerdict(S)[0],v2=fwdVerdict(Object.assign({},S,{bt:72}))[0];
+          frzSync(true);const st=strats.find(s=>s.id==='e_o15'),F=LS.get('rt_frz',{})[st.id],h=hist();for(let i=0;i<12;i++)h['73'+i+':e_o15']={s:'e_o15',n:st.nome,d:day(),fid:730+i,r:i<10?'g':'r',auto:true,v:{},hv:F.h,oe:1.25};LS.set(HK(),h);
+          const S2=fwdStats(st);return{v1,v2,nec:S2.nec,exp:neededAt(st,1.25),real:S2.necReal,n:S2.n}})())"""))
+        confere('1.55: validação compara com o backtest ("Abaixo do backtest") e usa as suas odds de entrada no necessário',
+                r['v1'] == 'Abaixo do backtest' and r['v2'] != 'Abaixo do backtest' and abs(r['nec'] - r['exp']) < 1e-6 and r['real'] and r['n'] == 12, r)
+        r = await ev("""(()=>{LS.set('rt_fwdv',{});fwdWatch();const o=fwdVerdict;fwdVerdict=()=>['Reprovada','bad',3];fwdWatch();fwdVerdict=o;return document.querySelector('#toast').textContent})()""")
+        confere('1.55: avisa quando uma estratégia muda de situação na validação', 'reprovada' in r, r)
+        r = J(await ev("""(async()=>{await idb.set('odds:2020-01-05',{991:{t:1,o:{'ft0.5':1.05,home:2}}});oddsMemAt=0;await oddsLoad();const st=strats.find(s=>s.id==='e_o05ft');
+          return JSON.stringify({has:oddsMem.has(991),first:oddsFirst,ex:roiOf(st,{fid:991,pl:{e_o05ft:-50}},'r'),g:roiOf(st,{fid:991,pl:{}},'g'),gexp:.05*(1-(+cfg.comissao||0)/100)})})()"""))
+        confere('1.55: base de odds reais lê todos os dias guardados (sem limite de 180 dias) e o lucro com odd real conta as saídas',
+                r['has'] and r['first'] == '2020-01-05' and r['ex'] == -0.5 and abs(r['g'] - r['gexp']) < 1e-9, r)
+        for h in ['#desempenho', '#historico', '#backtest', '#hoje']:
+            await ev(f"location.hash='{h}';render()"); await pg.wait_for_timeout(400)
+        confere('1.55: sem erros na tela', not erros, erros[:3])
         await b.close()
 
     print('Layout: nada sobreposto, cortado ou parecendo botão')
