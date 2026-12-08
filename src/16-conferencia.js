@@ -15,7 +15,10 @@ function oddBk(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].bk||n
 function oddFirstBk(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?m[R.k].bk||null:null}
 function oddFirst(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?+m[R.k].o:null}
 function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const fid=e.fid??fidOfK(k),cb=closeBk(fid,st),ob=e.ob||e.bk||null;/* só compara odds da mesma casa */let c=closeOdd(fid,st);if(c&&cb&&ob&&cb!==ob)c=null;if(!c&&e.oe>1&&(!e.bk||!ob||e.bk===ob))c=+e.oe;let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
-function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca'};
+/* 1.67: com entrada anotada, o resultado sai da sua odd e da sua stake (também antes de a Banca ser atualizada); sem entrada, da odd do mercado antes do jogo */
+function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);
+ if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca',odd:+b.oi>1?+b.oi:null,st:+b.st||null};
+ if(b&&+b.oi>1&&e&&(e.r==='g'||e.r==='r'||e.r==='v')){const x=Object.assign({},b,{res:e.r});if(e.pl!=null)x.plp=e.pl;else delete x.plp;return{pl:e.r==='v'?0:betPL(x),src:'sua entrada na banca',odd:+b.oi,st:+b.st||null}}
  if(!e||!e.r)return null;const st=strats.find(s=>s.id===e.s);if(!st)return null;
  const C=bkCfg(),c=(+cfg.comissao||0)/100,lay=isLay(st),stake=lay?+C.lay||5:+C.stake||2;
  let odd=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]}),src='odd do mercado antes do jogo';

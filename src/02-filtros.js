@@ -116,7 +116,7 @@ function filterImpact(st){if(!btRecs||!btRecs.length)return null;btFill();const 
 
 /* ---------- faixa de odd em que a estratégia lucra ---------- */
 function oddBand(st){const P=[];/* resultados reais com odd do mercado */
- Object.entries(hist()).forEach(([k,e])=>{if(e.s!==st.id||!e.r||e.r==='v'||e.sh)return;const q=sigPL(k,e,[]);if(q&&q.odd>1)P.push([q.odd,q.pl/((isLay(st)?(+bkCfg().lay||5):(+bkCfg().stake||2)))])});
+ Object.entries(hist()).forEach(([k,e])=>{if(e.s!==st.id||!e.r||e.r==='v'||e.sh)return;/* 1.67: com entrada anotada, vale a odd e a stake em que você entrou */const q=sigPL(k,e);if(q&&q.odd>1)P.push([q.odd,q.pl/(q.st>0?q.st:(isLay(st)?(+bkCfg().lay||5):(+bkCfg().stake||2)))])});
  /* backtest com odd real gravada */
  if(btRecs&&btRecs.length&&oddsMem&&oddsMem.size){const k=mktKey(st);btRecs.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.fid)return;const o=oddsMem.get(+x.fid),od=o&&k?o[k]:null;if(!(od>1))return;if(!btRecPass(st,x,x.x))return;const u=roiOf(st,x,r);if(u!=null)P.push([od,u])})}
  if(P.length<40)return{n:P.length};P.sort((a,b)=>a[0]-b[0]);const nb=Math.min(6,Math.floor(P.length/15)),bins=[];

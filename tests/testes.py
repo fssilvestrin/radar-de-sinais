@@ -908,6 +908,20 @@ async def main():
         confere('1.62: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.67: lucro pela odd em que você entrou')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)
+        r = J(await ev("""JSON.stringify((()=>{cfg.comissao=0;const d=day(),H=hist();H['971:e_casa']={s:'e_casa',n:'x',d,fid:971,r:'g',oe:1.3,j:'A x B'};H['972:e_casa']={s:'e_casa',n:'x',d,fid:972,r:'g',oe:1.3,j:'C x D'};LS.set(HK(),H);
+          const B=bets();B.push({id:'t1',t:Date.now(),d,jogo:'A x B',sid:'e_casa',snome:'x',tipo:'back',oi:1.8,oo:null,st:1,res:'a',k:'971:e_casa'});LS.set(BTK,B);
+          const a=sigPL('971:e_casa',H['971:e_casa']),c=sigPL('972:e_casa',H['972:e_casa']),D=dayPL(d);const st=+bkCfg().stake||2;cfg.comissao=2.8;
+          return{a:a.pl,asrc:a.src,c:c.pl,day:D.pl,st}})())"""))
+        confere('1.67: sinal com entrada usa a sua odd e stake mesmo com a entrada ainda em aberto na Banca', abs(r['a'] - 0.8) < 1e-9 and r['asrc'] == 'sua entrada na banca', r)
+        confere('1.67: sinal sem entrada continua pela odd do mercado antes do jogo; o dia soma os dois', abs(r['c'] - r['st'] * 0.3) < 1e-9 and abs(r['day'] - (r['a'] + r['c'])) < 1e-9, r)
+        r = 'try{betsSync()}catch(e){_ce(e)}if(newK.length)' in open(APP.replace('file://', ''), encoding='utf-8').read()
+        confere('1.67: a conferência automática fecha as entradas da Banca na hora', r, r)
+        confere('1.67: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('1.66: secundárias em todas as contagens')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)

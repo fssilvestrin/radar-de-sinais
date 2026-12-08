@@ -1,3 +1,9 @@
+Versão 1.67.0 — lucro pela odd em que você entrou
+
+- Em todo o app (Hoje, Desempenho, Histórico, Validação, resumo do Telegram e faixa de odd das estratégias), o lucro de um sinal com entrada anotada sai da sua odd de entrada, da sua stake e da odd de saída, se houver. Sinais sem entrada continuam pela odd do mercado antes do jogo.
+- Correção: as entradas da Banca só fechavam quando você abria a aba Minha banca; até lá, o Hoje e o Desempenho usavam a odd antes do jogo. Agora fecham junto com a conferência dos resultados.
+- "Você × sinal" continua comparando com a odd antes do jogo, de propósito.
+
 Versão 1.66.0 — secundárias em todas as contagens
 
 - Filtros do topo do Hoje ("Todas", cada estratégia, Tudo/Ligas/Copas) passam a contar as oportunidades secundárias, igual a "Sinais hoje".

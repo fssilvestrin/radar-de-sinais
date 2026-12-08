@@ -84,7 +84,7 @@ function applyFixtures(map){
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
   try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){_ce(e)}}
  if(voidK.length){const B=bets();let ch=false;B.forEach(b=>{if(b.k&&voidK.includes(b.k)&&b.res==='a'){b.res='v';b.nota=((b.nota||'')+' · jogo adiado/cancelado').replace(/^ · /,'');ch=true}});if(ch)LS.set(BTK,B)}
- LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);if(newK.length)tgResults(newK).catch(e=>logErr('telegram resultado',e));return n}
+ LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);/* 1.67: entradas da Banca fecham junto com a conferência */try{betsSync()}catch(e){_ce(e)}if(newK.length)tgResults(newK).catch(e=>logErr('telegram resultado',e));return n}
 async function settle(manual){
  const pend=LS.get(PK(),{}),h=hist(),reg=LS.get(GK(),{}),now=Date.now()/1000;
  /* sinais atrasados (PC desligado por dias) continuam na fila e são conferidos; só saem depois de 14 dias sem resultado, com aviso */

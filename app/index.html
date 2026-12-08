@@ -829,7 +829,7 @@ function filterImpact(st){if(!btRecs||!btRecs.length)return null;btFill();const 
 
 /* ---------- faixa de odd em que a estratégia lucra ---------- */
 function oddBand(st){const P=[];/* resultados reais com odd do mercado */
- Object.entries(hist()).forEach(([k,e])=>{if(e.s!==st.id||!e.r||e.r==='v'||e.sh)return;const q=sigPL(k,e,[]);if(q&&q.odd>1)P.push([q.odd,q.pl/((isLay(st)?(+bkCfg().lay||5):(+bkCfg().stake||2)))])});
+ Object.entries(hist()).forEach(([k,e])=>{if(e.s!==st.id||!e.r||e.r==='v'||e.sh)return;/* 1.67: com entrada anotada, vale a odd e a stake em que você entrou */const q=sigPL(k,e);if(q&&q.odd>1)P.push([q.odd,q.pl/(q.st>0?q.st:(isLay(st)?(+bkCfg().lay||5):(+bkCfg().stake||2)))])});
  /* backtest com odd real gravada */
  if(btRecs&&btRecs.length&&oddsMem&&oddsMem.size){const k=mktKey(st);btRecs.forEach(x=>{const r=x.res&&x.res[st.id];if(!r||!x.fid)return;const o=oddsMem.get(+x.fid),od=o&&k?o[k]:null;if(!(od>1))return;if(!btRecPass(st,x,x.x))return;const u=roiOf(st,x,r);if(u!=null)P.push([od,u])})}
  if(P.length<40)return{n:P.length};P.sort((a,b)=>a[0]-b[0]);const nb=Math.min(6,Math.floor(P.length/15)),bins=[];
@@ -1129,7 +1129,7 @@ function applyFixtures(map){
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
   try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){_ce(e)}}
  if(voidK.length){const B=bets();let ch=false;B.forEach(b=>{if(b.k&&voidK.includes(b.k)&&b.res==='a'){b.res='v';b.nota=((b.nota||'')+' · jogo adiado/cancelado').replace(/^ · /,'');ch=true}});if(ch)LS.set(BTK,B)}
- LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);if(newK.length)tgResults(newK).catch(e=>logErr('telegram resultado',e));return n}
+ LS.set(PK(),pend);LS.set(HK(),h);LS.set(SK(),stm);LS.set(GK(),reg);LS.set(BK2(),base);/* 1.67: entradas da Banca fecham junto com a conferência */try{betsSync()}catch(e){_ce(e)}if(newK.length)tgResults(newK).catch(e=>logErr('telegram resultado',e));return n}
 async function settle(manual){
  const pend=LS.get(PK(),{}),h=hist(),reg=LS.get(GK(),{}),now=Date.now()/1000;
  /* sinais atrasados (PC desligado por dias) continuam na fila e são conferidos; só saem depois de 14 dias sem resultado, com aviso */
@@ -3717,7 +3717,10 @@ function oddBk(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].bk||n
 function oddFirstBk(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?m[R.k].bk||null:null}
 function oddFirst(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?+m[R.k].o:null}
 function sigCLV(k,e){try{const st=strats.find(s=>s.id===e.s);if(!st)return null;const fid=e.fid??fidOfK(k),cb=closeBk(fid,st),ob=e.ob||e.bk||null;/* só compara odds da mesma casa */let c=closeOdd(fid,st);if(c&&cb&&ob&&cb!==ob)c=null;if(!c&&e.oe>1&&(!e.bk||!ob||e.bk===ob))c=+e.oe;let o=e.o0>1?+e.o0:null;if(!o&&e.mv!=null&&e.oe>1)o=+e.oe/(1+e.mv/100);if(!(o>1)||!(c>1))return null;return(isLay(st)?c/o-1:o/c-1)*100}catch(e){return null}}
-function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca'};
+/* 1.67: com entrada anotada, o resultado sai da sua odd e da sua stake (também antes de a Banca ser atualizada); sem entrada, da odd do mercado antes do jogo */
+function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);
+ if(b&&betDone(b))return{pl:betPL(b),src:'sua entrada na banca',odd:+b.oi>1?+b.oi:null,st:+b.st||null};
+ if(b&&+b.oi>1&&e&&(e.r==='g'||e.r==='r'||e.r==='v')){const x=Object.assign({},b,{res:e.r});if(e.pl!=null)x.plp=e.pl;else delete x.plp;return{pl:e.r==='v'?0:betPL(x),src:'sua entrada na banca',odd:+b.oi,st:+b.st||null}}
  if(!e||!e.r)return null;const st=strats.find(s=>s.id===e.s);if(!st)return null;
  const C=bkCfg(),c=(+cfg.comissao||0)/100,lay=isLay(st),stake=lay?+C.lay||5:+C.stake||2;
  let odd=e.oe!=null?e.oe:oddOfEntry({s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]}),src='odd do mercado antes do jogo';
