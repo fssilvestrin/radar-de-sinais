@@ -10,7 +10,7 @@ function revRecs(st){if(!btRecs||!btRecs.length)return null;btFill();const B=btV
  return{S,cut,tr:S.filter(x=>x.d<cut),te:S.filter(x=>x.d>=cut),d0:S[0].d,d1:S[S.length-1].d}}
 function revOk(c,v){return v[c.m]==null&&LAZY.has(c.m)?true:test(c,v)}
 /* acerto necessário com a odd do jogo (back: odd do mercado; lay: odd do placar e a perda de saída da estratégia) */
-function neededAt(st,o){if(!(o>1))return null;const c=(+cfg.comissao||0)/100;if(isLay(st)){const p=layLossReal(st)??layLoss(st);return p/((1-c)/(o-1)+p)*100}return 100/(1+(o-1)*(1-c))}
+function neededAt(st,o){if(!(o>1))return null;const c=(+cfg.comissao||0)/100;if(isLay(st)){const p=layLossReal(st)??layLoss(st);return p/((1-c)/(o-1)+p)*100}const L=backLoss(st);return L/((o-1)*(1-c)+L)*100}
 function revOdd(st,x){if(!x.fid||typeof oddsMem==='undefined'||!oddsMem)return null;const o=oddsMem.get(+x.fid),k=mktKey(st),v=o&&k?+o[k]:0;return v>1?v:null}
 /* valores do jogo para a estratégia: com a probabilidade do modelo ML fora da amostra quando os filtros usam */
 function revUsesMl(C){return(C||[]).some(c=>c.m==='ml_prob'||c.m==='ml_valor')}
@@ -77,8 +77,8 @@ async function revStrat(st,out,V){const R=revRecs(st);const nec=needed(st);if(!R
  for(let i=0;i<C.length;i++){const c=C[i];if(!REV_OPS.has(c.op)||typeof c.v!=='number'||MKTM.has(c.m)||c.m==='ml_valor')continue;await revYield();const cv=revCurve(st,C,i,R.tr);if(!cv)continue;const cu=cv.find(p=>p.t===+c.v);if(!cu||!cu.n)continue;
   const ok=cv.filter(p=>p.t!==+c.v&&p.n>=Math.max(40,cu.n*.5)&&p.n<=cu.n*REV_VOLX&&p.folga!=null&&p.folga>=REV_FOLGA&&p.lo>=p.nec).sort((a,b)=>b.folga-a.folga||b.n-a.n);
   for(const best of ok.slice(0,12)){const C2=C.map((q,j)=>j===i?Object.assign({},q,{v:best.t}):q),k0=cand.length;await tryC('thr',C2,{ci:i,c,nv:best.t,curve:cv,nec:cu.nec});if(cand.length>k0)break}}
- /* 3) acrescentar um filtro novo (xG, forma, casa/fora): sempre aperta, então precisa subir a folga */
- {const have=new Set(C.map(c=>c.m)),M=Object.keys(NEWM).filter(m=>!MKTM.has(m)&&!MLM.has(m)&&m!=='xg_cob_pct'&&m!=='merc_casa'&&!have.has(m));const K=btConds(C),fz=+st.forca_min||0,ml=revUsesMl(C),bests=[];
+ /* 3) acrescentar um filtro novo (xG, forma, casa/fora, Elo): sempre aperta, então precisa subir a folga */
+ {const have=new Set(C.map(c=>c.m)),M=Object.keys(NEWM).concat(['elo_dif']).filter(m=>!MKTM.has(m)&&!MLM.has(m)&&m!=='xg_cob_pct'&&m!=='merc_casa'&&m!=='p_over05'&&!have.has(m));const K=btConds(C),fz=+st.forca_min||0,ml=revUsesMl(C),bests=[];
   const base=R.tr.filter(x=>{const v=revV(st,x,ml);return K.every(c=>revOk(c,v))&&(!fz||(forca({st,v})??0)>=fz)});
   for(const m of M)for(const op of ['>=','<=']){await revYield();const C2=C.concat([{m,op,v:0}]),cv=revCurve(st,C2,C2.length-1,base,true);if(!cv)continue;
    cv.forEach(p=>{if(p.n<Math.max(40,cur.tr.n*.5)||p.n>=cur.tr.n||!(p.folga>=REV_FOLGA)||p.lo<p.nec)return;bests.push({m,op,t:p.t,f:p.folga})})}
@@ -136,7 +136,7 @@ function revCurveSvg(p){const cv=p.curve.filter(x=>x.acc!=null),W=260,H=86,pad=4
 function revItem(p,i,dis){const st=strats.find(s=>s.id===p.st);if(!st)return'';const nm=esc(st.nome),L=c=>esc(LBL[c.m]||c.m);let t='',d='',aft=p.aft;
  if(p.kind==='rm'){t='Tirar o filtro “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Os jogos que ele barra acertam bem acima do necessário: sem ele, entram mais jogos bons sem baixar a folga.'}
  else if(p.kind==='thr'){t=L(p.c)+': '+esc(cutTxt(p.c))+' → <b>'+esc(cutTxt(Object.assign({},p.c,{v:p.nv})))+'</b>';d='Limite escolhido pela maior folga na curva de acerto × sinais do período antigo e conferido no recente.'}
- else if(p.kind==='add'){t='Acrescentar “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Filtro novo (xG, forma ou casa/fora): tira os jogos de pior acerto e sobe a folga.'}
+ else if(p.kind==='add'){t='Acrescentar “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Filtro novo (xG, forma, casa/fora ou Elo): tira os jogos de pior acerto e sobe a folga.'}
  else if(p.kind==='ml'){t='Acrescentar “'+L(p.c)+'” <em>'+esc(cutTxt(p.c))+'</em>';d='Filtro do modelo ML (aprendido no backtest, testado em jogos que ele não viu): tira os jogos de pior acerto.'}
  else if(p.kind==='fav'){const fv=p.c.op==='>=';t='Acrescentar “Mandante pelo mercado” <em>'+esc(cutTxt(p.c))+'</em>';
   d='Só entra com '+(fv?'o mandante favorito':'o visitante favorito (mandante é a zebra)')+' pela odd 1X2. No período recente tira '+p.cut+' jogo'+(p.cut===1?'':'s')+' em que '+(fv?'o mandante não era o favorito':'o visitante não era o favorito')+'. Odd 1X2 de verdade em '+p.real+' de '+p.tot+' jogos; no resto, conta a chance do modelo.'+(p.ok?'':' <b class="neg">Com a regra, a folga fica abaixo de '+REV_FOLGA+' pontos.</b>')}

@@ -14,11 +14,13 @@ def confere(nome, cond, info=''):
     print(('  ok   ' if cond else '  FALHA ') + nome + ('' if cond else '  → ' + str(info)))
     if not cond: falhas.append(nome)
 
-async def abrir(p, largura=1340, vista='cards', pre=''):
+async def abrir(p, largura=1340, vista='cards', pre='', mig=False):
     b = await p.chromium.launch(executable_path=CHROME, args=['--allow-file-access-from-files']) if CHROME else await p.chromium.launch(args=['--allow-file-access-from-files'])
     pg = await b.new_page(viewport={'width': largura, 'height': 950}); erros = []
     pg.on('pageerror', lambda e: erros.append(str(e.stack or e)[:600]))
     pg.on('console', lambda m: m.type == 'error' and not m.text.startswith('Failed to load resource') and erros.append('console: ' + m.text))
+    # os testes antigos usam o conjunto de estratégias de antes da 1.53 (a troca tem testes próprios, com mig=True)
+    if not mig: await pg.add_init_script("localStorage.getItem('rt_mig23')||localStorage.setItem('rt_mig23','true')")
     if pre: await pg.add_init_script(pre)
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
@@ -142,7 +144,7 @@ async def main():
         confere('mostra o painel com o aviso de otimismo', 'Com a seleção do dia' in t and 'otimista' in t and 'Ficaram de fora' in t, t[:200])
         r = J(await ev("""(()=>{const G=(n,e)=>Array.from({length:n},(_,i)=>({id:e+'_'+i,e,fz:0}));
           return JSON.stringify([selPick(G(40,5),30).size,selPick(G(40,9),30).size,selPick(G(40,1),30).size,selPick(G(5,-1),30).size,selPick(G(10,5).concat(G(25,9)),30).size])})()"""))
-        confere('no backtest usa as mesmas faixas da seleção ao vivo (20 / teto / mínimo 10 / nenhum sem vantagem)', r == [20, 30, 10, 0, 25], r)
+        confere('no backtest usa as mesmas faixas da seleção ao vivo (20 / teto só com vantagem alta / nenhum sem vantagem)', r == [20, 30, 20, 0, 25], r)
         await ev("location.hash='#estrategias'"); await asyncio.sleep(.3)
         await asyncio.sleep(1.8)
         c = J(await ev("JSON.stringify(LS.get('rt_calib',{}))"))
@@ -495,7 +497,7 @@ async def main():
                 E=run([...rep(5,-1)]);
           const two=[mk(5),mk(5)];two[1].f=two[0].f;const late=mk(9,now-3600),Fk=capSigs([...two,late,mk(6)],false,'2099-02-01');
           sigEdge=o;return{A,B,C,D,E,F:[...new Set(Fk.keep.map(s=>s.f.fixture.id))].length,lateOut:!Fk.keep.includes(late)}})())"""))
-        confere('1.52: seleção do dia: até 20 de vantagem clara, extras até o teto só com vantagem alta, dia fraco completa até 10 e nunca entra jogo sem vantagem', r['A'] == 20 and r['B'] == 25 and r['C'] == 10 and r['D'] == 30 and r['E'] == 0 and r['F'] == 2 and r['lateOut'], r)
+        confere('1.52/1.53: seleção do dia: até 20 com vantagem, extras até o teto só com vantagem alta, e nunca entra jogo sem vantagem', r['A'] == 20 and r['B'] == 25 and r['C'] == 13 and r['D'] == 30 and r['E'] == 0 and r['F'] == 2 and r['lateOut'], r)
         r = J(await ev("""(async()=>{const d=day(),o=sigEdge;LS.set(PK(),{});localStorage.removeItem('rt_capadm_'+d);
           sigEdge=s=>({e:[1,2].includes(+s.f.fixture.id)?6:-3,p:80,nec:75,src:'teste',odd:false});await refresh();await new Promise(r=>setTimeout(r,2500));
           const P=LS.get(PK(),{}),E=Object.entries(P).filter(([k,e])=>e.d===d&&/:lay03$/.test(k));
@@ -596,10 +598,79 @@ async def main():
         confere('1.51: revisão e painel do modelo ML sem texto sobreposto, vazando ou cortado (temas escuro e claro)', not achados, achados[:8])
         confere('1.51: sem erros na tela com revisão e modelo ML', not erros, erros[:3])
         await b.close()
+    print('1.53: estratégias novas, níveis, Over 0.5 FT com saída, lays estimados e nova fase')
+    async with async_playwright() as p:
+        PRE = """(()=>{if(sessionStorage.getItem('__153'))return;sessionStorage.setItem('__153','1');const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          const old=ymd(new Date(Date.now()-10*864e5)),H={};for(let i=0;i<6;i++)H['70'+i+':lay01']={s:'lay01',n:'Lay 0x1',d:old,fid:700+i,r:'g',auto:true,v:{}};localStorage.setItem('rt_hist',JSON.stringify(H))})();"""
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', pre=PRE, mig=True)
+        r = J(await ev("""JSON.stringify((()=>{const g=id=>strats.find(s=>s.id===id)||{},ms=id=>(g(id).condicoes||[]).map(c=>c.m+c.op+c.v),B=LS.get('rt_bak153',null);
+          return{ids:strats.map(s=>s.id).sort(),nm:strats.map(s=>s.nome),nv:Object.fromEntries(strats.map(s=>[s.id,nivOf(s)])),on:strats.every(s=>s.ativo&&!s.sombra),
+            f0:cfg.fase0===ymd(new Date()),bak:!!B&&B.strats.length>=15&&!JSON.stringify(B).includes('"key"'),per:perF(),o:g('e_o05ft'),casa:ms('e_casa'),l01:ms('e_lay01'),l10:ms('e_lay10'),ht:ms('e_o05ht'),o15:ms('e_o15')}})())"""))
+        o = r['o']
+        confere('1.53: ficam 10 estratégias, todas ligadas, com nome fácil e nível (6 principais, 3 secundárias, Lay 0x3 de reserva)',
+                r['ids'] == sorted(['e_casa','e_o15','e_o05ht','e_o05ft','e_lay01','e_lay10','u25','btts_sim','bttsn','lay03']) and r['on'] and not any('(v2)' in n for n in r['nm'])
+                and [k for k, v in r['nv'].items() if v == 'p'].__len__() == 6 and r['nv']['lay03'] == 'r' and r['nv']['u25'] == 's' and 'Over 0.5 FT' in r['nm'], r)
+        confere('1.53: Lay 0x0 vira back Over 0.5 FT (saída −50% aos 70 com 0x0, odd mínima 1,05); filtros afrouxados como combinado; cópia das estratégias antes da troca; nova fase começa hoje',
+                o['resultado']['tipo'] == 'over_ft' and o['resultado']['linha'] == 0.5 and o['resultado']['saidas'][0]['res'] == -50 and o['resultado']['saidas'][0]['min'] == 70 and o['odd_media'] == 1.05 and o['prob'] == 'p_over05'
+                and 'h_jogos_casa>=5' in [c['m'] + c['op'] + str(c['v']) for c in o['condicoes']]
+                and 'h_jogos_casa>=4' in r['casa'] and not any(c.startswith('h_aprov_pct') for c in r['casa']) and not any(c.startswith('dif_aprov') for c in r['l01'])
+                and not any(c.startswith('liga_over25_pct') for c in r['l10']) and not any(c.startswith('liga_media_gols') for c in r['ht']) and 'a_jogos_fora>=4' in r['o15']
+                and r['f0'] and r['bak'] and r['per'] == 'all', r)
+        r = J(await ev("""JSON.stringify((()=>{const R=strats.find(s=>s.id==='e_o05ft').resultado;
+          const mk=(st,H,A,hh,ha,gl,el)=>({fixture:{status:{short:st,elapsed:el||90}},teams:{home:{id:1},away:{id:2}},goals:{home:H,away:A},score:{halftime:{home:hh,away:ha},fulltime:{home:H,away:A}},events:gl?gl.map(([m,sd])=>({type:'Goal',detail:'Normal Goal',time:{elapsed:m},team:{id:sd==='h'?1:2}})):undefined});
+          const j=(x,a)=>{const q=judge(R,x,a);return q?q.r+(q.pl!=null?q.pl:''):null};
+          return{a:j(mk('FT',0,0,0,0)),b:j(mk('FT',1,0,0,0,[[30,'h']])),c:j(mk('FT',1,0,0,0,[[80,'h']])),d:j(mk('FT',1,0,1,0)),e:j(mk('FT',1,0,0,0)),e2:j(mk('FT',1,0,0,0),true),
+            f:j(mk('2H',0,0,0,0,null,72)),g:j(mk('1H',1,0,null,null,[[15,'h']],20)),h:j(mk('2H',0,0,0,0,null,60)),i:j(mk('1H',1,0,null,null,null,25))}})())"""))
+        confere('1.53: Over 0.5 FT confere a saída: 0x0 aos 70 = −50%; gol antes dos 70 = Green na hora; sem os lances e 0x0 no intervalo espera (ou estima no backtest)',
+                r == {'a': 'r-50', 'b': 'g', 'c': 'r-50', 'd': 'g', 'e': None, 'e2': 'g', 'f': 'r-50', 'g': 'g', 'h': None, 'i': 'g'}, r)
+        r = J(await ev("""JSON.stringify((()=>{const st=strats.find(s=>s.id==='e_o05ft'),c=(+cfg.comissao||0)/100,k='77001:e_o05ft',e={s:'e_o05ft',d:day(),fid:77001,r:'r',pl:-50,oe:1.05};
+          const stake=+bkCfg().stake||2;return{nec:needed(st),exp:50/(5*(1-c)+50)*100,nAt:neededAt(st,1.05),uR:btUnit(st,'r',-50),uG:btUnit(st,'g',null),gG:.05*(1-c),pl:sigPL(k,e,[]).pl,pe:-.5*stake,
+            fj:fairModel({st,v:{p_over05:96,p_placar_00:4}}),feat:mlFeat().includes('elo_dif')&&!mlFeat().includes('p_over05'),ov:unpackV(packV({p_placar_00:4})).p_over05,
+            sx:exitsOf(st).length,sTxt:saidaTxt(st)}})())"""))
+        confere('1.53: back com saída: acerto necessário, lucro no Backtest e na banca contam −50% da entrada; odd justa pelo Over 0,5; Elo entra no ML',
+                abs(r['nec'] - r['exp']) < .01 and abs(r['nAt'] - r['exp']) < .01 and r['uR'] == -0.5 and abs(r['uG'] - r['gG']) < 1e-9 and abs(r['pl'] - r['pe']) < 1e-9
+                and 1.0 < r['fj'] < 1.1 and r['feat'] and r['ov'] == 96 and r['sx'] == 1 and "aos 70'" in r['sTxt'], r)
+        r = J(await ev("""JSON.stringify((()=>{const now=Math.floor(Date.now()/1000);let id=3000;const S=id=>strats.find(s=>s.id===id);
+          const mk=(sid,e,fx)=>{const i=fx||++id;return{k:i+':'+sid,f:{fixture:{id:i,timestamp:now+3600},teams:{home:{name:'A'+i},away:{name:'B'+i}}},st:S(sid),v:{},fz:50,_e:e}};
+          const rep=(n,sid,e)=>Array.from({length:n},()=>mk(sid,e));const o=sigEdge;sigEdge=s=>({e:s._e,p:80,nec:80-s._e,src:'teste',odd:false});let dn=0;
+          const run=L=>{const C=capSigs(L,false,'2099-03-0'+(++dn)),G=new Map();C.keep.forEach(s=>{const f=s.f.fixture.id;G.set(f,Math.min(G.has(f)?G.get(f):9,SEL_NIV[nivOf(s.st)]))});const c=[0,0,0];G.forEach(v=>c[v]++);return c};
+          const T1=run([...rep(15,'e_casa',1),...rep(10,'u25',5),...rep(10,'lay03',9)]),T2=run([...rep(5,'e_o15',1),...rep(30,'lay03',2)]),T3=run([...rep(25,'e_lay01',9),...rep(10,'bttsn',9)]),
+            T5=run([...rep(3,'e_casa',1),...rep(5,'u25',-1)]);
+          const a=mk('e_o15',1),b2=mk('lay03',9,+a.f.fixture.id);b2.f=a.f;const T4=capSigs([a,b2],false,'2099-03-09');sigEdge=o;
+          return{T1,T2,T3,T5,T4:T4.keep.length,T4g:T4.games}})())"""))
+        confere('1.53: seleção por nível: principais primeiro, secundárias completam até 20, a reserva por último, nunca sem vantagem; jogo com mais de uma estratégia conta 1',
+                r['T1'] == [15, 5, 0] and r['T2'] == [5, 0, 15] and r['T3'] == [25, 0, 0] and r['T5'] == [3, 0, 0] and r['T4'] == 2 and r['T4g'] == 1, r)
+        r = J(await ev("""JSON.stringify((()=>{const bR=btRecs,bE=btEv;btEv={};const recs=[];let id=50000;
+          const mk=(hh,ha,H,A,gl)=>{const fid=++id;if(gl)btEv[fid]=gl;recs.push({fid,d:'2025-01-01',lg:'X',fo:{fixture:{status:{short:'FT'}},teams:{home:{id:1},away:{id:2}},goals:{home:H,away:A},score:{halftime:{home:hh,away:ha},fulltime:{home:H,away:A}}}})};
+          for(let i=0;i<4;i++)mk(0,0,1,0,[[80,'h']]);for(let i=0;i<6;i++)mk(0,0,1,0,[[30,'h']]);for(let i=0;i<300;i++)mk(0,0,1,0);
+          btRecs=recs;btKey='';btFill();const A=recs.slice(10),f=sid=>{const w=A.filter(x=>x.res[sid]);return{n:w.length,r:w.filter(x=>x.res[sid]==='r').length/w.length,est:w.every(x=>x.est&&x.est[sid])}};
+          const out={o:f('e_o05ft'),l:f('e_lay01'),est:btEst,pl:A.filter(x=>x.res.e_o05ft==='r').every(x=>x.pl.e_o05ft===-50)};btRecs=bR;btEv=bE;btKey='';return out})())"""))
+        confere('1.53: Backtest: jogo sem o minuto dos gols em que a saída pode ter acontecido entra na conta com resultado estimado (antes saía e inflava o acerto)',
+                r['o']['n'] == 300 and r['l']['n'] == 300 and .28 < r['o']['r'] < .52 and .28 < r['l']['r'] < .52 and r['o']['est'] and r['est'] >= 600 and r['pl'], r)
+        r = J(await ev("""JSON.stringify((()=>{const old=ymd(new Date(Date.now()-10*864e5)),o={};['all','ant','full','30'].forEach(p=>{LS.set('rt_per',p);o[p]=inPer(old)});LS.set('rt_per','all');
+          const st={id:'lay01',sombra:false};return Object.assign(o,{acc:stAcc(strats.find(s=>s.id==='e_lay01')).src!=='histórico real'})})())"""))
+        confere('1.53: nova fase: os períodos mostram só os sinais novos; "Fase anterior" e "Tudo, com a fase anterior" mostram o histórico antigo',
+                r['all'] is False and r['ant'] is True and r['full'] is True and r['30'] is False, r)
+        for h in ['#desempenho', '#historico', '#estrategias', '#backtest', '#hoje']:
+            await ev(f"location.hash='{h}'"); await pg.wait_for_timeout(500)
+        await ev("LS.set('rt_per','ant');render()"); await pg.wait_for_timeout(400)
+        await ev("location.hash='#desempenho'"); await pg.wait_for_timeout(400)
+        await ev("LS.set('rt_per','all');render()")
+        r = J(await ev("""JSON.stringify((()=>{location.hash='#estrategias';stOpen='e_o05ft';stratsUI();const sl=document.querySelector('#sl'),sel=sl.querySelector('select[data-snv]'),t=sl.textContent;
+          const first=[...sl.querySelectorAll('.str-n b')].map(b=>b.textContent);sel.value='s';sel.dispatchEvent(new Event('change',{bubbles:true}));const nv=nivOf(strats.find(s=>s.id==='e_o05ft'));
+          const s2=document.querySelector('#sl select[data-snv]');if(s2){s2.value='p';s2.dispatchEvent(new Event('change',{bubbles:true}))}
+          return{ex:/Se 0x0 aos 70', sair com/.test(t),niv:/Principal/.test(t)&&/Reserva/.test(t),nv,back:nivOf(strats.find(s=>s.id==='e_o05ft')),last:first[first.length-1]}})())"""))
+        confere('1.53: tela de Estratégias mostra o nível, ordena por nível, deixa trocar o nível e editar a saída do Over 0.5 FT',
+                r['ex'] and r['niv'] and r['nv'] == 's' and r['back'] == 'p' and 'Lay 0x3' in r['last'], r)
+        await analisar(pg, ev)
+        r = await ev("document.querySelector('#err').textContent.trim()")
+        confere('1.53: análise completa com as estratégias novas e telas abrem sem erro', not erros and not r, [r, erros[:3]])
+        await b.close()
+
     print('Layout: nada sobreposto, cortado ou parecendo botão')
     async with async_playwright() as p:
-        b, pg, ev, erros = await abrir(p, 1340, 'mesa'); await analisar(pg, ev)
-        await ev(r"""(async()=>{localStorage.setItem('__plan','pro');cfg.limite=7500;const now=Math.floor(Date.now()/1000);
+        b, pg, ev, erros = await abrir(p, 1340, 'mesa', mig=True); await analisar(pg, ev)
+        await ev(r"""(async()=>{localStorage.setItem('__plan','pro');cfg.limite=7500;cfg.fase0=ymd(new Date(Date.now()-90*864e5));stOpen='e_o05ft';const now=Math.floor(Date.now()/1000);
  const ids=[...new Set(sigs.map(s=>s.f.fixture.id))];
  const longN=['Deportivo Independiente Medellín','Wolverhampton Wanderers','Borussia Mönchengladbach','Club Atlético Tigre'];
  sigs.forEach((s,i)=>{if(i%2===0){s.f.teams.home.name=longN[(i/2)%4];s.f.teams.away.name=longN[(i/2+1)%4]}});

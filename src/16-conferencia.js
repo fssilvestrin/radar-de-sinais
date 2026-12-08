@@ -22,7 +22,7 @@ function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);if(b&&betDone(b))retu
  /* sem odd real do mercado, o sinal não entra no resultado (a odd justa do próprio modelo deixaria a conta otimista) */
  if(!(odd>1))return null;let u;
  if(lay)u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(1-c)/(odd-1):-layLoss(st);
- else u=e.r==='g'?(odd-1)*(1-c):-1;
+ else u=e.pl!=null?e.pl/100*(e.pl>0?1-c:1):e.r==='g'?(odd-1)*(1-c):-1;
  return{pl:stake*u,src,odd}}
 function dayPL(d,filterFn,betSel,onlyK){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
  (histByDay()[d]||[]).forEach(([k,e])=>{if(e.sh||hid.has(k)||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});

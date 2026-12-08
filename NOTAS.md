@@ -1,3 +1,29 @@
+Versão 1.53.0 — estratégias novas, níveis na seleção do dia e nova fase
+
+Estratégias
+- Saem as que perdem ou empatam mesmo na odd justa (Lay 0x0, Lay 1x1, Gol no 2º tempo, Over 2.5, Over 1.5 antiga) e as que repetiam outra sem ganho (Back mandante, Over 0.5 HT, Lay 0x1 e Lay 1x0 antigas, Under 3.5). O histórico delas fica guardado.
+- Ficam 10, todas ligadas, com nomes novos: Back Mandante · favorito em boa fase, Over 1.5 · mandante que marca, Over 0.5 HT · mandante que marca, Over 0.5 FT, Lay 0x1 · mandante favorito, Lay 1x0 · visitante forte (principais); Under 2.5 · jogo de poucos gols, Ambas Marcam · dois ataques bons, Ambas Não · visitante que não marca (secundárias); Lay 0x3 · reserva.
+- O Lay 0x0 virou back Over 0.5 FT: se estiver 0x0 aos 70 min, sai com −50% da entrada. Odd mínima 1,05.
+- Filtros afrouxados onde o teste em 2025–26 mostrou que não custavam acerto: 4 jogos em casa e fora (era 5; o Over 0.5 FT fica em 5); saem "aproveitamento casa ≥ 70" (Back Mandante), "Over 2.5 da liga" (Lay 1x0), "gols da liga" (Over 0.5 HT) e "dif. de aproveitamento" (Lay 0x1).
+- Antes da troca, o app guarda uma cópia das estratégias antigas.
+
+Seleção do dia por nível
+- Principais primeiro (até 20 com vantagem; até o teto só com vantagem alta), depois as secundárias e por último a reserva, sempre da maior para a menor vantagem e só até 20.
+- O nível aparece na tela de Estratégias e pode ser trocado.
+
+Saída em estratégia de back
+- Conferência, acerto necessário, lucro no Backtest e na banca, aviso de saída no Agora e no Telegram passam a valer também para back com saída.
+
+Backtest
+- Jogo sem o minuto dos gols em que a saída pode ter acontecido não sai mais da conta (isso inflava o acerto dos lays). Entra com o resultado estimado pelos jogos com o mesmo placar no intervalo e no final.
+- "Com a seleção do dia" mostra quantos jogos por dia vêm de cada nível.
+
+Elo
+- A diferença de Elo entra nas sugestões de filtro da Revisão (já era filtro disponível e já entra no modelo ML).
+
+Nova fase
+- A partir de hoje, o Desempenho, o acerto real usado na seleção, os alertas das estratégias e o ajuste automático contam só os sinais novos (as 4 semanas do ajuste automático recomeçam). O histórico antigo continua guardado: no período, escolha "Fase anterior" ou "Tudo, com a fase anterior".
+
 Versão 1.52.1 — Backtest com a seleção do dia
 
 - Novo bloco "Com a seleção do dia" no Backtest: roda a seleção automática nos últimos 30% das datas baixadas, só com as estratégias ligadas, e mostra jogos por dia (média, dia cheio e máximo), acerto, lucro e yield dos escolhidos, dos que ficariam de fora e de todos.

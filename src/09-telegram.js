@@ -51,16 +51,16 @@ async function tgResults(keys){if(demo()||!tgOk()||!keys.length)return;const h=h
   if(cfg.tgResMsg&&(!G||(G.ans||{})[k]!=='n'))await tgCall('sendMessage',{chat_id:cfg.tgChat,text:(e.r==='g'?'🟢 GREEN':'🔴 RED')+' · '+(e.n||e.s)+'\n'+(e.j||'')+(e.placar?' · '+e.placar:'')+(q?'\n'+plTxt(q.pl)+' da banca':''),reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true})}
  if(touched.size&&cfg.tgResEdit)for(const[fid,d]of touched)await tgEdit(fid,d)}
 /* alerta de saída dos lays (no intervalo e alguns minutos antes do minuto de saída) */
-function exitsOf(st){const r=st.resultado||{};if(r.tipo!=='lay_placar')return[];if(Array.isArray(r.saidas)&&r.saidas.length)return r.saidas;
+function exitsOf(st){const r=st.resultado||{};if(Array.isArray(r.saidas)&&r.saidas.length)return r.saidas;if(r.tipo!=='lay_placar')return[];
  return r.red_se_placar_no_minuto?[{tipo:'min',min:r.red_se_placar_no_minuto,placar:r.placar,res:-(+st.perda_saida||50)}]:[]}
 async function tgExits(map){if(demo()||!tgOk()||!cfg.tgSaida)return;const pend=LS.get(PK(),{}),exK='rt_tgex_'+day()+sfx(),done=new Set([...LS.get('rt_tgex_'+yDay()+sfx(),[]),...LS.get(exK,[])]),now0=Date.now()/1000;let ch=false;
  for(const[k,p]of Object.entries(pend)){if(p.sh||now0-p.ts>4*3600)continue;const st=strats.find(s=>s.id===p.s);if(!st)continue;const x=map.get(p.fid);if(!x)continue;
   const F=tgFind(k),G=F&&F.G;if(G&&(G.ans||{})[k]==='n')continue;
   const ss=x.fixture?.status?.short,el=x.fixture?.status?.elapsed??0,H=x.goals?.home,A=x.goals?.away;if(H==null)continue;
   for(const[i,e]of exitsOf(st).entries()){const id0=k+'|'+i;if(done.has(id0))continue;let id=id0;const[eh,ea]=e.placar,hit=H===eh&&A===ea,res=(e.res>0?'+':'')+String(e.res).replace('.',',')+'%';let msg='';
-   if(e.tipo==='ht'&&ss==='HT'&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\nIntervalo '+H+'x'+A+' → saída combinada ('+res+' da responsabilidade)';
-   else if(e.tipo==='min'){const m=+e.min,live=ss==='1H'||ss==='2H';if(live&&el>=m-8&&el<m&&hit&&!done.has(id0+'|w')){id=id0+'|w';msg='⚠️ ATENÇÃO À SAÍDA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' — se continuar assim, sair aos "+m+"' ("+res+' da responsabilidade)'}
-    else if(live&&el>=m&&el<=m+5&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' → saída combinada ("+res+' da responsabilidade)'}
+   if(e.tipo==='ht'&&ss==='HT'&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\nIntervalo '+H+'x'+A+' → saída combinada ('+res+' '+(isLay(st)?'da responsabilidade':'da entrada')+')';
+   else if(e.tipo==='min'){const m=+e.min,live=ss==='1H'||ss==='2H';if(live&&el>=m-8&&el<m&&hit&&!done.has(id0+'|w')){id=id0+'|w';msg='⚠️ ATENÇÃO À SAÍDA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' — se continuar assim, sair aos "+m+"' ("+res+' '+(isLay(st)?'da responsabilidade':'da entrada')+')'}
+    else if(live&&el>=m&&el<=m+5&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' → saída combinada ("+res+' '+(isLay(st)?'da responsabilidade':'da entrada')+')'}
    if(!msg)continue;const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:msg,reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true});if(j&&j.ok){done.add(id);ch=true}}}
  if(ch)LS.set(exK,[...done])}
 function tgFind(k){const all=tgSt();for(const fid in all)if(all[fid].L.some(x=>x.k===k))return{all,fid,G:all[fid],x:all[fid].L.find(x=>x.k===k)};

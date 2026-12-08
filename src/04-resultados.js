@@ -19,6 +19,8 @@ function judge(rule,x,approx){
  if(VOID.includes(st))return{r:'v'};
  if(!rule||st==='NS'||st==='TBD')return null;
  const ft90=(st==='AET'||st==='PEN')&&x.score?.fulltime?.home!=null,H=ft90?x.score.fulltime.home:(x.goals?.home??0),A=ft90?x.score.fulltime.away:(x.goals?.away??0),ht=x.score?.halftime,fim='Final '+H+'x'+A+(ft90?' nos 90 min':'');
+ /* 1.53: saída também em estratégia de back (Over 0.5 FT sai com −50% se estiver 0x0 aos 70') */
+ if(rule.tipo!=='lay_placar'&&Array.isArray(rule.saidas)&&rule.saidas.length){const X=backExit(rule,x,approx,st,fin,el,H,A,ht);if(X===null)return null;if(X)return X}
  switch(rule.tipo){
   case'btts':if(H>0&&A>0)return{r:'g',m:'Ambas marcaram'};return fin?{r:'r',m:fim}:null;
   case'over_ft':if(H+A>rule.linha)return{r:'g',m:(H+A)+' gols'};return fin?{r:'r',m:fim}:null;
@@ -54,6 +56,18 @@ function judge(rule,x,approx){
     return{r:'g',m:fim+(amb?' (sem lances na API, conferido só pelo placar)':'')}}
    return null}}
  return null}
+/* saídas de uma estratégia de back. Devolve o resultado da saída, null (ainda não dá para saber) ou false (nenhuma saída aconteceu) */
+function backExit(rule,x,approx,st,fin,el,H,A,ht){const g=goalsOf(x),sem=!g.length&&H+A>0,lb=v=>(v>0?'+':'')+String(v).replace('.',',')+'%',aft=['HT','2H','ET','BT','P',...FIN].includes(st);
+ const S=rule.saidas.slice().sort((a,b)=>(a.tipo==='ht'?45:+a.min)-(b.tipo==='ht'?45:+b.min));
+ for(const e of S){const[eh,ea]=e.placar;let at=null;
+  if(e.tipo==='ht'){if(!aft||ht?.home==null){if(H>eh||A>ea)continue;return null}at=[ht.home,ht.away]}
+  else{const m=+e.min;
+   if(!sem){const q=g.filter(z=>z.min<=m),c=[q.filter(z=>z.sd==='h').length,q.filter(z=>z.sd==='a').length];if(c[0]>eh||c[1]>ea)continue;if(!fin&&el<m)return null;at=c}
+   else if(H>eh||A>ea){/* sem os lances: o placar já passou do da saída; só sabemos se foi antes do minuto pelo intervalo ou pelo relógio */
+    if(!fin&&el<m)continue;if(ht?.home!=null&&aft&&(ht.home>eh||ht.away>ea))continue;if(!fin)return null;if(!approx&&!x._noEv)return null;continue}
+   else{if(!fin&&el<m)return null;at=[H,A]}}
+  if(at&&at[0]===eh&&at[1]===ea)return{r:e.res<0?'r':'g',m:'Saída '+(e.tipo==='ht'?'no intervalo':'aos '+e.min+"'")+' com '+eh+'x'+ea+' ('+lb(e.res)+')'+(sem&&fin?' · sem lances, pelo placar':''),pl:+e.res}}
+ return false}
 const GK=()=>'rt_games'+sfx(),BK2=()=>'rt_base'+sfx();
 function applyFixtures(map){
  const pend=LS.get(PK(),{}),h=hist(),stm=stats(),reg=LS.get(GK(),{}),base=LS.get(BK2(),{});let n=0;const newK=[],voidK=[];
@@ -88,7 +102,7 @@ async function settle(manual){
   for(const d of dates)(await api('fixtures?date='+d+'&timezone=America/Sao_Paulo',false,'Resultados')).forEach(x=>{if(want.has(x.fixture.id))map.set(x.fixture.id,x)})}
   liveLast=Date.now();LS.set('rt_live_at',Date.now());
   /* lays que só dá para decidir com os lances: busca o jogo sozinho (1 requisição cada) */
-  const amb=[...new Set(Object.values(pend).filter(p=>{const x=map.get(p.fid),rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule;return x&&rule&&rule.tipo==='lay_placar'&&FIN.includes(x.fixture?.status?.short)&&judge(rule,x)===null}).map(p=>p.fid))];
+  const amb=[...new Set(Object.values(pend).filter(p=>{const x=map.get(p.fid),rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule;return x&&rule&&(rule.tipo==='lay_placar'||Array.isArray(rule.saidas)&&rule.saidas.length)&&FIN.includes(x.fixture?.status?.short)&&judge(rule,x)===null}).map(p=>p.fid))];
   let noEv=LS.get('rt_evblk','')===day();
   for(const fid of amb){if(noEv||!budgetOk(1)){noEv=true;break}
    try{const r=await api('fixtures?id='+fid,false,'Resultados');if(r&&r[0])map.set(fid,r[0])}catch(e){if(planBlocked(e)){LS.set('rt_evblk',day())}noEv=true;break}}

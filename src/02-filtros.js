@@ -23,7 +23,8 @@ const NEWM={
  odd_mov_pct:['Movimento da odd','Variação da odd desde a primeira vista, %. Negativo = caiu. Sem odd, não barra'],
  ml_prob:['Prob. do modelo ML','Chance de a estratégia dar Green pelo modelo ML (aprendido no backtest), %. Só vale onde o modelo está ligado em Análises; sem modelo, o filtro não barra e o sinal avisa'],
  ml_valor:['Valor do modelo ML','Chance do modelo ML menos a chance que a odd do mercado dá para a estratégia ganhar, em pontos. Positivo = o ML vê valor. Sem odd ou sem modelo, não barra'],
- merc_casa:['Mandante pelo mercado','Chance de vitória do mandante pela odd 1X2 antes do jogo, %. Acima de ~50 = mandante favorito; abaixo de ~35 = visitante favorito. Sem odd, usa a chance do modelo e o sinal avisa']};
+ merc_casa:['Mandante pelo mercado','Chance de vitória do mandante pela odd 1X2 antes do jogo, %. Acima de ~50 = mandante favorito; abaixo de ~35 = visitante favorito. Sem odd, usa a chance do modelo e o sinal avisa'],
+ p_over05:['Over 0,5 (modelo)','Prob. (modelo) de sair pelo menos 1 gol no jogo, % — o inverso do placar 0x0']};
 Object.entries(NEWM).forEach(([k,[l,d]])=>{if(!(k in METRICS)){METRICS[k]=d;VK.push(k)}LBL[k]=l});
 /* métricas de mercado: sem odd, a condição passa (não limita os jogos por falta de dado) */
 const MKTM=new Set(['mkt_prob','vant_mercado','odd_mov_pct']);

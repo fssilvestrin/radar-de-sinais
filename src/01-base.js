@@ -180,10 +180,12 @@ Object.entries({p_over15:'Over 1,5',p_placar_10:'Placar 1x0',prob_casa:'Casa ven
 const isP=m=>/pct|_est|^p_|prob_|^merc_|^ml_prob/.test(m);
 const VK=Object.keys(METRICS).concat(['_cup','_minC']);
 const packV=v=>VK.map(k=>v&&v[k]!=null&&isFinite(+v[k])?+(+v[k]).toFixed(1):null);
-const unpackV=x=>{const v={};(x||[]).forEach((n,i)=>{if(n!=null&&VK[i])v[VK[i]]=n});return v};
+const unpackV=x=>{const v={};(x||[]).forEach((n,i)=>{if(n!=null&&VK[i])v[VK[i]]=n});if(v.p_over05==null&&v.p_placar_00!=null)v.p_over05=Math.round((100-v.p_placar_00)*10)/10;return v};
 const COLORS=['#7cc4ff','#b8a4ff','#ffc857','#5eead4','#f9a8d4','#a3e635','#fb923c','#e879f9','#38bdf8','#fca5a5','#c4b5fd','#fde68a','#34d399','#f472b6','#94a3b8','#fdba74'];
 
 let cfg=Object.assign({},DEF_CFG,LS.get('rt_cfg',{}));
+/* 1.53 · nova fase: a partir desta data o Desempenho, o acerto real e o ajuste automático contam só os sinais novos (o histórico antigo fica guardado) */
+const faseIni=()=>cfg.fase0||'';
 if(!LS.get('rt_mig10',false)){if(+cfg.liveMin<10)cfg.liveMin=10;LS.set('rt_cfg',cfg);LS.set('rt_mig10',true)}
 if(!LS.get('rt_mig5',false)){cfg.leagues=DEF_LEAGUES;LS.set('rt_cfg',cfg);LS.set('rt_mig5',true);LS.set('rt_mig4',true);LS.set('rt_mig6',true)}
 if(!LS.get('rt_mig7',false)){const cur=new Set(String(cfg.leagues||'').split(',').filter(Boolean));EXTRAS.forEach(c=>cur.add(c[0]));cfg.leagues=[...cur].join(',');LS.set('rt_cfg',cfg);LS.set('rt_mig7',true)}
@@ -225,6 +227,30 @@ if(!LS.get('rt_mig14',false)){const S10=DEF_STRATS.find(x=>x.id==='lay10').resul
  LS.set('rt_mig14',true)}
 if(!LS.get('rt_mig12',false)){strats.forEach(s=>{const r=s.resultado;if(!r||r.tipo!=='lay_placar'||r.saidas)return;const p=String(r.placar);if(s.id==='lay01'&&p==='0,1'){delete r.red_se_placar_no_minuto;r.saidas=JSON.parse(JSON.stringify(DEF_STRATS.find(x=>x.id==='lay01').resultado.saidas))}if(s.id==='lay03'&&p==='0,3'){delete r.red_se_visitante_marcar_primeiro_ht;r.saidas=JSON.parse(JSON.stringify(DEF_STRATS.find(x=>x.id==='lay03').resultado.saidas))}});LS.set('rt_mig12',true)}
 if(!LS.get('rt_mig11',false)){['u25','u35','lay11','lay00','bttsn','gol2t'].forEach(id=>{if(!strats.some(x=>x.id===id))strats.push(JSON.parse(JSON.stringify(DEF_STRATS.find(x=>x.id===id))))});LS.set('rt_mig11',true)}
+/* ===== 1.53 · conjunto novo de estratégias =====
+   Saem as que perdem ou empatam mesmo na odd justa (Lay 0x0, Lay 1x1, Gol no 2º tempo, Over 2.5, Over 1.5 antiga) e as que
+   repetiam outra sem ganho (Back mandante, Over 0.5 HT, Lay 0x1 e Lay 1x0 antigas, Under 3.5). O histórico delas fica guardado.
+   O Lay 0x0 favorito vira back Over 0.5 FT (sai com −50% da entrada se estiver 0x0 aos 70'). Cada estratégia ganha um nível:
+   principal, secundária ou reserva (a seleção do dia enche nessa ordem). */
+const NIVEIS={p:'Principal',s:'Secundária',r:'Reserva'},SEL_NIV={p:0,s:1,r:2};
+const nivOf=st=>st&&NIVEIS[st.nivel]?st.nivel:'p';
+function strat153(S){const del=new Set(['lay00','lay11','gol2t','o25','o15','casa','o05ht','lay01','lay10','u35']);
+ const i00=S.findIndex(x=>x.id==='e_lay00'),L00=i00>=0?S[i00]:null;
+ if(L00&&!S.some(x=>x.id==='e_o05ft')){const n=JSON.parse(JSON.stringify(L00));n.id='e_o05ft';n.mercado='Over 0.5 FT (back)';n.resultado={tipo:'over_ft',linha:0.5,saidas:[{tipo:'min',min:70,placar:[0,0],res:-50}]};n.odd_media=1.05;n.prob='p_over05';n.perda_saida=50;
+  n.nota='Back Over 0.5 FT. Se estiver 0x0 aos 70 min, sai com −50% da entrada. Odd mínima 1,05 (empata perto de 1,03).';S.splice(i00,0,n)}
+ S=S.filter(x=>!del.has(x.id)&&x.id!=='e_lay00');
+ const NM={e_casa:['p','Back Mandante · favorito em boa fase'],e_o15:['p','Over 1.5 · mandante que marca'],e_o05ht:['p','Over 0.5 HT · mandante que marca'],e_o05ft:['p','Over 0.5 FT'],
+  e_lay01:['p','Lay 0x1 · mandante favorito'],e_lay10:['p','Lay 1x0 · visitante forte'],u25:['s','Under 2.5 · jogo de poucos gols'],btts_sim:['s','Ambas Marcam · dois ataques bons'],
+  bttsn:['s','Ambas Não · visitante que não marca'],lay03:['r','Lay 0x3 · reserva']};
+ const J4=['e_casa','e_o15','e_o05ht','e_lay01','e_lay10'],RM={e_casa:'h_aprov_pct',e_lay10:'liga_over25_pct',e_o05ht:'liga_media_gols',e_lay01:'dif_aprov'};
+ S.forEach(st=>{const q=NM[st.id];if(q){st.nivel=q[0];st.nome=q[1];st.ativo=true;st.sombra=false;delete st._eraAtiva}
+  if(J4.includes(st.id))(st.condicoes||[]).forEach(c=>{if((c.m==='h_jogos_casa'||c.m==='a_jogos_fora')&&+c.v===5)c.v=4});
+  if(RM[st.id])st.condicoes=(st.condicoes||[]).filter(c=>c.m!==RM[st.id])});
+ return S}
+if(!LS.get('rt_mig23',false)){try{LS.set('rt_bak153',{t:Date.now(),strats:JSON.parse(JSON.stringify(strats))});/* cópia só das estratégias: o histórico não é mexido (e a chave da API não entra em cópia) */
+  strats=strat153(strats);cfg.fase0=ymd(new Date());LS.set('rt_cfg',cfg);
+  const aa=LS.get('rt_autoaj',null);if(aa&&typeof aa==='object'){aa.since=Date.now();aa.on=false;LS.set('rt_autoaj',aa)}
+  LS.set('rt_per','all')}catch(e){console.error(e)}LS.set('rt_mig23',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;

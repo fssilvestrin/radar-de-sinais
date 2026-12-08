@@ -7,7 +7,7 @@
 var ML=null,mlBusy=false,mlProg='',ML_OOS=null;
 var ML_VER=1,ML_DAYS=7,ML_ITER=90,ML_L2=2e-3,ML_MIN=600;
 function mlVer(){return ML?String(ML.t||0):''}
-function mlFeat(){return VK.filter(k=>k&&k[0]!=='_'&&!MKTM.has(k)&&!MLM.has(k)&&k!=='merc_casa'&&k!=='xg_cob_pct')}
+function mlFeat(){return VK.filter(k=>k&&k[0]!=='_'&&!MKTM.has(k)&&!MLM.has(k)&&k!=='merc_casa'&&k!=='xg_cob_pct'&&k!=='p_over05')}
 async function mlLoad(){if(ML)return ML;try{ML=(await idb.get('ml:meta'))||null}catch(e){_ce(e)}if(ML&&ML.v!==ML_VER)ML=null;
  try{const o=ML?await idb.get('ml:oos'):null;ML_OOS={};if(o)for(const id in o){const m=new Map();const f=o[id].f,p=o[id].p;for(let i=0;i<f.length;i++)m.set(+f[i],p[i]);ML_OOS[id]=m}}catch(e){_ce(e);ML_OOS={}}
  return ML}

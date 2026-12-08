@@ -4,7 +4,7 @@ const pc0=x=>x==null?'—':Math.round(x)+'%';
 const fzOf=e=>{if(e.fz!=null)return e.fz;const st=strats.find(s=>s.id===e.s);return st&&e.v?forca({st,v:e.v}):null};
 /* confiança da estratégia pelo histórico conferido (120 dias): 1 = acima do necessário com folga, 0,5 = abaixo com certeza */
 let _cfC={t:0,m:{}};
-function stratConf(st){if(Date.now()-_cfC.t>60e3){const lim=ymd(new Date(Date.now()-120*864e5)),m={};Object.values(hist()).forEach(e=>{if(!e.r||e.d<lim)return;const o=m[e.s]=m[e.s]||{n:0,g:0};o.n++;if(e.r==='g')o.g++});_cfC={t:Date.now(),m}}
+function stratConf(st){if(Date.now()-_cfC.t>60e3){const l0=ymd(new Date(Date.now()-120*864e5)),f0=faseIni(),lim=f0&&f0>l0?f0:l0,m={};Object.values(hist()).forEach(e=>{if(!e.r||e.d<lim)return;const o=m[e.s]=m[e.s]||{n:0,g:0};o.n++;if(e.r==='g')o.g++});_cfC={t:Date.now(),m}}
  const o=_cfC.m[st.id],nec=needed(st);if(!o||o.n<15||nec==null)return{c:.85,why:'pouco histórico ainda'};const w=wil(o.g,o.n),acc=o.g/o.n*100;
  if(w[0]>=nec)return{c:1,why:'acima do necessário ('+Math.round(acc)+'% em '+o.n+')'};if(acc>=nec)return{c:.9,why:'acima do necessário, ainda incerto ('+Math.round(acc)+'% em '+o.n+')'};
  if(w[1]<nec)return{c:.5,why:'abaixo do necessário ('+Math.round(acc)+'% em '+o.n+')'};return{c:.7,why:'abaixo do necessário, ainda incerto ('+Math.round(acc)+'% em '+o.n+')'}}
@@ -98,8 +98,18 @@ function layAmb(r,f){const H=f.goals.home,A=f.goals.away,hh=f.score.halftime.hom
  if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
  if(r.red_se_visitante_marcar_primeiro_ht&&hh>0&&ha>0)return true;
  if(r.red_se_placar_no_minuto&&!(H===ph&&A===pa)&&H>=ph&&A>=pa&&(hh==null||hh<=ph&&ha<=pa))return true;return false}
+/* 1.53: jogo sem o minuto dos gols em que a saída pode ter acontecido não sai mais da conta (tirar esses jogos inflava o acerto,
+   porque são justamente os de maior chance de saída). Entra com um resultado estimado: a mesma distribuição dos jogos com o
+   minuto dos gols e o mesmo placar no intervalo e no final (sorteio fixo por jogo, então a conta não muda de uma vez para outra) */
+function h01(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%100000)/100000}
+var btEst=0;
 function btFill(){const ss=strats.filter(s=>s.resultado),k=JSON.stringify(ss.map(s=>[s.id,s.resultado]))+':'+(btEv?Object.keys(btEv).length:0);if(k===btKey)return;btKey=k;
- btRecs.forEach(x=>{x.res={};x.pl={};const fo=btFo(x),ev=!!fo.events;ss.forEach(s=>{if(!ev&&isLay(s)&&layAmb(s.resultado,fo))return;const q=judge(s.resultado,fo,true);if(q&&q.r!=='v'){x.res[s.id]=q.r;if(q.pl!=null)x.pl[s.id]=q.pl}})});btCalib()}
+ const amb=[],ref={},key=f=>(f.score.halftime.home??'?')+'-'+(f.score.halftime.away??'?')+'|'+f.goals.home+'-'+f.goals.away,key2=f=>f.goals.home+'-'+f.goals.away;
+ const addRef=(sid,kk,q)=>{const R=ref[sid]=ref[sid]||{},o=R[kk]=R[kk]||{n:0,m:{}},c=q.r+'|'+(q.pl==null?'':q.pl);o.n++;o.m[c]=(o.m[c]||0)+1};
+ btRecs.forEach(x=>{x.res={};x.pl={};if(x.est)delete x.est;const fo=btFo(x),ev=!!fo.events;ss.forEach(s=>{const a=layAmb(s.resultado,fo);if(!ev&&a){amb.push([x,s,fo]);return}const q=judge(s.resultado,fo,true);if(q&&q.r!=='v'){x.res[s.id]=q.r;if(q.pl!=null)x.pl[s.id]=q.pl;if(ev&&a){addRef(s.id,key(fo),q);addRef(s.id,'*'+key2(fo),q)}}})});
+ btEst=0;amb.forEach(([x,s,fo])=>{const R=ref[s.id]||{},o=(R[key(fo)]&&R[key(fo)].n>=5?R[key(fo)]:null)||(R['*'+key2(fo)]&&R['*'+key2(fo)].n>=5?R['*'+key2(fo)]:null);if(!o)return;
+  let u=h01(String(x.fid||x.d+x.fo.goals.home)+':'+s.id)*o.n;for(const c in o.m){u-=o.m[c];if(u<0){const[r,pl]=c.split('|');x.res[s.id]=r;if(pl!=='')x.pl[s.id]=+pl;(x.est=x.est||{})[s.id]=1;btEst++;break}}});
+ btCalib()}
 /* calibragem da odd justa: entre os jogos que passam nos filtros, frequência real do evento ÷ probabilidade média prevista */
 let btCalT=null;function btCalib(){clearTimeout(btCalT);btCalT=setTimeout(btCalibNow,1200)}
 function btCalibNow(){try{const B=btView(cfg.modelo==='dc'?'dc':'s'),out={};
@@ -110,7 +120,7 @@ function btCalibNow(){try{const B=btView(cfg.modelo==='dc'?'dc':'s'),out={};
 /* jogos em que a saída do lay depende do minuto dos gols */
 function btRecPass(st,x,xx){if(!xx)return false;let v=unpackV(xx);if(x&&x.fid&&oddsMemAt){const m=favOf(oddsMem.get(+x.fid));if(m!=null)v.merc_casa=m}if(x&&revUsesMl(st.condicoes))v.ml_prob=mlOosP(st.id,x.fid);const c=btConds(st.condicoes);if(!c.every(q=>v[q.m]==null&&LAZY.has(q.m)?true:test(q,v)))return false;const fz=+st.forca_min||0;return!fz||(forca({st,v})??0)>=fz}
 function btAmb(x){const f=x.fo,H=f.goals.home,A=f.goals.away,hh=f.score.halftime.home,ha=f.score.halftime.away;if(H==null||A==null||!H&&!A)return false;
- return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar')return false;if(!btRecPass(s,x,x.x)&&!btRecPass(s,x,x.xd))return false;const[ph,pa]=r.placar||[];
+ return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar'&&!(Array.isArray(r.saidas)&&r.saidas.length))return false;if(!btRecPass(s,x,x.x)&&!btRecPass(s,x,x.xd))return false;const[ph,pa]=r.placar||[];
   if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
   if(r.red_se_visitante_marcar_primeiro_ht&&hh>0&&ha>0)return true;
   if(r.red_se_placar_no_minuto&&!(H===ph&&A===pa)&&H>=ph&&A>=pa&&(hh==null||hh<=ph&&ha<=pa))return true;return false})}
@@ -132,7 +142,7 @@ async function btEvRun(){if(btEvBusy||demo())return;await btEvLoad();const I=btE
 function btEvUI(done,tot){const el=$('#btEv');if(!el)return;const I=btEvInfo();if(!I||!I.amb&&!I.noid){el.hidden=true;return}el.hidden=false;
  if(btEvBusy){el.innerHTML='<span>Buscando o minuto dos gols… '+(tot?done+' de '+tot+' jogos':'')+'</span>';return}
  const ok=I.amb-I.miss;
- el.innerHTML='<span><b>Saída dos lays:</b> '+(I.miss||I.noid?ok+' de '+(I.amb+I.noid)+' jogos com dúvida já conferidos pelo minuto dos gols. Nos outros, a saída é estimada pelo placar do intervalo e final.':'todos os '+I.amb+' jogos com dúvida foram conferidos pelo minuto dos gols — o 0x1, o 1x0 e o 0x3 contam a saída igual ao ao vivo.')+(I.noid?' '+I.noid+' jogos vieram de um download antigo: clique em “Baixar e testar” para atualizá-los.':'')+'</span>'+
+ el.innerHTML='<span><b>Saídas:</b> '+(I.miss||I.noid?ok+' de '+(I.amb+I.noid)+' jogos com dúvida já conferidos pelo minuto dos gols. Nos outros, o resultado é estimado pelos jogos com o mesmo placar no intervalo e no final (eles continuam na conta).':'todos os '+I.amb+' jogos com dúvida foram conferidos pelo minuto dos gols — as saídas contam igual ao ao vivo.')+(I.noid?' '+I.noid+' jogos vieram de um download antigo: clique em “Baixar e testar” para atualizá-los.':'')+'</span>'+
   (I.miss&&!demo()?'<button type="button" class="sm" id="btEvGo">Conferir lances (≈'+Math.ceil(I.miss/20)+' requisições)</button>':'')+xgBtHtml()}
 /* xG do histórico: os filtros de xG usam gols onde falta xG; baixar o xG deixa o backtest igual ao ao vivo */
 let xgBusy=false;
