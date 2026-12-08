@@ -16,8 +16,10 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
 /* linha do tempo do dia */
 /* celular: o Radar serve uma página simples na rede de casa (Ajustes › Celular) */
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
- const GR={};(sigs||[]).forEach(s=>{const id=s.f.fixture.id;(GR[id]=GR[id]||{id,ss:[]}).ss.push(s)});
- const L=(sigs||[]).map(s=>{const lv=LV[s.f.fixture.id],gr=GR[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
+ const GR={};(sigs||[]).forEach(s=>{const id=s.f.fixture.id;(GR[id]=GR[id]||{id,ss:[]}).ss.push(s)});ALTM=null;
+ /* 1.66: oportunidades secundárias dos jogos do dia também vão para o celular */
+ const A=[];try{Object.values(GR).forEach(gr=>{const s0=gr.ss[0];altOf(Object.assign({f:s0.f,ctx:s0.ctx},gr),day()).forEach(a=>{a.alt=true;A.push(a)})})}catch(e){_ce(e)}
+ const L=(sigs||[]).concat(A).map(s=>{const lv=LV[s.f.fixture.id],gr=GR[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,alt:!!s.alt,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
   pl:lv&&(LIVE.includes(lv.st)||FIN.includes(lv.st))?lv.H+'x'+lv.A+(LIVE.includes(lv.st)?' '+(lv.st==='HT'?'INT':lv.el+"'"):' fim'):null,fj:(fairLive(s)||fairOf(s)||null),mn:+s.st.odd_media||(isLay(s.st)?layOdd(s.st):null),ini:iniOf(s),o:lo||(m?m.o:null),ol:!!lo,r:e&&e.r||null,ent:lvEntered(s.k)||null,stt:S&&S.lvl!=='ok'?S.lvl:null,why:S?S.why.join(' · '):'',
   /* 1.49: Hot, chance de gol em 10' e se a odd está dentro da entrada (igual ao app) */hot:(()=>{try{return!!hotOf(gr)}catch(_){return false}})(),g10:(()=>{const p=g10Of(gr);return p!=null?Math.round(p*100):null})(),en:(()=>{try{if(e&&e.r)return null;const O=oddsOf(s,H);return O.inLim==null?null:O.inLim?'in':'out'}catch(_){return null}})()}}).sort((a,b)=>a.ko-b.ko);
  window.radar.mobPush(JSON.stringify({t:Date.now(),d:day(),L,exp:expNow().tot}))}catch(e){logErr('celular',e)}}
@@ -101,7 +103,7 @@ function trUI(){const el=$('#trB');if(!el)return;const T=Object.values(LS.get(TR
 function resumoTxt(d){const H=Object.values(hist()).filter(e=>!e.sh),h=H.filter(e=>e.d===d),pend=Object.values(LS.get(PK(),{})).filter(e=>e.d===d&&!e.sh),g=h.filter(e=>e.r==='g').length;
  if(!h.length&&!pend.length)return null;const by={},B=bets();Object.entries(hist()).filter(([kk,e])=>e.d===d&&!e.sh&&e.r).forEach(([kk,e])=>{const k=e.n||e.s;(by[k]=by[k]||{n:0,g:0,pl:0});by[k].n++;if(e.r==='g')by[k].g++;const q=sigPL(kk,e,B);if(q)by[k].pl+=q.pl});const DP=dayPL(d);
  const w0=ymd(new Date(new Date(d+'T12:00').getTime()-6*864e5)),w=H.filter(e=>e.d>=w0&&e.d<=d),wg=w.filter(e=>e.r==='g').length;
- return '📊 Resumo de '+new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'\n\n'+(h.length+pend.length)+' sinais · ✅ '+g+' Green · ❌ '+(h.length-g)+' Red'+(pend.length?' · ⏳ '+pend.length+' sem resultado':'')+(h.length?'\nAcerto do dia: '+Math.round(g/h.length*100)+'%':'')+(DP.n?'\nResultado: '+plTxt(DP.pl)+' da banca':'')+
+ return '📊 Resumo de '+new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'\n\n'+(h.length+pend.length)+' sinais'+((n=>n?' ('+n+(n===1?' oportunidade secundária':' oportunidades secundárias')+')':'')([...h,...pend].filter(e=>e.alt).length))+' · ✅ '+g+' Green · ❌ '+(h.length-g)+' Red'+(pend.length?' · ⏳ '+pend.length+' sem resultado':'')+(h.length?'\nAcerto do dia: '+Math.round(g/h.length*100)+'%':'')+(DP.n?'\nResultado: '+plTxt(DP.pl)+' da banca':'')+
   (h.length?'\n\n'+Object.entries(by).map(([k,o])=>'• '+k+': '+o.g+'/'+o.n+' · '+plTxt(o.pl)).join('\n'):'')+(w.length?'\n\nÚltimos 7 dias: '+Math.round(wg/w.length*100)+'% ('+wg+'/'+w.length+')':'')}
 function semanaTxt(end){const t=new Date(end+'T12:00').getTime(),e0=ymd(new Date(t-6*864e5)),p0=ymd(new Date(t-13*864e5)),all=Object.values(hist()).filter(e=>!e.sh);
  const cur=all.filter(e=>e.d>=e0&&e.d<=end),prev=all.filter(e=>e.d>=p0&&e.d<e0);if(!cur.length)return null;

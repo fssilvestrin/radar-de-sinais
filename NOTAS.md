@@ -1,3 +1,13 @@
+Versão 1.66.0 — secundárias em todas as contagens
+
+- Filtros do topo do Hoje ("Todas", cada estratégia, Tudo/Ligas/Copas) passam a contar as oportunidades secundárias, igual a "Sinais hoje".
+- Filtrar por uma estratégia que só aparece como secundária mostra os jogos dela (antes a tela ficava vazia) e conta só ela nos números do dia.
+- Página do celular mostra as oportunidades secundárias, marcadas e mais apagadas.
+- Resumo do Telegram diz quantos dos sinais são oportunidades secundárias (o Telegram só envia alerta dos sinais principais).
+- O resultado de cada jogo (bolinha na lista e na mesa) soma as oportunidades secundárias.
+- Backtest › Seleção do dia: conta todas as estratégias que passaram nos jogos escolhidos, como o Desempenho faz agora.
+- Minha banca: as linhas das entradas ficavam desalinhadas perto do Lucro. Corrigido.
+
 Versão 1.65.0 — ao vivo logo abaixo do placar
 
 - No card e na mesa, a linha do tempo, a chance de gol nos próximos 10', os avisos (artilheiro fora, time mexido, desfalques, pouco descanso), os gols com minuto e as expulsões ficam logo abaixo do placar, antes dos sinais.

@@ -908,6 +908,27 @@ async def main():
         confere('1.62: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('1.66: secundárias em todas as contagens')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)
+        await ev("(()=>{['e_casa','e_o05ht','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3'])})()")
+        await analisar(pg, ev)
+        await ev(r"""(()=>{const P=LS.get(PK(),{}),H=hist(),S=LS.get(SK(),{});let i=0;for(const k in P){const e=P[k];if(e.d!==day()||String(e.fid)!=='1')continue;H[k]=Object.assign({},e,{r:(i++%2)?'g':'r',placar:'1x0',auto:true});delete H[k].rule;delete P[k];S['1']={s:'FT',e:90,h:1,a:0,t:Date.now()}}
+          LS.set(PK(),P);LS.set(HK(),H);LS.set(SK(),S);sigs.forEach(s=>{if(String(s.f.fixture.id)==='1')s.f.fixture.timestamp=Math.floor(Date.now()/1000)-3*3600});render();return 1})()""")
+        await pg.wait_for_timeout(1500)
+        r = J(await ev("""JSON.stringify((()=>{const em=s=>+((document.querySelector(s)||{}).textContent||'NaN');return{kS:+document.querySelector('#kS').textContent,todas:em('#seg [data-f="all"] em'),lay:em('#seg [data-f="e_lay01"] em'),tudo:em('.view button[data-c="all"] em'),
+          gp:gamePL({id:1,f:sigs.find(s=>String(s.f.fixture.id)==='1').f,ss:sigs.filter(s=>String(s.f.fixture.id)==='1')},hist()).R.length,res:resumoTxt(day()),bk:getComputedStyle(document.querySelector('.bkt')||document.body).display}})())"""))
+        confere('1.66: filtro "Todas", "Tudo" e "Sinais hoje" contam o mesmo (com as secundárias)', r['kS'] == r['todas'] == r['tudo'] and r['lay'] == 3, r)
+        confere('1.66: resultado do jogo soma as secundárias; resumo do Telegram separa quantas são secundárias', r['gp'] == 4 and 'oportunidades secundárias' in r['res'], r)
+        await ev("filt=['e_lay01'];render()"); await pg.wait_for_timeout(1500)
+        r = J(await ev("JSON.stringify({kS:+document.querySelector('#kS').textContent,cards:document.querySelectorAll('article.card').length,alt:document.querySelectorAll('article.card .sgb.alt[data-k$=\":e_lay01\"]').length})"))
+        confere('1.66: filtrar por uma estratégia que só aparece como secundária mostra os jogos dela e conta só ela', r['kS'] == 3 and r['cards'] >= 2 and r['alt'] == r['cards'], r)
+        await ev("filt=[];(()=>{enterBet('1:e_casa',1.6,'card');location.hash='#banca';render();bankUI()})()"); await pg.wait_for_timeout(600)
+        r = await ev("getComputedStyle(document.querySelector('.bkt td.bk-a')).display")
+        confere('1.66: na Banca a coluna de ações é célula de tabela (linhas alinhadas)', r == 'table-cell', r)
+        confere('1.66: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
     print('1.65: ao vivo logo abaixo do placar')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)

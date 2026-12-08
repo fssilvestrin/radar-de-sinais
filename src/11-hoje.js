@@ -142,10 +142,10 @@ function altSig(s,h,big){const op=typeof altOpen==='function'&&altOpen(s),ek=esc
 function sigBlock(s,h,big){if(s.alt)return altSig(s,h,big);return '<div class="sgb'+(big?' big':'')+'" data-k="'+esc(s.k)+'"><div class="sgb-h">'+stName(s,big)+resChip(s,h)+entSt(s,h)+'<span class="sgb-m">'+menuHtml(s)+'</span></div>'+oddsRow(s,h,big,true)+(isLay(s.st)?trHtml(s):'')+noteHtml(s)+'</div>'}
 /* 1.62: "também passou": estratégias que passaram no jogo mas perderam a entrada para outra. Ficam guardadas como alternativa (fora da conta do dia) */
 let ALTM=null;
-function altOf(gr){if(!ALTM||ALTM.d!==viewDay){const m={},add=(k,e)=>{if(!e||!e.alt||e.d!==viewDay||!stAlive(e.s))return;const st=strats.find(x=>x.id===e.s);if(!st)return;const fid=String(e.fid??String(k).split(':')[0]);(m[fid]=m[fid]||{})[k]={k,e,st}};
-  Object.entries(LS.get(PK(),{})).forEach(([k,e])=>add(k,e));Object.entries(hist()).forEach(([k,e])=>add(k,e));ALTM={d:viewDay,m}}
+function altOf(gr,d0){const VD=d0||viewDay;if(!ALTM||ALTM.d!==VD){const m={},add=(k,e)=>{if(!e||!e.alt||e.d!==VD||!stAlive(e.s))return;const st=strats.find(x=>x.id===e.s);if(!st)return;const fid=String(e.fid??String(k).split(':')[0]);(m[fid]=m[fid]||{})[k]={k,e,st}};
+  Object.entries(LS.get(PK(),{})).forEach(([k,e])=>add(k,e));Object.entries(hist()).forEach(([k,e])=>add(k,e));ALTM={d:VD,m}}
  const q=ALTM.m[String(gr.id)];if(!q)return[];const now=new Set(gr.ss.map(x=>x.k));
- return Object.values(q).filter(x=>!now.has(x.k)).map(({k,e,st})=>({k,alt:true,st,v:e.v||{},f:gr.f,ctx:gr.ctx,fz:e.fz,past:!isToday(),por:e.por}))}
+ return Object.values(q).filter(x=>!now.has(x.k)).map(({k,e,st})=>({k,alt:true,st,v:e.v||{},f:gr.f,ctx:gr.ctx,fz:e.fz,past:VD<day(),por:e.por}))}
 const ALT_IC='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
 function altHead(a){return '<div class="alt-h"><b>'+ALT_IC+'Oportunidades secundárias</b></div>'}
 function altBlock(gr,h,big){try{const a=altOf(gr);if(!a.length)return'';return '<div class="alt3">'+altHead(a)+a.map(s=>sigBlock(s,h,big)).join('')+'</div>'}catch(e){_ce(e);return''}}
@@ -237,15 +237,20 @@ function renderCore(){
   $('#dPrev').dataset.to=tmr?day():prev;$('#dNext').dataset.to=tmr?'':today?tmrDay():(next||day());
   $$('#dTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt==='t'?today:b.dataset.dt==='n'?tmr:viewDay===yDay())));tmrBarUI();
   $('#hAct').hidden=!today;$('.sub').hidden=!today;$('#allG').hidden=!today}
+ /* 1.66: oportunidades secundárias dos jogos da tela entram nas contagens dos filtros e no filtro por estratégia */
+ const preAlt=(()=>{const P={};pre.forEach(s=>{const id=s.f.fixture.id;(P[id]=P[id]||{id,f:s.f,ctx:s.ctx,ss:[]}).ss.push(s)});return Object.values(P).flatMap(g=>altOf(g))})();
  {const hj0=Object.values(h).filter(x=>x.d===viewDay&&!x.sh),badge=sid=>{const e=(sid==='all'?hj0:hj0.filter(x=>x.s===sid)).filter(x=>x.r==='g'||x.r==='r');/* 1.60: antes contava os jogos ainda sem resultado como erro (0% antes do apito) */if(!e.length)return'';const g=e.filter(x=>x.r==='g').length,p=Math.round(g/e.length*100);return'<span class="pc '+(p>=60?'g':p<40?'r':'')+'" title="Acerto do dia: '+g+' Green em '+e.length+' conferidos">'+p+'%</span>'};
-  const ids=[...new Set([...act.filter(s=>!s.sombra).map(s=>s.id),...pre.map(s=>s.st.id)])];
-  const stOf=id=>strats.find(s=>s.id===id)||pre.find(s=>s.st.id===id)?.st||{id,nome:id},L=ids.map(id=>[id,stOf(id).nome,pre.filter(x=>x.st.id===id).length]).sort((a,b)=>(b[2]>0)-(a[2]>0));
-  $('#seg').innerHTML=base.length?[['all','Todas',pre.length],...L].map(([id,n,c])=>'<button type="button" class="'+(c||id==='all'?'':'z')+'" data-f="'+esc(id)+'" aria-pressed="'+(id==='all'?!filt.length:filt.includes(id))+'" title="'+(id==='all'?'Mostrar todas':'Clique para filtrar; marque mais de uma para somar')+'">'+(id==='all'?'':'<i class="cd" style="background:'+scol(stOf(id))+'"></i>')+esc(n)+'<em>'+c+'</em>'+badge(id)+'</button>').join('')+(filt.length?'<span class="seg-n">'+(filt.length>1?'Somando ':'Só ')+'<b>'+esc(fNames())+'</b> nos números do dia <button type="button" data-f="all" class="lnk">limpar</button></span>':''):''}
+  const ids=[...new Set([...act.filter(s=>!s.sombra).map(s=>s.id),...pre.map(s=>s.st.id),...preAlt.map(s=>s.st.id)])];
+  const stOf=id=>strats.find(s=>s.id===id)||pre.find(s=>s.st.id===id)?.st||{id,nome:id},L=ids.map(id=>[id,stOf(id).nome,pre.filter(x=>x.st.id===id).length+preAlt.filter(x=>x.st.id===id).length]).sort((a,b)=>(b[2]>0)-(a[2]>0));
+  $('#seg').innerHTML=base.length?[['all','Todas',pre.length+preAlt.length],...L].map(([id,n,c])=>'<button type="button" class="'+(c||id==='all'?'':'z')+'" data-f="'+esc(id)+'" aria-pressed="'+(id==='all'?!filt.length:filt.includes(id))+'" title="'+(id==='all'?'Mostrar todas':'Clique para filtrar; marque mais de uma para somar')+'">'+(id==='all'?'':'<i class="cd" style="background:'+scol(stOf(id))+'"></i>')+esc(n)+'<em>'+c+'</em>'+badge(id)+'</button>').join('')+(filt.length?'<span class="seg-n">'+(filt.length>1?'Somando ':'Só ')+'<b>'+esc(fNames())+'</b> nos números do dia <button type="button" data-f="all" class="lnk">limpar</button></span>':''):''}
  $$('.view button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.documentElement.classList.toggle('mesa-on',view==='mesa');
  $$('.view button[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===sortO));
- $$('.view button[data-c]').forEach(b=>{const n=base.filter(s=>(b.dataset.c==='all'||(b.dataset.c==='copa')===isCupF(s.f))&&qMatch(s.f)).length;b.setAttribute('aria-pressed',b.dataset.c===compF);b.querySelector('em').textContent=n});
+ const baseAlt=(()=>{const P={};base.forEach(s=>{const id=s.f.fixture.id;(P[id]=P[id]||{id,f:s.f,ctx:s.ctx,ss:[]}).ss.push(s)});return Object.values(P).flatMap(g=>altOf(g))})();
+ $$('.view button[data-c]').forEach(b=>{const cm=s=>(b.dataset.c==='all'||(b.dataset.c==='copa')===isCupF(s.f))&&qMatch(s.f),n=base.filter(cm).length+baseAlt.filter(cm).length;b.setAttribute('aria-pressed',b.dataset.c===compF);b.querySelector('em').textContent=n});
  const sel=pre.filter(s=>!filt.length||filt.includes(s.st.id));
- const G={};sel.forEach(s=>{const id=s.f.fixture.id;(G[id]=G[id]||{id,f:s.f,ctx:s.ctx,past:!!s.past,ss:[]}).ss.push(s)});
+ /* jogo em que a estratégia filtrada só aparece como secundária também vai para a tela (com os sinais do jogo, que não contam no filtro) */
+ const altF=filt.length?new Set(preAlt.filter(s=>filt.includes(s.st.id)).map(s=>String(s.f.fixture.id))):null,show=altF&&altF.size?pre.filter(s=>sel.includes(s)||altF.has(String(s.f.fixture.id))):sel;
+ const G={};show.forEach(s=>{const id=s.f.fixture.id;(G[id]=G[id]||{id,f:s.f,ctx:s.ctx,past:!!s.past,ss:[]}).ss.push(s)});
  const groups=Object.values(G);groups.forEach(g=>{g.fz=Math.max(...g.ss.map(s=>s.fz??-1));g.ss.sort((a,b)=>(b.fz??-1)-(a.fz??-1));
   const ko=g.f.fixture.timestamp,now=Date.now()/1000,x=stm[g.id];g.st=x&&(FIN.includes(x.s)||VOID.includes(x.s))||g.past||now>=ko+115*60?'fim':now>=ko?'live':'prox';g.soon=g.st==='prox'&&ko-now<=15*60});
  groups.forEach(g=>{g.nota=Math.max(...g.ss.map(s=>notaOf(s).n));g.rank=null});

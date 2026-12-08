@@ -2476,3 +2476,7 @@ html.light #vHoje .tools .view button[aria-pressed=true]::after{background:var(-
 .c3 .lv-top .tl2{padding-top:0;border-top:0}
 .ms-c .ms-lv{padding:10px 20px 12px;border-top:0;border-bottom:1px solid var(--line)}
 .alt-in{font-size:var(--fs-2xs);font-weight:600;color:var(--ink);padding:2px 8px;border:1px solid var(--line2);border-radius:var(--r-pill);white-space:nowrap}
+/* 1.66: Minha banca: a coluna de ações volta a ser célula de tabela (as linhas ficavam desalinhadas) */
+.bkt td.bk-a{display:table-cell;vertical-align:middle;white-space:nowrap;text-align:right}
+.bkt td.bk-a>*{vertical-align:middle}
+.bkt td.bk-a>*+*{margin-left:2px}
