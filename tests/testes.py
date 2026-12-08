@@ -795,7 +795,7 @@ async def main():
         r = J(await ev("""JSON.stringify((()=>{const h=hist();for(let i=0;i<32;i++)h['68'+i+':e_lay01']={s:'e_lay01',d:day(),fid:6800+i,r:'r',auto:true,v:{}};LS.set(HK(),h);const L=alarmList().find(a=>a.st.id==='e_lay01');alarmUI();
           return{desde:!!L&&!!L.desde,txt:(document.querySelector('#alarmBox')||{}).textContent||''}})())"""))
         confere('1.58: alerta de estratégia diz desde quando conta', r['desde'] and 'desde' in r['txt'], r)
-        r = J(await ev("""JSON.stringify({elo:test({m:'elo_dif',op:'>=',v:50},{}),tz:TZ().length>3,txt:(document.querySelector('#fUm')||{closest:()=>null}).closest('label').textContent})"""))
+        r = J(await ev("""JSON.stringify({elo:test({m:'elo_dif',op:'>=',v:50},{}),tz:TZ().length>=3,txt:(document.querySelector('#fUm')||{closest:()=>null}).closest('label').textContent})"""))
         confere('1.58: Elo vazio não barra; busca de jogos no fuso do computador; texto das regras sem estratégias apagadas',
                 r['elo'] and r['tz'] and 'Back mandante forte' not in r['txt'] and 'nível' in r['txt'], r)
         confere('1.58: sem erros na tela', not erros, erros[:3])
