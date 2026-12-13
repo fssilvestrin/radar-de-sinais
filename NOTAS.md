@@ -1,3 +1,15 @@
+Versão 1.71.0 — odd de agora, "chegou a", secundárias recolhidas e resultado por estratégia
+
+- Nova coluna entre Entrada e Inicial, no card, na mesa e na lista: "Agora" (odd do mercado antes do jogo) ou "Ao vivo · 23'" (odd ao vivo da última atualização). Fica verde quando está dentro da entrada. Jogo começado sem odd ao vivo do mercado mostra "—" e o selo "Sem odd ao vivo", em vez de repetir a odd de antes do jogo.
+- Quando a odd já tocou a entrada, aparece "✓ Chegou a 1,38 aos 23'" (ou "antes do jogo") — o sinal já conta no resultado.
+- A seção "Oportunidades secundárias" fica recolhida, só com o título e a contagem (e o resumo green/red depois do jogo); um clique abre. Abre sozinha se você anotou entrada numa delas.
+- Na lista, a bolinha do jogo virou uma bolinha por estratégia, na ordem das linhas (verde, vermelha ou cinza quando não conta). Passe o mouse para ver o lucro de cada uma.
+
+Versão 1.71.0 — odd de agora e ao vivo no card
+
+- Card, mesa e lista ganharam a coluna "Agora" (antes do jogo, a odd do mercado naquele momento) que vira "Ao vivo · minuto" durante o jogo. Fica verde quando está dentro da entrada. Jogo começado sem odd ao vivo do mercado mostra "—" e o selo "Sem odd ao vivo", em vez de repetir a odd de antes do jogo.
+- Quando a odd já tocou a entrada, aparece "Chegou a 1,38 aos 23'" (ou "antes do jogo") e que o sinal já conta no resultado. Fica também depois do jogo.
+
 Versão 1.70.0 — avisos de entrada e de saída, chegada da odd
 
 - Aviso no computador quando a odd de um sinal chega à entrada (antes do jogo ou ao vivo, com o minuto). Vários ao mesmo tempo viram um aviso só. Liga e desliga em Ajustes → Notificações.

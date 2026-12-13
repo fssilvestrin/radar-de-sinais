@@ -2485,3 +2485,36 @@ html.light #vHoje .tools .view button[aria-pressed=true]::after{background:var(-
 .oc.mo .mo-sf{margin-top:8px}
 .oc.mo .mo-sf input{width:96px}
 .rsc.nh{background:var(--s2);color:var(--mute);border-color:var(--line2)}
+/* 1.71: coluna Agora / Ao vivo e linha "Chegou a" */
+.oc.ag b{color:var(--ink)}
+.oc.ag.in b{color:var(--neon)}
+.oc.ag small{white-space:nowrap}
+.hitl{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-xs);font-weight:600;color:var(--neon)}
+.hitl span{font-weight:500;color:var(--dim)}
+.hitl svg{width:14px;height:14px;flex:none}
+.odr .oc.mo{grid-column:1/-1}
+.hitm{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:var(--fs-2xs);font-weight:600;color:var(--neon);white-space:nowrap}
+.hitm svg{width:12px;height:12px;flex:none}
+.l3-r .l3-n{display:flex;flex-direction:column;justify-content:center;min-width:0}
+/* 1.71: 4 odds na linha quando há a coluna Agora/Ao vivo */
+.odr:has(.oc.ag){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.odr:has(.oc.ag) .oc:nth-child(3){border-left:1px solid var(--line)!important;padding-left:14px!important}
+.l3-r .oc.ag{min-width:100px}
+.hitm{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.l3-r .l3-n{overflow:hidden}
+.l3-r .l3-n{flex-wrap:wrap!important;row-gap:2px}
+.l3-r .l3-n .hitm{flex-basis:100%;margin-top:0}
+.ens.na{color:var(--mute)!important;border-color:var(--line2)!important;background:transparent!important}
+/* 1.71: seção de oportunidades secundárias recolhível */
+.alt-hb{display:flex;align-items:center;gap:8px;width:100%;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.alt-hb .alt-n2{font-size:var(--fs-2xs);font-weight:600;color:var(--dim);letter-spacing:.02em;text-transform:none}
+.alt-hb .alt-ch{margin-left:auto;color:var(--dim);transition:transform .15s var(--ease)}
+.alt-hb[aria-expanded=true] .alt-ch{transform:rotate(180deg)}
+.alt-hb:hover .alt-ch,.alt-hb:focus-visible .alt-ch{color:var(--ink)}
+.alt3:not(.op){gap:0}
+.l3-alt-h.alt-hb{width:auto;padding-top:6px}
+.l3-alt-h.alt-hb{color:var(--neon);font-size:var(--fs-2xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;gap:6px;border:0;border-top:1px dashed var(--line2);border-radius:0;width:100%;padding:6px 0 2px}
+.l3-alt-h.alt-hb .alt-ch{margin-left:4px}
+.rdots{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+.l3-e:has(.rdots){display:flex!important;flex-direction:row!important;align-items:center;gap:10px}
+.rdots{margin-right:10px}

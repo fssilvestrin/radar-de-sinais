@@ -310,7 +310,7 @@ async def main():
         confere('Lay 0x0 favorito: 0x0 aos 70 min sai com −50%', len(r['sa']) == 1 and r['sa'][0]['min'] == 70 and r['sa'][0]['res'] == -50 and r['a'].get('pl') == -50 and r['b']['r'] == 'g' and r['c'].get('pl') == -50, r)
         print('1.34 · visual e navegação')
         await ev("location.hash='#hoje';view='cards';render()"); await pg.wait_for_timeout(400)
-        r = J(await ev("""JSON.stringify({sg:document.querySelectorAll('#list .sgb').length,oc:document.querySelectorAll('#list .sgb .oc:not(.mo)').length,vd:/Não entrar|Esperar|Entrar com atenção|Cancelado|Atenção ·/.test(document.querySelector('#list').textContent),ag:getComputedStyle(document.querySelector('#agora')).display})"""))
+        r = J(await ev("""JSON.stringify({sg:document.querySelectorAll('#list .sgb').length,oc:document.querySelectorAll('#list .sgb .oc:not(.mo):not(.ag)').length,vd:/Não entrar|Esperar|Entrar com atenção|Cancelado|Atenção ·/.test(document.querySelector('#list').textContent),ag:getComputedStyle(document.querySelector('#agora')).display})"""))
         confere('cards sem veredito nem "cancelado", com 3 odds por sinal e sem o painel Agora', r['sg'] > 0 and r['oc'] == 3 * r['sg'] and not r['vd'] and r['ag'] == 'none', r)
         await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(600)
         r = J(await ev("""(()=>{stOpen=null;stratsUI();const n0=document.querySelectorAll('#sl .stc.str').length,o0=document.querySelectorAll('#sl .stc.str .stc-b').length;document.querySelector('[data-stx="e_lay00"]').click();const o1=document.querySelectorAll('#sl .stc.str .stc-b').length;document.querySelector('[data-stx="e_o15"]').click();const o2=document.querySelectorAll('#sl .stc.str.open').length,on=document.querySelector('#sl .stc.str.open [data-stx]').dataset.stx;return JSON.stringify({n0,o0,o1,o2,on,fbar:document.querySelector('#fbar').hidden,sombra:document.querySelectorAll('#sl .stc-z .stc').length})})()"""))
@@ -335,7 +335,7 @@ async def main():
         await ev("location.hash='#hoje'")
         print('1.35 · mesa de operação')
         await ev("location.hash='#hoje';view='mesa';render()"); await pg.wait_for_timeout(500)
-        r = J(await ev("""JSON.stringify({rows:document.querySelectorAll('.mesa .ms-row').length,on:document.querySelectorAll('.mesa .ms-row.on').length,sg:document.querySelectorAll('.mesa .ms-c .sgb').length,oc:document.querySelectorAll('.mesa .ms-c .sgb .oc:not(.mo)').length,mts:document.querySelectorAll('.mesa .ms-c .tms .tm:not(.tmh)').length,why:!!document.querySelector('.mesa details.msdt[data-msd^="why"] .kvs'),r:!!document.querySelector('.mesa .ms-r'),vd:/Não entrar|Esperar|Entrar com atenção/.test(document.querySelector('.mesa').textContent)})"""))
+        r = J(await ev("""JSON.stringify({rows:document.querySelectorAll('.mesa .ms-row').length,on:document.querySelectorAll('.mesa .ms-row.on').length,sg:document.querySelectorAll('.mesa .ms-c .sgb').length,oc:document.querySelectorAll('.mesa .ms-c .sgb .oc:not(.ag):not(.mo)').length,mts:document.querySelectorAll('.mesa .ms-c .tms .tm:not(.tmh)').length,why:!!document.querySelector('.mesa details.msdt[data-msd^="why"] .kvs'),r:!!document.querySelector('.mesa .ms-r'),vd:/Não entrar|Esperar|Entrar com atenção/.test(document.querySelector('.mesa').textContent)})"""))
         confere('mesa: estratégia com 3 odds, os dois times, detalhes recolhidos, sem veredito nem pendentes', r['rows'] >= 2 and r['on'] == 1 and r['sg'] >= 1 and r['oc'] == 3 * r['sg'] and r['mts'] == 2 and r['why'] and not r['r'] and not r['vd'], r)
         r = J(await ev("""(()=>{const R=[...document.querySelectorAll('.mesa .ms-row')],b=R.find(x=>!x.classList.contains('on')).querySelector('.ms-hit');const f=b.dataset.msf;b.click();const t=document.querySelector('.mesa .ms-c .tms').textContent,s=sigs.find(x=>String(x.f.fixture.id)===f);return JSON.stringify({ok:t.includes(s.f.teams.home.name),sel:document.querySelector('.mesa .ms-row.on .ms-hit').dataset.msf===f})})()"""))
         confere('clicar num jogo da lista abre ele no centro', r['ok'] and r['sel'], r)
@@ -861,6 +861,7 @@ async def main():
     print('1.62: segunda entrada e "também passou"')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)
+        await ev("moSt().secAll=1")
         r = J(await ev("""JSON.stringify((()=>{const S=id=>strats.find(x=>x.id===id),ids=a=>pickHits(a.map(S),{}).keep.map(x=>x.id).join(',');const o={};
           o.def=cfg.par2.slice().sort().join(',');o.a=ids(['e_casa','e_o05ht','e_lay01']);o.b=ids(['e_o05ft','e_o15']);
           cfg.par2=cfg.par2.filter(k=>k!=='e_o05ht>e_casa');o.c=ids(['e_casa','e_o05ht','e_lay01']);
@@ -930,9 +931,38 @@ async def main():
         confere('Contas: sem erros', not erros, erros[:3])
         await b.close()
 
+    print('1.71: coluna Agora / Ao vivo e "Chegou a"')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await ev("moSt().secAll=1")
+        await ev("(()=>{cfg.hit0=day();['e_casa','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});cfg.par2=['e_lay01>e_casa'];LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3','4'])})()")
+        await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{const k=sigs.find(s=>s.f.fixture.id==1).k,c=document.querySelector('.sgb[data-k="'+k+'"] .oc.ag');return c?c.textContent:''})())"""))
+        confere('1.71: antes do jogo a coluna se chama "Agora" e mostra a odd do mercado', r.startswith('Agora'), r)
+        r = J(await ev(r"""JSON.stringify((()=>{const lc=entLim(strats.find(s=>s.id==='e_casa')),now=Math.floor(Date.now()/1000);sigs.forEach(s=>{if(s.f.fixture.id==1)s.f.fixture.timestamp=now-25*60});const P=LS.get(PK(),{});Object.values(P).forEach(e=>{if(e.fid==1){e.ts=now-25*60;delete e.hit}});LS.set(PK(),P);
+          LVO['1']={t:Date.now(),m:{home:+(lc+.08).toFixed(2)}};LV['1']={st:'1H',el:23,H:0,A:0,t:Date.now()};render();const q=k=>document.querySelector('.sgb[data-k="'+k+'"]')||document.querySelector('[data-k="'+k+'"]');
+          moSt().open={'1:e_casa':1};render();const a=q('1:e_casa'),b=q(sigs.find(s=>s.f.fixture.id==1).k);return{ag:(a&&a.querySelector('.oc.ag')||{}).textContent||'',hit:(a&&a.querySelector('.hitl')||{}).textContent||'',lay:(b&&b.querySelector('.oc.ag')||{}).textContent||'',ens:(b&&b.querySelector('.ens')||{}).textContent||''}})())"""))
+        confere('1.71: ao vivo mostra a odd e o minuto; "Chegou a … aos 23\'" quando tocou a entrada', 'Ao vivo · 23' in r['ag'] and 'Chegou a' in r['hit'] and "23'" in r['hit'], r)
+        confere('1.71: jogo começado sem odd ao vivo do mercado mostra "—" e "Sem odd ao vivo" (não repete a odd de antes)', r['lay'].endswith('—') and (r['ens'] == '' or 'Sem odd ao vivo' in r['ens']), r)
+        for v in ('mesa', 'list'):
+            await ev(f"view='{v}';LS.set('rt_view','{v}');msSel=1;render()"); await pg.wait_for_timeout(400)
+            n = await ev("document.querySelectorAll('.oc.ag').length")
+            confere(f'1.71: coluna Agora/Ao vivo também na {v}', n >= 1, n)
+        await ev("view='cards';LS.set('rt_view','cards');moSt().secAll=0;moSt().sec={};render()"); await pg.wait_for_timeout(300)
+        r = J(await ev("""JSON.stringify((()=>{const c=document.querySelector('article.card .alt3');const a=!!c&&!c.querySelector('.sgb.alt'),t=(c.querySelector('[data-secg]')||{}).textContent||'';c.querySelector('[data-secg]').click();
+          const c2=document.querySelector('article.card .alt3');return{a,t,b:c2.querySelectorAll('.sgb.alt').length}})())"""))
+        confere('1.71: oportunidades secundárias ficam recolhidas (só o título com a contagem) e abrem com um clique', r['a'] and 'Oportunidades secundárias' in r['t'] and r['b'] >= 1, r)
+        r = J(await ev(r"""JSON.stringify((()=>{const P=LS.get(PK(),{}),H=hist();Object.keys(P).filter(k=>k.startsWith('1:')).forEach((k,i)=>{H[k]=Object.assign({},P[k],{r:i%2?'r':'g',placar:'1x1'});delete H[k].rule;delete P[k]});LS.set(PK(),P);LS.set(HK(),H);
+          view='list';LS.set('rt_view','list');render();document.querySelectorAll('details').forEach(d=>d.open=true);const row=[...document.querySelectorAll('.li3')].find(x=>x.querySelector('.rdots'));const n=Object.keys(H).filter(k=>k.startsWith('1:')).length;
+          return{d:row?row.querySelectorAll('.rdots .rdot').length:0,n}})())"""))
+        confere('1.71: na lista, uma bolinha por estratégia do jogo (no lugar da bolinha única)', r['d'] == r['n'] and r['n'] >= 2, r)
+        confere('1.71: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.70: avisos de odd e de saída, chegada da odd')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await ev("moSt().secAll=1")
         await ev("(()=>{cfg.hit0=day();['e_casa','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});cfg.par2=['e_lay01>e_casa'];LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3','4'])})()")
         await analisar(pg, ev)
         r = J(await ev("""JSON.stringify((()=>{window.__nt=[];const nt=(t,b)=>window.__nt.push(t+' | '+b);window.deskNotify0=deskNotify;deskNotify=nt;const P=LS.get(PK(),{});['1:e_casa','2:e_casa'].forEach(k=>{if(P[k]){P[k].ts=Math.floor(Date.now()/1000)+3600;delete P[k].hit}});LS.set(PK(),P);
@@ -952,6 +982,7 @@ async def main():
     print('1.69: só conta o sinal que chegou à odd de entrada')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await ev("moSt().secAll=1")
         r = J(await ev("""JSON.stringify({ord:strats.filter(s=>nivOf(s)==='p').sort((a,b)=>(+a.prio||9)-(+b.prio||9)).map(s=>s.id),ft:nivOf(strats.find(s=>s.id==='e_o05ft')),par:cfg.par2.slice().sort(),hit0:cfg.hit0>day()})"""))
         confere('1.69: Over 0.5 FT vira secundária; principais na ordem nova', r['ord'] == ['e_o05ht2','e_lay012','lay032','e_o05ht','e_lay01','e_casa','e_o15','e_lay10'] and r['ft'] == 's', r)
         confere('1.69: pares revistos (ficam 3) e a regra da odd começa amanhã (o dia de hoje não muda)', r['par'] == sorted(['e_o05ht2>e_casa','e_lay012>e_casa','e_o05ht>e_o15']) and r['hit0'], r)
@@ -976,6 +1007,7 @@ async def main():
     print('1.68: v2 no topo e v1 desconsiderada quando a v2 entra')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='168')
+        await ev("moSt().secAll=1")
         r = J(await ev("""JSON.stringify({ord:strats.filter(s=>nivOf(s)==='p').sort((a,b)=>(+a.prio||9)-(+b.prio||9)).map(s=>s.id),res:strats.filter(s=>nivOf(s)==='r').map(s=>s.id),
           bak:!!(LS.get('rt_bak168',null)||{}).strats,same:['e_o05ht','e_lay01','lay03'].every(id=>stHash(strats.find(s=>s.id===id))===stHash(LS.get('rt_bak168').strats.find(s=>s.id===id))),
           v2:strats.filter(s=>s.base).map(s=>[s.id,s.base,s.condicoes.slice(-1)[0].m,s.condicoes.slice(-1)[0].v])})"""))
@@ -1015,6 +1047,7 @@ async def main():
     print('1.66: secundárias em todas as contagens')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True)
+        await ev("moSt().secAll=1")
         await ev("(()=>{['e_casa','e_o05ht','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3'])})()")
         await analisar(pg, ev)
         await ev(r"""(()=>{const P=LS.get(PK(),{}),H=hist(),S=LS.get(SK(),{});let i=0;for(const k in P){const e=P[k];if(e.d!==day()||String(e.fid)!=='1')continue;H[k]=Object.assign({},e,{r:(i++%2)?'g':'r',placar:'1x0',auto:true});delete H[k].rule;delete P[k];S['1']={s:'FT',e:90,h:1,a:0,t:Date.now()}}
@@ -1036,6 +1069,7 @@ async def main():
     print('1.65: ao vivo logo abaixo do placar')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig=True); await analisar(pg, ev)
+        await ev("moSt().secAll=1")
         await ev(r"""(async()=>{localStorage.setItem('__plan','pro');cfg.limite=7500;const now=Math.floor(Date.now()/1000),id=sigs[0].f.fixture.id;sigs.forEach(s=>{if(s.f.fixture.id===id)s.f.fixture.timestamp=now-80*60});
           window.__lvFx={[id]:f=>Object.assign(f,{fixture:Object.assign(f.fixture,{status:{short:'2H',elapsed:78}}),goals:{home:2,away:1},score:{halftime:{home:1,away:1}}})};liveLast=0;await liveTick(true);
           const S=LS.get(SK(),{});S[id]=Object.assign(S[id]||{},{gl:[[27,'a'],[41,'h'],[70,'h']]});LS.set(SK(),S);render();return 1})()"""); await pg.wait_for_timeout(800)
