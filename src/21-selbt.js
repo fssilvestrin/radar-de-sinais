@@ -29,7 +29,7 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const put=(T,s)=>{const x=Rr[s.i],r=x.res[s.st.id];T.n++;if(r==='g')T.g++;const u=btUnit(s.st,r,x.pl?x.pl[s.st.id]:null);if(u==null)T.ok=false;else T.u+=u};
  for(const[,D]of byD){if(++k%40===0)await revYield();const G=[...D.values()],take=selPick(G,mx);nSel.push(take.size);nAll.push(G.length);[0,1,2].forEach(v=>nNv[v].push(G.filter(g=>take.has(g.id)&&g.nv===v).length));
   /* 1.66: como no app, todas as estratégias que passaram num jogo escolhido contam (sinais, segunda entrada e oportunidades secundárias) */
-  const one=g=>g.s;
+  const one=g=>{const b=new Set(g.s.filter(x=>x.st.base).map(x=>x.st.base));return b.size?g.s.filter(x=>!b.has(x.st.id)):g.s};
   G.forEach(g=>one(g).forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
  const fin=T=>({n:T.n,g:T.g,acc:T.n?T.g/T.n*100:null,lucro:T.ok&&T.n?T.u:null,yld:T.ok&&T.n?T.u/T.n*100:null});
  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length:0,p90=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*.9))]:0};

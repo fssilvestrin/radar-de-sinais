@@ -257,6 +257,16 @@ if(!LS.get('rt_mig23',false)){try{LS.set('rt_bak153',{t:Date.now(),strats:JSON.p
   strats=strat153(strats);cfg.fase0=ymd(new Date());LS.set('rt_cfg',cfg);
   const aa=LS.get('rt_autoaj',null);if(aa&&typeof aa==='object'){aa.since=Date.now();aa.on=false;LS.set('rt_autoaj',aa)}
   LS.set('rt_per','all')}catch(e){console.error(e)}LS.set('rt_mig23',true)}
+/* 1.68: foco em Over 0.5 HT, Lay 0x1 e Lay 0x3. Cada uma ganha uma v2 mais exigente no topo; quando a v2 passa no jogo, a v1 (base) é desconsiderada.
+   As v1 não mudam de filtro (histórico e Validação continuam). Nova ordem das principais. */
+const V2_ADD={e_o05ht:{m:'h_falha_marcar_casa_pct',op:'<=',v:11},e_lay01:{m:'elo_dif',op:'>=',v:200},lay03:{m:'elo_dif',op:'>=',v:200}};
+const ORD168=['e_o05ht2','e_lay012','lay032','e_o05ht','e_lay01','e_casa','e_o15','e_lay10','e_o05ft'];
+function strat168(S){const out=S.slice();Object.keys(V2_ADD).forEach(id=>{const b=S.find(s=>s.id===id);if(!b||S.some(s=>s.base===id))return;
+  const v=JSON.parse(JSON.stringify(b));v.id=id==='lay03'?'lay032':id+(id==='e_lay01'?'2':'2');v.base=id;v.nome=String(b.nome||id).replace(/\s*·\s*reserva$/i,'')+' v2';v.ativo=true;v.sombra=false;v.nivel='p';
+  v.condicoes=(v.condicoes||[]).filter(c=>c.m!==V2_ADD[id].m).concat([Object.assign({},V2_ADD[id])]);v.nota='v2 (1.68): filtros da '+(b.nome||id)+' + '+V2_ADD[id].m+' '+V2_ADD[id].op+' '+V2_ADD[id].v+'. Quando ela passa no jogo, a versão original é desconsiderada.';
+  const i=out.findIndex(s=>s.id===id);out.splice(i,0,v)});
+ ORD168.forEach((id,i)=>{const s=out.find(x=>x.id===id);if(s&&nivOf(s)==='p')s.prio=i+1});return out}
+if(!LS.get('rt_mig27',false)){try{LS.set('rt_bak168',{t:Date.now(),strats:JSON.parse(JSON.stringify(strats))});strats=strat168(strats)}catch(e){console.error(e)}LS.set('rt_mig27',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;

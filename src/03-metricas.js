@@ -64,10 +64,15 @@ const PAR2=[
  {l:'btts_sim',w:'e_o15',on:0,bt:'+4% / +6% · 955 jogos'},{l:'btts_sim',w:'e_lay01',on:0,bt:'+4% / +5% · 488 jogos'},{l:'btts_sim',w:'e_o05ft',on:0,bt:'+11% / +15% · 181 jogos'}];
 if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
 /* 1.63: recomendação revista: pares com Ambas Marcam desligados (uma não protege a outra ou amostra pequena) e Over 1.5 + Back Mandante ligado. Uma vez só */
+/* 1.68: pares de segunda entrada das v1 copiados para as v2 */
+if(!LS.get('rt_mig27p',false)){try{const a=new Set(cfg.par2||[]);(cfg.par2||[]).forEach(k=>{const [l,w]=k.split('>');strats.filter(s=>s.base&&(s.base===l||s.base===w)).forEach(v=>{const L=v.base===l?v.id:l,W=v.base===w?v.id:w;if(L!==W&&strats.find(x=>x.id===L)?.base!==W&&strats.find(x=>x.id===W)?.base!==L)a.add(L+'>'+W)})});cfg.par2=[...a];LS.set('rt_cfg',cfg)}catch(e){console.error(e)}LS.set('rt_mig27p',true)}
 if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.startsWith('btts_sim>')).concat('e_o15>e_casa'))];LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
-const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&(cfg.par2||[]).includes(l.id+'>'+w.id);
+/* 1.68: o par vale nos dois sentidos (a ordem de prioridade pode mudar); v1 e v2 da mesma estratégia nunca são par */
+const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&l.base!==w.id&&w.base!==l.id&&((cfg.par2||[]).includes(l.id+'>'+w.id)||(cfg.par2||[]).includes(w.id+'>'+l.id));
+/* 1.68: quando a v2 passa no jogo, a v1 dela sai da conta (não vira sinal nem oportunidade secundária) */
+function v2Cut(hits){const ids=new Set(hits.filter(s=>s.base&&!s.sombra).map(s=>s.base));return ids.size?hits.filter(s=>!ids.has(s.id)):hits}
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
-function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
+function pickHits(hits,v){hits=v2Cut(hits);if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
  hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||better(st,best[g]))best[g]=st});
  /* 1.62: a melhor das que perderam, se o par estiver liberado, entra como segunda */
  const sec={};hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st),w=best[g];if(st===w||!par2Ok(st,w))return;if(!sec[g]||better(st,sec[g]))sec[g]=st});

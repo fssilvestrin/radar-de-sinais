@@ -21,6 +21,8 @@ async def abrir(p, largura=1340, vista='cards', pre='', mig=False):
     pg.on('console', lambda m: m.type == 'error' and not m.text.startswith('Failed to load resource') and erros.append('console: ' + m.text))
     # os testes antigos usam o conjunto de estratégias de antes da 1.53 (a troca tem testes próprios, com mig=True)
     if not mig: await pg.add_init_script("localStorage.getItem('rt_mig23')||localStorage.setItem('rt_mig23','true')")
+    # e os de antes da 1.68 usam a ordem de antes das v2 (a 1.68 tem testes próprios, com mig='168')
+    if mig != '168': await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
     if pre: await pg.add_init_script(pre)
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
@@ -906,6 +908,27 @@ async def main():
         r = J(await ev("""JSON.stringify((()=>{fill();const el=document.querySelector('#par2');return{n:el.querySelectorAll('input[data-p2]').length,on:el.querySelectorAll('input[data-p2]:checked').length}})())"""))
         confere('1.62: Ajustes lista os pares com o resultado do backtest, os 7 recomendados ligados', r['n'] >= 7 and r['on'] == 7, r)
         confere('1.62: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
+    print('1.68: v2 no topo e v1 desconsiderada quando a v2 entra')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='168')
+        r = J(await ev("""JSON.stringify({ord:strats.filter(s=>nivOf(s)==='p').sort((a,b)=>(+a.prio||9)-(+b.prio||9)).map(s=>s.id),res:strats.filter(s=>nivOf(s)==='r').map(s=>s.id),
+          bak:!!(LS.get('rt_bak168',null)||{}).strats,same:['e_o05ht','e_lay01','lay03'].every(id=>stHash(strats.find(s=>s.id===id))===stHash(LS.get('rt_bak168').strats.find(s=>s.id===id))),
+          v2:strats.filter(s=>s.base).map(s=>[s.id,s.base,s.condicoes.slice(-1)[0].m,s.condicoes.slice(-1)[0].v])})"""))
+        confere('1.68: ordem das principais (3 v2, Over 0.5 HT, Lay 0x1, Back Mandante, Over 1.5, Lay 1x0, Over 0.5 FT) e Lay 0x3 original na reserva', r['ord'] == ['e_o05ht2','e_lay012','lay032','e_o05ht','e_lay01','e_casa','e_o15','e_lay10','e_o05ft'] and r['res'] == ['lay03'], r)
+        confere('1.68: v2 = filtros da original + um filtro (falha em marcar ≤ 11; Elo ≥ 200 nos lays); as originais não mudam (Validação continua) e há backup', r['bak'] and r['same'] and r['v2'] == [['e_o05ht2','e_o05ht','h_falha_marcar_casa_pct',11],['e_lay012','e_lay01','elo_dif',200],['lay032','lay03','elo_dif',200]], r)
+        r = J(await ev("""JSON.stringify((()=>{const S=id=>strats.find(x=>x.id===id),k=a=>pickHits(a.map(S),{}).keep.map(x=>x.id).join(','),d=a=>pickHits(a.map(S),{}).drop.map(x=>x.st.id).join(',');
+          return{a:k(['e_o05ht','e_o05ht2','e_casa']),ad:d(['e_o05ht','e_o05ht2','e_casa']),b:k(['e_o05ht','e_casa']),c:k(['lay03','lay032']),p:cfg.par2.filter(x=>/2>/.test(x)).length,vv:par2Ok(S('e_o05ht'),S('e_o05ht2'))}})())"""))
+        confere('1.68: com a v2 no jogo, a v1 some (nem sinal nem secundária); sem a v2, a v1 vale normal', r['a'] == 'e_o05ht2,e_casa' and r['ad'] == '' and r['b'] == 'e_o05ht,e_casa' and r['c'] == 'lay032', r)
+        confere('1.68: pares de segunda entrada copiados para as v2; v1 e v2 nunca são par', r['p'] >= 6 and r['vv'] is False, r)
+        await ev("(()=>{['e_o05ht','e_o05ht2'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3','4'])})()")
+        await analisar(pg, ev)
+        r = J(await ev("JSON.stringify({v1:Object.keys(LS.get(PK(),{})).filter(k=>k.endsWith(':e_o05ht')).length,v2:sigs.filter(s=>s.st.id==='e_o05ht2').length,alt:document.querySelectorAll('.sgb.alt[data-k$=\":e_o05ht\"]').length})"))
+        confere('1.68: no fluxo do dia, a v1 não é guardada nem aparece quando a v2 passa', r['v1'] == 0 and r['v2'] >= 1 and r['alt'] == 0, r)
+        r = await ev("(()=>{fill();return document.querySelectorAll('#par2 input[data-p2]').length})()")
+        confere('1.68: Ajustes mostra também os pares das v2', r >= 17, r)
+        confere('1.68: sem erros na tela', not erros, erros[:3])
         await b.close()
 
     print('1.67: lucro pela odd em que você entrou')

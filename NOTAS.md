@@ -1,3 +1,11 @@
+Versão 1.68.0 — foco em Over 0.5 HT, Lay 0x1 e Lay 0x3
+
+- Três estratégias novas, mais exigentes, no topo das principais: Over 0.5 HT v2 (filtros da original + mandante falha em marcar em casa ≤ 11%), Lay 0x1 v2 e Lay 0x3 v2 (filtros da original + Elo do mandante ≥ 200 acima do visitante). Odd de entrada, mercado e saídas iguais às originais.
+- Quando a v2 passa no jogo, a original é desconsiderada: não vira sinal nem oportunidade secundária e não conta. Quando só a original passa, ela conta normalmente.
+- Nova ordem das principais: Over 0.5 HT v2, Lay 0x1 v2, Lay 0x3 v2, Over 0.5 HT, Lay 0x1, Back Mandante, Over 1.5, Lay 1x0, Over 0.5 FT. Lay 0x3 original continua na reserva.
+- As originais não mudam de filtro: histórico, Desempenho e Validação delas continuam. Backup das estratégias de antes guardado.
+- Pares de segunda entrada das originais copiados para as v2 (em Ajustes aparecem com o backtest da original). Um par agora vale nos dois sentidos, então a ordem de prioridade não desliga pares.
+
 Versão 1.67.0 — lucro pela odd em que você entrou
 
 - Em todo o app (Hoje, Desempenho, Histórico, Validação, resumo do Telegram e faixa de odd das estratégias), o lucro de um sinal com entrada anotada sai da sua odd de entrada, da sua stake e da odd de saída, se houver. Sinais sem entrada continuam pela odd do mercado antes do jogo.

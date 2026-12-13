@@ -629,6 +629,16 @@ if(!LS.get('rt_mig23',false)){try{LS.set('rt_bak153',{t:Date.now(),strats:JSON.p
   strats=strat153(strats);cfg.fase0=ymd(new Date());LS.set('rt_cfg',cfg);
   const aa=LS.get('rt_autoaj',null);if(aa&&typeof aa==='object'){aa.since=Date.now();aa.on=false;LS.set('rt_autoaj',aa)}
   LS.set('rt_per','all')}catch(e){console.error(e)}LS.set('rt_mig23',true)}
+/* 1.68: foco em Over 0.5 HT, Lay 0x1 e Lay 0x3. Cada uma ganha uma v2 mais exigente no topo; quando a v2 passa no jogo, a v1 (base) é desconsiderada.
+   As v1 não mudam de filtro (histórico e Validação continuam). Nova ordem das principais. */
+const V2_ADD={e_o05ht:{m:'h_falha_marcar_casa_pct',op:'<=',v:11},e_lay01:{m:'elo_dif',op:'>=',v:200},lay03:{m:'elo_dif',op:'>=',v:200}};
+const ORD168=['e_o05ht2','e_lay012','lay032','e_o05ht','e_lay01','e_casa','e_o15','e_lay10','e_o05ft'];
+function strat168(S){const out=S.slice();Object.keys(V2_ADD).forEach(id=>{const b=S.find(s=>s.id===id);if(!b||S.some(s=>s.base===id))return;
+  const v=JSON.parse(JSON.stringify(b));v.id=id==='lay03'?'lay032':id+(id==='e_lay01'?'2':'2');v.base=id;v.nome=String(b.nome||id).replace(/\s*·\s*reserva$/i,'')+' v2';v.ativo=true;v.sombra=false;v.nivel='p';
+  v.condicoes=(v.condicoes||[]).filter(c=>c.m!==V2_ADD[id].m).concat([Object.assign({},V2_ADD[id])]);v.nota='v2 (1.68): filtros da '+(b.nome||id)+' + '+V2_ADD[id].m+' '+V2_ADD[id].op+' '+V2_ADD[id].v+'. Quando ela passa no jogo, a versão original é desconsiderada.';
+  const i=out.findIndex(s=>s.id===id);out.splice(i,0,v)});
+ ORD168.forEach((id,i)=>{const s=out.find(x=>x.id===id);if(s&&nivOf(s)==='p')s.prio=i+1});return out}
+if(!LS.get('rt_mig27',false)){try{LS.set('rt_bak168',{t:Date.now(),strats:JSON.parse(JSON.stringify(strats))});strats=strat168(strats)}catch(e){console.error(e)}LS.set('rt_mig27',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;
@@ -903,10 +913,15 @@ const PAR2=[
  {l:'btts_sim',w:'e_o15',on:0,bt:'+4% / +6% · 955 jogos'},{l:'btts_sim',w:'e_lay01',on:0,bt:'+4% / +5% · 488 jogos'},{l:'btts_sim',w:'e_o05ft',on:0,bt:'+11% / +15% · 181 jogos'}];
 if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
 /* 1.63: recomendação revista: pares com Ambas Marcam desligados (uma não protege a outra ou amostra pequena) e Over 1.5 + Back Mandante ligado. Uma vez só */
+/* 1.68: pares de segunda entrada das v1 copiados para as v2 */
+if(!LS.get('rt_mig27p',false)){try{const a=new Set(cfg.par2||[]);(cfg.par2||[]).forEach(k=>{const [l,w]=k.split('>');strats.filter(s=>s.base&&(s.base===l||s.base===w)).forEach(v=>{const L=v.base===l?v.id:l,W=v.base===w?v.id:w;if(L!==W&&strats.find(x=>x.id===L)?.base!==W&&strats.find(x=>x.id===W)?.base!==L)a.add(L+'>'+W)})});cfg.par2=[...a];LS.set('rt_cfg',cfg)}catch(e){console.error(e)}LS.set('rt_mig27p',true)}
 if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.startsWith('btts_sim>')).concat('e_o15>e_casa'))];LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
-const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&(cfg.par2||[]).includes(l.id+'>'+w.id);
+/* 1.68: o par vale nos dois sentidos (a ordem de prioridade pode mudar); v1 e v2 da mesma estratégia nunca são par */
+const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&l.base!==w.id&&w.base!==l.id&&((cfg.par2||[]).includes(l.id+'>'+w.id)||(cfg.par2||[]).includes(w.id+'>'+l.id));
+/* 1.68: quando a v2 passa no jogo, a v1 dela sai da conta (não vira sinal nem oportunidade secundária) */
+function v2Cut(hits){const ids=new Set(hits.filter(s=>s.base&&!s.sombra).map(s=>s.base));return ids.size?hits.filter(s=>!ids.has(s.id)):hits}
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
-function pickHits(hits,v){if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
+function pickHits(hits,v){hits=v2Cut(hits);if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
  hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||better(st,best[g]))best[g]=st});
  /* 1.62: a melhor das que perderam, se o par estiver liberado, entra como segunda */
  const sec={};hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st),w=best[g];if(st===w||!par2Ok(st,w))return;if(!sec[g]||better(st,sec[g]))sec[g]=st});
@@ -3291,7 +3306,10 @@ async function fzSugUI(){if(fzSugBusy)return;fzSugBusy=true;try{if(!btRecs.lengt
    b.title=q.src.charAt(0).toUpperCase()+q.src.slice(1)+' ('+q.N+' sinais): os '+q.exn+' sinais com força abaixo de '+q.t+' deram '+nb(q.ex)+q.un+'. Com o corte ficam '+q.n+' sinais e '+nb(q.keep)+q.un+' (antes '+nb(q.tot)+q.un+').'+(cur===q.t?' Já em uso.':' Clique para usar.')}})}
  finally{fzSugBusy=false}}
 /* 1.62: pares que podem ter segunda entrada no mesmo jogo (medidos no backtest) */
-function par2UI(){const el=$('#par2');if(!el)return;const nm=id=>(strats.find(x=>x.id===id)||{}).nome,L=PAR2.filter(p=>nm(p.l)&&nm(p.w)),on=cfg.umPorJogo!==false;
+function par2UI(){const el=$('#par2');if(!el)return;const nm=id=>(strats.find(x=>x.id===id)||{}).nome,on=cfg.umPorJogo!==false;
+ /* 1.68: os pares das v2 aparecem junto, com o backtest medido na versão original */
+ const V=id=>[id].concat(strats.filter(x=>x.base===id).map(x=>x.id)),L=[];PAR2.forEach(p=>V(p.l).forEach(l=>V(p.w).forEach(w=>{if(nm(l)&&nm(w))L.push({l,w,bt:p.bt+(l!==p.l||w!==p.w?' (medido na versão original)':'')})})));
+ (cfg.par2||[]).forEach(k=>{const [l,w]=k.split('>');if(nm(l)&&nm(w)&&!L.some(p=>p.l===l&&p.w===w))L.push({l,w,bt:''})});
  el.innerHTML='<div class="p2-h"><b>Segunda entrada no mesmo jogo</b><small>Com “Uma entrada por jogo” ligado, estes pares podem entrar juntos (no máximo 2 entradas por jogo; o jogo conta uma vaga só no limite do dia, mas as duas somam na exposição do dia). Lucro da segunda entrada no backtest: 2022–24 / 2025–26, nos jogos em que ela perdia para a primeira. Todos os da lista somaram lucro sem piorar a pior sequência de perdas.</small></div>'+
   L.map(p=>{const k=p.l+'>'+p.w;return '<label class="chk p2-r'+(on?'':' off')+'"><input type="checkbox" data-p2="'+esc(k)+'"'+((cfg.par2||[]).includes(k)?' checked':'')+(on?'':' disabled')+'><span>'+esc(nm(p.l))+' <i>junto com</i> '+esc(nm(p.w))+'<small>'+esc(p.bt)+'</small></span></label>'}).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.p2==null)return;const k=t.dataset.p2,a=new Set(cfg.par2||[]);t.checked?a.add(k):a.delete(k);cfg.par2=[...a];LS.set('rt_cfg',cfg);toast(t.checked?'Segunda entrada liberada para este par':'Segunda entrada desligada para este par');rows.length&&setup()});
@@ -3421,7 +3439,7 @@ $('#calM').addEventListener('change',e=>{calSel=e.target.value;calUI()});
 document.addEventListener('click',e=>{if(e.target.id==='planChk')planCheck(true)});
 $('#bJs').addEventListener('click',()=>{let a;try{a=JSON.parse($('#fJs').value)}catch(e){$('#iJs').textContent='JSON inválido: '+e.message;return}
  const m=validate(a);if(m){$('#iJs').textContent=m;return}strats=a;LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Salvo.';refresh();setup()});
-$('#bJsR').addEventListener('click',()=>{strats=strat153(JSON.parse(JSON.stringify(DEF_STRATS)));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
+$('#bJsR').addEventListener('click',()=>{strats=strat168(strat153(JSON.parse(JSON.stringify(DEF_STRATS))));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
 $('#bClr').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){LS.set(HK(),{});b.textContent='Apagar histórico';delete b.dataset.c;render();toast('Histórico apagado')}else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}});
 $('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldLg=cfg.leagues;const oldMax=cfg.maxPre;cfg.key=$('#fKey').value.trim();cfg.maxPre=Math.max(1,+$('#fMax').value||90);const oldCap=capMax();cfg.capJogos=Math.max(25,Math.min(30,Math.round(+$('#fCap').value||30)));cfg.avancado=$('#fAdv').checked;cfg.limite=Math.max(1,+$('#fLim').value||100);
  cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;cfg.tgSoValor=$('#fTgV').checked;cfg.tgBtn=false;cfg.tgSaida=$('#fTgS').checked;cfg.qOn=$('#fQOn').checked;cfg.qDe=$('#fQDe').value||'23:30';cfg.qAte=$('#fQAte').value||'08:00';cfg.lvOn=$('#fLvOn').checked;cfg.lvMin=Math.max(1,Math.min(10,+$('#fLvMin').value||1));cfg.lvCap=Math.max(500,Math.min(7500,+$('#fLvCap').value||4000));cfg.tgLvOdd=$('#fTgLvOdd').checked;cfg.tgLvSt=$('#fTgLvSt').checked;cfg.tgLvPr=$('#fTgLvPr').checked;cfg.tgHot=$('#fTgHot').checked;cfg.hotXg=Math.max(.1,Math.min(2,+String($('#fHotXg').value).replace(',','.')||.45));cfg.hotSog=Math.max(1,Math.min(10,Math.round(+$('#fHotSog').value||3)));cfg.tgResEdit=$('#fTgE').checked;cfg.tgResMsg=$('#fTgRm').checked;cfg.tgPerdeu=$('#fTgP').checked;cfg.mixOn=$('#fMix').checked;cfg.btHold=$('#fBtHold').checked;cfg.fwdN=Math.max(30,Math.min(1000,+$('#fFwdN').value||150));_mw={t:0,c:null};if(DESK){cfg.noSleep=$('#fNoSleep').checked;{const u=$('#fHb').value.trim();cfg.hbUrl=/^https:\/\/[^\s]+$/.test(u)?u:'';if(u&&!cfg.hbUrl)toast('O endereço do aviso de queda precisa começar com https://')}pwrOn=null;pwrSync()}if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
@@ -4180,7 +4198,7 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const put=(T,s)=>{const x=Rr[s.i],r=x.res[s.st.id];T.n++;if(r==='g')T.g++;const u=btUnit(s.st,r,x.pl?x.pl[s.st.id]:null);if(u==null)T.ok=false;else T.u+=u};
  for(const[,D]of byD){if(++k%40===0)await revYield();const G=[...D.values()],take=selPick(G,mx);nSel.push(take.size);nAll.push(G.length);[0,1,2].forEach(v=>nNv[v].push(G.filter(g=>take.has(g.id)&&g.nv===v).length));
   /* 1.66: como no app, todas as estratégias que passaram num jogo escolhido contam (sinais, segunda entrada e oportunidades secundárias) */
-  const one=g=>g.s;
+  const one=g=>{const b=new Set(g.s.filter(x=>x.st.base).map(x=>x.st.base));return b.size?g.s.filter(x=>!b.has(x.st.id)):g.s};
   G.forEach(g=>one(g).forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
  const fin=T=>({n:T.n,g:T.g,acc:T.n?T.g/T.n*100:null,lucro:T.ok&&T.n?T.u:null,yld:T.ok&&T.n?T.u/T.n*100:null});
  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length:0,p90=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*.9))]:0};
