@@ -1,3 +1,7 @@
+Versão 1.68.1 — correção
+
+- Oportunidade secundária que estava fora da conta (por exemplo, a versão original desconsiderada porque a v2 entrou no jogo) aparecia no card e somava no resultado do jogo e no total de Encerrados. Agora não aparece e não soma; o resultado do dia, o Desempenho e a Banca já estavam certos.
+
 Versão 1.68.0 — foco em Over 0.5 HT, Lay 0x1 e Lay 0x3
 
 - Três estratégias novas, mais exigentes, no topo das principais: Over 0.5 HT v2 (filtros da original + mandante falha em marcar em casa ≤ 11%), Lay 0x1 v2 e Lay 0x3 v2 (filtros da original + Elo do mandante ≥ 200 acima do visitante). Odd de entrada, mercado e saídas iguais às originais.
