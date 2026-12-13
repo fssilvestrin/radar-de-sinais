@@ -1,4 +1,14 @@
 /* histórico, status e conferência */
+/* 1.70: status único de cada registro de sinal. As marcas antigas (sh, alt, cap, cr, nh) continuam gravadas por compatibilidade,
+   mas toda decisão de "conta ou não" e "aparece ou não" passa por estas funções. */
+function estado(e){if(!e)return null;if(e.nh)return'nao_chegou';if(e.cap)return'limite';if(e.alt)return e.sh?'secundaria_fora':'secundaria';if(e.cr)return'saiu_da_regra';if(e.sh)return'sombra';return'sinal'}
+/* conta no dia, no Desempenho, no Histórico e na Banca de sinais */
+function contaNoDia(e){const s=estado(e);return s==='sinal'||s==='secundaria'}
+/* mede a estratégia na Validação: o que conta + secundárias fora do limite do dia; estratégia em sombra mede tudo menos "não chegou" */
+function contaNaValidacao(e,st){const s=estado(e);if(s==='nao_chegou')return false;return contaNoDia(e)||s==='secundaria_fora'||!!(st&&st.sombra)}
+/* aparece no card: sinal principal (inclui "não chegou na odd") ou secundária */
+function noCardPrincipal(e){const s=estado(e);return s==='sinal'||s==='nao_chegou'&&!e.alt}
+function noCardSecundaria(e){const s=estado(e);return s==='secundaria'||s==='nao_chegou'&&!!e.alt}
 const HK=()=>'rt_hist'+sfx(),PK=()=>'rt_pend'+sfx(),SK=()=>'rt_stat'+sfx(),hist=()=>LS.get(HK(),{}),stats=()=>LS.get(SK(),{});
 const isLay=st=>st?.resultado?.tipo==='lay_placar';
 const snap=s=>({s:s.st.id,n:s.st.nome,mk:s.st.mercado,d:day(),ts:s.f.fixture.timestamp,lg:lgName(s.f),hn:s.f.teams.home.name,an:s.f.teams.away.name,j:s.f.teams.home.name+' x '+s.f.teams.away.name,v:s.v,fz:s.fz??forca(s),hv:stHash(s.st),pj:(f=>f?+(100/f).toFixed(2):null)(fairModel(s))});
@@ -147,5 +157,5 @@ const MKs=s=>{const a=[49,88,110,120];if(cfg.tgSaida&&tgOk())exitsOf(s.st).forEa
   if(lvOn()&&rc()<cap&&LS.get('rt_lvodds_blk','')!==day()){const inp=ids.filter(id=>LV[id]&&LIVE.includes(LV[id].st));
    if(inp.length){try{const resp=inp.length<=2?(await Promise.all(inp.map(id=>api('odds/live?fixture='+id)))).flat():(await api('odds/live')).filter(g=>inp.includes(g.fixture?.id));Object.assign(LVO,lvOddsParse(resp))}
     catch(e){if(planBlocked(e))LS.set('rt_lvodds_blk',day());logErr('odds ao vivo',e)}}}
-  tgExits(map).catch(e=>logErr('telegram saída',e));const n=applyFixtures(map);alqCheck();lvAlerts().catch(e=>logErr('avisos ao vivo',e));LS.set('rt_live_at',Date.now());render();if(n)toast(n+' resultado(s) definido(s) ao vivo')}catch(e){logErr('ao vivo',e)}}
+  tgExits(map).catch(e=>logErr('telegram saída',e));if(typeof deskExits==='function')deskExits();const n=applyFixtures(map);alqCheck();lvAlerts().catch(e=>logErr('avisos ao vivo',e));LS.set('rt_live_at',Date.now());render();if(n)toast(n+' resultado(s) definido(s) ao vivo')}catch(e){logErr('ao vivo',e)}}
 

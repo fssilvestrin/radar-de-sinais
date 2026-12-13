@@ -912,6 +912,43 @@ async def main():
         confere('1.62: sem erros na tela', not erros, erros[:3])
         await b.close()
 
+    print('Contas: lucro, comissão e saídas (valores conferidos à mão)')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        r = J(await ev("""JSON.stringify((()=>{const c0=cfg.comissao;cfg.comissao=5;const B=(o)=>betPL(Object.assign({st:2,oi:1.5,tipo:'back'},o)),L=(o)=>betPL(Object.assign({st:5,oi:20,tipo:'lay'},o));
+          const back={tipo:'over_ht',linha:.5},ov={id:'x',resultado:back,odd_media:1.4},lay={id:'y',resultado:{tipo:'lay_placar',placar:[0,1],saidas:[{tipo:'min',min:70,placar:[0,0],res:-10},{tipo:'min',min:70,placar:[0,1],res:-30}]},odd_media:20};
+          const out={bg:B({res:'g'}),br:B({res:'r'}),bsUp:B({res:'s',oo:1.25}),bsDn:B({res:'s',oo:2}),lg:L({res:'g'}),lr:L({res:'r'}),lsUp:L({res:'s',oo:40}),lplpN:L({res:'r',plp:-10}),lplpP:L({res:'g',plp:2}),
+            ug:unitOf(ov,'g',null,1.4),ur:unitOf(ov,'r',null,1.4),upl:unitOf(ov,'r',-50,1.4),ulg:unitOf(lay,'g',null,20),ulr:unitOf(lay,'r',null,20),lin:entIn(lay,18),lout:entIn(lay,25),bin:entIn(ov,1.4),bout:entIn(ov,1.39),nb:entIn({resultado:back},1.1)};cfg.comissao=c0;return out})())"""))
+        ap = lambda a, b: abs(a - b) < 1e-9
+        confere('Contas: back green/red e saída com lucro e com prejuízo (comissão só no ganho)', ap(r['bg'], 0.95) and ap(r['br'], -2) and ap(r['bsUp'], 2*(1.5/1.25-1)*0.95) and ap(r['bsDn'], 2*(1.5/2-1)), r)
+        confere('Contas: lay green/red, saída (green-up) e saídas combinadas em % da responsabilidade', ap(r['lg'], 5*0.95/19) and ap(r['lr'], -5) and ap(r['lsUp'], 5*(1-20/40)/19*0.95) and ap(r['lplpN'], -0.5) and ap(r['lplpP'], 5*0.02*0.95), r)
+        confere('Contas: unidade do sinal (back, saída −50%, lay green e red pela média das saídas)', ap(r['ug'], 0.4*0.95) and ap(r['ur'], -1) and ap(r['upl'], -0.5) and ap(r['ulg'], 0.95/19) and ap(r['ulr'], -0.2), r)
+        confere('Contas: dentro da entrada (back ≥ odd, lay ≤ odd; sem odd de entrada, sempre dentro)', r['lin'] and not r['lout'] and r['bin'] and not r['bout'] and r['nb'], r)
+        r = J(await ev("""JSON.stringify([estado({}),estado({sh:true}),estado({sh:true,cap:true}),estado({alt:true}),estado({alt:true,sh:true}),estado({sh:true,cr:true}),estado({nh:1,sh:true}),estado({nh:1,sh:true,alt:true}),
+          contaNoDia({alt:true}),contaNoDia({nh:1,sh:true}),contaNaValidacao({alt:true,sh:true},{}),contaNaValidacao({nh:1,sh:true},{sombra:true}),noCardPrincipal({nh:1,sh:true}),noCardSecundaria({nh:1,sh:true,alt:true}),noCardSecundaria({alt:true,sh:true})])"""))
+        confere('Status único: cada combinação de marcas vira um estado e as regras de conta/aparece batem', r == ['sinal','sombra','limite','secundaria','secundaria_fora','saiu_da_regra','nao_chegou','nao_chegou',True,False,True,False,True,True,False], r)
+        confere('Contas: sem erros', not erros, erros[:3])
+        await b.close()
+
+    print('1.70: avisos de odd e de saída, chegada da odd')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await ev("(()=>{cfg.hit0=day();['e_casa','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});cfg.par2=['e_lay01>e_casa'];LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3','4'])})()")
+        await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{window.__nt=[];const nt=(t,b)=>window.__nt.push(t+' | '+b);window.deskNotify0=deskNotify;deskNotify=nt;const P=LS.get(PK(),{});['1:e_casa','2:e_casa'].forEach(k=>{if(P[k]){P[k].ts=Math.floor(Date.now()/1000)+3600;delete P[k].hit}});LS.set(PK(),P);
+          const O=LS.get(OK(),{}),lc=entLim(strats.find(s=>s.id==='e_casa'));O['1']={t:Date.now(),m:{home:lc+.1}};O['2']={t:Date.now(),m:{home:lc+.2}};LS.set(OK(),O);render();const n1=window.__nt.slice();render();return{n1,n2:window.__nt.length}})())"""))
+        confere('1.70: aviso no computador quando a odd chega à entrada; vários de uma vez viram um aviso só, e só uma vez', len(r['n1']) == 1 and r['n2'] == 1 and ('sinais na odd de entrada' in r['n1'][0] or 'Odd na entrada' in r['n1'][0]), r)
+        r = J(await ev("""JSON.stringify((()=>{window.__nt=[];const P=LS.get(PK(),{}),k='1:e_lay01';P[k].ts=Math.floor(Date.now()/1000)-75*60;LS.set(PK(),P);LV['1']={st:'2H',el:71,H:0,A:0,t:Date.now()};deskExits();const e=LS.get(PK(),{})[k];
+          enterBet(k,19,'card');render();const box=document.querySelector('[data-mosx="'+k+'"]');return{sai:!!e.sai,nt:window.__nt.length,box:!!box}})())"""))
+        confere('1.70: na hora da saída (0x0 aos 70\' no Lay 0x1) avisa no computador e o card pede a odd de saída', r['sai'] and r['nt'] == 1 and r['box'], r)
+        r = J(await ev("""JSON.stringify((()=>{const k='1:e_lay01';document.querySelector('[data-moso="'+k+'"]').value='26';document.querySelector('[data-mosx="'+k+'"]').click();const b=bets().find(x=>x.k===k);return{oo:b.oo,res:b.res,txt:(document.querySelector('.sgb[data-k="'+k+'"] .mo-so')||{}).textContent||''}})())"""))
+        confere('1.70: anotar a saída grava a odd de saída na Banca (resultado "saí antes")', r['oo'] == 26 and r['res'] == 's' and 'Saí a' in r['txt'], r)
+        r = J(await ev("""JSON.stringify((()=>{const H=hist(),d=day();H['981:e_casa']={s:'e_casa',d,fid:981,r:'g',os:1,hit:{o:1.6,m:12}};H['982:e_casa']={s:'e_casa',d,fid:982,r:'r',os:1,hit:{o:1.6,m:20}};H['983:e_casa']={s:'e_casa',d,fid:983,r:'g',os:1,nh:1,sh:true};LS.set(HK(),H);
+          location.hash='#analises';render();hitUI();const row=[...document.querySelectorAll('#hitBox tr')].find(t=>t.textContent.includes((strats.find(s=>s.id==='e_casa')||{}).nome));return row?row.textContent.replace(/\\s+/g,' '):''})())"""))
+        confere('1.70: Validação mostra a chegada da odd por estratégia (chegou, minuto típico, acerto geral × quando chegou)', '67%' in r and '50%' in r and "20'" in r, r)
+        confere('1.70: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.69: só conta o sinal que chegou à odd de entrada')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')

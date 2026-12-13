@@ -8,7 +8,7 @@ function histByDay(){const build=()=>{const I={};for(const [k,e] of Object.entri
 /* sinal resolvido sem odd real do mercado (conta no acerto, fica fora do resultado) */
 function noRealOdd(k,e,B){return!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id===e.s)&&!sigPL(k,e,B))}
 /* resultado de um jogo (todos os sinais dele): soma em % da banca, se há odd real, quantos ficaram sem odd e os resultados */
-function gamePL(g,h,B){B=B||bets();let pl=0,any=0,nx=0;const R=[];/* 1.66: oportunidades secundárias do jogo também */let A=[];try{if(g.f&&typeof altOf==='function')A=altOf(g)}catch(e){_ce(e)}g.ss.concat(A).forEach(q=>{const e=h[q.k];if(!e||!e.r||e.nh)return;/* 1.69: não chegou na odd = fora da conta */if(e.r==='g'||e.r==='r')R.push(e.r);if(e.r==='v')return;const p=sigPL(q.k,e,B);if(p){pl+=p.pl;any=1}else nx++});return{pl,any,nx,R}}
+function gamePL(g,h,B){B=B||bets();let pl=0,any=0,nx=0;const R=[];/* 1.66: oportunidades secundárias do jogo também */let A=[];try{if(g.f&&typeof altOf==='function')A=altOf(g)}catch(e){_ce(e)}g.ss.concat(A).forEach(q=>{const e=h[q.k];if(!e||!e.r||!contaNoDia(e))return;/* 1.69: não chegou na odd = fora da conta */if(e.r==='g'||e.r==='r')R.push(e.r);if(e.r==='v')return;const p=sigPL(q.k,e,B);if(p){pl+=p.pl;any=1}else nx++});return{pl,any,nx,R}}
 function oddOfEntry(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].o:null}
 function oddRec(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st);if(!k)return null;const d0=new Date(p.d+'T12:00:00');for(const dd of [0,-1,1]){const d=ymd(new Date(d0.getTime()+dd*864e5)),o=oddsDay(d)[p.fid];if(o&&(o.m&&o.m[k]||o.m0&&o.m0[k]))return{k,o}}return null}catch(e){_ce(e);return null}}
 function oddBk(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].bk||null:null}
@@ -27,7 +27,7 @@ function sigPL(k,e,B){const b=(B||bets()).find(x=>x.k===k);
  u=unitOf(st,e.r,e.pl,odd);if(u==null)return null;
  return{pl:stake*u,src,odd}}
 function dayPL(d,filterFn,betSel,onlyK){const h=hist(),hid=new Set(LS.get('rt_hide_'+d,[])),B=bets(),pend=LS.get(PK(),{});let pl=0,n=0,src={};
- (histByDay()[d]||[]).forEach(([k,e])=>{if(e.sh||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
+ (histByDay()[d]||[]).forEach(([k,e])=>{if(!contaNoDia(e)||onlyK&&!onlyK.has(k)||filterFn&&!filterFn(e))return;const r=sigPL(k,e,B);if(!r)return;pl+=r.pl;n++;src[r.src]=(src[r.src]||0)+1});
  const keys=new Set(Object.keys(h)),bs=betSel===undefined?(filterFn?'none':'all'):betSel;B.forEach(b=>{if(b.d!==d||!betDone(b)||b.k&&keys.has(b.k)||bs==='none'||bs!=='all'&&!(Array.isArray(bs)?bs.includes(b.sid):b.sid===bs))return;pl+=betPL(b);n++;src['sua entrada na banca']=(src['sua entrada na banca']||0)+1});
  const ab=Object.entries(pend).filter(([k,p])=>p.d===d&&!p.sh&&!h[k]&&(!onlyK||onlyK.has(k))).length;return{pl,n,ab,src}}
 

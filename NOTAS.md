@@ -1,3 +1,10 @@
+Versão 1.70.0 — avisos de entrada e de saída, chegada da odd
+
+- Aviso no computador quando a odd de um sinal chega à entrada (antes do jogo ou ao vivo, com o minuto). Vários ao mesmo tempo viram um aviso só. Liga e desliga em Ajustes → Notificações.
+- Aviso no computador na hora da saída combinada (intervalo do Lay 0x3, 70' do Lay 0x1 e outras). Se você anotou a entrada, o card mostra o campo "Anotar saída" para gravar a odd em que saiu; a Banca e o resultado passam a usar essa odd.
+- Análises → Validação ganhou "Chegada da odd": por estratégia, em quantos sinais a odd chegou à entrada, em que minuto costuma chegar e o acerto só desses, comparado com o acerto geral.
+- Por dentro: cada sinal passa a ter um status único (sinal, secundária, não chegou na odd, limite do dia, sombra…) e todas as contas usam esse status. Testes diretos das contas de lucro, comissão e saídas.
+
 Versão 1.69.0 — só conta o sinal que chegou à odd
 
 - A partir de amanhã (13/12), um sinal só conta no resultado se a odd do mercado chegou à odd de entrada: antes do jogo, pelas odds do dia, ou ao vivo, pelas odds ao vivo (o app grava a odd e o minuto em que chegou). Sinal que não chegou e sem entrada anotada aparece no card como "Não chegou na odd" (ou "Sem odd para conferir", quando o mercado não teve odd) e fica fora do resultado do dia, do resultado do jogo, do Desempenho e da Validação. Se você anotar a entrada em Minha odd, volta a contar. Os dias anteriores não mudam.

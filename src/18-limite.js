@@ -5,7 +5,7 @@
    Os de fora viram sombra no dia: não aparecem como sinal nem avisam, mas o resultado é conferido.
    (var/function: este arquivo é lido depois da primeira montagem da tela) */
 /* regra única: estratégia ligada conta só o que virou sinal; em sombra, conta os registros dela (que são todos de sombra) */
-function stEntry(st,e){return!!e&&e.s===st.id&&(!!st.sombra||!e.sh)}
+function stEntry(st,e){return!!e&&e.s===st.id&&(!!st.sombra?estado(e)!=='nao_chegou':contaNoDia(e))}
 /* ===== 1.52 · Seleção automática do dia =====
    Todo dia o sistema escolhe sozinho os melhores jogos entre o que as estratégias ATIVAS apontam (sombra fica de fora).
    Vantagem de cada jogo = chance de Green (modelo ML onde ele foi aprovado; senão o acerto da estratégia; senão o modelo atual)

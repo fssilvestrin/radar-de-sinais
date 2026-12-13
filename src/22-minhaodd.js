@@ -14,12 +14,15 @@ function moNum(v){const x=parseFloat(String(v??'').trim().replace(',','.'));retu
 function moFmt(x,d){return x==null?'':String(Math.round(x*Math.pow(10,d??2))/Math.pow(10,d??2)).replace('.',',')}
 function moStakeDef(s,O){try{const o=O&&(O.now>1?O.now:O.lim>1?O.lim:null);if(o>1&&s.f){const v=stakeOf(s,o);if(v>0)return v}}catch(e){_ce(e)}const C=bkCfg();return isLay(s.st)?+C.lay||5:+C.stake||2}
 function moCell(s,h,O){try{if(!s||!s.st||!s.k)return'';const k=s.k,M=moSt(),b=bets().find(x=>x.k===k),lay=isLay(s.st),ek=esc(k);
-  if(b&&!M.edit[k])return'<div class="oc mo"><small>Entrei a<button type="button" class="mo-ed" data-moe="'+ek+'" aria-label="Corrigir a entrada" title="Corrigir a odd ou a stake">'+IC('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>','i-ed')+'</button></small><b>'+oddBR(+b.oi)+'</b><em>'+moFmt(+b.st,2)+'% da banca'+(lay?' (resp.)':'')+'</em></div>';
+  if(b&&!M.edit[k])return'<div class="oc mo"><small>Entrei a<button type="button" class="mo-ed" data-moe="'+ek+'" aria-label="Corrigir a entrada" title="Corrigir a odd ou a stake">'+IC('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>','i-ed')+'</button></small><b>'+oddBR(+b.oi)+'</b><em>'+moFmt(+b.st,2)+'% da banca'+(lay?' (resp.)':'')+'</em>'+moSaiHtml(k,b)+'</div>';
   const d=M.draft[k]||{},od=d.o!=null?d.o:b?moFmt(+b.oi,2):'',sd=d.st!=null?d.st:moFmt(b?+b.st:moStakeDef(s,O),1),ph=O&&O.now>1?oddBR(O.now):'odd';
   return'<div class="oc mo ed"><small>'+(b?'Corrigir entrada':'Minha odd')+'</small><span class="mo-f"><input type="text" inputmode="decimal" data-mo="'+ek+'" value="'+esc(od)+'" placeholder="'+esc(ph)+'" aria-label="Odd em que você entrou"><button type="button" class="sm" data-mob="'+ek+'">'+(b?'Salvar':'Anotar')+'</button></span>'+
    '<label class="mo-s">Stake <input type="text" inputmode="decimal" data-mos="'+ek+'" value="'+esc(sd)+'" aria-label="Stake em % da banca">% '+(lay?'resp.':'banca')+'</label>'+
    (b?'<span class="mo-a"><button type="button" class="lnk" data-mox="'+ek+'">Remover</button><button type="button" class="lnk" data-moc="'+ek+'">Cancelar</button></span>':'')+'<i class="mo-err" data-moerr="'+ek+'" hidden></i></div>'}
  catch(e){_ce(e);return''}}
+/* 1.70: odd de saída no card quando o cenário de saída aconteceu */
+function moSaiHtml(k,b){try{if(b.oo>1)return'<em class="mo-so">Saí a '+oddBR(+b.oo)+'</em>';if(typeof saiuDe!=='function'||!saiuDe(k))return'';const ek=esc(k);
+ return'<span class="mo-f mo-sf"><input type="text" inputmode="decimal" data-moso="'+ek+'" placeholder="odd de saída" aria-label="Odd em que você saiu"><button type="button" class="sm" data-mosx="'+ek+'">Anotar saída</button></span><i class="mo-err" data-moerr="'+ek+'" hidden></i>'}catch(e){_ce(e);return''}}
 function moQ(attr,k){return document.querySelector('['+attr+'="'+CSS.escape(k)+'"]')}
 function moErr(k,t){const e=moQ('data-moerr',k);if(e){e.textContent=t;e.hidden=!t}}
 function moSave(k){const io=moQ('data-mo',k),is=moQ('data-mos',k),o=moNum(io&&io.value),st=moNum(is&&is.value);
@@ -37,10 +40,11 @@ function moDel(k){const B=bets(),old=B.find(x=>x.k===k);if(!old)return;LS.set(BT
  undoToast('Entrada removida da banca',()=>{const L=bets();L.push(old);LS.set(BTK,L);render();try{bankUI()}catch(e){_ce(e)}})}
 /* captura: os cliques e as teclas dentro do campo não abrem nem fecham o card */
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const c=t.closest('.oc.mo');if(!c)return;e.stopPropagation();
- const a=t.closest('[data-mob],[data-moe],[data-mox],[data-moc]');if(!a)return;e.preventDefault();const M=moSt();
+ const a=t.closest('[data-mob],[data-moe],[data-mox],[data-moc],[data-mosx]');if(!a)return;e.preventDefault();const M=moSt();
  if(a.dataset.mob!=null)moSave(a.dataset.mob);
  else if(a.dataset.moe!=null){M.edit[a.dataset.moe]=1;render();setTimeout(()=>{const q=moQ('data-mo',a.dataset.moe);if(q){q.focus();q.select()}},0)}
  else if(a.dataset.mox!=null)moDel(a.dataset.mox);
+ else if(a.dataset.mosx!=null){moSai(a.dataset.mosx)}
  else if(a.dataset.moc!=null){delete M.edit[a.dataset.moc];delete M.draft[a.dataset.moc];render()}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.dataset||(t.dataset.mo==null&&t.dataset.mos==null))return;e.stopPropagation();
  if(e.key==='Enter'){e.preventDefault();moSave(t.dataset.mo??t.dataset.mos)}

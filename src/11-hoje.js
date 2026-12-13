@@ -143,7 +143,7 @@ function sigBlock(s,h,big){if(s.alt)return altSig(s,h,big);return '<div class="s
 /* 1.62: "também passou": estratégias que passaram no jogo mas perderam a entrada para outra. Ficam guardadas como alternativa (fora da conta do dia) */
 let ALTM=null;
 function altOf(gr,d0){const VD=d0||viewDay;if(!ALTM||ALTM.d!==VD){/* 1.68.1: secundária fora da conta (v1 desconsiderada pela v2, sombra ou jogo fora do limite) não aparece nem soma */
-  const m={},add=(k,e)=>{if(!e||!e.alt||e.sh&&!e.nh||e.d!==VD||!stAlive(e.s))return;const st=strats.find(x=>x.id===e.s);if(!st)return;const fid=String(e.fid??String(k).split(':')[0]);(m[fid]=m[fid]||{})[k]={k,e,st}};
+  const m={},add=(k,e)=>{if(!e||!noCardSecundaria(e)||e.d!==VD||!stAlive(e.s))return;const st=strats.find(x=>x.id===e.s);if(!st)return;const fid=String(e.fid??String(k).split(':')[0]);(m[fid]=m[fid]||{})[k]={k,e,st}};
   Object.entries(LS.get(PK(),{})).forEach(([k,e])=>add(k,e));Object.entries(hist()).forEach(([k,e])=>add(k,e));ALTM={d:VD,m}}
  const q=ALTM.m[String(gr.id)];if(!q)return[];const now=new Set(gr.ss.map(x=>x.k));
  return Object.values(q).filter(x=>!now.has(x.k)).map(({k,e,st})=>({k,alt:true,st,v:e.v||{},f:gr.f,ctx:gr.ctx,fz:e.fz,past:VD<day(),por:e.por}))}
@@ -200,7 +200,7 @@ function xdParts(gr){const f=gr.f,k=keyHtml(f),c=calHtml(f),i=injHtml(f),l=luHtm
  return{body,lab:lu?'Escalação e calendário':'Calendário e desfalques',dot:warn?'<i class="xdot w" title="Tem algo a olhar: pouco descanso, desfalque, artilheiro fora ou time mexido"></i>':lu?'<i class="xdot ok" title="Escalações confirmadas"></i>':''}}
 /* sinais de um dia já passado: montados a partir do histórico e dos pendentes */
 function pastItems(d){const h=hist(),pend=LS.get(PK(),{}),m={};
- [...Object.entries(pend),...Object.entries(h)].forEach(([k,e])=>{if(!e||e.d!==d||e.sh&&!e.nh||e.alt)return;const f0=e.fid??+String(k).split(':')[0],fid=Number.isFinite(f0)?f0:k,nm=String(e.j||'').split(' x ');
+ [...Object.entries(pend),...Object.entries(h)].forEach(([k,e])=>{if(!e||e.d!==d||!noCardPrincipal(e))return;const f0=e.fid??+String(k).split(':')[0],fid=Number.isFinite(f0)?f0:k,nm=String(e.j||'').split(' x ');
   const st=strats.find(x=>x.id===e.s)||{id:e.s,nome:e.n||e.s,mercado:e.mk||e.n||e.s,condicoes:[],resultado:e.rule};
   const s={k,past:true,st,v:e.v||{},f:{fixture:{id:fid,timestamp:e.ts||0},teams:{home:{name:e.hn||nm[0]||'?'},away:{name:e.an||nm[1]||'?'}},league:{label:e.lg||'Sem liga'},_cup:isCupLabel(e.lg)?1:0},ctx:e.cx||null};
   s.fz=e.fz??(st.condicoes.length?forca(s):null);m[k]=s});
@@ -241,7 +241,7 @@ function renderCore(){
   $('#hAct').hidden=!today;$('.sub').hidden=!today;$('#allG').hidden=!today}
  /* 1.66: oportunidades secundárias dos jogos da tela entram nas contagens dos filtros e no filtro por estratégia */
  const preAlt=(()=>{const P={};pre.forEach(s=>{const id=s.f.fixture.id;(P[id]=P[id]||{id,f:s.f,ctx:s.ctx,ss:[]}).ss.push(s)});return Object.values(P).flatMap(g=>altOf(g))})();
- {const hj0=Object.values(h).filter(x=>x.d===viewDay&&!x.sh),badge=sid=>{const e=(sid==='all'?hj0:hj0.filter(x=>x.s===sid)).filter(x=>x.r==='g'||x.r==='r');/* 1.60: antes contava os jogos ainda sem resultado como erro (0% antes do apito) */if(!e.length)return'';const g=e.filter(x=>x.r==='g').length,p=Math.round(g/e.length*100);return'<span class="pc '+(p>=60?'g':p<40?'r':'')+'" title="Acerto do dia: '+g+' Green em '+e.length+' conferidos">'+p+'%</span>'};
+ {const hj0=Object.values(h).filter(x=>x.d===viewDay&&contaNoDia(x)),badge=sid=>{const e=(sid==='all'?hj0:hj0.filter(x=>x.s===sid)).filter(x=>x.r==='g'||x.r==='r');/* 1.60: antes contava os jogos ainda sem resultado como erro (0% antes do apito) */if(!e.length)return'';const g=e.filter(x=>x.r==='g').length,p=Math.round(g/e.length*100);return'<span class="pc '+(p>=60?'g':p<40?'r':'')+'" title="Acerto do dia: '+g+' Green em '+e.length+' conferidos">'+p+'%</span>'};
   const ids=[...new Set([...act.filter(s=>!s.sombra).map(s=>s.id),...pre.map(s=>s.st.id),...preAlt.map(s=>s.st.id)])];
   const stOf=id=>strats.find(s=>s.id===id)||pre.find(s=>s.st.id===id)?.st||{id,nome:id},L=ids.map(id=>[id,stOf(id).nome,pre.filter(x=>x.st.id===id).length+preAlt.filter(x=>x.st.id===id).length]).sort((a,b)=>(b[2]>0)-(a[2]>0));
   $('#seg').innerHTML=base.length?[['all','Todas',pre.length+preAlt.length],...L].map(([id,n,c])=>'<button type="button" class="'+(c||id==='all'?'':'z')+'" data-f="'+esc(id)+'" aria-pressed="'+(id==='all'?!filt.length:filt.includes(id))+'" title="'+(id==='all'?'Mostrar todas':'Clique para filtrar; marque mais de uma para somar')+'">'+(id==='all'?'':'<i class="cd" style="background:'+scol(stOf(id))+'"></i>')+esc(n)+'<em>'+c+'</em>'+badge(id)+'</button>').join('')+(filt.length?'<span class="seg-n">'+(filt.length>1?'Somando ':'Só ')+'<b>'+esc(fNames())+'</b> nos números do dia <button type="button" data-f="all" class="lnk">limpar</button></span>':''):''}
@@ -264,7 +264,7 @@ function renderCore(){
   else{const SEC=[['fav','Acompanhando'],['live','Ao vivo / em andamento'],['prox','Próximos'],['fim',today?'Encerrados':'Jogos do dia']],inS=(x,k)=>k==='fav'?x.st!=='fim'&&isFav(x.id):k==='fim'?x.st==='fim':x.st===k&&!isFav(x.id);
   setHTML($('#list'),SEC.map(([g,t])=>{const it=groups.filter(x=>inS(x,g)).sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||ord(a,b));if(!it.length)return'';
   const body=view==='list'?'<div class="lst3">'+it.map(x=>item3(x,h,stm)).join('')+'</div>':'<div class="grid">'+it.map(x=>card(x,h,stm)).join('')+'</div>';
-  if(g==='fim'&&today){const rs=it.flatMap(x=>x.ss.concat(altOf(x)).map(q=>h[q.k]&&!h[q.k].nh?h[q.k].r:null)),gg=rs.filter(r=>r==='g').length,rr=rs.filter(r=>r==='r').length;
+  if(g==='fim'&&today){const rs=it.flatMap(x=>x.ss.concat(altOf(x)).map(q=>h[q.k]&&contaNoDia(h[q.k])?h[q.k].r:null)),gg=rs.filter(r=>r==='g').length,rr=rs.filter(r=>r==='r').length;
    return '<details class="fimg"'+(fimOpen?' open':'')+'><summary class="grp fim"><i></i>Encerrados <em>'+it.length+(it.length===1?' jogo':' jogos')+(gg+rr?' · '+gg+' Green · '+rr+' Red':'')+'</em><span class="fimt"></span></summary>'+body+'</details>'}
   const la=g==='live'?'<span class="grp-up">'+(LS.get('rt_live_at',0)?'Atualizado às '+new Date(LS.get('rt_live_at',0)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+(cfg.liveOn&&!demo()?'<button type="button" class="grp-rf" data-liverf="1" title="Atualizar placares agora" aria-label="Atualizar placares agora"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>':'')+'</span>':'';
   const ns=it.reduce((a,x)=>a+x.ss.length+altOf(x).length,0);
@@ -278,7 +278,7 @@ function renderCore(){
  $('#kSl').textContent=(groups.length?(n=>[n.live?n.live+' ao vivo':'',n.prox?n.prox+(n.prox===1?' próximo':' próximos'):'',n.fim?n.fim+(n.fim===1?' encerrado':' encerrados'):''].filter(Boolean).join(' · '))(groups.reduce((o,g)=>(o[g.st]=(o[g.st]||0)+1,o),{})):'passaram nos filtros')+(compF!=='all'?' · só '+(compF==='copa'?'copas':'ligas'):'');
  const all=Object.values(h).filter(e=>e&&stAlive(e.s)),fs=filt.length?{nome:fNames()}:null,selK=new Set(sel.map(s=>s.k).concat(altS.map(s=>s.k)));
  $('#kPt').textContent=(today?'Acerto hoje':'Acerto do dia')+(fs?' · filtrado':'');
- const hj=Object.entries(h).filter(([k,x])=>x.d===viewDay&&!x.sh&&selK.has(k)).map(e=>e[1]),gh=hj.filter(x=>x.r==='g').length;
+ const hj=Object.entries(h).filter(([k,x])=>x.d===viewDay&&contaNoDia(x)&&selK.has(k)).map(e=>e[1]),gh=hj.filter(x=>x.r==='g').length;
  $('#kP').textContent=rate(gh,hj.length);$('#kPl').textContent=hj.length?gh+' Green · '+(hj.length-gh)+' Red'+(nS>hj.length?' · '+(nS-hj.length)+' aguardando':''):(nS?'aguardando resultados':'sem sinais');
  if(tmr){const c=LS.get(TMK(),null),nx=sel.slice().sort((a,b)=>a.f.fixture.timestamp-b.f.fixture.timestamp)[0];$('#kPt').textContent='Jogos analisados';$('#kP').textContent=c?String(c.fx.length):'—';$('#kPl').textContent=c?'de '+c.n+' nas suas ligas amanhã':'prévia não calculada';
   $('#kNt').textContent='Primeiro sinal';$('#kN').textContent=nx?hm(nx.f.fixture.timestamp):'—';$('#kNl').textContent=nx?nx.f.teams.home.name+' × '+nx.f.teams.away.name:'sem sinais previstos'}

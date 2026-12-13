@@ -2480,3 +2480,8 @@ html.light #vHoje .tools .view button[aria-pressed=true]::after{background:var(-
 .bkt td.bk-a{display:table-cell;vertical-align:middle;white-space:nowrap;text-align:right}
 .bkt td.bk-a>*{vertical-align:middle}
 .bkt td.bk-a>*+*{margin-left:2px}
+/* 1.70: odd de saída no card */
+.oc.mo .mo-so{display:block;font-style:normal;font-size:var(--fs-xs);color:var(--mute);margin-top:2px}
+.oc.mo .mo-sf{margin-top:8px}
+.oc.mo .mo-sf input{width:96px}
+.rsc.nh{background:var(--s2);color:var(--mute);border-color:var(--line2)}
