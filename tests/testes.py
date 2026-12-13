@@ -22,7 +22,9 @@ async def abrir(p, largura=1340, vista='cards', pre='', mig=False):
     # os testes antigos usam o conjunto de estratégias de antes da 1.53 (a troca tem testes próprios, com mig=True)
     if not mig: await pg.add_init_script("localStorage.getItem('rt_mig23')||localStorage.setItem('rt_mig23','true')")
     # e os de antes da 1.68 usam a ordem de antes das v2 (a 1.68 tem testes próprios, com mig='168')
-    if mig != '168': await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
+    if mig not in ('168', '169'): await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
+    # e os de antes da 1.69 ficam sem a revisão dos pares e com o Over 0.5 FT nas principais (a 1.69 tem testes próprios, com mig='169')
+    if mig != '169': await pg.add_init_script("localStorage.getItem('rt_mig29')||(localStorage.setItem('rt_mig29','true'),localStorage.setItem('rt_mig29p','true'))")
     if pre: await pg.add_init_script(pre)
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
@@ -908,6 +910,30 @@ async def main():
         r = J(await ev("""JSON.stringify((()=>{fill();const el=document.querySelector('#par2');return{n:el.querySelectorAll('input[data-p2]').length,on:el.querySelectorAll('input[data-p2]:checked').length}})())"""))
         confere('1.62: Ajustes lista os pares com o resultado do backtest, os 7 recomendados ligados', r['n'] >= 7 and r['on'] == 7, r)
         confere('1.62: sem erros na tela', not erros, erros[:3])
+        await b.close()
+
+    print('1.69: só conta o sinal que chegou à odd de entrada')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        r = J(await ev("""JSON.stringify({ord:strats.filter(s=>nivOf(s)==='p').sort((a,b)=>(+a.prio||9)-(+b.prio||9)).map(s=>s.id),ft:nivOf(strats.find(s=>s.id==='e_o05ft')),par:cfg.par2.slice().sort(),hit0:cfg.hit0>day()})"""))
+        confere('1.69: Over 0.5 FT vira secundária; principais na ordem nova', r['ord'] == ['e_o05ht2','e_lay012','lay032','e_o05ht','e_lay01','e_casa','e_o15','e_lay10'] and r['ft'] == 's', r)
+        confere('1.69: pares revistos (ficam 3) e a regra da odd começa amanhã (o dia de hoje não muda)', r['par'] == sorted(['e_o05ht2>e_casa','e_lay012>e_casa','e_o05ht>e_o15']) and r['hit0'], r)
+        await ev("(()=>{cfg.hit0=day();['e_casa','e_o15'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});cfg.par2=['e_o15>e_casa'];LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg);LS.set('rt_capadm_'+day(),['1','2','3','4'])})()")
+        await analisar(pg, ev)
+        r = J(await ev("""JSON.stringify((()=>{const C=strats.find(s=>s.id==='e_casa'),O15=strats.find(s=>s.id==='e_o15'),lc=entLim(C),lo=entLim(O15);const O=LS.get(OK(),{});O['1']={t:Date.now(),m:{home:lc+.1,'ft1.5':lo-.05}};LS.set(OK(),O);
+          const P=LS.get(PK(),{});P['1:e_casa'].ts=P['1:e_o15'].ts=Math.floor(Date.now()/1000)+3600;LS.set(PK(),P);render();const P2=LS.get(PK(),{});return{casa:!!P2['1:e_casa'].hit,o15:!!P2['1:e_o15'].hit,os:!!P2['1:e_o15'].os,lc,lo}})())"""))
+        confere('1.69: antes do jogo, grava quando a odd do mercado está dentro da entrada (e só nesse caso)', r['casa'] and not r['o15'] and r['os'], r)
+        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{});P['1:e_o15'].ts=Math.floor(Date.now()/1000)-1200;LS.set(PK(),P);const lo=entLim(strats.find(s=>s.id==='e_o15'));
+          LVO['1']={t:Date.now(),m:{'ft1.5':lo+.02}};LV['1']=Object.assign(LV['1']||{},{st:'1H',el:23,t:Date.now()});render();const e=LS.get(PK(),{})['1:e_o15'];return{hit:!!e.hit,m:e.hit&&e.hit.m}})())"""))
+        confere('1.69: ao vivo, grava a odd e o minuto em que ela chegou à entrada', r['hit'] and r['m'] == 23, r)
+        r = J(await ev("""JSON.stringify((()=>{const P=LS.get(PK(),{}),H=hist();delete P['1:e_o15'].hit;['1:e_casa','1:e_o15'].forEach(k=>{H[k]=Object.assign({},P[k],{r:'g',placar:'2x0',auto:true});delete H[k].rule;delete P[k]});LS.set(PK(),P);LS.set(HK(),H);
+          const S=LS.get(SK(),{});S['1']={s:'FT',e:90,h:2,a:0,t:Date.now()};LS.set(SK(),S);sigs.forEach(s=>{if(s.f.fixture.id==1)s.f.fixture.timestamp=Math.floor(Date.now()/1000)-3*3600});render();
+          const h=hist(),g={id:1,f:sigs.find(s=>s.f.fixture.id==1).f,ss:sigs.filter(s=>s.f.fixture.id==1)},chip=(document.querySelector('.sgb[data-k="1:e_o15"] .rsc')||{}).textContent||'';
+          return{nh:!!h['1:e_o15'].nh,sh:!!h['1:e_o15'].sh,casa:!h['1:e_casa'].nh,gp:gamePL(g,h).R.length,chip,day:dayPL(day()).n,val:fwdEntries(strats.find(s=>s.id==='e_o15'),{t:'2000-01-01',h:'zz'}).map(x=>x[0]).includes('1:e_o15')}})())"""))
+        confere('1.69: sinal que não chegou na odd fica fora da conta (dia, resultado do jogo, Validação) e o card diz "Não chegou na odd"', r['nh'] and r['sh'] and r['casa'] and r['gp'] == 1 and 'Não chegou na odd' in r['chip'] and not r['val'], r)
+        r = J(await ev("""JSON.stringify((()=>{enterBet('1:e_o15',1.5,'card');render();const e=hist()['1:e_o15'];return{nh:!!e.nh,sh:!!e.sh}})())"""))
+        confere('1.69: se você anotar a entrada depois, o sinal volta a contar', not r['nh'] and not r['sh'], r)
+        confere('1.69: sem erros na tela', not erros, erros[:3])
         await b.close()
 
     print('1.68: v2 no topo e v1 desconsiderada quando a v2 entra')

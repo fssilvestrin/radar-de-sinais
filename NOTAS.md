@@ -1,3 +1,10 @@
+Versão 1.69.0 — só conta o sinal que chegou à odd
+
+- A partir de amanhã (13/12), um sinal só conta no resultado se a odd do mercado chegou à odd de entrada: antes do jogo, pelas odds do dia, ou ao vivo, pelas odds ao vivo (o app grava a odd e o minuto em que chegou). Sinal que não chegou e sem entrada anotada aparece no card como "Não chegou na odd" (ou "Sem odd para conferir", quando o mercado não teve odd) e fica fora do resultado do dia, do resultado do jogo, do Desempenho e da Validação. Se você anotar a entrada em Minha odd, volta a contar. Os dias anteriores não mudam.
+- O Telegram avisa "não chegou na odd (não conta)" no lugar de Green/Red nesses casos.
+- Over 0.5 FT saiu das principais e virou secundária.
+- Pares de segunda entrada revistos com a ordem nova: ficam Over 0.5 HT v2 + Back Mandante, Lay 0x1 v2 + Back Mandante e Over 0.5 HT + Over 1.5. Os outros não somavam lucro sem piorar a pior queda, ou tinham poucos jogos. Dá para religar em Ajustes.
+
 Versão 1.68.1 — correção
 
 - Oportunidade secundária que estava fora da conta (por exemplo, a versão original desconsiderada porque a v2 entrou no jogo) aparecia no card e somava no resultado do jogo e no total de Encerrados. Agora não aparece e não soma; o resultado do dia, o Desempenho e a Banca já estavam certos.

@@ -48,7 +48,7 @@ async function tgTick(){if(demo()||deskPaused||!tgOk()||!cfg.tgAntes||!sigs.leng
 async function tgResults(keys){if(demo()||!tgOk()||!keys.length)return;const h=hist(),touched=new Map();
  for(const k of keys){const e=h[k];if(!e||e.sh||!e.r)continue;const F=tgFind(k),G=F&&F.G,q=sigPL(k,e);
   if(G){G.res=G.res||{};G.res[k]={r:e.r,pl:q?q.pl:null,m:e.motivo&&/Saída/.test(e.motivo)?e.motivo.replace(/\s*\(.*\)$/,''):''};tgSaveFound(F);touched.set(F.fid,F.d||'')}
-  if(cfg.tgResMsg&&(!G||(G.ans||{})[k]!=='n'))await tgCall('sendMessage',{chat_id:cfg.tgChat,text:(e.r==='g'?'🟢 GREEN':'🔴 RED')+' · '+(e.n||e.s)+'\n'+(e.j||'')+(e.placar?' · '+e.placar:'')+(q?'\n'+plTxt(q.pl)+' da banca':''),reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true})}
+  if(cfg.tgResMsg&&(!G||(G.ans||{})[k]!=='n'))await tgCall('sendMessage',{chat_id:cfg.tgChat,text:(typeof needNH==='function'&&needNH(k,e)?'⚪ NÃO CHEGOU NA ODD (não conta) · era '+(e.r==='g'?'green':'red'):e.r==='g'?'🟢 GREEN':'🔴 RED')+' · '+(e.n||e.s)+'\n'+(e.j||'')+(e.placar?' · '+e.placar:'')+(q?'\n'+plTxt(q.pl)+' da banca':''),reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true})}
  if(touched.size&&cfg.tgResEdit)for(const[fid,d]of touched)await tgEdit(fid,d)}
 /* alerta de saída dos lays (no intervalo e alguns minutos antes do minuto de saída) */
 function exitsOf(st){const r=st.resultado||{};if(Array.isArray(r.saidas)&&r.saidas.length)return r.saidas;if(r.tipo!=='lay_placar')return[];

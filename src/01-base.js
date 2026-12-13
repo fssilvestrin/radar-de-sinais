@@ -266,7 +266,11 @@ function strat168(S){const out=S.slice();Object.keys(V2_ADD).forEach(id=>{const 
   v.condicoes=(v.condicoes||[]).filter(c=>c.m!==V2_ADD[id].m).concat([Object.assign({},V2_ADD[id])]);v.nota='v2 (1.68): filtros da '+(b.nome||id)+' + '+V2_ADD[id].m+' '+V2_ADD[id].op+' '+V2_ADD[id].v+'. Quando ela passa no jogo, a versão original é desconsiderada.';
   const i=out.findIndex(s=>s.id===id);out.splice(i,0,v)});
  ORD168.forEach((id,i)=>{const s=out.find(x=>x.id===id);if(s&&nivOf(s)==='p')s.prio=i+1});return out}
+/* 1.69: Over 0.5 FT sai das principais (vira secundária) */
+function strat169(S){const s=S.find(x=>x.id==='e_o05ft');if(s){s.nivel='s';delete s.prio}return S}
+if(!LS.get('rt_mig29',false)&&LS.get('rt_mig27',false)){try{strats=strat169(strats)}catch(e){console.error(e)}LS.set('rt_mig29',true)}
 if(!LS.get('rt_mig27',false)){try{LS.set('rt_bak168',{t:Date.now(),strats:JSON.parse(JSON.stringify(strats))});strats=strat168(strats)}catch(e){console.error(e)}LS.set('rt_mig27',true)}
+if(!LS.get('rt_mig29',false)){try{strats=strat169(strats)}catch(e){console.error(e)}LS.set('rt_mig29',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;

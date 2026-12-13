@@ -66,6 +66,8 @@ if(!Array.isArray(cfg.par2)){cfg.par2=PAR2.filter(p=>p.on).map(p=>p.l+'>'+p.w);L
 /* 1.63: recomendação revista: pares com Ambas Marcam desligados (uma não protege a outra ou amostra pequena) e Over 1.5 + Back Mandante ligado. Uma vez só */
 /* 1.68: pares de segunda entrada das v1 copiados para as v2 */
 if(!LS.get('rt_mig27p',false)){try{const a=new Set(cfg.par2||[]);(cfg.par2||[]).forEach(k=>{const [l,w]=k.split('>');strats.filter(s=>s.base&&(s.base===l||s.base===w)).forEach(v=>{const L=v.base===l?v.id:l,W=v.base===w?v.id:w;if(L!==W&&strats.find(x=>x.id===L)?.base!==W&&strats.find(x=>x.id===W)?.base!==L)a.add(L+'>'+W)})});cfg.par2=[...a];LS.set('rt_cfg',cfg)}catch(e){console.error(e)}LS.set('rt_mig27p',true)}
+/* 1.69: pares revistos com a ordem nova: ficam os que somaram lucro sem piorar a pior queda e com amostra (≥ 50 jogos) */
+if(!LS.get('rt_mig29p',false)&&LS.get('rt_mig27p',false)){try{const keep=['e_o05ht2>e_casa','e_lay012>e_casa','e_o05ht>e_o15'];cfg.par2=keep.filter(k=>k.split('>').every(id=>strats.some(s=>s.id===id)));LS.set('rt_cfg',cfg)}catch(e){console.error(e)}LS.set('rt_mig29p',true)}
 if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.startsWith('btts_sim>')).concat('e_o15>e_casa'))];LS.set('rt_cfg',cfg);LS.set('rt_mig25',true)}
 /* 1.68: o par vale nos dois sentidos (a ordem de prioridade pode mudar); v1 e v2 da mesma estratégia nunca são par */
 const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&l.base!==w.id&&w.base!==l.id&&((cfg.par2||[]).includes(l.id+'>'+w.id)||(cfg.par2||[]).includes(w.id+'>'+l.id));
