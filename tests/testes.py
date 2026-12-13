@@ -973,7 +973,7 @@ async def main():
           window.__lvFx={[id]:f=>Object.assign(f,{fixture:Object.assign(f.fixture,{status:{short:'2H',elapsed:78}}),goals:{home:2,away:1},score:{halftime:{home:1,away:1}}})};liveLast=0;await liveTick(true);
           const S=LS.get(SK(),{});S[id]=Object.assign(S[id]||{},{gl:[[27,'a'],[41,'h'],[70,'h']]});LS.set(SK(),S);render();return 1})()"""); await pg.wait_for_timeout(800)
         for v in ('cards', 'mesa'):
-            await ev(f"view='{v}';LS.set('rt_view','{v}');render()"); await pg.wait_for_timeout(500)
+            await ev(f"view='{v}';LS.set('rt_view','{v}');msSel=sigs[0].f.fixture.id;render()"); await pg.wait_for_timeout(500)
             sel = 'article.card' if v == 'cards' else '.ms-c'
             r = J(await ev("""JSON.stringify((()=>{const c=document.querySelector('""" + sel + """'),tl=c&&c.querySelector('.tl2'),sg=c&&c.querySelector('.sgb'),gl=c&&c.querySelector('.is-g');
               return{tl:!!tl,gl:gl?gl.textContent:'',before:!!(tl&&sg&&(tl.compareDocumentPosition(sg)&Node.DOCUMENT_POSITION_FOLLOWING))}})())"""))
