@@ -1,3 +1,11 @@
+Versão 1.72.0 — ajustes do card e da tabela
+
+- "Chegou" agora fica embaixo da Entrada ("✓ chegou · 25'" ou "antes do jogo"), no card, na mesa e na lista, no lugar da linha solta.
+- Quando a odd ainda não chegou, embaixo da Entrada aparece a melhor odd vista: "máx." no back e "mín." no lay, com o minuto ("até agora" enquanto o jogo corre). Vale para sinais a partir desta versão.
+- Lista: as bolinhas de resultado não sobem mais na estrela; com muitas estratégias, quebram em linhas de até 4.
+- A setinha do título "Oportunidades secundárias" (e de cada estratégia secundária) volta a abrir e fechar: o efeito de "aperto" dos botões tirava a ponta direita de baixo do mouse.
+- Etiquetas de tabela: em ligas divididas em fases (Áustria, Escócia e similares), o "grupo de rebaixamento" deixou de ser tratado como zona de rebaixamento — o 2º colocado não aparece mais como "ameaçado de rebaixamento". Nessas ligas o card não mostra etiqueta de disputa. Repescagem (play-off) aparece como "playoff contra o rebaixamento".
+
 Versão 1.71.0 — odd de agora, "chegou a", secundárias recolhidas e resultado por estratégia
 
 - Nova coluna entre Entrada e Inicial, no card, na mesa e na lista: "Agora" (odd do mercado antes do jogo) ou "Ao vivo · 23'" (odd ao vivo da última atualização). Fica verde quando está dentro da entrada. Jogo começado sem odd ao vivo do mercado mostra "—" e o selo "Sem odd ao vivo", em vez de repetir a odd de antes do jogo.

@@ -127,7 +127,9 @@ const STOP=/^(fc|cf|ac|as|sc|cd|ca|ec|se|afc|club|clube|de|da|do|del|futebol|foo
 const lum=c=>{if(!/^#/.test(c))return 0;const n=parseInt(c.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b};
 
 /* tabela de classificação */
-function zoneName(d){if(!d)return null;for(const[r,n]of[[/Libertadores/i,'Libertadores'],[/Sudamericana/i,'Sul-Americana'],[/Champions League/i,'Champions'],[/Europa League/i,'Europa League'],[/Conference/i,'Conference League'],[/Relegation/i,'Rebaixamento'],[/Promotion/i,'Acesso']])if(r.test(d))return n;return null}
+/* 1.72: grupo/fase de rebaixamento (ligas divididas) não é zona de rebaixamento; repescagem tem nome próprio */
+const SPLIT_RX=/(Relegation|Championship|Meister|Qualifikation)s?\s*(Round|Group|runde|gruppe)/i;
+function zoneName(d){if(!d)return null;if(SPLIT_RX.test(d))return null;if(/Relegation.*Play-?off|Play-?off.*Relegation/i.test(d))return 'Repescagem';for(const[r,n]of[[/Libertadores/i,'Libertadores'],[/Sudamericana/i,'Sul-Americana'],[/Champions League/i,'Champions'],[/Europa League/i,'Europa League'],[/Conference/i,'Conference League'],[/Relegation/i,'Rebaixamento'],[/Promotion/i,'Acesso']])if(r.test(d))return n;return null}
 const fmBR=f=>String(f||'').slice(-5).replace(/W/g,'V').replace(/D/g,'E').replace(/L/g,'D');
 function ctx(tb,tid){{const me=tb.find(x=>x.id===tid);if(me&&me.g!=null)tb=tb.filter(x=>x.g===me.g)}const r=ctx0(tb,tid);if(!r)return r;const t=tb.find(x=>x.id===tid);r.zone=r.lab;
  if(t.w!=null&&t.pl){r.ap=Math.round((3*t.w+(t.dr||0))/(3*t.pl)*100);if(t.fm)r.fm=fmBR(t.fm)}return r}
@@ -138,8 +140,11 @@ function ctx0(tb,tid){
  const N=tb.length,R=Math.max(0,2*(N-1)-(t.pl||0)),mx=3*R,P=t.pts,pr=r=>tb.find(x=>x.rank===r)?.pts;
  const zones=[];tb.slice().sort((a,b)=>a.rank-b.rank).forEach(x=>{const n=zoneName(x.d);if(!n)return;const z=zones.find(q=>q.n===n);if(z){z.best=Math.min(z.best,x.rank);z.worst=Math.max(z.worst,x.rank)}else zones.push({n,best:x.rank,worst:x.rank})});
  const mine=zoneName(t.d);
+ /* liga dividida em fases: antes da divisão a conta de rodadas/pontos não vale, então sem etiqueta de disputa */
+ if(tb.some(x=>SPLIT_RX.test(x.d||'')))return{rank:t.rank,lab:'Meio da tabela',tone:'none',so:null};
  if(R===0)return{rank:t.rank,lab:'Temporada encerrada',tone:'none',so:1};
  if(R>10)return{rank:t.rank,lab:mine?(mine==='Rebaixamento'?'Na zona de rebaixamento':'Na zona: '+mine):'Meio da tabela',tone:mine==='Rebaixamento'?'down':mine?'up':'none',so:null};
+ if(mine==='Repescagem')return{rank:t.rank,lab:'Playoff contra o rebaixamento',tone:'down',so:0};
  const rel=zones.find(z=>z.n==='Rebaixamento');
  if(rel){const f=rel.best,safe=pr(f-1),fp=pr(f);
   if(t.rank>=f)return{rank:t.rank,lab:safe!=null&&safe-P<=mx?'Luta contra o rebaixamento':'Rebaixado',tone:'down',so:safe!=null&&safe-P<=mx?0:1};

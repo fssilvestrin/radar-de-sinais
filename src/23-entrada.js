@@ -11,12 +11,15 @@ function hitOn(d){return!!cfg.hit0&&d>=cfg.hit0}
 function needNH(k,e,B){if(!e||!hitOn(e.d)||e.hit)return false;const st=strats.find(x=>x.id===e.s);if(!st||entLim(st)==null)return false;return!(B||bets()).some(b=>b.k===k&&+b.oi>1)}
 /* grava quando a odd do sinal entra no limite: antes do jogo pelas odds do dia, depois pelas odds ao vivo */
 function hitScan(){try{const P=LS.get(PK(),{}),d0=day();if(!hitOn(d0))return;const O=LS.get(OK(),{}),now=Date.now()/1000;let ch=false;
- for(const k in P){const e=P[k];if(!e||e.d!==d0||e.r||e.hit)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;
+ for(const k in P){const e=P[k];if(!e||e.d!==d0||e.r)continue;if(e.hit&&!e.best)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;
   if(entLim(st)==null){e.hit={o:null,t:Date.now(),m:null,sem:1};ch=true;continue}
   const fid=e.fid??String(k).split(':')[0],mk=mktKey(st);if(!mk)continue;let o=null,m=null;
   const lv=LVO[fid];if(lv&&lv.m&&lv.m[mk]>1&&Date.now()-lv.t<6*60e3){o=lv.m[mk];const L=LV[fid];m=L?(L.st==='HT'?45:+L.el||0):null}
   else if(!(e.ts&&now>=e.ts)){const q=O[fid];if(q&&q.m&&q.m[mk]>1){o=q.m[mk];m=0}}
-  if(o>1){if(!e.os){e.os=1;ch=true}if(entIn(st,o)){e.hit={o,t:Date.now(),m};ch=true;if(!e.sh)hitNew.push({nome:st.nome,j:e.j,o,m,fid})}}}
+  if(o>1){if(!e.os){e.os=1;ch=true}
+   /* 1.72: melhor odd vista enquanto não chega (back: a maior; lay: a menor) */
+   if(!e.hit){const lay=isLay(st),b=e.best;if(!b||(lay?o<b.o:o>b.o)){e.best={o,m};ch=true}}
+   if(!e.hit&&entIn(st,o)){e.hit={o,t:Date.now(),m};ch=true;if(!e.sh)hitNew.push({nome:st.nome,j:e.j,o,m,fid})}}}
  if(ch){LS.set(PK(),P);hitNotify()}}catch(e){_ce(e)}}
 /* depois do resultado: tira da conta o que não chegou; devolve se você anotou a entrada depois */
 function hitSettle(){try{if(!cfg.hit0)return;const H=hist(),B=bets(),lim=ymd(new Date(Date.now()-4*864e5)),d1=cfg.hit0>lim?cfg.hit0:lim;let ch=false;

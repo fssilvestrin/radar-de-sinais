@@ -941,8 +941,8 @@ async def main():
         confere('1.71: antes do jogo a coluna se chama "Agora" e mostra a odd do mercado', r.startswith('Agora'), r)
         r = J(await ev(r"""JSON.stringify((()=>{const lc=entLim(strats.find(s=>s.id==='e_casa')),now=Math.floor(Date.now()/1000);sigs.forEach(s=>{if(s.f.fixture.id==1)s.f.fixture.timestamp=now-25*60});const P=LS.get(PK(),{});Object.values(P).forEach(e=>{if(e.fid==1){e.ts=now-25*60;delete e.hit}});LS.set(PK(),P);
           LVO['1']={t:Date.now(),m:{home:+(lc+.08).toFixed(2)}};LV['1']={st:'1H',el:23,H:0,A:0,t:Date.now()};render();const q=k=>document.querySelector('.sgb[data-k="'+k+'"]')||document.querySelector('[data-k="'+k+'"]');
-          moSt().open={'1:e_casa':1};render();const a=q('1:e_casa'),b=q(sigs.find(s=>s.f.fixture.id==1).k);return{ag:(a&&a.querySelector('.oc.ag')||{}).textContent||'',hit:(a&&a.querySelector('.hitl')||{}).textContent||'',lay:(b&&b.querySelector('.oc.ag')||{}).textContent||'',ens:(b&&b.querySelector('.ens')||{}).textContent||''}})())"""))
-        confere('1.71: ao vivo mostra a odd e o minuto; "Chegou a … aos 23\'" quando tocou a entrada', 'Ao vivo · 23' in r['ag'] and 'Chegou a' in r['hit'] and "23'" in r['hit'], r)
+          moSt().open={'1:e_casa':1};render();const a=q('1:e_casa'),b=q(sigs.find(s=>s.f.fixture.id==1).k);return{ag:(a&&a.querySelector('.oc.ag')||{}).textContent||'',hit:(a&&a.querySelector('.ensub.ok')||{}).textContent||'',lay:(b&&b.querySelector('.oc.ag')||{}).textContent||'',ens:(b&&b.querySelector('.ens')||{}).textContent||''}})())"""))
+        confere('1.72: ao vivo mostra a odd e o minuto; embaixo da Entrada "✓ chegou · 23\'" quando tocou a entrada', 'Ao vivo · 23' in r['ag'] and 'chegou' in r['hit'] and "23'" in r['hit'], r)
         confere('1.71: jogo começado sem odd ao vivo do mercado mostra "—" e "Sem odd ao vivo" (não repete a odd de antes)', r['lay'].endswith('—') and (r['ens'] == '' or 'Sem odd ao vivo' in r['ens']), r)
         for v in ('mesa', 'list'):
             await ev(f"view='{v}';LS.set('rt_view','{v}');msSel=1;render()"); await pg.wait_for_timeout(400)
@@ -956,6 +956,23 @@ async def main():
           view='list';LS.set('rt_view','list');render();document.querySelectorAll('details').forEach(d=>d.open=true);const row=[...document.querySelectorAll('.li3')].find(x=>x.querySelector('.rdots'));const n=Object.keys(H).filter(k=>k.startsWith('1:')).length;
           return{d:row?row.querySelectorAll('.rdots .rdot').length:0,n}})())"""))
         confere('1.71: na lista, uma bolinha por estratégia do jogo (no lugar da bolinha única)', r['d'] == r['n'] and r['n'] >= 2, r)
+        await ev("view='cards';LS.set('rt_view','cards');moSt().secAll=0;moSt().sec={};render()"); await pg.wait_for_timeout(300)
+        ch = await pg.query_selector('article.card [data-secg] .alt-ch'); cb = await ch.bounding_box()
+        await pg.mouse.click(cb['x'] + cb['width'] - 2, cb['y'] + cb['height'] / 2); await pg.wait_for_timeout(300)
+        r = await ev("document.querySelector('article.card [data-secg]').getAttribute('aria-expanded')")
+        confere('1.72: clicar na setinha (na ponta direita) abre as oportunidades secundárias', r == 'true', r)
+        r = J(await ev(r"""JSON.stringify((()=>{const P=LS.get(PK(),{}),k=Object.keys(P).find(x=>x.startsWith('2:'));if(!k)return{k:null};const st=strats.find(s=>s.id===P[k].s),lay=isLay(st),L=entLim(st);delete P[k].hit;delete P[k].best;P[k].ts=Math.floor(Date.now()/1000)-30*60;LS.set(PK(),P);
+          const mk=mktKey(st),v1=lay?L+9:L-.2,v2=lay?L+4:L-.1,v3=lay?L+12:L-.3;LV['2']={st:'1H',el:30,H:0,A:0,t:Date.now()};const run=v=>{LVO['2']={t:Date.now(),m:{[mk]:v}};hitScan()};run(v1);run(v2);run(v3);const e=LS.get(PK(),{})[k];
+          moSt().secAll=1;render();const el=document.querySelector('.sgb[data-k="'+k+'"] .ensub.bst');return{k,lay,best:e.best&&e.best.o,v2,hit:!!e.hit,txt:el?el.textContent:''}})())"""))
+        confere('1.72: enquanto não chega, guarda a melhor odd vista (back: a maior; lay: a menor) e mostra embaixo da Entrada', r['k'] is None or (abs(r['best'] - r['v2']) < 1e-9 and not r['hit'] and ('máx.' in r['txt'] or 'mín.' in r['txt'])), r)
+        r = J(await ev("""JSON.stringify((()=>{const T=(n,d)=>Array.from({length:n},(_,i)=>({id:i+1,rank:i+1,pts:40-2*i,pl:16,d:d(i+1)}));
+          const at=T(12,r=>r>=7?'Relegation Round':r<=6?'Championship Round':null),a2=ctx0(at,2),a12=ctx0(at,12);
+          const de=T(18,r=>r===16?'Bundesliga (Relegation Play-off)':r>=17?'Relegation - 2. Bundesliga':r<=4?'Promotion - Champions League (League phase: )':null);de.forEach(x=>x.pl=30);const d16=ctx0(de,16),d17=ctx0(de,17),d3=ctx0(de,3);
+          return{a2:a2.lab,a12:a12.lab,a2t:a2.tone,d16:d16.lab,d17:d17.lab,d3:d3.lab}})())"""))
+        confere('1.72: liga dividida (Áustria) não marca o 2º como "ameaçado de rebaixamento"; repescagem tem etiqueta própria', r['a2t'] == 'none' and 'rebaixamento' not in r['a2'].lower() and r['d16'] == 'Playoff contra o rebaixamento' and 'rebaixamento' in r['d17'].lower() and 'rebaixamento' not in r['d3'].lower(), r)
+        r = J(await ev(r"""JSON.stringify((()=>{view='list';LS.set('rt_view','list');render();const e=document.querySelector('.li3 .l3-e');if(!e)return{ok:null};e.querySelector('.rdots')&&(e.querySelector('.rdots').innerHTML='<i class=\"rdot g\"></i>'.repeat(5));const f=e.querySelector('.fav'),d=[...e.querySelectorAll('.rdot')];if(!f)return{ok:null};const fr=f.getBoundingClientRect();
+          return{ok:d.every(x=>{const r=x.getBoundingClientRect();return r.right<=fr.left||r.bottom<=fr.top||r.top>=fr.bottom})}})())"""))
+        confere('1.72: com várias bolinhas, nenhuma fica em cima da estrela', r['ok'] is not False, r)
         confere('1.71: sem erros', not erros, erros[:3])
         await b.close()
 
