@@ -1,3 +1,10 @@
+Versão 1.76.0 — gráfico de pressão mais simples e ajustes do ao vivo
+
+- Gráfico de pressão (card, mesa e lista): traços finos a cada 5 min, mandante para cima e visitante para baixo, sem legenda e sem fundo; ponto amarelo no minuto atual, pontinhos no eixo para os gols e a régua 0' · INT · 90'.
+- "Chance de seguir 0x0 até a saída" saiu do bloco da estratégia e foi para baixo do gráfico, na mesma linha da chance de gol nos próximos 10'.
+- Saiu a faixa amarela "Odd da casa X% abaixo da justa". A odd ao vivo fica verde quando está dentro da entrada, sem o "· casa". Nos lays, a regra continua por trás: odd da casa muito abaixo da justa ao vivo não marca "chegou" nem "Dentro da entrada" (o motivo aparece ao passar o mouse na odd).
+- Lista: "chegou · 1'" vira só "✓ 1'" e a estrela tem espaço reservado, sem nada encostar nela.
+
 Versão 1.75.0 — ajustes da auditoria (telas, cores, tipografia e dados)
 
 - Tema claro: números negativos (Banca, Histórico, Análises, Backtest) e outros textos que usavam cores do tema escuro agora usam as cores do tema; nenhum texto das telas principais fica abaixo de 3:1 de contraste, nos dois temas (teste automático novo).

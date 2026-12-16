@@ -18,15 +18,17 @@ function presBlocks(fid,v){const S=lvSnaps(fid);if(S.length<2)return null;const 
   const f=(b-a)/5;B.push({a,b,h:Math.max(0,c1.h-c0.h),a2:Math.max(0,c1.a-c0.a),eh:exp.h*f,ea:exp.a*f});n++}
  return n>=2?{B,el,exp}:null}
 const n2=x=>String(Math.round(x*100)/100).replace('.',',');
-/* faixa de pressão: mandante para cima, visitante para baixo; barra cheia = 1,5x o esperado do time antes do jogo ou mais */
+/* faixa de pressão (1.76, opção D): traços finos a cada 5 min, mandante para cima e visitante para baixo, sem legenda e sem fundo.
+   Traço cheio = o time produziu 1,5x ou mais do esperado dele antes do jogo. Ponto amarelo = minuto atual; pontinhos no eixo = gols. */
 function presStrip(g,compact){try{const v=(g.ss&&g.ss[0]&&g.ss[0].v)||null,P=presBlocks(g.id,v);if(!P)return'';
  const mx=Math.max(P.exp.h*2,P.exp.a*2,.12,...P.B.filter(Boolean).map(b=>Math.max(b.h,b.a2))),hn=esc(g.f.teams.home.name),an=esc(g.f.teams.away.name);
- const x=stats()[g.id];let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;
- const col=b=>{if(!b)return'<span class="pz-c nd"><span class="t"></span><span class="b"></span></span>';const ph=Math.round(b.h/mx*100),pa=Math.round(b.a2/mx*100);
-  return'<span class="pz-c" title="'+b.a+"'–"+b.b+"' · "+hn+' '+n2(b.h)+' · '+an+' '+n2(b.a2)+' (gols esperados no bloco)"><span class="t"><i class="h'+(b.h>=b.eh*1.5&&b.h>.05?' s':'')+'" style="height:'+Math.max(b.h>0?6:0,ph)+'%"></i></span><span class="b"><i class="a'+(b.a2>=b.ea*1.5&&b.a2>.05?' s':'')+'" style="height:'+Math.max(b.a2>0?6:0,pa)+'%"></i></span></span>'};
- const goals=(gl||[]).map(([m,sd])=>'<u class="pz-gl '+sd+'" style="left:'+Math.min(100,m/90*100).toFixed(1)+'%" title="Gol '+(sd==='h'?hn:an)+' aos '+m+'\'"></u>').join('');
- return'<div class="pz'+(compact?' cp':'')+'">'+(compact?'':'<div class="pz-h"><span>Pressão a cada 5 min</span><span class="pz-lg"><i class="h"></i>'+hn+'<i class="a"></i>'+an+'</span></div>')+
-  '<div class="pz-g">'+P.B.map(col).join('')+'<em class="pz-ht"></em>'+goals+'</div></div>'}catch(e){_ce(e);return''}}
+ const x=stats()[g.id],lv=LV[g.id];let gl=x&&x.gl;if(gl&&x.h!=null&&gl.length!==x.h+x.a)gl=null;
+ const col=b=>{if(!b)return'<span class="pz-c"></span>';const ph=Math.round(b.h/mx*100),pa=Math.round(b.a2/mx*100),sh=b.h>=b.eh*1.5&&b.h>.05,sa=b.a2>=b.ea*1.5&&b.a2>.05;
+  return'<span class="pz-c" title="'+b.a+"'–"+b.b+"' · "+hn+' '+n2(b.h)+' · '+an+' '+n2(b.a2)+' (gols esperados no trecho)"><span class="t">'+(b.h>.004?'<i class="h'+(sh?' s':'')+'" style="height:'+Math.max(8,ph)+'%"></i>':'')+'</span><span class="b">'+(b.a2>.004?'<i class="a'+(sa?' s':'')+'" style="height:'+Math.max(8,pa)+'%"></i>':'')+'</span></span>'};
+ const pos=m=>Math.min(100,Math.max(0,m/90*100)).toFixed(2)+'%';
+ const goals=(gl||[]).map(([m,sd])=>'<u class="pz-gl '+sd+'" style="left:'+pos(m)+'" title="Gol '+(sd==='h'?hn:an)+' aos '+m+'\'"></u>').join('');
+ const live=lv&&LIVE.includes(lv.st),now=live?'<em class="pz-now" style="left:'+pos(lv.st==='HT'?45:Math.min(90,+lv.el||P.el))+'" title="Agora"></em>':'';
+ return'<div class="pz'+(compact?' cp':'')+'"><div class="pz-g">'+P.B.map(col).join('')+'<span class="pz-ax"></span>'+goals+now+'</div>'+(compact?'':'<div class="pz-tk"><span>0\'</span><span>INT</span><span>90\'</span></div>')+'</div>'}catch(e){_ce(e);return''}}
 /* valores do jogo (do sinal na tela ou do registro do dia) */
 function vOfFid(fid){const s0=(typeof sigs!=='undefined'&&sigs||[]).find(x=>String(x.f.fixture.id)===String(fid));if(s0&&s0.v)return s0.v;try{const g=LS.get(GK(),{})[fid];return g&&g.x?unpackV(g.x):null}catch(e){return null}}
 /* odd ao vivo de casa de apostas bem abaixo da justa ao vivo num lay: não serve como preço de exchange */
@@ -51,5 +53,4 @@ function holdOf(s){const r=s.st.resultado||{};if(r.tipo!=='lay_placar')return nu
 function layLvBox(s,h){try{const e=h[s.k];if(s.past||e&&e.r||!isLay(s.st))return'';let out='';const hn=esc(s.f.teams.home.name);
  const R=reactOf(s);if(R&&!R.wait){const x=R.rm>=10?'10+':String(Math.round(R.rm*10)/10).replace('.',','),c=R.rm>=1.3?'ok':R.rm<.9?'no':'';
   out+='<div class="lvx"><span>Reação do '+hn+' depois do gol ('+R.g+'\')</span><b class="rx '+c+'" title="Pressão do mandante (gols esperados por minuto) depois do gol, comparada com os 10 min antes">'+x+'× '+(R.rm>=1?'mais':'da')+' pressão que antes · '+(R.rm>=1.3?'reagiu':R.rm<.9?'sem reação':'reação moderada')+'</b></div>'}
- const P=holdOf(s);if(P){const pc=Math.round(P.p*100);out+='<div class="lvx"><span>Chance de seguir '+P.pl+' até '+P.ate+'</span><span class="lvbar"><i style="width:'+pc+'%"></i></span><b>'+pc+'%</b></div>'}
  return out?'<div class="lvxs">'+out+'</div>':''}catch(e){_ce(e);return''}}
