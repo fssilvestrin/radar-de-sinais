@@ -931,6 +931,51 @@ async def main():
         confere('Contas: sem erros', not erros, erros[:3])
         await b.close()
 
+    print('1.75: auditoria — contraste, tipografia, cores, temporadas, ordem e Banca')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await analisar(pg, ev)
+        await ev(r"""(()=>{const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const ids=strats.filter(s=>s.ativo&&!s.sombra).map(s=>s.id),H=hist(),B=bets();let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let i=0;i<170;i++){const d=ymd(new Date(Date.now()-(1+Math.floor(rnd()*45))*864e5)),sid=ids[i%ids.length],st=strats.find(s=>s.id===sid),fid=9000+i,lay=isLay(st);
+  const r=rnd()<(lay?.86:.72)?'g':'r',o=lay?+(8+rnd()*20).toFixed(2):+(1.3+rnd()*.8).toFixed(2);
+  H[fid+':'+sid]={s:sid,n:st.nome,mk:st.mercado||'',d,ts:Math.floor(Date.parse(d+'T15:00')/1000),lg:['Inglaterra · Premier League','Brasil · Série A','Itália · Serie A','Alemanha · Bundesliga'][i%4],hn:'Time '+i,an:'Rival '+i,j:'Time '+i+' x Rival '+i,v:{},fz:50+Math.round(rnd()*40),r,auto:true,placar:r==='g'?'2x1':'0x1',o0:o,oe:o};
+  if(i%6===0)B.push({id:'b'+i,t:Date.now()-i*1e5,d,jogo:'Time '+i+' x Rival '+i,sid,snome:st.nome,tipo:lay?'lay':'back',oi:o,oo:null,st:lay?5:2,res:r,nota:'',k:fid+':'+sid,sync:1})}
+ LS.set(HK(),H);LS.set(BTK,B);render();return Object.keys(H).length})()""")
+        CK = r"""(()=>{const lum=c=>{const m=c.match(/[\d.]+/g);if(!m)return null;const k=/color\(srgb/.test(c)?1:255;const [r,g,b]=m.slice(0,3).map(x=>{x=+x/k;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+          const bgOf=e=>{while(e){const c=getComputedStyle(e).backgroundColor;if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c)){const m=c.match(/[\d.]+/g);if(!m[3]||+m[3]>.9)return c}e=e.parentElement}return getComputedStyle(document.body).backgroundColor};
+          const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const c=getComputedStyle(e);return c.visibility!=='hidden'&&c.display!=='none'&&+c.opacity>.05&&!e.closest('[hidden]')};
+          const T=[...document.querySelectorAll('main *,.side *')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1)&&vis(e));
+          const low=[],small=[],sz=new Set();T.forEach(e=>{const c=getComputedStyle(e),f=parseFloat(c.fontSize);sz.add(c.fontSize);if(f<11)small.push(e.className+' '+c.fontSize);const m=c.color.match(/[\d.]+/g);if(m[3]&&+m[3]<.6)return;const a=lum(c.color),bb=lum(bgOf(e));if(a==null||bb==null)return;const cr=(Math.max(a,bb)+.05)/(Math.min(a,bb)+.05);if(cr<3)low.push(cr.toFixed(2)+' '+e.tagName+'.'+e.className+' «'+e.textContent.trim().slice(0,24)+'»')});
+          return JSON.stringify({low:low.slice(0,6),nlow:low.length,small:small.slice(0,4),nsz:sz.size})})()"""
+        for th in ('dark', 'light'):
+            await ev(f"setTheme('{th}')")
+            for h in ('hoje', 'banca', 'desempenho', 'historico', 'analises', 'estrategias', 'quase'):
+                await ev(f"location.hash='#{h}';route();render()"); await pg.wait_for_timeout(450)
+                r = J(await ev(CK))
+                confere(f'1.75: {th}/{h}: nenhum texto com contraste abaixo de 3:1 e nenhuma letra abaixo de 11 px', r['nlow'] == 0 and not r['small'] and r['nsz'] <= 9, r)
+        await ev("setTheme('dark')")
+        r = J(await ev("""JSON.stringify((()=>{const y=new Date().getFullYear();const ids=['e_o05ht2','e_o05ht','e_lay012','e_lay01','lay032','lay03','e_casa','e_o15','e_lay10','e_o05ft','btts_sim','u25','bttsn'];
+          const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+          const md=th=>{document.documentElement.classList.toggle('light',th==='light');const C=ids.map(id=>rgb(scol({id})));let m=1e9;for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)m=Math.min(m,dist(C[i],C[j]));return Math.round(m)};
+          const d=md('dark'),l=md('light');document.documentElement.classList.remove('light');
+          return{seasons:BT_SEASONS(),y,d,l,z:[sgc(0),sgc(.001),sgc(-.001),sgc(.3),sgc(-.3),sgc(null)],nome:strats.find(s=>s.id==='lay032').nome}})())"""))
+        confere('1.75: o Backtest oferece a temporada do ano atual', r['seasons'][-1] == r['y'] and len(r['seasons']) == 5, r)
+        confere('1.75: as 13 estratégias têm cores bem diferentes nos dois temas', r['d'] >= 45 and r['l'] >= 45, r)
+        confere('1.75: zero (ou quase zero) fica neutro, sem verde nem vermelho', r['z'] == ['', '', '', 'pos', 'neg', ''], r)
+        confere('1.75: o Lay 0x3 v2 ganha descrição no nome', r['nome'] == 'Lay 0x3 · favorito forte v2', r)
+        r = J(await ev("""(()=>{location.hash='#estrategias';route();const hs=[...document.querySelectorAll('#sl .stc-gh')].map(x=>x.textContent),ns=[...document.querySelectorAll('#sl .stc-g:first-child .str-n b')].map(b=>b.textContent),sub=document.querySelector('#sl .str-n small').textContent;
+          const exp=strats.filter(s=>s.ativo&&!s.sombra).sort((a,b)=>SEL_NIV[nivOf(a)]-SEL_NIV[nivOf(b)]||(+a.prio||99)-(+b.prio||99)).map(s=>s.nome);return JSON.stringify({hs,ok:JSON.stringify(ns)===JSON.stringify(exp),ns:ns.slice(0,4),sub})})()"""))
+        confere('1.75: a tela Estratégias segue a ordem de prioridade do Hoje, com o nome de cada grupo, e diz "regras rev." em vez de "versão"', r['ok'] and r['hs'][:1] == ['Principais'] and 'regras rev.' in r['sub'] and 'versão' not in r['sub'], r)
+        r = J(await ev("""(()=>{LS.set('rt_bkser',null);location.hash='#banca';route();bankUI();const on=()=>[...document.querySelectorAll('[data-bkser][aria-pressed="true"]')].map(x=>x.dataset.bkser);const a=on();
+          const off=document.querySelector('[data-bkser][aria-pressed="false"]');off.click();const b=on();const st=document.querySelector('.bkt .bk-stw');return JSON.stringify({a:a.length,b:b.length,tagFirst:st&&st.firstElementChild.classList.contains('tag'),wrap:getComputedStyle(document.querySelector('.bkt th')).whiteSpace})})()"""))
+        confere('1.75: gráficos da Banca começam com as 5 estratégias com mais entradas e dá para trocar', r['a'] == 5 and r['b'] == 6, r)
+        confere('1.75: na tabela de Entradas a etiqueta back/lay fica antes do nome e o cabeçalho não quebra', r['tagFirst'] and r['wrap'] == 'nowrap', r)
+        r = J(await ev("""(()=>{location.hash='#desempenho';route();renderDes(Object.values(hist()));return JSON.stringify({t:document.querySelector('#kAl').textContent})})()"""))
+        confere('1.75: o acerto do Desempenho mostra a margem de erro sem cortar (forma curta G/R)', ('G · ' in r['t'] and 'margem' in r['t']), r)
+        confere('1.75: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.74: pressão a cada 5 min, odd da casa nos lays, reação do mandante, chance de o placar seguir')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')

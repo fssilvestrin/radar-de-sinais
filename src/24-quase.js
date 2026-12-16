@@ -58,7 +58,7 @@ function qsRow(it){const G=qsGap(it.val,it.op,it.thr,it.m),hr=it.ts?hm(it.ts):'�
   '<span class="qs-s"><span class="qs-sn"><i class="cd" style="background:'+scol(it.st)+'"></i>'+esc(it.st.nome)+'</span><span class="qs-why"> · barrou: '+esc(G.lbl)+'</span>'+
   (G.txt?'<small>'+esc(G.txt)+'</small>':'<small class="dim">sem o valor guardado</small>')+(G.prox!=null?'<span class="qs-bar" title="Quanto mais cheia, mais perto do corte"><i style="width:'+Math.round(G.prox*100)+'%"></i></span>':'')+'</span>'+
   '<span class="qs-o" title="Odd do mercado antes do jogo">'+(it.odd>1?esc(oddBR(it.odd)):'—')+'</span>'+
-  '<span class="qs-res">'+qsStChip(it)+(it.pl!=null?'<small class="'+(it.pl>0?'pos':it.pl<0?'neg':'')+'">'+esc(plTxt(it.pl))+'</small>':'')+'</span></div>'}
+  '<span class="qs-res">'+qsStChip(it)+(it.pl!=null?'<small class="'+(sgc(it.pl))+'">'+esc(plTxt(it.pl))+'</small>':'')+'</span></div>'}
 /* "Filtros que mais barram": últimos 30 dias */
 function nmTable(){const el=$('#nmB');if(!el)return;const lim=ymd(new Date(Date.now()-30*864e5)),B=Object.values(LS.get(BK2(),{})).filter(x=>x&&x.d>=lim),
   A=Object.values(hist()).filter(e=>e&&e.d>=lim&&contaNoDia(e)&&(e.r==='g'||e.r==='r')),R=[];
@@ -85,7 +85,7 @@ function qsUI(){const sec=$('#vQs');if(!sec)return;const dk=qsDay,d=qsDate(dk);
   $('#qsK').innerHTML=K('Quase sinais',n,n?[fim?fim+(fim===1?' encerrado':' encerrados'):'',lv?lv+' ao vivo':'',pj?pj+' a jogar':''].filter(Boolean).join(' · '):'nenhum no dia')+
    K('Teriam dado',g+r?'<span class="qs-kg">'+g+'</span> · <span class="qs-kr">'+r+'</span>':'—',g+r?'Green · Red':'nenhum resultado ainda')+
    K('Acerto deles · 30 dias',bn?Math.round(bg/bn*100)+'%':'—',(S.length?'sinais: '+Math.round(sg/S.length*100)+'%':'sinais: —')+(bn?' · n='+bn:''))+
-   K('Se tivesse entrado',P.length?esc(plTxt(pl)):'—',P.length?'% da banca, hipotético'+(nx>0?' · '+nx+' sem odd':''):'hipotético, sem resultado ainda',P.length?(pl>0?'pos':pl<0?'neg':''):'')}
+   K('Se tivesse entrado',P.length?esc(plTxt(pl)):'—',P.length?'% da banca, hipotético'+(nx>0?' · '+nx+' sem odd':''):'hipotético, sem resultado ainda',P.length?(sgc(pl)):'')}
  /* filtros */
  qsSt=qsSt.filter(id=>I.some(x=>x.st.id===id));
  {const ids=[...new Set(I.map(x=>x.st.id))],stOf=id=>I.find(x=>x.st.id===id).st,cs=s=>I.filter(x=>s==='g'||s==='r'||s==='lv'||s==='pj'?x.stat===s:false).length;

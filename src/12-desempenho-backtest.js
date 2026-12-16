@@ -21,7 +21,8 @@ function cellAcc(g,n,nec,min){if(!n)return '<td class="num dim">—</td>';const 
    Baixa os jogos encerrados de cada liga/temporada (1 requisição cada), recalcula as métricas de cada jogo
    só com o que se sabia ANTES dele (sem olhar o futuro) e confere cada estratégia. */
 let btRecs=[],btBusy=false,btInfo=null;
-const BT_SEASONS=()=>{const y=new Date().getFullYear();return[y-4,y-3,y-2,y-1]};
+/* 1.75: inclui a temporada do ano atual (no Brasil já pode estar completa; na Europa, em andamento) */
+const BT_SEASONS=()=>{const y=new Date().getFullYear();return[y-4,y-3,y-2,y-1,y]};
 function btLeagues(){const on=leagueSet();return LEAGUES.filter(l=>on.has(l.key)&&!l.cup&&l.id)}
 function btSel(){const s=LS.get('rt_bt_seasons',null);return Array.isArray(s)?s:BT_SEASONS().slice(1,3)}
 async function btGet(lid,season,fetchIt,force){const k='bt:'+lid+':'+season;let d=null;try{d=await idb.get(k)}catch(e){_ce(e)}if(!force&&d&&(!fetchIt||!d.length||d[0].length>=8))return d;if(!fetchIt)return d;
@@ -153,7 +154,7 @@ async function xgRunBt(){if(xgBusy)return;xgBusy=true;btEvUI();try{await xgLoad(
 const btConds=c=>c.map(x=>x.m==='api_over'?Object.assign({},x,{opcional:true}):x);
 /* estratégias em que o backtest não reproduz exatamente o filtro ao vivo */
 function btUI(){const el=$('#btS');if(!el)return;if(!btEv)btEvLoad().then(()=>{btKey='';btFill();btUI()});else btEvUI();$('#btM').value=btModel||(cfg.modelo==='dc'?'dc':'s');const S=btSel(),L=btLeagues();
- el.innerHTML=BT_SEASONS().map(y=>'<label class="lc"><input type="checkbox" data-bts="'+y+'"'+(S.includes(y)?' checked':'')+'><span>'+y+(y===BT_SEASONS()[3]&&!isPro()?' <small class="dim">(pode precisar do plano pago)</small>':'')+'</span></label>').join('');
+ el.innerHTML=BT_SEASONS().map(y=>'<label class="lc"><input type="checkbox" data-bts="'+y+'"'+(S.includes(y)?' checked':'')+'><span>'+y+(y===new Date().getFullYear()?' <small class="dim">(atual)</small>':'')+(y>=new Date().getFullYear()-1&&!isPro()?' <small class="dim">(pode precisar do plano pago)</small>':'')+'</span></label>').join('');
  $('#btL').textContent=L.length+' ligas marcadas em Ajustes (sem as copas)';
  $('#btCost').textContent='Custa 1 requisição por liga e temporada que ainda não foi baixada (até '+L.length*S.length+'). O que já foi baixado fica guardado no computador.'+(isPro()?'':' No plano grátis o download continua no dia seguinte se o limite acabar.');
  btPage()}

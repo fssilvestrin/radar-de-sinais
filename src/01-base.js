@@ -185,6 +185,8 @@ const isP=m=>/pct|_est|^p_|prob_|^merc_|^ml_prob/.test(m);
 const VK=Object.keys(METRICS).concat(['_cup','_minC']);
 const packV=v=>VK.map(k=>v&&v[k]!=null&&isFinite(+v[k])?+(+v[k]).toFixed(1):null);
 const unpackV=x=>{const v={};(x||[]).forEach((n,i)=>{if(n!=null&&VK[i])v[VK[i]]=n});if(v.p_over05==null&&v.p_placar_00!=null)v.p_over05=Math.round((100-v.p_placar_00)*10)/10;return v};
+/* 1.75: cor do sinal de um número: zero (ou o que aparece como zero) fica neutro, não verde */
+const sgc=(x,eps=.005)=>x==null||!isFinite(+x)?'':+x>eps?'pos':+x<-eps?'neg':'';
 const COLORS=['#7cc4ff','#b8a4ff','#ffc857','#5eead4','#f9a8d4','#a3e635','#fb923c','#e879f9','#38bdf8','#fca5a5','#c4b5fd','#fde68a','#34d399','#f472b6','#94a3b8','#fdba74'];
 
 let cfg=Object.assign({},DEF_CFG,LS.get('rt_cfg',{}));
@@ -271,6 +273,8 @@ function strat169(S){const s=S.find(x=>x.id==='e_o05ft');if(s){s.nivel='s';delet
 if(!LS.get('rt_mig29',false)&&LS.get('rt_mig27',false)){try{strats=strat169(strats)}catch(e){console.error(e)}LS.set('rt_mig29',true)}
 if(!LS.get('rt_mig27',false)){try{LS.set('rt_bak168',{t:Date.now(),strats:JSON.parse(JSON.stringify(strats))});strats=strat168(strats)}catch(e){console.error(e)}LS.set('rt_mig27',true)}
 if(!LS.get('rt_mig29',false)){try{strats=strat169(strats)}catch(e){console.error(e)}LS.set('rt_mig29',true)}
+/* 1.75: o Lay 0x3 v2 ganha a descrição que as outras têm (só se o nome ainda for o original) */
+if(!LS.get('rt_mig30',false)){try{const s=strats.find(x=>x.id==='lay032');if(s&&s.nome==='Lay 0x3 v2')s.nome='Lay 0x3 · favorito forte v2'}catch(e){console.error(e)}LS.set('rt_mig30',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;

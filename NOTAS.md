@@ -1,3 +1,18 @@
+Versão 1.75.0 — ajustes da auditoria (telas, cores, tipografia e dados)
+
+- Tema claro: números negativos (Banca, Histórico, Análises, Backtest) e outros textos que usavam cores do tema escuro agora usam as cores do tema; nenhum texto das telas principais fica abaixo de 3:1 de contraste, nos dois temas (teste automático novo).
+- Backtest: a temporada do ano atual entra na lista (marcada como "atual").
+- Cores das estratégias: cada uma tem cor própria, sem pares parecidos, e uma versão mais escura no tema claro.
+- Tela Estratégias: na mesma ordem de prioridade do Hoje, com os grupos Principais / Secundárias / Reserva; "versão N" das regras virou "regras rev. N" (para não confundir com o "v2" do nome).
+- "Lay 0x3 v2" passa a se chamar "Lay 0x3 · favorito forte v2" (só se o nome ainda era o original). "1x0" não vira mais "1×0" em algumas telas.
+- Zero (ou o que aparece como 0,0%) fica neutro, sem verde nem vermelho.
+- Análises: a legenda de "Estratégia × liga" não fala mais de uma tabela "acima".
+- Desempenho: o acerto mostra a margem de erro inteira (forma curta: 133G · 37R · margem 71–84%).
+- Banca: os gráficos por estratégia mostram 5 estratégias (as com mais entradas) e dá para trocar clicando nos nomes; o winrate só aparece a partir de 5 entradas. Na tabela de Entradas, a etiqueta back/lay fica sempre no mesmo lugar, o nome numa linha só e o cabeçalho sem quebra.
+- Lista do Hoje: nome de estratégia comprido termina em reticências; sem a linha "— · — · —" quando faltam odds 1X2; as odds não encostam mais na estrela.
+- Tipografia: letra mínima de 11 px; escala de tamanhos com números inteiros (11, 12, 13, 14, 15, 18, 24, 32), mais nítida no Windows; pesos 400/500/600/700; um único espaçamento nos títulos em caixa alta.
+- Por dentro: o arquivo de estilos foi limpo (660 regras repetidas ou sobrescritas removidas, sem mudar a aparência, conferido tela a tela).
+
 Versão 1.74.0 — pressão ao vivo, odd da casa nos lays, reação do mandante
 
 - Faixa "Pressão a cada 5 min" logo abaixo do placar, no card e na mesa (na lista, uma versão compacta): barras do mandante para cima e do visitante para baixo, com os gols marcados. Barra mais forte = o time produziu 1,5x ou mais do que se esperava dele antes do jogo. Sai das fotos que o app já grava a cada leitura ao vivo.
