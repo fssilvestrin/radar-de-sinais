@@ -344,7 +344,7 @@ async def main():
         r = J(await ev("""(()=>{const id=document.querySelector('.ms-row .fav').dataset.fav;document.querySelector('.ms-row .fav[data-fav="'+id+'"]').click();const sec=document.querySelector('.ms-sec.fv'),first=document.querySelector('.ms-l .ms-row .ms-hit').dataset.msf;const on=isFav(id);document.querySelector('.ms-row .fav[data-fav="'+id+'"]').click();return JSON.stringify({on,sec:!!sec,first:first===id,off:!isFav(id)})})()"""))
         confere('favoritar sobe o jogo para "Acompanhando" e desfavoritar tira', r['on'] and r['sec'] and r['first'] and r['off'], r)
         r = J(await ev("""JSON.stringify({tabs:[...document.querySelectorAll('.side .tabs a,.side .tabs>button')].filter(a=>a.offsetParent).map(a=>a.textContent.trim()),bar:getComputedStyle(document.querySelector('#req>i')).display,k:[...document.querySelectorAll('#vHoje .kpi')].filter(k=>k.offsetParent).map(k=>k.id)})"""))
-        confere('menu lateral da 1.34 em 4 grupos, API com barrinha e 4 números no Hoje', r['tabs'][:3] == ['Hoje', 'Minha banca', 'Desempenho'] and 'Ajustes' in r['tabs'] and r['bar'] != 'none' and r['k'] == ['', 'kRes', 'kMes', 'kExp'], r)
+        confere('menu lateral da 1.34 em 4 grupos, API com barrinha e 4 números no Hoje', r['tabs'][:4] == ['Hoje', 'Quase sinais', 'Minha banca', 'Desempenho'] and 'Ajustes' in r['tabs'] and r['bar'] != 'none' and r['k'] == ['', 'kRes', 'kMes', 'kExp'], r)
         await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(500)
         r = J(await ev("""(()=>{stOpen=null;stratsUI();return JSON.stringify({n:document.querySelectorAll('#sl article.stc.str').length,lim:document.querySelectorAll('#sl .str-h .str-c').length})})()"""))
         confere('Estratégias em linhas com entrada, acerto e resultado por entrada à vista', r['n'] >= 6 and r['lim'] == 3 * r['n'], r)
@@ -375,9 +375,9 @@ async def main():
           const cl=sigCLV('999999:'+st.id,{s:st.id,o0:10,oe:12,fid:999999});const cb=strats.find(x=>!isLay(x)&&x.resultado);const cb2=sigCLV('9:'+cb.id,{s:cb.id,o0:1.6,oe:1.5,fid:9});
           const keys=['ROU1','BUL1','SRB1'].every(k=>LEAGUES.some(l=>l.key===k));const on=['ROU1','BUL1','SRB1'].every(k=>leagueSet().has(k));
           LS.set('rt_per','mes');const m1=inPer(day().slice(0,8)+'01'),m0=inPer('2000-01-01');LS.set('rt_per','30');
-          return JSON.stringify({pl:sigPL('999999:'+st.id,e,[]),cl:Math.round(cl*10)/10,cb:Math.round(cb2*10)/10,keys,on,m1,m0,ens:!!document.querySelector('.ms-c .ens')||true,allg:!!document.querySelector('#vAna #allG'),hj:!document.querySelector('#vHoje #allG')})})()"""))
+          return JSON.stringify({pl:sigPL('999999:'+st.id,e,[]),cl:Math.round(cl*10)/10,cb:Math.round(cb2*10)/10,keys,on,m1,m0,ens:!!document.querySelector('.ms-c .ens')||true,allg:!!document.querySelector('#vQs #allG')&&!document.querySelector('#vAna #allG'),hj:!document.querySelector('#vHoje #allG')})})()"""))
         confere('1.43: sinal sem odd real fica fora do resultado; odd × fechamento (lay 10→12 = +20%, back 1,60→1,50 = +6,7%)', r['pl'] is None and r['cl'] == 20 and r['cb'] == 6.7, r)
-        confere('1.43: Romênia, Bulgária e Sérvia no catálogo e ligadas; período "Este mês"; jogos analisados em Análises', r['keys'] and r['m1'] and not r['m0'] and r['allg'] and r['hj'], r)
+        confere('1.43: Romênia, Bulgária e Sérvia no catálogo e ligadas; período "Este mês"; jogos analisados na aba Quase sinais (1.73)', r['keys'] and r['m1'] and not r['m0'] and r['allg'] and r['hj'], r)
         await ev("view='cards';render()"); await pg.wait_for_timeout(200)
         await pg.keyboard.press('1'); await pg.wait_for_timeout(200)
         r = J(await ev("JSON.stringify({v:view,mesa:!!document.querySelector('.mesa')})"))
@@ -929,6 +929,48 @@ async def main():
           contaNoDia({alt:true}),contaNoDia({nh:1,sh:true}),contaNaValidacao({alt:true,sh:true},{}),contaNaValidacao({nh:1,sh:true},{sombra:true}),noCardPrincipal({nh:1,sh:true}),noCardSecundaria({nh:1,sh:true,alt:true}),noCardSecundaria({alt:true,sh:true})])"""))
         confere('Status único: cada combinação de marcas vira um estado e as regras de conta/aparece batem', r == ['sinal','sombra','limite','secundaria','secundaria_fora','saiu_da_regra','nao_chegou','nao_chegou',True,False,True,False,True,True,False], r)
         confere('Contas: sem erros', not erros, erros[:3])
+        await b.close()
+
+    print('1.73: aba Quase sinais')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await analisar(pg, ev)
+        r = J(await ev(r"""JSON.stringify((()=>{const L=[...document.querySelectorAll('.tabs a')].map(a=>a.getAttribute('href'));
+          return{ord:L.indexOf('#quase')===L.indexOf('#hoje')+1&&L.indexOf('#banca')===L.indexOf('#quase')+1,ana:!document.querySelector('#vAna #allG')&&!document.querySelector('#vAna #nmB'),qs:!!document.querySelector('#vQs #allG')&&!!document.querySelector('#vQs #nmB'),badge:!document.querySelector('#tQs .bd,#tQs .badge')}})())"""))
+        confere('1.73: "Quase sinais" no menu entre Hoje e Minha banca, sem número; jogos analisados e tabela saíram de Análises', r['ord'] and r['ana'] and r['qs'] and r['badge'], r)
+        r = J(await ev(r"""JSON.stringify((()=>{const R=LS.get(GK(),{}),w=Object.values(R).filter(x=>x.nm&&Object.keys(x.nm).length);
+          return{n:w.length,ok:w.every(x=>x.j&&x.nv&&Object.keys(x.nm).every(k=>Array.isArray(x.nv[k])))}})())"""))
+        confere('1.73: a análise guarda o nome do jogo e o valor de cada filtro que barrou', r['ok'], r)
+        r = J(await ev(r"""JSON.stringify((()=>{const st=strats.find(s=>s.id==='e_lay01'),c=strats.find(s=>s.id==='e_casa');[st,c].forEach(s=>{s.ativo=true;s.sombra=false});LS.set('rt_strats2',strats);
+          const d=day(),now=Math.floor(Date.now()/1000),B=LS.get(BK2(),{}),R=LS.get(GK(),{});
+          B['9101']={fid:9101,d,lg:'Arábia Saudita · Pro League',ts:now-4*3600,j:'Al-Ahli x Al-Ettifaq',nm:{e_lay01:'elo_dif'},nv:{e_lay01:[185,'>=',200]},res:{e_lay01:'g'},rp:{},sc:[3,1,1,0]};
+          B['9103']={fid:9103,d:yDay(),lg:'Itália · Serie A',nm:{e_casa:'media_gols_esperada'},x:packV({media_gols_esperada:2.4}),res:{e_casa:'r'},sc:[0,0,0,0]};
+          R['9102']={d,ts:now+3*3600,lg:'Brasil · Série A',j:'Flamengo x Bahia',nm:{e_casa:'media_gols_esperada'},nv:{e_casa:[2.31,'>=',2.4]}};
+          LS.set(BK2(),B);LS.set(GK(),R);const O=LS.get(OK(),{});O['9101']={t:Date.now(),m:{[mktKey(st)]:{o:12}}};LS.set(OK(),O);
+          location.hash='#quase';route();qsDay='t';qsUI();const rows=[...document.querySelectorAll('#qsL .qs-row')],a=rows.find(x=>x.dataset.fid==='9101'),b=rows.find(x=>x.dataset.fid==='9102');
+          return{vis:!document.querySelector('#vQs').hidden,a:a?a.textContent:'',b:b?b.textContent:'',gh:[...document.querySelectorAll('#qsL .qs-gh')].map(x=>x.textContent),k:document.querySelector('#qsK').textContent,allg:!document.querySelector('#allG').hidden}})())"""))
+        confere('1.73: mostra quanto faltou ("185 · precisa ≥ 200 · faltou 15"), o Green com placar e o lucro hipotético', r['vis'] and 'faltou 15' in r['a'] and '≥ 200' in r['a'] and 'Green' in r['a'] and '3–1' in r['a'] and '%' in r['a'], r)
+        confere('1.73: jogo de hoje ainda sem começar fica em "A jogar" com a diferença decimal', 'A jogar' in r['b'] and 'faltou 0,09' in r['b'] and any('Encerrados' in g for g in r['gh']) and any('A jogar' in g for g in r['gh']), r)
+        confere('1.73: resumo conta os quase sinais e o "Se tivesse entrado"; a lista de jogos analisados aparece no Hoje', 'Teriam dado' in r['k'] and 'hipotético' in r['k'] and r['allg'], r)
+        r = J(await ev(r"""JSON.stringify((()=>{const n0=document.querySelectorAll('#qsL .qs-row').length;document.querySelector('#qsF [data-qsr="r"]').click();const e=document.querySelector('#qsL').textContent;
+          document.querySelector('#qsF [data-qsr="r"]').click();const sid=document.querySelector('#qsF [data-qsf]:not([data-qsf="all"])').dataset.qsf;document.querySelector('#qsF [data-qsf="'+sid+'"]').click();
+          const n1=document.querySelectorAll('#qsL .qs-row').length,ok=[...document.querySelectorAll('#qsL .qs-row')].every(x=>x.textContent.includes(strats.find(s=>s.id===sid).nome));document.querySelector('#qsF [data-qsf="all"]').click();return{n0,e,n1,ok}})())"""))
+        confere('1.73: filtros por status e por estratégia', 'Nenhum jogo com esses filtros' in r['e'] and r['n1'] <= r['n0'] and r['ok'], r)
+        r = J(await ev(r"""JSON.stringify((()=>{const c=strats.find(s=>s.id==='e_casa');c.condicoes=[{m:'media_gols_esperada',op:'>=',v:3}];c.copas=true;LS.set('rt_strats2',strats);document.querySelector('#qsDays [data-qd="y"]').click();const row=[...document.querySelectorAll('#qsL .qs-row')].find(x=>x.dataset.fid==='9103');
+          return{t:row?row.textContent:'',dt:document.querySelector('#qsDt').textContent,allg:document.querySelector('#allG').hidden}})())"""))
+        confere('1.73: ontem usa os registros antigos (valor tirado dos números guardados) e esconde a lista de hoje', 'Red' in r['t'] and 'faltou' in r['t'] and 'dia encerrado' in r['dt'] and r['allg'], r)
+        r = J(await ev(r"""JSON.stringify((()=>{const c=strats.find(s=>s.id==='e_casa');c.condicoes=[{m:'media_gols_esperada',op:'>=',v:3}];c.copas=true;LS.set('rt_strats2',strats);
+          const f={fixture:{id:9201,timestamp:Math.floor(Date.now()/1000)+30*3600,status:{short:'NS'}},league:{id:39,name:'Premier League',country:'England',label:'Inglaterra · Premier League'},teams:{home:{id:1,name:'Arsenal'},away:{id:2,name:'Fulham'}},_cup:false};
+          LS.set(TMK(),{t:Date.now(),n:1,fx:[f],x:{9201:packV({media_gols_esperada:2.5,_cup:0})},ctx:{}});document.querySelector('#qsDays [data-qd="n"]').click();
+          const row=document.querySelector('#qsL .qs-row[data-fid="9201"]');return{t:row?row.textContent:'',dt:document.querySelector('#qsDt').textContent}})())"""))
+        confere('1.73: amanhã calcula os quase sinais da prévia', 'Arsenal' in r['t'] and 'faltou 0,5' in r['t'] and 'A jogar' in r['t'] and 'prévia' in r['dt'], r)
+        r = J(await ev(r"""JSON.stringify((()=>{const R=LS.get(GK(),{});R['9301']={d:day(),ts:1,lg:'X',j:'A x B',nm:{e_casa:'media_gols_esperada'},nv:{e_casa:[2.5,'>=',3]},x:packV({media_gols_esperada:2.5})};LS.set(GK(),R);
+          applyFixtures(new Map([[9301,{fixture:{id:9301,status:{short:'FT',elapsed:90}},goals:{home:2,away:0},score:{halftime:{home:1,away:0}},teams:{home:{id:1},away:{id:2}}}]]));const b=LS.get(BK2(),{})['9301']||{};
+          return{j:b.j,nv:b.nv&&b.nv.e_casa,ts:b.ts}})())"""))
+        confere('1.73: ao conferir, o jogo leva o nome e o valor do filtro para o registro de encerrados', r['j'] == 'A x B' and r['nv'] and r['nv'][0] == 2.5, r)
+        r = await ev("(()=>{nmTable();return document.querySelector('#nmB').textContent})()")
+        confere('1.73: tabela "Filtros que mais barram" na nova aba', len(r) > 0, r[:120])
+        confere('1.73: sem erros', not erros, erros[:3])
         await b.close()
 
     print('1.71: coluna Agora / Ao vivo e "Chegou a"')

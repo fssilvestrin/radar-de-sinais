@@ -225,16 +225,7 @@ function renderDes(all){
    (()=>{const e=P.filter(x=>(x.lg||'Sem liga')===lg);return cellAcc(e.filter(x=>x.r==='g').length,e.length,null)})()+'</tr>').join(''):'<tr><td colspan="9" class="dim">Nenhum resultado no período.</td></tr>'}
  /* importância dos filtros: só com a tela de Análises aberta, fora do redesenho (o cálculo usa o backtest inteiro) */
  try{advUI()}catch(e){_ce(e)}if(cfg.avancado&&location.hash==='#analises'){clearTimeout(fiUI._t);fiUI._t=setTimeout(()=>{try{fiUI()}catch(e){logErr('importância dos filtros',e)}try{mlUI()}catch(e){logErr('modelo ML',e)}},60)}
- /* quase-sinais */
- {const R=[];strats.forEach(s=>{const sg=A.filter(x=>x.s===s.id),sgA=sg.length?sg.filter(x=>x.r==='g').length/sg.length*100:null,by={};
-   B.forEach(x=>{const m=x.nm&&x.nm[s.id];if(!m||!x.res||!x.res[s.id])return;(by[m]=by[m]||{n:0,g:0});by[m].n++;if(x.res[s.id]==='g')by[m].g++});
-   Object.entries(by).forEach(([m,o])=>R.push({s,m,n:o.n,g:o.g,sgA,sgN:sg.length}))});
-  R.sort((a,b)=>a.s.nome.localeCompare(b.s.nome)||b.n-a.n);
-  $('#nmB').closest('table').querySelector('thead').hidden=!R.length;
-  $('#nmB').innerHTML=R.length?R.map(r=>{const acc=r.g/r.n*100;let lt,cls;
-   if(r.n<15){lt='Poucos jogos ainda';cls=''}else if(r.sgA==null){lt='Sem sinais para comparar';cls=''}else if(acc>=r.sgA-2){lt='Filtro pode estar rígido demais';cls='wa'}else if(acc<=r.sgA-10){lt='Filtro está ajudando';cls='ok'}else{lt='Diferença pequena';cls=''}
-   return '<tr><td><span class="nm">'+esc(r.s.nome)+'</span></td><td>'+esc(LBL[r.m]||r.m)+'</td><td class="num">'+r.n+'</td><td class="num big">'+Math.round(acc)+'%</td><td class="num">'+pc0(r.sgA)+(r.sgN?' <small class="dim">n='+r.sgN+'</small>':'')+'</td><td><span class="sit '+cls+'">'+lt+'</span></td></tr>'}).join('')
-   :'<tr><td colspan="6" class="dim">Ainda sem quase-sinais conferidos. O registro começa nas análises a partir desta versão; os números aparecem quando esses jogos terminarem.</td></tr>'}
+ /* 1.73: quase-sinais foram para a aba Quase sinais (qsUI) */
  const dias=[...new Set(A.map(e=>e.d))].sort().reverse().slice(0,30);
  $('#dias').innerHTML=dias.length?dias.map(d=>{const es=A.filter(e=>e.d===d),g2=es.filter(e=>e.r==='g').length;
   return '<tr class="clk" data-day="'+d+'" title="Ver os sinais deste dia"><td>'+esc(new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))+' <span class="go">ver sinais →</span></td><td class="num">'+es.length+'</td><td class="num pos">'+g2+'</td><td class="num neg">'+(es.length-g2)+'</td><td class="num"><span class="dbar"><i class="'+(g2/es.length>=.6?'g':g2/es.length<.4?'r':'')+'" style="width:'+Math.round(g2/es.length*100)+'%"></i></span><span class="dpc">'+rate(g2,es.length)+'</span></td>'+(q=>'<td class="num '+(q.n?q.pl>0?'pos':q.pl<0?'neg':'':'')+'">'+(q.n?plTxt(q.pl):'—')+'</td>')(dayPL(d,(S=>e=>S.has(hsig(e)))(new Set(es.map(hsig))),lgF!=='all'||vF?'none':stF.length?stF:'all'))+'</tr>'}).join('')+
@@ -311,11 +302,11 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   if(skipLazy()&&!plan.includes('first'))plan.push('first');
   if(plan.length)notes.push('Plano grátis da API: '+[plan.includes('tab')?'sem tabela de classificação (no lugar, aproveitamento e últimos 5 jogos)':'',plan.includes('first')?'Lay 0x3 sem o filtro “mandante marcou primeiro”':''].filter(Boolean).join(' e ')+'. Se mudar de plano, volta sozinho.');
   showErr(warn,notes);
-  rows.forEach(r=>{const pk=pickHits(act.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop;r.nm={};act.forEach(s=>{if(r.hits.includes(s)||r.corr.some(q=>q.st===s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1)r.nm[s.id]=fl[0].m})});
+  rows.forEach(r=>{const pk=pickHits(act.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop;r.nm={};r.nv={};act.forEach(s=>{if(r.hits.includes(s)||r.corr.some(q=>q.st===s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1){r.nm[s.id]=fl[0].m;r.nv[s.id]=nvOf(fl[0],r.v)}})});
   sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));
   /* 1.51: limite diário de jogos com sinal (corte duro): os de fora viram sombra no dia */
   const CAP=capSigs(sigs,true);sigs=CAP.keep;{const cn=capNoteTxt(CAP);if(cn){notes.push(cn);showErr(warn,notes)}}
-  {const reg=LS.get(GK(),{}),bs=LS.get(BK2(),{});rows.forEach(r=>{const f=r.f,id=f.fixture.id;if(bs[id])return;reg[id]=Object.assign(reg[id]||{d:day(),ts:f.fixture.timestamp,lg:lgName(f),hid:f.teams.home.id,aid:f.teams.away.id},{nm:r.nm||{},x:packV(r.v)})});LS.set(GK(),reg)}
+  {const reg=LS.get(GK(),{}),bs=LS.get(BK2(),{});rows.forEach(r=>{const f=r.f,id=f.fixture.id;if(bs[id])return;reg[id]=Object.assign(reg[id]||{d:day(),ts:f.fixture.timestamp,lg:lgName(f),hid:f.teams.home.id,aid:f.teams.away.id},{nm:r.nm||{},nv:r.nv||{},j:f.teams.home.name+' x '+f.teams.away.name,x:packV(r.v)})});LS.set(GK(),reg)}
   {const pend=LS.get(PK(),{}),h0=hist(),hid=new Set(LS.get('rt_hide_'+day(),[]));
    sigs.forEach(s=>{if(s.st.resultado&&!h0[s.k]&&!pend[s.k]&&!hid.has(s.k))pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado})});
    CAP.cut.forEach(s=>{if(!s.st.resultado)return;const e=pend[s.k]||h0[s.k];if(e){if(!e.cap){e.sh=true;e.cap=true;if(h0[s.k])LS.set(HK(),h0)}return}if(hid.has(s.k))return;pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado,sh:true,cap:true})});
@@ -680,10 +671,10 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='ArrowLeft'&&!$('#dPrev').disabled){goDay($('#dPrev').dataset.to);return}
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
-const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
+const ROUTES={'#hoje':'vHoje','#quase':'vQs','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];if(renderDes.dirty&&['#desempenho','#historico','#analises'].includes(h)){try{render()}catch(e){_ce(e)}}{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
+ {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#quase'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#quase'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#quase'){try{qsUI()}catch(e){_ce(e)}}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}

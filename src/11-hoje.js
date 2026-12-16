@@ -261,7 +261,7 @@ function renderCore(){
   $('#dPrev').disabled=!tmr&&!prev;$('#dNext').disabled=tmr;$('#dToday').hidden=today;
   $('#dPrev').dataset.to=tmr?day():prev;$('#dNext').dataset.to=tmr?'':today?tmrDay():(next||day());
   $$('#dTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt==='t'?today:b.dataset.dt==='n'?tmr:viewDay===yDay())));tmrBarUI();
-  $('#hAct').hidden=!today;$('.sub').hidden=!today;$('#allG').hidden=!today}
+  $('#hAct').hidden=!today;$('.sub').hidden=!today}
  /* 1.66: oportunidades secundárias dos jogos da tela entram nas contagens dos filtros e no filtro por estratégia */
  const preAlt=(()=>{const P={};pre.forEach(s=>{const id=s.f.fixture.id;(P[id]=P[id]||{id,f:s.f,ctx:s.ctx,ss:[]}).ss.push(s)});return Object.values(P).flatMap(g=>altOf(g))})();
  {const hj0=Object.values(h).filter(x=>x.d===viewDay&&contaNoDia(x)),badge=sid=>{const e=(sid==='all'?hj0:hj0.filter(x=>x.s===sid)).filter(x=>x.r==='g'||x.r==='r');/* 1.60: antes contava os jogos ainda sem resultado como erro (0% antes do apito) */if(!e.length)return'';const g=e.filter(x=>x.r==='g').length,p=Math.round(g/e.length*100);return'<span class="pc '+(p>=60?'g':p<40?'r':'')+'" title="Acerto do dia: '+g+' Green em '+e.length+' conferidos">'+p+'%</span>'};
@@ -321,7 +321,7 @@ function renderCore(){
   ['media_gols_esperada','btts_est','p_gol_ht','p_placar_01','p_placar_03','prob_casa'].map(m=>'<td class="num">'+esc(fmt(r.v[m],m))+'</td>').join('')+'<td>'+((r.hits||[]).length?esc(r.hits.map(x=>x.nome+(x.sombra?' (sombra)':'')).join(', ')):'<span class="dim">—</span>')+(nm.length?'<span class="lg">quase: '+esc(nm.join(', '))+'</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="dim">Nada analisado ainda.</td></tr>';
  afterList(h,stm);
  /* 1.59: Desempenho, Histórico e Análises só são calculados quando estão abertos (antes, a cada atualização de qualquer tela) */
- if(['#desempenho','#historico','#analises'].includes(location.hash)){renderDes(all);renderDes.dirty=false}else renderDes.dirty=true;
+ if(['#desempenho','#historico','#analises'].includes(location.hash)){renderDes(all);renderDes.dirty=false}else renderDes.dirty=true;if(location.hash==='#quase'){try{qsUI()}catch(e){_ce(e)}}
 }
 /* animações: entrada da lista, números contando, resultado novo piscando, gol ao vivo, contagem regressiva */
 let animNext=true;const prevR=new Map(),prevSc=new Map();let animInit=false;

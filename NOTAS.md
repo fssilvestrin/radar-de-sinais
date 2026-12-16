@@ -1,3 +1,12 @@
+Versão 1.73.0 — aba Quase sinais
+
+- Nova aba "Quase sinais" no menu Operar, entre Hoje e Minha banca: os jogos barrados por um único filtro de uma estratégia ligada, com Ontem, Hoje e Amanhã (Amanhã usa a prévia).
+- Cada jogo mostra a estratégia, o filtro que barrou e quanto faltou (ex.: "185 · precisa ≥ 200 · faltou 15"), com uma barrinha de proximidade do corte, a odd do mercado e o resultado: Green/Red com placar, ao vivo com minuto, ou "A jogar".
+- Resumo do dia: quantos quase sinais, quantos teriam dado Green e Red, o acerto deles nos últimos 30 dias contra o dos sinais e o lucro hipotético em % da banca. Nada disso entra no Hoje, no Desempenho nem na Minha banca.
+- Filtros por estratégia e por situação (Green, Red, Ao vivo, A jogar).
+- A tabela "Filtros que mais barram" (últimos 30 dias) e a lista "Todos os jogos analisados hoje" saíram de Análises e ficam só nesta aba.
+- O app passa a guardar o nome do jogo e o valor de cada filtro que barrou. Nos jogos analisados antes desta versão, o valor vem dos números guardados do jogo, quando existem.
+
 Versão 1.72.0 — ajustes do card e da tabela
 
 - "Chegou" agora fica embaixo da Entrada ("✓ chegou · 25'" ou "antes do jogo"), no card, na mesa e na lista, no lugar da linha solta.

@@ -13,6 +13,7 @@
  <div class="brand"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l6-4"/><circle cx="15.5" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></span><div><b>Radar de Sinais</b><small>Pré-jogo e ao vivo</small></div></div>
  <nav class="tabs" aria-label="Áreas"><div class="nl">Operar</div>
   <a href="#hoje" id="tHoje" title="Hoje (1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5-5"/></svg><span>Hoje</span></a>
+  <a href="#quase" id="tQs" title="Quase sinais"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/></svg><span>Quase sinais</span></a>
   <a href="#banca" id="tBk" title="Minha banca (6)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg><span>Minha banca</span></a>
   <div class="nl nl2">Resultados</div>
   <a href="#desempenho" id="tDes" title="Desempenho (2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4.5-5 3.5 3 6-7"/></svg><span>Desempenho</span></a>
@@ -56,6 +57,21 @@
  <div class="filters"><label class="sel"><span>Período</span><select id="perF"><option value="1">Hoje</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="mes">Este mês</option><option value="90">90 dias</option><option value="all">Tudo</option></select></label>
   <label class="sel"><span>Liga ou copa</span><select id="lgF"></select></label><div class="sel"><span>Estratégia</span><details class="msel" id="stFd"><summary id="stFs">Todas</summary><div class="msel-m" id="stFm"></div></details></div><button type="button" class="vtog" id="vF" aria-pressed="false" title="Só as entradas em que a odd do mercado antes do jogo estava a favor (acima da justa no back, abaixo no lay)">Só com valor</button><button type="button" class="sm" id="bCsvH">Exportar histórico (CSV)</button></div>
  </div>
+ <section id="vQs" hidden>
+ <div class="hero"><div><h1>Quase sinais</h1><p class="sub qs-sub">Jogos barrados por um único filtro. Ninguém entra neles: servem para ver se algum filtro está cortando jogo bom.</p></div></div>
+ <div class="dtabs" id="qsDays" role="tablist" aria-label="Dia"><button type="button" data-qd="y">Ontem</button><button type="button" data-qd="t">Hoje</button><button type="button" data-qd="n">Amanhã</button></div>
+ <p class="qs-dt" id="qsDt"></p>
+ <div class="kpis kpis4 qs-k" id="qsK"></div>
+ <div class="chips qs-f" id="qsF" role="group" aria-label="Filtrar quase sinais"></div>
+ <div id="qsL"></div>
+ <h2>Filtros que mais barram · últimos 30 dias</h2>
+ <p class="note lead">Acerto dos jogos barrados por cada filtro contra o acerto dos sinais da mesma estratégia. Se os barrados acertam tanto quanto os sinais, o filtro pode estar rígido demais.</p>
+ <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th>Filtro que barrou</th><th class="num">Jogos</th><th class="num">Acerto deles</th><th class="num">Acerto dos sinais</th><th>Leitura</th></tr></thead><tbody id="nmB"></tbody></table></div>
+ <details class="games" id="allG"><summary><h2>Todos os jogos analisados hoje</h2><span class="tg"></span></summary>
+  <div class="inner"><div class="row-btn" style="margin:0 0 12px"><button type="button" class="sm" id="bCsvJ">Exportar jogos de hoje (CSV)</button></div>
+  <div class="panel scroll"><table><thead><tr><th>Hora</th><th>Jogo</th><th class="num">Tabela</th><th class="num">Gols esp.</th><th class="num">BTTS</th><th class="num">Gol HT</th><th class="num">0x1</th><th class="num">0x3</th><th class="num">Casa vence</th><th>Sinais</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+ </details>
+ </section>
  <section id="vDes" hidden>
  <div class="hero"><div><nav class="subnav" aria-label="Resultados"><a href="#desempenho">Desempenho</a><a href="#historico">Histórico</a></nav><h1>Desempenho</h1><p class="sub">Cada estratégia comparada com a média do mercado nos mesmos campeonatos e com o acerto mínimo de que ela precisa.</p></div></div>
  <div class="kpis">
@@ -77,10 +93,6 @@
  </section>
  <section id="vAna" hidden>
  <div class="hero"><div><nav class="subnav" aria-label="Laboratório"><a href="#analises">Análises</a><a href="#backtest">Backtest</a></nav><h1>Análises</h1><p class="sub">Por que você ganha ou perde: força dos sinais, ligas, filtros, modelo × mercado, ao vivo e saídas.</p></div></div>
- <details class="games" id="allG"><summary><h2>Jogos analisados hoje</h2><span class="tg"></span></summary>
-  <div class="inner"><div class="row-btn" style="margin:0 0 12px"><button type="button" class="sm" id="bCsvJ">Exportar jogos de hoje (CSV)</button></div>
-  <div class="panel scroll"><table><thead><tr><th>Hora</th><th>Jogo</th><th class="num">Tabela</th><th class="num">Gols esp.</th><th class="num">BTTS</th><th class="num">Gol HT</th><th class="num">0x1</th><th class="num">0x3</th><th class="num">Casa vence</th><th>Sinais</th></tr></thead><tbody id="tb"></tbody></table></div></div>
- </details>
  <nav class="toc" id="anaToc" aria-label="Seções desta página"></nav>
   <h3 class="grp-h">Estratégias e entradas</h3>
  <h2>Validação das estratégias</h2>
@@ -101,9 +113,6 @@
  <h2>Estratégia × liga</h2>
  <p class="note lead">Onde cada estratégia funciona e onde perde. Mesmas cores da tabela acima.</p>
  <div class="panel scroll"><table class="pt mxt"><thead id="mxH"></thead><tbody id="mxB"></tbody></table></div>
- <h2>Quase-sinais registrados ao vivo</h2>
- <p class="note lead">Jogos barrados por um único filtro. Se eles acertam tanto quanto os sinais, esse filtro está cortando jogos bons.</p>
- <div class="panel scroll"><table class="pt"><thead><tr><th>Estratégia</th><th>Filtro que barrou</th><th class="num">Jogos</th><th class="num">Acerto deles</th><th class="num">Acerto dos sinais</th><th>Leitura</th></tr></thead><tbody id="nmB"></tbody></table></div>
  <h2>Correlação entre estratégias</h2>
  <p class="note lead">Estratégias que ganham e perdem nos mesmos dias não diversificam a banca.</p>
  <div class="panel scroll" id="crB" style="padding:14px 20px"></div>
@@ -1166,7 +1175,7 @@ function applyFixtures(map){
   h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p),o0:oddFirst(p),bk:oddBk(p),ob:oddFirstBk(p),rv:143});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
-  const res={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v')res[s.id]=q.r});base[id]={fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x,sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]};delete reg[id]});
+  const res={},rp={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v'){res[s.id]=q.r;if(q.pl!=null&&g.nm&&g.nm[s.id])rp[s.id]=q.pl}});const qn=g.nm&&Object.keys(g.nm).length;base[id]=Object.assign({fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x},qn?{ts:g.ts||null,j:g.j||null,nv:g.nv||{},rp}:{},{sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]});delete reg[id]});
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
   try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){_ce(e)}}
  if(voidK.length){const B=bets();let ch=false;B.forEach(b=>{if(b.k&&voidK.includes(b.k)&&b.res==='a'){b.res='v';b.nota=((b.nota||'')+' · jogo adiado/cancelado').replace(/^ · /,'');ch=true}});if(ch)LS.set(BTK,B)}
@@ -2293,7 +2302,7 @@ function renderCore(){
   $('#dPrev').disabled=!tmr&&!prev;$('#dNext').disabled=tmr;$('#dToday').hidden=today;
   $('#dPrev').dataset.to=tmr?day():prev;$('#dNext').dataset.to=tmr?'':today?tmrDay():(next||day());
   $$('#dTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt==='t'?today:b.dataset.dt==='n'?tmr:viewDay===yDay())));tmrBarUI();
-  $('#hAct').hidden=!today;$('.sub').hidden=!today;$('#allG').hidden=!today}
+  $('#hAct').hidden=!today;$('.sub').hidden=!today}
  /* 1.66: oportunidades secundárias dos jogos da tela entram nas contagens dos filtros e no filtro por estratégia */
  const preAlt=(()=>{const P={};pre.forEach(s=>{const id=s.f.fixture.id;(P[id]=P[id]||{id,f:s.f,ctx:s.ctx,ss:[]}).ss.push(s)});return Object.values(P).flatMap(g=>altOf(g))})();
  {const hj0=Object.values(h).filter(x=>x.d===viewDay&&contaNoDia(x)),badge=sid=>{const e=(sid==='all'?hj0:hj0.filter(x=>x.s===sid)).filter(x=>x.r==='g'||x.r==='r');/* 1.60: antes contava os jogos ainda sem resultado como erro (0% antes do apito) */if(!e.length)return'';const g=e.filter(x=>x.r==='g').length,p=Math.round(g/e.length*100);return'<span class="pc '+(p>=60?'g':p<40?'r':'')+'" title="Acerto do dia: '+g+' Green em '+e.length+' conferidos">'+p+'%</span>'};
@@ -2353,7 +2362,7 @@ function renderCore(){
   ['media_gols_esperada','btts_est','p_gol_ht','p_placar_01','p_placar_03','prob_casa'].map(m=>'<td class="num">'+esc(fmt(r.v[m],m))+'</td>').join('')+'<td>'+((r.hits||[]).length?esc(r.hits.map(x=>x.nome+(x.sombra?' (sombra)':'')).join(', ')):'<span class="dim">—</span>')+(nm.length?'<span class="lg">quase: '+esc(nm.join(', '))+'</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="dim">Nada analisado ainda.</td></tr>';
  afterList(h,stm);
  /* 1.59: Desempenho, Histórico e Análises só são calculados quando estão abertos (antes, a cada atualização de qualquer tela) */
- if(['#desempenho','#historico','#analises'].includes(location.hash)){renderDes(all);renderDes.dirty=false}else renderDes.dirty=true;
+ if(['#desempenho','#historico','#analises'].includes(location.hash)){renderDes(all);renderDes.dirty=false}else renderDes.dirty=true;if(location.hash==='#quase'){try{qsUI()}catch(e){_ce(e)}}
 }
 /* animações: entrada da lista, números contando, resultado novo piscando, gol ao vivo, contagem regressiva */
 let animNext=true;const prevR=new Map(),prevSc=new Map();let animInit=false;
@@ -3202,16 +3211,7 @@ function renderDes(all){
    (()=>{const e=P.filter(x=>(x.lg||'Sem liga')===lg);return cellAcc(e.filter(x=>x.r==='g').length,e.length,null)})()+'</tr>').join(''):'<tr><td colspan="9" class="dim">Nenhum resultado no período.</td></tr>'}
  /* importância dos filtros: só com a tela de Análises aberta, fora do redesenho (o cálculo usa o backtest inteiro) */
  try{advUI()}catch(e){_ce(e)}if(cfg.avancado&&location.hash==='#analises'){clearTimeout(fiUI._t);fiUI._t=setTimeout(()=>{try{fiUI()}catch(e){logErr('importância dos filtros',e)}try{mlUI()}catch(e){logErr('modelo ML',e)}},60)}
- /* quase-sinais */
- {const R=[];strats.forEach(s=>{const sg=A.filter(x=>x.s===s.id),sgA=sg.length?sg.filter(x=>x.r==='g').length/sg.length*100:null,by={};
-   B.forEach(x=>{const m=x.nm&&x.nm[s.id];if(!m||!x.res||!x.res[s.id])return;(by[m]=by[m]||{n:0,g:0});by[m].n++;if(x.res[s.id]==='g')by[m].g++});
-   Object.entries(by).forEach(([m,o])=>R.push({s,m,n:o.n,g:o.g,sgA,sgN:sg.length}))});
-  R.sort((a,b)=>a.s.nome.localeCompare(b.s.nome)||b.n-a.n);
-  $('#nmB').closest('table').querySelector('thead').hidden=!R.length;
-  $('#nmB').innerHTML=R.length?R.map(r=>{const acc=r.g/r.n*100;let lt,cls;
-   if(r.n<15){lt='Poucos jogos ainda';cls=''}else if(r.sgA==null){lt='Sem sinais para comparar';cls=''}else if(acc>=r.sgA-2){lt='Filtro pode estar rígido demais';cls='wa'}else if(acc<=r.sgA-10){lt='Filtro está ajudando';cls='ok'}else{lt='Diferença pequena';cls=''}
-   return '<tr><td><span class="nm">'+esc(r.s.nome)+'</span></td><td>'+esc(LBL[r.m]||r.m)+'</td><td class="num">'+r.n+'</td><td class="num big">'+Math.round(acc)+'%</td><td class="num">'+pc0(r.sgA)+(r.sgN?' <small class="dim">n='+r.sgN+'</small>':'')+'</td><td><span class="sit '+cls+'">'+lt+'</span></td></tr>'}).join('')
-   :'<tr><td colspan="6" class="dim">Ainda sem quase-sinais conferidos. O registro começa nas análises a partir desta versão; os números aparecem quando esses jogos terminarem.</td></tr>'}
+ /* 1.73: quase-sinais foram para a aba Quase sinais (qsUI) */
  const dias=[...new Set(A.map(e=>e.d))].sort().reverse().slice(0,30);
  $('#dias').innerHTML=dias.length?dias.map(d=>{const es=A.filter(e=>e.d===d),g2=es.filter(e=>e.r==='g').length;
   return '<tr class="clk" data-day="'+d+'" title="Ver os sinais deste dia"><td>'+esc(new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))+' <span class="go">ver sinais →</span></td><td class="num">'+es.length+'</td><td class="num pos">'+g2+'</td><td class="num neg">'+(es.length-g2)+'</td><td class="num"><span class="dbar"><i class="'+(g2/es.length>=.6?'g':g2/es.length<.4?'r':'')+'" style="width:'+Math.round(g2/es.length*100)+'%"></i></span><span class="dpc">'+rate(g2,es.length)+'</span></td>'+(q=>'<td class="num '+(q.n?q.pl>0?'pos':q.pl<0?'neg':'':'')+'">'+(q.n?plTxt(q.pl):'—')+'</td>')(dayPL(d,(S=>e=>S.has(hsig(e)))(new Set(es.map(hsig))),lgF!=='all'||vF?'none':stF.length?stF:'all'))+'</tr>'}).join('')+
@@ -3288,11 +3288,11 @@ async function run(refetch){if(busy)return;busy=true;showErr('');$('#bRun').disa
   if(skipLazy()&&!plan.includes('first'))plan.push('first');
   if(plan.length)notes.push('Plano grátis da API: '+[plan.includes('tab')?'sem tabela de classificação (no lugar, aproveitamento e últimos 5 jogos)':'',plan.includes('first')?'Lay 0x3 sem o filtro “mandante marcou primeiro”':''].filter(Boolean).join(' e ')+'. Se mudar de plano, volta sozinho.');
   showErr(warn,notes);
-  rows.forEach(r=>{const pk=pickHits(act.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop;r.nm={};act.forEach(s=>{if(r.hits.includes(s)||r.corr.some(q=>q.st===s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1)r.nm[s.id]=fl[0].m})});
+  rows.forEach(r=>{const pk=pickHits(act.filter(s=>okSt(s,r.v)),r.v);r.hits=pk.keep;r.corr=pk.drop;r.nm={};r.nv={};act.forEach(s=>{if(r.hits.includes(s)||r.corr.some(q=>q.st===s))return;const fl=s.condicoes.filter(c=>!test(c,r.v));if(fl.length===1){r.nm[s.id]=fl[0].m;r.nv[s.id]=nvOf(fl[0],r.v)}})});
   sigs=rows.flatMap(r=>r.hits.filter(st=>!st.sombra).map(st=>({k:r.f.fixture.id+':'+st.id,f:r.f,st,v:r.v,ctx:r.ctx})));sigs.forEach(x=>x.fz=forca(x));
   /* 1.51: limite diário de jogos com sinal (corte duro): os de fora viram sombra no dia */
   const CAP=capSigs(sigs,true);sigs=CAP.keep;{const cn=capNoteTxt(CAP);if(cn){notes.push(cn);showErr(warn,notes)}}
-  {const reg=LS.get(GK(),{}),bs=LS.get(BK2(),{});rows.forEach(r=>{const f=r.f,id=f.fixture.id;if(bs[id])return;reg[id]=Object.assign(reg[id]||{d:day(),ts:f.fixture.timestamp,lg:lgName(f),hid:f.teams.home.id,aid:f.teams.away.id},{nm:r.nm||{},x:packV(r.v)})});LS.set(GK(),reg)}
+  {const reg=LS.get(GK(),{}),bs=LS.get(BK2(),{});rows.forEach(r=>{const f=r.f,id=f.fixture.id;if(bs[id])return;reg[id]=Object.assign(reg[id]||{d:day(),ts:f.fixture.timestamp,lg:lgName(f),hid:f.teams.home.id,aid:f.teams.away.id},{nm:r.nm||{},nv:r.nv||{},j:f.teams.home.name+' x '+f.teams.away.name,x:packV(r.v)})});LS.set(GK(),reg)}
   {const pend=LS.get(PK(),{}),h0=hist(),hid=new Set(LS.get('rt_hide_'+day(),[]));
    sigs.forEach(s=>{if(s.st.resultado&&!h0[s.k]&&!pend[s.k]&&!hid.has(s.k))pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado})});
    CAP.cut.forEach(s=>{if(!s.st.resultado)return;const e=pend[s.k]||h0[s.k];if(e){if(!e.cap){e.sh=true;e.cap=true;if(h0[s.k])LS.set(HK(),h0)}return}if(hid.has(s.k))return;pend[s.k]=Object.assign(snap(s),{fid:s.f.fixture.id,hid:s.f.teams.home.id,aid:s.f.teams.away.id,rule:s.st.resultado,sh:true,cap:true})});
@@ -3657,10 +3657,10 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='ArrowLeft'&&!$('#dPrev').disabled){goDay($('#dPrev').dataset.to);return}
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
-const ROUTES={'#hoje':'vHoje','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
+const ROUTES={'#hoje':'vHoje','#quase':'vQs','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];if(renderDes.dirty&&['#desempenho','#historico','#analises'].includes(h)){try{render()}catch(e){_ce(e)}}{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
+ {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#quase'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#quase'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#quase'){try{qsUI()}catch(e){_ce(e)}}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}
@@ -4384,6 +4384,116 @@ function hitUI(){const el=$('#hitBox');if(!el)return;try{if(!cfg.hit0){el.innerH
  el.innerHTML='<table class="pt hitt"><thead><tr><th>Estratégia</th><th class="num">Sinais</th><th class="num" title="Sinais em que o app viu alguma odd do mercado">Com odd</th><th class="num">Chegou à entrada</th><th class="num">Minuto típico</th><th class="num" title="Acerto de todos os sinais, desde o apito">Acerto geral</th><th class="num" title="Acerto só dos que chegaram à odd (ou com entrada anotada)">Acerto quando chegou</th></tr></thead><tbody>'+
   ids.map(id=>{const o=S[id];return '<tr><td data-l="Estratégia">'+esc(nm(id))+'</td><td class="num" data-l="Sinais">'+o.n+'</td><td class="num" data-l="Com odd">'+pc(o.os,o.n)+'</td><td class="num" data-l="Chegou">'+o.hit+' <small class="dim">'+pc(o.hit,o.n)+'</small></td><td class="num" data-l="Minuto">'+med(o.min)+'</td><td class="num" data-l="Acerto geral">'+pc(o.g,o.n)+'</td><td class="num" data-l="Quando chegou">'+pc(o.gh,o.hit)+'</td></tr>'}).join('')+
   '</tbody></table><p class="note" style="margin:10px 0 0">Desde '+brDate(cfg.hit0)+'. "Chegou" inclui os sinais em que você anotou entrada. Se o acerto quando chegou fica bem abaixo do geral, a odd de entrada está alta demais para a estratégia; se quase nunca chega, está fora do alcance.</p>'}catch(e){_ce(e)}}
+/* ===== 1.73 · Aba Quase sinais =====
+   Jogos barrados por um único filtro de uma estratégia ligada (fora da sombra), de ontem, hoje e da prévia de amanhã.
+   Ninguém entra neles: o Green/Red e o lucro em % da banca são hipotéticos e não entram no Hoje, no Desempenho nem na Banca.
+   Fontes: rt_games (jogos analisados ainda sem resultado), rt_base (jogos encerrados e conferidos) e a prévia de amanhã.
+   (var/function: este arquivo é lido depois da primeira montagem da tela) */
+var qsDay='t',qsSt=[],qsRs='';
+/* valor do jogo no filtro que barrou: [valor, operador, corte] */
+function nvOf(c,v){const x=c.m==='merc_casa'?(v.merc_casa??v.prob_casa):v[c.m];return[x==null||!isFinite(+x)?null:Math.round(+x*100)/100,c.op,c.v]}
+function qsNum(x,m){if(x==null||!isFinite(+x))return'—';const r=Math.round(+x*100)/100;return String(r).replace('.',',')+(isP(m)?'%':'')}
+function qsGap(val,op,thr,m){const L=(typeof LBL!=='undefined'&&LBL[m])||m;
+ if(val==null)return{lbl:L,txt:'',prox:null};
+ const t0=Array.isArray(thr)?thr:[thr];if(thr==null||t0.some(x=>x==null||!isFinite(+x)))return{lbl:L,txt:qsNum(val,m),prox:null};
+ let gap=null,need='';
+ if(op==='>='||op==='>'){gap=+thr-val;need=(op==='>='?'≥ ':'> ')+qsNum(thr,m)}
+ else if(op==='<='||op==='<'){gap=val-+thr;need=(op==='<='?'≤ ':'< ')+qsNum(thr,m)}
+ else if(op==='entre'){gap=val<+t0[0]?+t0[0]-val:val-+t0[1];need='entre '+qsNum(t0[0],m)+' e '+qsNum(t0[1],m)}
+ else need=(op==='!='?'diferente de ':'igual a ')+qsNum(thr,m);
+ let txt=qsNum(val,m)+' · precisa '+need;
+ if(gap!=null&&gap>=0){const g=Math.round(gap*100)/100;txt+=' · faltou '+(g===0?'muito pouco':String(g).replace('.',',')+(isP(m)?' pts':''))}
+ const base=Math.abs(+t0[0])||Math.abs(+t0[1]||0)||1,prox=gap==null?null:Math.max(.05,Math.min(1,1-Math.abs(gap)/base));
+ return{lbl:L,txt,prox}}
+/* nome do jogo: guardado no registro; nos registros antigos, procura no cache de jogos do dia e nos sinais */
+function qsName(fid,d,rec,cache){if(rec&&rec.j)return rec.j;
+ try{if(!cache.fx){const c=LS.get('rt_pre_'+d+sfx(),null);cache.fx=new Map(((c&&c.fx)||[]).map(f=>[f.fixture.id,f.teams.home.name+' x '+f.teams.away.name]))}const n=cache.fx.get(+fid);if(n)return n}catch(e){_ce(e)}
+ try{if(!cache.h){cache.h=new Map();Object.values(hist()).forEach(e=>{if(e&&e.fid!=null&&e.j)cache.h.set(+e.fid,e.j)})}const n=cache.h.get(+fid);if(n)return n}catch(e){_ce(e)}
+ return null}
+function qsDate(dk){return dk==='n'?tmrDay():dk==='y'?yDay():day()}
+/* itens do dia: um por jogo × estratégia barrada */
+function qsItems(dk){const d=qsDate(dk),out=[],cache={},okS=st=>st&&st.ativo&&!st.sombra;
+ if(dk==='n'){const c=LS.get(TMK(),null);if(!c||!c.fx)return null;const act=strats.filter(s=>s.ativo);
+  c.fx.forEach(f=>{const x=c.x&&c.x[f.fixture.id];if(!x)return;const v=unpackV(x);let pk={keep:[],drop:[]};try{pk=pickHits(act.filter(st=>okSt(st,v)),v)}catch(e){_ce(e)}
+   act.forEach(st=>{if(!okS(st)||pk.keep.includes(st)||(pk.drop||[]).some(q=>q.st===st))return;try{if(!okSt(st,v)&&st.condicoes.every(c=>test(c,v)))return}catch(e){_ce(e)}
+    const fl=st.condicoes.filter(c=>!test(c,v));if(fl.length!==1)return;const nv=nvOf(fl[0],v);
+    out.push({fid:f.fixture.id,d,ts:f.fixture.timestamp,j:f.teams.home.name+' x '+f.teams.away.name,lg:(f.league&&f.league.label)||lgName(f),st,m:fl[0].m,val:nv[0],op:nv[1],thr:nv[2],stat:'pj',sc:null,mn:null,odd:null,pl:null})})});
+  return out}
+ const reg=LS.get(GK(),{}),base=LS.get(BK2(),{}),stm=stats(),seen=new Set();
+ const add=(fid,rec,fin)=>{if(!rec||rec.d!==d||!rec.nm)return;Object.entries(rec.nm).forEach(([sid,m])=>{const st=strats.find(s=>s.id===sid);if(!okS(st))return;const key=fid+':'+sid;if(seen.has(key))return;seen.add(key);
+  const c=(st.condicoes||[]).find(q=>q.m===m),nv=rec.nv&&rec.nv[sid];let val=nv?nv[0]:null,op=nv?nv[1]:c&&c.op,thr=nv?nv[2]:c&&c.v;
+  if(val==null&&rec.x){const v=unpackV(rec.x);const x=m==='merc_casa'?(v.merc_casa??v.prob_casa):v[m];if(x!=null)val=x}
+  let stat='pj',sc=null,mn=null;
+  if(fin){const r=rec.res&&rec.res[sid];stat=r==='g'||r==='r'?r:'fim';sc=rec.sc&&rec.sc[0]!=null?[rec.sc[0],rec.sc[1]]:null}
+  else{const z=stm[fid];if(z&&LIVE.includes(z.s)){stat='lv';mn=z.e;sc=[z.h,z.a]}else if(z&&FIN.includes(z.s)){stat='fim';sc=[z.h,z.a]}}
+  let odd=null,pl=null;try{odd=oddOfEntry({s:sid,d,fid:+fid})}catch(e){_ce(e)}
+  if(stat==='g'||stat==='r'){try{const q=sigPL('qs:'+fid+':'+sid,{s:sid,d,fid:+fid,r:stat,pl:rec.rp&&rec.rp[sid]!=null?rec.rp[sid]:null},[]);pl=q?q.pl:null}catch(e){_ce(e)}}
+  out.push({fid:+fid,d,ts:rec.ts||null,j:qsName(fid,d,rec,cache),lg:rec.lg||'',st,m,val,op,thr,stat,sc,mn,odd,pl})})};
+ Object.entries(base).forEach(([fid,rec])=>add(fid,rec,true));
+ Object.entries(reg).forEach(([fid,rec])=>add(fid,rec,false));
+ return out}
+function qsStChip(it){const sc=it.sc?it.sc[0]+'–'+it.sc[1]:'';
+ if(it.stat==='g')return'<span class="qs-r g">Green'+(sc?' · '+sc:'')+'</span>';
+ if(it.stat==='r')return'<span class="qs-r r">Red'+(sc?' · '+sc:'')+'</span>';
+ if(it.stat==='lv')return'<span class="qs-r lv">'+(it.mn!=null?it.mn+"' · ":'Ao vivo · ')+(sc||'')+'</span>';
+ if(it.stat==='fim')return'<span class="qs-r pd" title="Encerrado; o Green/Red aparece depois de Conferir resultados">Encerrado'+(sc?' · '+sc:'')+'</span>';
+ return'<span class="qs-r pd">A jogar</span>'}
+function qsRow(it){const G=qsGap(it.val,it.op,it.thr,it.m),hr=it.ts?hm(it.ts):'—',nm=(it.j||'Jogo '+it.fid).split(' x ');
+ return'<div class="qs-row" data-fid="'+it.fid+'"><span class="qs-h">'+esc(hr)+'</span>'+
+  '<span class="qs-j"><b>'+esc(nm[0]||'')+(nm[1]?' × '+esc(nm[1]):'')+'</b><small>'+esc(it.lg||'')+'</small></span>'+
+  '<span class="qs-s"><span class="qs-sn"><i class="cd" style="background:'+scol(it.st)+'"></i>'+esc(it.st.nome)+'</span><span class="qs-why"> · barrou: '+esc(G.lbl)+'</span>'+
+  (G.txt?'<small>'+esc(G.txt)+'</small>':'<small class="dim">sem o valor guardado</small>')+(G.prox!=null?'<span class="qs-bar" title="Quanto mais cheia, mais perto do corte"><i style="width:'+Math.round(G.prox*100)+'%"></i></span>':'')+'</span>'+
+  '<span class="qs-o" title="Odd do mercado antes do jogo">'+(it.odd>1?esc(oddBR(it.odd)):'—')+'</span>'+
+  '<span class="qs-res">'+qsStChip(it)+(it.pl!=null?'<small class="'+(it.pl>0?'pos':it.pl<0?'neg':'')+'">'+esc(plTxt(it.pl))+'</small>':'')+'</span></div>'}
+/* "Filtros que mais barram": últimos 30 dias */
+function nmTable(){const el=$('#nmB');if(!el)return;const lim=ymd(new Date(Date.now()-30*864e5)),B=Object.values(LS.get(BK2(),{})).filter(x=>x&&x.d>=lim),
+  A=Object.values(hist()).filter(e=>e&&e.d>=lim&&contaNoDia(e)&&(e.r==='g'||e.r==='r')),R=[];
+ strats.filter(s=>s.ativo&&!s.sombra).forEach(s=>{const sg=A.filter(x=>x.s===s.id),sgA=sg.length?sg.filter(x=>x.r==='g').length/sg.length*100:null,by={};
+  B.forEach(x=>{const m=x.nm&&x.nm[s.id];if(!m||!x.res||!x.res[s.id])return;(by[m]=by[m]||{n:0,g:0});by[m].n++;if(x.res[s.id]==='g')by[m].g++});
+  Object.entries(by).forEach(([m,o])=>R.push({s,m,n:o.n,g:o.g,sgA,sgN:sg.length}))});
+ R.sort((a,b)=>b.n-a.n||a.s.nome.localeCompare(b.s.nome));
+ el.closest('table').querySelector('thead').hidden=!R.length;
+ el.innerHTML=R.length?R.map(r=>{const acc=r.g/r.n*100;let lt,cls;
+  if(r.n<15){lt='Poucos jogos ainda';cls=''}else if(r.sgA==null){lt='Sem sinais para comparar';cls=''}else if(acc>=r.sgA-2){lt='Filtro pode estar rígido demais';cls='wa'}else if(acc<=r.sgA-10){lt='Filtro está ajudando';cls='ok'}else{lt='Diferença pequena';cls=''}
+  return'<tr><td><span class="nm">'+esc(r.s.nome)+'</span></td><td>'+esc(LBL[r.m]||r.m)+'</td><td class="num">'+r.n+'</td><td class="num big">'+Math.round(acc)+'%</td><td class="num">'+pc0(r.sgA)+(r.sgN?' <small class="dim">n='+r.sgN+'</small>':'')+'</td><td><span class="sit '+cls+'">'+lt+'</span></td></tr>'}).join('')
+  :'<tr><td colspan="6" class="dim">Ainda sem quase sinais conferidos nos últimos 30 dias. Os números aparecem quando os jogos barrados terminarem.</td></tr>'}
+function qsUI(){const sec=$('#vQs');if(!sec)return;const dk=qsDay,d=qsDate(dk);
+ $$('#qsDays button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.qd===dk)));
+ {const dt=new Date(d+'T12:00');$('#qsDt').textContent=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+(dk==='n'?' · prévia':dk==='y'?' · dia encerrado':'')}
+ {const ag=$('#allG');if(ag)ag.hidden=dk!=='t'}
+ const I0=qsItems(dk),I=(I0||[]).slice().sort((a,b)=>(a.ts||0)-(b.ts||0)||a.st.nome.localeCompare(b.st.nome));
+ /* resumo do dia (sem filtros) */
+ {const n=I.length,cnt=s=>I.filter(x=>x.stat===s).length,g=cnt('g'),r=cnt('r'),lv=cnt('lv'),pj=cnt('pj'),fim=g+r+cnt('fim'),P=I.filter(x=>x.pl!=null),pl=P.reduce((a,x)=>a+x.pl,0),nx=g+r-P.length;
+  const lim=ymd(new Date(Date.now()-30*864e5)),B=Object.values(LS.get(BK2(),{})).filter(x=>x&&x.d>=lim&&x.nm),ids=new Set(strats.filter(s=>s.ativo&&!s.sombra).map(s=>s.id));let bn=0,bg=0;
+  B.forEach(x=>Object.keys(x.nm).forEach(sid=>{if(!ids.has(sid))return;const q=x.res&&x.res[sid];if(q==='g'||q==='r'){bn++;if(q==='g')bg++}}));
+  const S=Object.values(hist()).filter(e=>e&&e.d>=lim&&ids.has(e.s)&&contaNoDia(e)&&(e.r==='g'||e.r==='r')),sg=S.filter(e=>e.r==='g').length;
+  const K=(t,v,s,c)=>'<div class="kpi"><span>'+t+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b><small>'+s+'</small></div>';
+  $('#qsK').innerHTML=K('Quase sinais',n,n?[fim?fim+(fim===1?' encerrado':' encerrados'):'',lv?lv+' ao vivo':'',pj?pj+' a jogar':''].filter(Boolean).join(' · '):'nenhum no dia')+
+   K('Teriam dado',g+r?'<span class="qs-kg">'+g+'</span> · <span class="qs-kr">'+r+'</span>':'—',g+r?'Green · Red':'nenhum resultado ainda')+
+   K('Acerto deles · 30 dias',bn?Math.round(bg/bn*100)+'%':'—',(S.length?'sinais: '+Math.round(sg/S.length*100)+'%':'sinais: —')+(bn?' · n='+bn:''))+
+   K('Se tivesse entrado',P.length?esc(plTxt(pl)):'—',P.length?'% da banca, hipotético'+(nx>0?' · '+nx+' sem odd':''):'hipotético, sem resultado ainda',P.length?(pl>0?'pos':pl<0?'neg':''):'')}
+ /* filtros */
+ qsSt=qsSt.filter(id=>I.some(x=>x.st.id===id));
+ {const ids=[...new Set(I.map(x=>x.st.id))],stOf=id=>I.find(x=>x.st.id===id).st,cs=s=>I.filter(x=>s==='g'||s==='r'||s==='lv'||s==='pj'?x.stat===s:false).length;
+  const RS=[['g','Green'],['r','Red'],['lv','Ao vivo'],['pj','A jogar']];
+  $('#qsF').innerHTML=I.length?'<button type="button" data-qsf="all" aria-pressed="'+!qsSt.length+'">Todas <span class="n">'+I.length+'</span></button>'+
+   ids.map(id=>'<button type="button" data-qsf="'+esc(id)+'" aria-pressed="'+qsSt.includes(id)+'"><i class="cd" style="background:'+scol(stOf(id))+'"></i>'+esc(stOf(id).nome)+' <span class="n">'+I.filter(x=>x.st.id===id).length+'</span></button>').join('')+
+   '<span class="qs-sep" aria-hidden="true"></span>'+RS.map(([k,t])=>'<button type="button" class="'+(cs(k)?'':'z')+'" data-qsr="'+k+'" aria-pressed="'+(qsRs===k)+'">'+t+' <span class="n">'+cs(k)+'</span></button>').join(''):''}
+ /* lista */
+ {const F=I.filter(x=>(!qsSt.length||qsSt.includes(x.st.id))&&(!qsRs||x.stat===qsRs));let h='';
+  if(I0==null)h='<div class="empty qs-e">A prévia de amanhã ainda não foi calculada. Ela roda sozinha depois da 2ª análise do dia; também dá para calcular em Hoje → Amanhã.</div>';
+  else if(!I.length)h='<div class="empty qs-e">'+(dk==='t'?'Nenhum quase sinal hoje. Eles aparecem depois da análise do dia.':dk==='y'?'Nenhum quase sinal registrado ontem.':'Nenhum quase sinal na prévia de amanhã.')+'</div>';
+  else if(!F.length)h='<div class="empty qs-e">Nenhum jogo com esses filtros.</div>';
+  else{const grp=[['Encerrados',F.filter(x=>x.stat==='g'||x.stat==='r'||x.stat==='fim'),''],['Ao vivo',F.filter(x=>x.stat==='lv'),'lv'],['A jogar',F.filter(x=>x.stat==='pj'),'pj']];
+   h=grp.filter(g=>g[1].length).map(([t,L,c])=>'<div class="qs-gh '+c+'"><i></i>'+t+' <span>'+L.length+'</span></div>'+L.map(qsRow).join('')).join('');
+   if(I.some(x=>x.val==null))h+='<p class="note">Nos jogos analisados antes da versão 1.73 sem o valor guardado, aparece só o filtro que barrou.</p>'}
+  setHTML($('#qsL'),h)}
+ nmTable()}
+document.addEventListener('click',e=>{const t=e.target.closest('#vQs [data-qd],#vQs [data-qsf],#vQs [data-qsr]');if(!t)return;
+ if(t.dataset.qd){if(qsDay!==t.dataset.qd){qsDay=t.dataset.qd;qsSt=[];qsRs=''}}
+ else if(t.dataset.qsf){const id=t.dataset.qsf;if(id==='all')qsSt=[];else qsSt=qsSt.includes(id)?qsSt.filter(x=>x!==id):qsSt.concat(id)}
+ else if(t.dataset.qsr){qsRs=qsRs===t.dataset.qsr?'':t.dataset.qsr}
+ try{qsUI()}catch(x){_ce(x)}});
 }
 </script>
 </body>
