@@ -60,15 +60,15 @@ function altCtx(T){const L=T?.league,pl=L?.fixtures?.played?.total,W=L?.fixtures
  const ap=Math.round((3*(W||0)+(D||0))/(3*pl)*100);return{rank:null,ap,fm:fmBR(L.form),lab:'',tone:'none',so:null}}
 const teamsHtml=s=>{const O=o1x2(s.f.fixture.id);return'<div class="tms'+(s.ctx?.h?.rank||s.ctx?.a?.rank?'':' nork')+'"><div class="tm">'+nmHtml(s.f.teams.home)+cxHtml(s.ctx?.h,{v:O&&O.h,fav:O&&O.fav==='h'})+'</div><div class="tm">'+nmHtml(s.f.teams.away)+cxHtml(s.ctx?.a,{v:O&&O.a,fav:O&&O.fav==='a'})+'</div></div>'};
 /* 1.75: cor fixa por estratégia (sem pares parecidos) e mais escura no tema claro, para ler no fundo branco */
-const SCOL={e_o05ht2:'#f472b6',e_o05ht:'#a3e635',e_lay012:'#fb923c',e_lay01:'#e879f9',lay032:'#fca5a5',lay03:'#94a3b8',e_casa:'#7cc4ff',e_o15:'#ffc857',e_lay10:'#5eead4',e_o05ft:'#b8a4ff',btts_sim:'#d4a373',u25:'#5b8def',bttsn:'#e5e7eb'};
-const SCOL_L={e_o05ht2:'#db2777',e_o05ht:'#65a30d',e_lay012:'#ea580c',e_lay01:'#c026d3',lay032:'#9f1239',lay03:'#64748b',e_casa:'#0284c7',e_o15:'#ca8a04',e_lay10:'#0d9488',e_o05ft:'#7c3aed',btts_sim:'#8b5e34',u25:'#1e40af',bttsn:'#111827'};
+const SCOL={e_o05ht2:'#f472b6',e_o05ht:'#a3e635',e_lay012:'#fb923c',e_lay01:'#e879f9',lay032:'#fca5a5',lay03t:'#4ade80',lay03:'#94a3b8',e_casa:'#7cc4ff',e_o15:'#ffc857',e_lay10:'#5eead4',e_o05ft:'#b8a4ff',btts_sim:'#d4a373',u25:'#5b8def',bttsn:'#e5e7eb'};
+const SCOL_L={e_o05ht2:'#db2777',e_o05ht:'#65a30d',e_lay012:'#ea580c',e_lay01:'#c026d3',lay032:'#9f1239',lay03t:'#15803d',lay03:'#64748b',e_casa:'#0284c7',e_o15:'#ca8a04',e_lay10:'#0d9488',e_o05ft:'#7c3aed',btts_sim:'#8b5e34',u25:'#1e40af',bttsn:'#111827'};
 const scolDark=h=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x*.62).toString(16).padStart(2,'0');return'#'+f(n>>16&255)+f(n>>8&255)+f(n&255)};
 const scol=st=>{if(!st)return'#9aa3a0';const L=document.documentElement.classList.contains('light');if(L&&SCOL_L[st.id])return SCOL_L[st.id];const c=SCOL[st.id]||COLORS[Math.max(0,strats.findIndex(x=>x.id===st.id))%COLORS.length];return L?scolDark(c):c};
 /* ===== Hoje: um cartão por jogo ===== */
 let viewDay=day(),compF=LS.get('rt_compf','all'),qF='',valF=LS.get('rt_valf',false),fimOpen=false;
 const isToday=()=>viewDay===day();
 const isCupF=f=>f._cup!=null?!!f._cup:isCupLabel(lgName(f));
-function saidaTxt(st){const r=st.resultado||{};if(r.tipo!=='lay_placar'&&!hasExit(st))return'';const p=(r.placar||[]).join('x'),o=[];
+function saidaTxt(st){const r=st.resultado||{};if(r.tipo!=='lay_placar'&&!hasExit(st))return'';if(r.trading)return'gol do mandante no 1º tempo: green · 0x0 no intervalo: sair com metade do green · gol da zebra no 1º tempo: sair na odd do 0x2';const p=(r.placar||[]).join('x'),o=[];
  if(Array.isArray(r.saidas)&&r.saidas.length){const G={};r.saidas.forEach(e=>{const k=e.tipo==='ht'?'no intervalo':'aos '+e.min+"'";(G[k]=G[k]||[]).push(e.placar.join('x')+' ('+(e.res>0?'+':'')+String(e.res).replace('.',',')+'%)')});
   return Object.entries(G).map(([k,a])=>k+': sair se '+a.join(' ou ')).join(' · ')}
  if(r.red_se_placar_no_minuto)o.push('sair se estiver '+p+' aos '+r.red_se_placar_no_minuto+"'");

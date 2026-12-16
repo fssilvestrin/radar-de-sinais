@@ -1,3 +1,11 @@
+Versão 1.77.0 — Lay 0x3 · trading
+
+- Estratégia nova nas principais, logo depois do Lay 0x3 v2: Lay 0x3 · trading. Entra antes do jogo e confere pelo método de trading: gol do mandante no 1º tempo = green cheio; 0x0 no intervalo = sai com metade do green; gol da zebra no 1º tempo = sai na odd do 0x2 de antes do jogo, com red = (odd do 0x3 ÷ odd do 0x2 − 1) stake.
+- Filtro novo "0x3 ÷ 0x2" (razão entre as odds do 0x3 e do 0x2 pelo modelo). A estratégia entra com razão até 2,4, a faixa que ficou positiva no backtest de 2022–26.
+- Na conferência, o red usa a sua odd de entrada e a odd do 0x2 da casa antes do jogo; sem a odd da casa, usa as odds do modelo.
+- Avisos de saída (computador e Telegram) quando a zebra marca no 1º tempo (com a odd do 0x2 para sair) e no 0x0 do intervalo.
+- O Lay 0x3 e o Lay 0x3 v2 continuam como estavam.
+
 Versão 1.76.0 — gráfico de pressão mais simples e ajustes do ao vivo
 
 - Gráfico de pressão (card, mesa e lista): traços finos a cada 5 min, mandante para cima e visitante para baixo, sem legenda e sem fundo; ponto amarelo no minuto atual, pontinhos no eixo para os gols e a régua 0' · INT · 90'.

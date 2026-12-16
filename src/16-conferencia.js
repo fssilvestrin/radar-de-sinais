@@ -11,6 +11,8 @@ function noRealOdd(k,e,B){return!!(e&&e.r&&e.r!=='v'&&!e.sh&&strats.some(s=>s.id
 function gamePL(g,h,B){B=B||bets();let pl=0,any=0,nx=0;const R=[];/* 1.66: oportunidades secundárias do jogo também */let A=[];try{if(g.f&&typeof altOf==='function')A=altOf(g)}catch(e){_ce(e)}g.ss.concat(A).forEach(q=>{const e=h[q.k];if(!e||!e.r||!contaNoDia(e))return;/* 1.69: não chegou na odd = fora da conta */if(e.r==='g'||e.r==='r')R.push(e.r);if(e.r==='v')return;const p=sigPL(q.k,e,B);if(p){pl+=p.pl;any=1}else nx++});return{pl,any,nx,R}}
 function oddOfEntry(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].o:null}
 function oddRec(p){try{const st=strats.find(s=>s.id===p.s),k=st&&mktKey(st);if(!k)return null;const d0=new Date(p.d+'T12:00:00');for(const dd of [0,-1,1]){const d=ymd(new Date(d0.getTime()+dd*864e5)),o=oddsDay(d)[p.fid];if(o&&(o.m&&o.m[k]||o.m0&&o.m0[k]))return{k,o}}return null}catch(e){_ce(e);return null}}
+/* 1.77: odds do Lay 0x3 · trading para a conferência: odd do 0x3 em que entrou e odd do 0x2 de antes do jogo (da casa, se houver) */
+function trCtx(p){const c={v:p&&p.v||null};try{const o=oddOfEntry(p)||oddFirst(p);if(o>1)c.o=+o;const R=oddRec(p),m=R&&(R.o.m0||R.o.m),m2=R&&R.o.m;const q=(m&&m['cs0:2'])||(m2&&m2['cs0:2']);if(q&&+q.o>1)c.o02=+q.o}catch(e){_ce(e)}return c}
 function oddBk(p){const R=oddRec(p);return R&&R.o.m&&R.o.m[R.k]?R.o.m[R.k].bk||null:null}
 function oddFirstBk(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?m[R.k].bk||null:null}
 function oddFirst(p){const R=oddRec(p),m=R&&(R.o.m0||R.o.m);return m&&m[R.k]?+m[R.k].o:null}

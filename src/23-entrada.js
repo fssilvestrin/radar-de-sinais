@@ -38,11 +38,13 @@ function hitNotify(){try{if(!hitNew.length)return;const L=hitNew.splice(0);if(cf
 function deskExits(){try{const P=LS.get(PK(),{}),now=Date.now()/1000;let ch=false;const N=[];
  for(const[k,e]of Object.entries(P)){if(!e||e.sh||e.sai||!e.ts||now-e.ts>4*3600)continue;const st=strats.find(s=>s.id===e.s);if(!st)continue;const L=LV[e.fid];if(!L||L.H==null)continue;
   const live=L.st==='1H'||L.st==='2H',el=+L.el||0;
+  /* 1.77: Lay 0x3 · trading: gol da zebra no 1º tempo (sai na odd do 0x2) ou 0x0 no intervalo (green parcial) */
+  if(st.resultado&&st.resultado.trading){const z=(L.st==='1H'||L.st==='HT')&&L.H===0&&L.A===1,o0=L.st==='HT'&&L.H===0&&L.A===0;if(z||o0){const T=trParm(st.resultado,trCtx(e));e.sai={i:'t',t:Date.now(),pl:L.H+'x'+L.A,m:L.st==='HT'?45:el,res:z?T.red:T.part,o02:z?+(T.o/T.R).toFixed(2):null};ch=true;N.push({e,st,x:{tipo:L.st==='HT'?'ht':'min',res:e.sai.res,tr:z?'z':'p'}})}continue}
   exitsOf(st).forEach((x,i)=>{if(e.sai)return;const[eh,ea]=x.placar||[];if(L.H!==eh||L.A!==ea)return;
    const ok=x.tipo==='ht'?L.st==='HT':x.tipo==='min'&&live&&el>=+x.min&&el<=+x.min+5;if(!ok)return;
    e.sai={i,t:Date.now(),pl:L.H+'x'+L.A,m:x.tipo==='ht'?45:el,res:x.res};ch=true;N.push({e,st,x})})}
  if(ch)LS.set(PK(),P);
- if(cfg.ntSai!==false)N.forEach(({e,st,x})=>deskNotify('Saída · '+st.nome,(e.j||'')+' · '+(x.tipo==='ht'?'intervalo ':'aos '+e.sai.m+"' ")+e.sai.pl+' → saída combinada ('+(x.res>0?'+':'')+String(x.res).replace('.',',')+'%). Anote a odd de saída no card.',e.fid))}catch(e){_ce(e)}}
+ if(cfg.ntSai!==false)N.forEach(({e,st,x})=>x.tr?deskNotify('Saída · '+st.nome,(e.j||'')+' · '+(x.tr==='z'?'zebra marcou ('+e.sai.pl+(e.sai.m<45?' aos '+e.sai.m+"'":'')+') → sair na odd do 0x2'+(e.sai.o02?' (~'+oddBR(e.sai.o02)+')':''):'0x0 no intervalo → sair com o green parcial')+'. Anote a odd de saída no card.',e.fid):deskNotify('Saída · '+st.nome,(e.j||'')+' · '+(x.tipo==='ht'?'intervalo ':'aos '+e.sai.m+"' ")+e.sai.pl+' → saída combinada ('+(x.res>0?'+':'')+String(x.res).replace('.',',')+'%). Anote a odd de saída no card.',e.fid))}catch(e){_ce(e)}}
 /* o cenário de saída aconteceu? (gravado ao vivo, ou pela conferência) */
 function saiuDe(k){const e=LS.get(PK(),{})[k]||hist()[k];return!!(e&&(e.sai||/Saída/.test(e.motivo||'')))}
 function moSai(k){const io=moQ('data-moso',k),o=moNum(io&&io.value);if(!(o>=1.01&&o<=1000)){moErr(k,'Digite a odd em que você saiu');if(io)io.focus();return}

@@ -26,7 +26,22 @@ function goalsOf(x){const hid=x.teams?.home?.id,t=e=>(e.time?.elapsed||0)+(e.tim
  const build=flip=>ev.map(e=>{let sd=e.team?.id===hid?'h':'a';if(flip&&e.detail==='Own Goal')sd=sd==='h'?'a':'h';return{sd,min:e.time?.elapsed||0}});
  const fh=x.goals?.home,fa=x.goals?.away,ok=g=>g.filter(q=>q.sd==='h').length===fh&&g.filter(q=>q.sd==='a').length===fa;
  let g=build(false);if(fh!=null&&!ok(g)&&ok(build(true)))g=build(true);return g}
-function judge(rule,x,approx){
+/* 1.77: Lay 0x3 · trading. ctx = {o: odd de entrada, o02: odd do 0x2 antes do jogo, v: métricas}. Resultado em % da responsabilidade:
+   green cheio (sem pl), 0x0 no intervalo = parcial% do green, gol da zebra = −(odd do 0x3 ÷ odd do 0x2 − 1) stake */
+function trParm(rule,ctx){const v=(ctx&&ctx.v)||{};let o=ctx&&ctx.o>1?+ctx.o:(v.p_placar_03>0?100/v.p_placar_03:30);o=Math.max(3,Math.min(500,o));
+ let R=ctx&&ctx.o02>1?o/ctx.o02:(v.razao_03_02>0?+v.razao_03_02:2.4);R=Math.max(1,R);const P=+((rule.trading||{}).parcial??50);
+ return{o,R,part:+(P/(o-1)).toFixed(3),red:-+((R-1)*100/(o-1)).toFixed(3)}}
+function trJudge(rule,x,approx,ctx,st,fin,H,A,ht){const T=trParm(rule,ctx),all=goalsOf(x),sem=!all.length&&H+A>0,g=all.filter(z=>z.min<=45),aft=['HT','2H','ET','BT','P',...FIN].includes(st),pc=v=>String(Math.abs(+v.toFixed(2))).replace('.',',');
+ const G=m=>({r:'g',m}),R=m=>({r:'r',m:m+' · Saída na odd do 0x2 ('+'−'+pc(T.R-1)+' stake)',pl:T.red}),PA=m=>({r:'g',m:m+' · Saída com green parcial (+'+pc(T.part)+'%)',pl:T.part});
+ if(!sem&&g.length)return g[0].sd==='h'?G("Mandante marcou primeiro ("+g[0].min+"')"):R("Zebra marcou primeiro ("+g[0].min+"')");
+ if(!sem){if(!aft)return null;return PA('0x0 no intervalo')}
+ /* sem os lances: vale o placar */
+ if(st==='1H'){if(H>0&&A===0)return G('Mandante marcou primeiro');if(A>0&&H===0)return R('Zebra marcou primeiro');return null}
+ if(!aft)return null;const a=ht?.home,b=ht?.away;
+ if(a==null){if(fin&&H+A===0)return PA('0x0 no intervalo');return null}
+ if(a+b===0)return PA('0x0 no intervalo');if(a>0&&b===0)return G('Mandante marcou primeiro');if(b>0&&a===0)return R('Zebra marcou primeiro');
+ if(!fin||!approx&&!x._noEv)return null;return G('Os dois marcaram no 1º tempo (sem lances na API, conferido como green)')}
+function judge(rule,x,approx,ctx){
  const st=x.fixture?.status?.short,fin=FIN.includes(st),el=x.fixture?.status?.elapsed||0;
  if(VOID.includes(st))return{r:'v'};
  if(!rule||st==='NS'||st==='TBD')return null;
@@ -43,7 +58,7 @@ function judge(rule,x,approx){
    if(after&&H+A-hg>rule.linha)return{r:'g',m:'Gol no 2º tempo'};return fin?{r:'r',m:'Sem gol no 2º tempo ('+fim+')'}:null}
   case'over_ht':{const done=fin||['HT','2H','ET','BT','P'].includes(st),g=st==='1H'||(st==='HT'&&ht?.home==null)?H+A:(ht?.home!=null?ht.home+ht.away:null);/* no intervalo, se a API ainda não preencheu o placar do 1º tempo, vale o placar do jogo */
    if(g!=null&&g>rule.linha)return{r:'g',m:'Gol no 1º tempo'};return done?{r:'r',m:'0x0 no intervalo'}:null}
-  case'lay_placar':{const[ph,pa]=rule.placar,g=goalsOf(x),sem=!g.length&&H+A>0;
+  case'lay_placar':{if(rule.trading)return trJudge(rule,x,approx,ctx,st,fin,H,A,ht);const[ph,pa]=rule.placar,g=goalsOf(x),sem=!g.length&&H+A>0;
    if(Array.isArray(rule.saidas)&&rule.saidas.length){const lb=v=>(v>0?'+':'')+String(v).replace('.',',')+'%';
     const S=rule.saidas.slice().sort((a,b)=>(a.tipo==='ht'?45:+a.min)-(b.tipo==='ht'?45:+b.min));
     for(const e of S){const[eh,ea]=e.placar;let at=null;
@@ -85,12 +100,12 @@ function applyFixtures(map){
  const pend=LS.get(PK(),{}),h=hist(),stm=stats(),reg=LS.get(GK(),{}),base=LS.get(BK2(),{});let n=0;const newK=[],voidK=[];
  map.forEach((x,id)=>{const old=stm[id];stm[id]={s:x.fixture?.status?.short,e:x.fixture?.status?.elapsed,h:x.goals?.home,a:x.goals?.away,t:Date.now()};if(Array.isArray(x.events))stm[id].gl=goalsOf(x).map(q=>[q.min,q.sd]);else if(old&&old.gl&&old.h===stm[id].h&&old.a===stm[id].a)stm[id].gl=old.gl});
  for(const[k,p]of Object.entries(pend)){const x=map.get(p.fid);if(!x)continue;
-  const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x);if(!res)continue;
+  const rule=(strats.find(s=>s.id===p.s)||{}).resultado||p.rule,res=judge(rule,x,false,rule&&rule.trading?trCtx(p):null);if(!res)continue;
   delete pend[k];if(res.r==='v'){voidK.push(k);continue}
   h[k]=Object.assign({},p,{r:res.r,auto:true,motivo:res.m,placar:(x.goals?.home??'')+'x'+(x.goals?.away??''),pl:res.pl??null,oe:oddOfEntry(p),o0:oddFirst(p),bk:oddBk(p),ob:oddFirstBk(p),rv:143});if(Array.isArray(x.events))h[k].gl=goalsOf(x).map(q=>[q.min,q.sd]);{const st0=strats.find(q=>q.id===p.s);if(st0)h[k].mv=mvOf(p.fid,p.d,st0)}if(FIN.includes(x.fixture?.status?.short)&&p.hid&&p.aid)eloLive(p.hid,p.aid,x.goals?.home,x.goals?.away);delete h[k].rule;n++;if(!p.sh)newK.push(k)}
  map.forEach((x,id)=>{const g=reg[id];if(!g)return;const st=x.fixture?.status?.short;
   if(VOID.includes(st)){delete reg[id];return}if(!FIN.includes(st))return;
-  const res={},rp={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true);if(q&&q.r!=='v'){res[s.id]=q.r;if(q.pl!=null&&g.nm&&g.nm[s.id])rp[s.id]=q.pl}});const qn=g.nm&&Object.keys(g.nm).length;base[id]=Object.assign({fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x},qn?{ts:g.ts||null,j:g.j||null,nv:g.nv||{},rp}:{},{sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]});delete reg[id]});
+  const res={},rp={};strats.forEach(s=>{if(!s.resultado)return;const q=judge(s.resultado,x,true,s.resultado.trading?{v:g.x?unpackV(g.x):null}:null);if(q&&q.r!=='v'){res[s.id]=q.r;if(q.pl!=null&&g.nm&&g.nm[s.id])rp[s.id]=q.pl}});const qn=g.nm&&Object.keys(g.nm).length;base[id]=Object.assign({fid:+id,d:g.d,lg:g.lg,res,nm:g.nm||{},x:g.x},qn?{ts:g.ts||null,j:g.j||null,nv:g.nv||{},rp}:{},{sc:[x.goals?.home??null,x.goals?.away??null,x.score?.halftime?.home??null,x.score?.halftime?.away??null]});delete reg[id]});
  {const lim=ymd(new Date(Date.now()-180*864e5)),lv=ymd(new Date(Date.now()-120*864e5));for(const k in base){if(base[k].d<lim)delete base[k];else if(base[k].d<lv&&base[k].x)delete base[k].x}
   try{let sz=JSON.stringify(base).length;if(sz>3.5e6){const ks=Object.keys(base).filter(k=>base[k].x).sort((a,b)=>base[a].d<base[b].d?-1:1);for(const k of ks){if(sz<=3e6)break;sz-=JSON.stringify(base[k].x).length+6;delete base[k].x}}}catch(e){_ce(e)}}
  if(voidK.length){const B=bets();let ch=false;B.forEach(b=>{if(b.k&&voidK.includes(b.k)&&b.res==='a'){b.res='v';b.nota=((b.nota||'')+' · jogo adiado/cancelado').replace(/^ · /,'');ch=true}});if(ch)LS.set(BTK,B)}

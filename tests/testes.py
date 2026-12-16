@@ -22,9 +22,11 @@ async def abrir(p, largura=1340, vista='cards', pre='', mig=False):
     # os testes antigos usam o conjunto de estratégias de antes da 1.53 (a troca tem testes próprios, com mig=True)
     if not mig: await pg.add_init_script("localStorage.getItem('rt_mig23')||localStorage.setItem('rt_mig23','true')")
     # e os de antes da 1.68 usam a ordem de antes das v2 (a 1.68 tem testes próprios, com mig='168')
-    if mig not in ('168', '169'): await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
+    if mig not in ('168', '169', '177'): await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
     # e os de antes da 1.69 ficam sem a revisão dos pares e com o Over 0.5 FT nas principais (a 1.69 tem testes próprios, com mig='169')
-    if mig != '169': await pg.add_init_script("localStorage.getItem('rt_mig29')||(localStorage.setItem('rt_mig29','true'),localStorage.setItem('rt_mig29p','true'))")
+    if mig not in ('169', '177'): await pg.add_init_script("localStorage.getItem('rt_mig29')||(localStorage.setItem('rt_mig29','true'),localStorage.setItem('rt_mig29p','true'))")
+    # e os de antes da 1.77 ficam sem o Lay 0x3 · trading (a 1.77 tem testes próprios, com mig='177')
+    if mig != '177': await pg.add_init_script("localStorage.getItem('rt_mig31')||localStorage.setItem('rt_mig31','true')")
     if pre: await pg.add_init_script(pre)
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
@@ -929,6 +931,38 @@ async def main():
           contaNoDia({alt:true}),contaNoDia({nh:1,sh:true}),contaNaValidacao({alt:true,sh:true},{}),contaNaValidacao({nh:1,sh:true},{sombra:true}),noCardPrincipal({nh:1,sh:true}),noCardSecundaria({nh:1,sh:true,alt:true}),noCardSecundaria({alt:true,sh:true})])"""))
         confere('Status único: cada combinação de marcas vira um estado e as regras de conta/aparece batem', r == ['sinal','sombra','limite','secundaria','secundaria_fora','saiu_da_regra','nao_chegou','nao_chegou',True,False,True,False,True,True,False], r)
         confere('Contas: sem erros', not erros, erros[:3])
+        await b.close()
+
+    print('1.77: Lay 0x3 · trading (saídas do método e razão 0x3 ÷ 0x2)')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
+        r = J(await ev(r"""JSON.stringify((()=>{const F=(st,gh,ga,hh,ha,ev,el)=>({fixture:{status:{short:st,elapsed:el??90}},teams:{home:{id:1},away:{id:2}},goals:{home:gh,away:ga},score:{halftime:{home:hh,away:ha}},events:ev});
+          const G=(t,m)=>({type:'Goal',detail:'Normal Goal',team:{id:t},time:{elapsed:m}});const st=strats.find(s=>s.id==='lay03t'),R=st.resultado,c={o:60,o02:23};
+          const i=strats.findIndex(s=>s.id==='lay03t'),j=strats.findIndex(s=>s.id==='lay032');
+          const ids=['e_o05ht2','e_o05ht','e_lay012','e_lay01','lay032','lay03','e_casa','e_o15','e_lay10','e_o05ft','btts_sim','u25','bttsn','lay03t'];
+          const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],dist=(a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
+          const md=th=>{document.documentElement.classList.toggle('light',th==='light');const C=ids.map(id=>rgb(scol({id})));let m=1e9;for(let a=0;a<C.length;a++)for(let b2=a+1;b2<C.length;b2++)m=Math.min(m,dist(C[a],C[b2]));return Math.round(m)};
+          const d=md('dark'),l=md('light');document.documentElement.classList.remove('light');
+          return{nome:st.nome,ativo:st.ativo&&!st.sombra,depois:i===j+1,cond:st.condicoes.map(c=>c.m+c.op+c.v),met:!!METRICS.razao_03_02&&VK.includes('razao_03_02'),d,l,
+           casa:judge(R,F('FT',2,1,1,0,[G(1,20),G(2,60),G(1,80)]),false,c),
+           zebra:judge(R,F('FT',2,1,0,1,[G(2,30),G(1,50),G(1,70)]),false,c),
+           ht00:judge(R,F('HT',0,0,0,0,[],45),false,c),
+           ft2t:judge(R,F('FT',0,3,0,0,[G(2,50),G(2,60),G(2,70)]),false,c),
+           vivo:judge(R,F('1H',0,0,null,null,[],30),false,c),
+           semLances:judge(R,F('FT',0,2,0,1,[]),false,c),
+           modelo:judge(R,F('FT',0,1,0,1,[G(2,10)]),false,{v:{razao_03_02:2,p_placar_03:4}}),
+           ambos:judge(R,F('FT',1,1,1,1,[]),false,c),ambosAprox:judge(R,F('FT',1,1,1,1,[]),true,c),
+           txt:saidaTxt(st)}})())"""))
+        confere('1.77: a estratégia Lay 0x3 · trading entra ativa, logo depois do Lay 0x3 v2, com o filtro da razão até 2,4', r['nome'] == 'Lay 0x3 · trading' and r['ativo'] and r['depois'] and 'razao_03_02<=2.4' in r['cond'] and r['met'], r)
+        confere('1.77: a cor nova fica bem diferente das outras 13 nos dois temas', r['d'] >= 45 and r['l'] >= 45, r)
+        confere('1.77: mandante marca primeiro no 1º tempo = green cheio (sem saída)', r['casa']['r'] == 'g' and r['casa'].get('pl') is None, r['casa'])
+        confere('1.77: zebra marca primeiro = red na odd do 0x2 (60 ÷ 23 → −2,73% da responsabilidade, como no exemplo)', r['zebra']['r'] == 'r' and abs(r['zebra']['pl'] + 2.727) < .01 and 'Saída na odd do 0x2' in r['zebra']['m'], r['zebra'])
+        confere('1.77: 0x0 no intervalo = metade do green (+0,85%), mesmo que o jogo termine 0x3 depois', r['ht00']['r'] == 'g' and abs(r['ht00']['pl'] - .847) < .01 and r['ft2t']['r'] == 'g' and abs(r['ft2t']['pl'] - .847) < .01, [r['ht00'], r['ft2t']])
+        confere('1.77: no 1º tempo sem gol ainda não decide', r['vivo'] is None, r['vivo'])
+        confere('1.77: sem os lances, vale o placar do intervalo; sem a odd da casa, usa a odd e a razão do modelo', r['semLances']['r'] == 'r' and r['modelo']['r'] == 'r' and abs(r['modelo']['pl'] + 100/24) < .01, [r['semLances'], r['modelo']])
+        confere('1.77: os dois marcaram no 1º tempo e sem lances: espera os lances; no backtest conta como green', r['ambos'] is None and r['ambosAprox']['r'] == 'g', [r['ambos'], r['ambosAprox']])
+        confere('1.77: o card explica as três saídas', 'odd do 0x2' in r['txt'] and 'intervalo' in r['txt'] and 'mandante' in r['txt'], r['txt'])
+        confere('1.77: sem erros', not erros, erros[:3])
         await b.close()
 
     print('1.75: auditoria — contraste, tipografia, cores, temporadas, ordem e Banca')

@@ -43,7 +43,7 @@ function btPois(v,hp,ap){const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);
  if(![v.h_gols_pro_casa,v.h_gols_contra_casa,v.a_gols_pro_fora,v.a_gols_contra_fora].every(x=>x!=null))return;
  const hgp=sh(v.h_gols_pro_casa,hp,1.45),hgc=sh(v.h_gols_contra_casa,hp,1.15),agp=sh(v.a_gols_pro_fora,ap,1.15),agc=sh(v.a_gols_contra_fora,ap,1.45);
  const lh=(hgp+agc)/2,la=(agp+hgc)/2,lt=lh+la;
- v.media_gols_esperada=lt;v.p_gol_ht=(1-Math.exp(-lt*0.45))*100;v.p_placar_01=pois(lh,0)*pois(la,1)*100;v.p_placar_03=pois(lh,0)*pois(la,3)*100;v.p_placar_10=pois(lh,1)*pois(la,0)*100;
+ v.media_gols_esperada=lt;v.p_gol_ht=(1-Math.exp(-lt*0.45))*100;v.p_placar_01=pois(lh,0)*pois(la,1)*100;v.p_placar_03=pois(lh,0)*pois(la,3)*100;v.p_placar_10=pois(lh,1)*pois(la,0)*100;if(la>0)v.razao_03_02=Math.round(300/la)/100;
  v.p_over25=(1-pois(lt,0)-pois(lt,1)-pois(lt,2))*100;v.p_over15=(1-pois(lt,0)-pois(lt,1))*100;
  v.p_placar_00=pois(lh,0)*pois(la,0)*100;v.p_placar_11=pois(lh,1)*pois(la,1)*100;v.p_under25=100-v.p_over25;v.p_under35=(pois(lt,0)+pois(lt,1)+pois(lt,2)+pois(lt,3))*100;v.p_gol_2t=(1-Math.exp(-lt*.55))*100;
  let ph=0,pa=0;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=pois(lh,i)*pois(la,j);if(i>j)ph+=p;else if(j>i)pa+=p}v.prob_casa=ph*100;v.prob_fora=pa*100;
@@ -97,7 +97,7 @@ function btFo(x){const g=btEv&&x.fid?btEv[x.fid]:null;if(!g||!g.length)return x.
 /* lays: jogo sem o minuto dos gols em que a saída pode ter acontecido fica de fora (antes era estimado pelo placar e inflava o acerto) */
 function layAmb(r,f){const H=f.goals.home,A=f.goals.away,hh=f.score.halftime.home,ha=f.score.halftime.away,[ph,pa]=r.placar||[];if(H==null||A==null||!H&&!A)return false;
  if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
- if(r.red_se_visitante_marcar_primeiro_ht&&hh>0&&ha>0)return true;
+ if((r.red_se_visitante_marcar_primeiro_ht||r.trading)&&hh>0&&ha>0)return true;
  if(r.red_se_placar_no_minuto&&!(H===ph&&A===pa)&&H>=ph&&A>=pa&&(hh==null||hh<=ph&&ha<=pa))return true;return false}
 /* 1.53: jogo sem o minuto dos gols em que a saída pode ter acontecido não sai mais da conta (tirar esses jogos inflava o acerto,
    porque são justamente os de maior chance de saída). Entra com um resultado estimado: a mesma distribuição dos jogos com o
@@ -107,7 +107,7 @@ var btEst=0;
 function btFill(){const ss=strats.filter(s=>s.resultado),k=JSON.stringify(ss.map(s=>[s.id,s.resultado]))+':'+(btEv?Object.keys(btEv).length:0);if(k===btKey)return;btKey=k;
  const amb=[],ref={},key=f=>(f.score.halftime.home??'?')+'-'+(f.score.halftime.away??'?')+'|'+f.goals.home+'-'+f.goals.away,key2=f=>f.goals.home+'-'+f.goals.away;
  const addRef=(sid,kk,q)=>{const R=ref[sid]=ref[sid]||{},o=R[kk]=R[kk]||{n:0,m:{}},c=q.r+'|'+(q.pl==null?'':q.pl);o.n++;o.m[c]=(o.m[c]||0)+1};
- btRecs.forEach(x=>{x.res={};x.pl={};if(x.est)delete x.est;const fo=btFo(x),ev=!!fo.events;ss.forEach(s=>{const a=layAmb(s.resultado,fo);if(!ev&&a){amb.push([x,s,fo]);return}const q=judge(s.resultado,fo,true);if(q&&q.r!=='v'){x.res[s.id]=q.r;if(q.pl!=null)x.pl[s.id]=q.pl;if(ev&&a){addRef(s.id,key(fo),q);addRef(s.id,'*'+key2(fo),q)}}})});
+ btRecs.forEach(x=>{x.res={};x.pl={};if(x.est)delete x.est;const fo=btFo(x),ev=!!fo.events;ss.forEach(s=>{const a=layAmb(s.resultado,fo);if(!ev&&a){amb.push([x,s,fo]);return}const q=judge(s.resultado,fo,true,s.resultado.trading?{v:unpackV(x.x)}:null);if(q&&q.r!=='v'){x.res[s.id]=q.r;if(q.pl!=null)x.pl[s.id]=q.pl;if(ev&&a){addRef(s.id,key(fo),q);addRef(s.id,'*'+key2(fo),q)}}})});
  btEst=0;amb.forEach(([x,s,fo])=>{const R=ref[s.id]||{},o=(R[key(fo)]&&R[key(fo)].n>=5?R[key(fo)]:null)||(R['*'+key2(fo)]&&R['*'+key2(fo)].n>=5?R['*'+key2(fo)]:null);if(!o)return;
   let u=h01(String(x.fid||x.d+x.fo.goals.home)+':'+s.id)*o.n;for(const c in o.m){u-=o.m[c];if(u<0){const[r,pl]=c.split('|');x.res[s.id]=r;if(pl!=='')x.pl[s.id]=+pl;(x.est=x.est||{})[s.id]=1;btEst++;break}}});
  btCalib()}
@@ -123,7 +123,7 @@ function btRecPass(st,x,xx){if(!xx)return false;let v=unpackV(xx);if(x&&x.fid&&o
 function btAmb(x){const f=x.fo,H=f.goals.home,A=f.goals.away,hh=f.score.halftime.home,ha=f.score.halftime.away;if(H==null||A==null||!H&&!A)return false;
  return strats.some(s=>{const r=s.resultado||{};if(r.tipo!=='lay_placar'&&!(Array.isArray(r.saidas)&&r.saidas.length))return false;if(!btRecPass(s,x,x.x)&&!btRecPass(s,x,x.xd))return false;const[ph,pa]=r.placar||[];
   if(Array.isArray(r.saidas)&&r.saidas.some(e=>e.tipo==='min'&&!(H===e.placar[0]&&A===e.placar[1])&&H>=e.placar[0]&&A>=e.placar[1]&&(hh==null||hh<=e.placar[0]&&ha<=e.placar[1])))return true;
-  if(r.red_se_visitante_marcar_primeiro_ht&&hh>0&&ha>0)return true;
+  if((r.red_se_visitante_marcar_primeiro_ht||r.trading)&&hh>0&&ha>0)return true;
   if(r.red_se_placar_no_minuto&&!(H===ph&&A===pa)&&H>=ph&&A>=pa&&(hh==null||hh<=ph&&ha<=pa))return true;return false})}
 let btNm=null;
 async function btEvLoad(){if(!btNm){try{btNm=(await idb.get('btnm'))||{}}catch(e){btNm={}}}if(btEv)return btEv;try{btEv=(await idb.get('btev'))||{}}catch(e){btEv={}}return btEv}
@@ -194,7 +194,7 @@ function dcProbs(F,hid,aid){if(!F||(F.n[hid]||0)<3||(F.n[aid]||0)<3)return null;
  for(let i=0;i<=10;i++){P[i]=[];for(let j=0;j<=10;j++){let p=pois(l,i)*pois(u,j);if(i<2&&j<2)p*=i===0&&j===0?1-l*u*r:i===0?1+l*r:j===0?1+u*r:1-r;P[i][j]=Math.max(0,p);s+=P[i][j]}}
  let o15=0,o25=0,o35=0,bt=0,ph=0,pa=0;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=P[i][j]/s;if(i+j>1)o15+=p;if(i+j>2)o25+=p;if(i+j>3)o35+=p;if(i&&j)bt+=p;if(i>j)ph+=p;else if(j>i)pa+=p}
  return{media_gols_esperada:r1(l+u),p_gol_ht:r1((1-Math.exp(-(l+u)*.45))*100),p_over15:r1(o15*100),p_over25:r1(o25*100),btts_est:r1(bt*100),
-  p_placar_01:r1(P[0][1]/s*100),p_placar_03:r1(P[0][3]/s*100),p_placar_10:r1(P[1][0]/s*100),prob_casa:r1(ph*100),prob_fora:r1(pa*100),
+  p_placar_01:r1(P[0][1]/s*100),p_placar_03:r1(P[0][3]/s*100),razao_03_02:P[0][3]>0?Math.round(P[0][2]/P[0][3]*100)/100:null,p_placar_10:r1(P[1][0]/s*100),prob_casa:r1(ph*100),prob_fora:r1(pa*100),
   p_placar_00:r1(P[0][0]/s*100),p_placar_11:r1(P[1][1]/s*100),p_under25:r1((1-o25)*100),p_under35:r1((1-o35)*100),p_btts_nao:r1((1-bt)*100),p_gol_2t:r1((1-Math.exp(-(l+u)*.55))*100)}}
 /* liga: médias da temporada e comparação do jogo com a liga */
 function lgApply(v,lg){if(!lg||lg.N<20)return;v.liga_media_gols=r1(lg.gpg);v.liga_btts_pct=r1(lg.btts);v.liga_over25_pct=r1(lg.o25);

@@ -57,6 +57,9 @@ async function tgExits(map){if(demo()||!tgOk()||!cfg.tgSaida)return;const pend=L
  for(const[k,p]of Object.entries(pend)){if(p.sh||now0-p.ts>4*3600)continue;const st=strats.find(s=>s.id===p.s);if(!st)continue;const x=map.get(p.fid);if(!x)continue;
   const F=tgFind(k),G=F&&F.G;if(G&&(G.ans||{})[k]==='n')continue;
   const ss=x.fixture?.status?.short,el=x.fixture?.status?.elapsed??0,H=x.goals?.home,A=x.goals?.away;if(H==null)continue;
+  if(st.resultado&&st.resultado.trading){const z=(ss==='1H'||ss==='HT')&&H===0&&A===1,o0=ss==='HT'&&H===0&&A===0,id=k+'|t';if((z||o0)&&!done.has(id)){const T=trParm(st.resultado,trCtx(p));
+   const msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\n'+(z?'Zebra marcou ('+H+'x'+A+(ss==='1H'?' aos '+el+"'":'')+') → sair na odd do 0x2 (~'+oddBR(T.o/T.R)+')':'0x0 no intervalo → sair com o green parcial');
+   const j=await tgCall('sendMessage',{chat_id:cfg.tgChat,text:msg,reply_to_message_id:G&&G.mid||undefined,allow_sending_without_reply:true});if(j&&j.ok){done.add(id);ch=true}}continue}
   for(const[i,e]of exitsOf(st).entries()){const id0=k+'|'+i;if(done.has(id0))continue;let id=id0;const[eh,ea]=e.placar,hit=H===eh&&A===ea,res=(e.res>0?'+':'')+String(e.res).replace('.',',')+'%';let msg='';
    if(e.tipo==='ht'&&ss==='HT'&&hit)msg='🚪 SAIA AGORA · '+st.nome+'\n'+(p.j||'')+'\nIntervalo '+H+'x'+A+' → saída combinada ('+res+' '+(isLay(st)?'da responsabilidade':'da entrada')+')';
    else if(e.tipo==='min'){const m=+e.min,live=ss==='1H'||ss==='2H';if(live&&el>=m-8&&el<m&&hit&&!done.has(id0+'|w')){id=id0+'|w';msg='⚠️ ATENÇÃO À SAÍDA · '+st.nome+'\n'+(p.j||'')+'\n'+H+'x'+A+' aos '+el+"' — se continuar assim, sair aos "+m+"' ("+res+' '+(isLay(st)?'da responsabilidade':'da entrada')+')'}

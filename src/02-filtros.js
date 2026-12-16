@@ -24,6 +24,7 @@ const NEWM={
  ml_prob:['Prob. do modelo ML','Chance de a estratégia dar Green pelo modelo ML (aprendido no backtest), %. Só vale onde o modelo está ligado em Análises; sem modelo, o filtro não barra e o sinal avisa'],
  ml_valor:['Valor do modelo ML','Chance do modelo ML menos a chance que a odd do mercado dá para a estratégia ganhar, em pontos. Positivo = o ML vê valor. Sem odd ou sem modelo, não barra'],
  merc_casa:['Mandante pelo mercado','Chance de vitória do mandante pela odd 1X2 antes do jogo, %. Acima de ~50 = mandante favorito; abaixo de ~35 = visitante favorito. Sem odd, usa a chance do modelo e o sinal avisa'],
+ razao_03_02:['0x3 ÷ 0x2','Odd do placar 0x3 dividida pela odd do 0x2 (modelo). No Lay 0x3 · trading é o tamanho do red quando a zebra marca primeiro e você sai na odd do 0x2: red = razão − 1 stake. Quanto menor, melhor'],
  p_over05:['Over 0,5 (modelo)','Prob. (modelo) de sair pelo menos 1 gol no jogo, % — o inverso do placar 0x0']};
 Object.entries(NEWM).forEach(([k,[l,d]])=>{if(!(k in METRICS)){METRICS[k]=d;VK.push(k)}LBL[k]=l});
 /* métricas de mercado: sem odd, a condição passa (não limita os jogos por falta de dado) */

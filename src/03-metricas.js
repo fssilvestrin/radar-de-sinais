@@ -17,7 +17,7 @@ function metrics(p){
   const K=2,sh=(x,n,pr)=>((n||0)*x+K*pr)/((n||0)+K);/* puxa médias de amostra pequena para a média típica (casa 1,45 x fora 1,15) */
   const hgp=sh(v.h_gols_pro_casa,hp,1.45),hgc=sh(v.h_gols_contra_casa,hp,1.15),agp=sh(v.a_gols_pro_fora,ap,1.15),agc=sh(v.a_gols_contra_fora,ap,1.45);
   const lh=(hgp+agc)/2,la=(agp+hgc)/2,lt=lh+la;
-  v.media_gols_esperada=lt;v.p_gol_ht=(1-Math.exp(-lt*0.45))*100;v.p_placar_01=pois(lh,0)*pois(la,1)*100;v.p_placar_03=pois(lh,0)*pois(la,3)*100;
+  v.media_gols_esperada=lt;v.p_gol_ht=(1-Math.exp(-lt*0.45))*100;v.p_placar_01=pois(lh,0)*pois(la,1)*100;v.p_placar_03=pois(lh,0)*pois(la,3)*100;if(la>0)v.razao_03_02=Math.round(300/la)/100;
   v.p_over25=(1-pois(lt,0)-pois(lt,1)-pois(lt,2))*100;v.p_over15=(1-pois(lt,0)-pois(lt,1))*100;v.p_placar_10=pois(lh,1)*pois(la,0)*100;
   v.p_placar_00=pois(lh,0)*pois(la,0)*100;v.p_over05=100-v.p_placar_00;v.p_placar_11=pois(lh,1)*pois(la,1)*100;v.p_under25=100-v.p_over25;v.p_under35=(pois(lt,0)+pois(lt,1)+pois(lt,2)+pois(lt,3))*100;v.p_gol_2t=(1-Math.exp(-lt*.55))*100;
   let bt=(1-Math.exp(-lh))*(1-Math.exp(-la))*100;
