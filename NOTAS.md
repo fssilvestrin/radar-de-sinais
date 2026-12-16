@@ -1,3 +1,10 @@
+Versão 1.74.0 — pressão ao vivo, odd da casa nos lays, reação do mandante
+
+- Faixa "Pressão a cada 5 min" logo abaixo do placar, no card e na mesa (na lista, uma versão compacta): barras do mandante para cima e do visitante para baixo, com os gols marcados. Barra mais forte = o time produziu 1,5x ou mais do que se esperava dele antes do jogo. Sai das fotos que o app já grava a cada leitura ao vivo.
+- Lays: quando a odd ao vivo (de casa de apostas, não da exchange) fica mais de 25% abaixo da justa ao vivo, ela não conta como "chegou" nem como melhor odd. A coluna Ao vivo fica amarela com "casa" e aparece o aviso "Odd da casa X% abaixo da justa ao vivo · não conta como chegou".
+- Lays de placar com o mandante sem gol (Lay 0x1, Lay 0x3): "Reação do mandante depois do gol", comparando a pressão dele depois do gol sofrido com os 10 minutos antes (reagiu, reação moderada ou sem reação).
+- Lays de placar: "Chance de seguir 0x1 até a saída (70')" (ou até o intervalo / até o fim, conforme a regra de saída da estratégia).
+
 Versão 1.73.0 — aba Quase sinais
 
 - Nova aba "Quase sinais" no menu Operar, entre Hoje e Minha banca: os jogos barrados por um único filtro de uma estratégia ligada, com Ontem, Hoje e Amanhã (Amanhã usa a prévia).

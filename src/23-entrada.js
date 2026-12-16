@@ -14,7 +14,8 @@ function hitScan(){try{const P=LS.get(PK(),{}),d0=day();if(!hitOn(d0))return;con
  for(const k in P){const e=P[k];if(!e||e.d!==d0||e.r)continue;if(e.hit&&!e.best)continue;const st=strats.find(x=>x.id===e.s);if(!st)continue;
   if(entLim(st)==null){e.hit={o:null,t:Date.now(),m:null,sem:1};ch=true;continue}
   const fid=e.fid??String(k).split(':')[0],mk=mktKey(st);if(!mk)continue;let o=null,m=null;
-  const lv=LVO[fid];if(lv&&lv.m&&lv.m[mk]>1&&Date.now()-lv.t<6*60e3){o=lv.m[mk];const L=LV[fid];m=L?(L.st==='HT'?45:+L.el||0):null}
+  const lv=LVO[fid];if(lv&&lv.m&&lv.m[mk]>1&&Date.now()-lv.t<6*60e3){o=lv.m[mk];const L=LV[fid];m=L?(L.st==='HT'?45:+L.el||0):null;
+   /* 1.74: lay com odd da casa bem abaixo da justa ao vivo não conta (nem como melhor odd) */if(typeof covOf==='function'){const cv=covOf(st,fid,o);if(cv){if(!e.cov||e.cov.o!==o){e.cov={o,f:Math.round(cv.f*100)/100,m,t:Date.now()};ch=true}o=null}}}
   else if(!(e.ts&&now>=e.ts)){const q=O[fid];if(q&&q.m&&q.m[mk]>1){o=q.m[mk];m=0}}
   if(o>1){if(!e.os){e.os=1;ch=true}
    /* 1.72: melhor odd vista enquanto não chega (back: a maior; lay: a menor) */

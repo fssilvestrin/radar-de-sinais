@@ -931,6 +931,38 @@ async def main():
         confere('Contas: sem erros', not erros, erros[:3])
         await b.close()
 
+    print('1.74: pressão a cada 5 min, odd da casa nos lays, reação do mandante, chance de o placar seguir')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
+        await ev("moSt().secAll=1")
+        await ev("(()=>{cfg.hit0=day();['e_casa','e_lay01'].forEach(id=>{const s=strats.find(x=>x.id===id);s.condicoes=[];s.copas=true;s.ativo=true;s.sombra=false});cfg.par2=['e_lay01>e_casa'];LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg)})()")
+        await analisar(pg, ev)
+        r = J(await ev(r"""(()=>{const now=Math.floor(Date.now()/1000),fid=1;sigs.forEach(s=>{if(s.f.fixture.id==fid)s.f.fixture.timestamp=now-62*60});
+ const P=LS.get(PK(),{});Object.values(P).forEach(e=>{if(e.fid==fid){e.ts=now-62*60;delete e.hit;delete e.best}});LS.set(PK(),P);
+ const snaps=[];let hx=0,ax=0,hs=[0,0,0],as=[0,0,0];for(let m=2;m<=55;m+=3){const k=m<23?.025:.06;hx+=k*3*(m%2?1.2:.8);ax+=(m<23?.03:.012)*3;hs=[hs[0]+(m<23?.5:1.2)|0,Math.round(hx*3),Math.round(m/7)];as=[Math.round(ax*9),Math.round(ax*3),Math.round(m/40)];
+  snaps.push([now-(55-m)*60,m,0,m>=23?1:0,+hx.toFixed(2),+ax.toFixed(2),null,0,[hs[0],hs[1],hs[2],as[0],as[1],as[2]]])}
+ const L=LS.get('rt_lvlog',{});L[fid]={d:day(),s:snaps};LS.set('rt_lvlog',L);
+ const S=stats();S[fid]={s:'2H',e:55,h:0,a:1,t:Date.now(),gl:[[23,'a']]};LS.set(SK(),S);
+ LV[fid]={t:Date.now(),el:55,st:'2H',H:0,A:1,S:{h:{sh:14,sog:5,ck:8,xg:hx},a:{sh:5,sog:2,ck:1,xg:ax}},red:{h:0,a:0},rm:[]};
+ const st=strats.find(x=>x.id==='e_lay01');LVO[fid]={t:Date.now(),m:{[mktKey(st)]:3.2}};hitScan();render();
+ const k=fid+':e_lay01',e=LS.get(PK(),{})[k]||hist()[k]||{};return JSON.stringify({hit:e.hit||null,cov:e.cov||null,fair:fairLive(sigs.find(s=>s.k===k)||{f:{fixture:{id:0}}}),pz:!!document.querySelector('.pz'),cvl:(document.querySelector('.cvl')||{}).textContent||'',lvx:[...document.querySelectorAll('.lvx')].map(x=>x.textContent)})})()"""))
+        confere('1.74: lay com odd ao vivo da casa muito abaixo da justa ao vivo não marca "chegou" e guarda o motivo', r['hit'] is None and r['cov'] and r['cov']['o'] == 3.2, r)
+        r = J(await ev("""(()=>{moSt().secAll=1;moSt().open={'1:e_lay01':1};render();const c=document.querySelector('article.card[data-fid="1"]');
+          return JSON.stringify({cols:c.querySelectorAll('.pz .pz-c').length,goal:!!c.querySelector('.pz-gl'),cvl:[...c.querySelectorAll('.cvl')].map(x=>x.textContent),ag:c.querySelectorAll('.oc.ag.cv').length,lvx:[...c.querySelectorAll('.lvx')].map(x=>x.textContent)})})()"""))
+        confere('1.74: card mostra a pressão em 18 blocos de 5 min com o gol marcado', r['cols'] == 18 and r['goal'], r)
+        confere('1.74: aviso "Odd da casa X% abaixo da justa · não conta como chegou" e a odd ao vivo marcada como de casa', any('não conta como' in t for t in r['cvl']) and r['ag'] >= 1, r)
+        confere('1.74: reação do mandante depois do gol sofrido', any('Reação do' in t and 'pressão que antes' in t for t in r['lvx']), r)
+        confere('1.74: chance de o 0x1 seguir até a saída dos 70\'', any("Chance de seguir 0x1 até a saída (70')" in t for t in r['lvx']), r)
+        r = J(await ev("""(()=>{const k='1:e_lay01',P=LS.get(PK(),{}),H=hist(),e=P[k]||H[k];delete e.hit;delete e.cov;delete e.best;if(P[k])LS.set(PK(),P);else LS.set(HK(),H);const st=strats.find(x=>x.id==='e_lay01'),f=covOf(st,1,1.01);
+          const p=pLiveC(st,vOfFid(1),LV[1]),fair=1/p;LVO[1]={t:Date.now(),m:{[mktKey(st)]:Math.min(entLim(st),+(fair*.95).toFixed(2))}};hitScan();const e2=LS.get(PK(),{})[k]||hist()[k];return JSON.stringify({hit:!!(e2&&e2.hit),fair})})()"""))
+        confere('1.74: com a odd da casa perto da justa, o lay continua marcando "chegou"', r['hit'], r)
+        for v in ('mesa', 'list'):
+            await ev(f"view='{v}';LS.set('rt_view','{v}');msSel=1;render()"); await pg.wait_for_timeout(400)
+            n = await ev("document.querySelectorAll('.pz .pz-c').length")
+            confere(f'1.74: faixa de pressão também na {v}', n >= 18, n)
+        confere('1.74: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.73: aba Quase sinais')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='169')
@@ -1003,7 +1035,7 @@ async def main():
         await pg.mouse.click(cb['x'] + cb['width'] - 2, cb['y'] + cb['height'] / 2); await pg.wait_for_timeout(300)
         r = await ev("document.querySelector('article.card [data-secg]').getAttribute('aria-expanded')")
         confere('1.72: clicar na setinha (na ponta direita) abre as oportunidades secundárias', r == 'true', r)
-        r = J(await ev(r"""JSON.stringify((()=>{const P=LS.get(PK(),{}),k=Object.keys(P).find(x=>x.startsWith('2:'));if(!k)return{k:null};const st=strats.find(s=>s.id===P[k].s),lay=isLay(st),L=entLim(st);delete P[k].hit;delete P[k].best;P[k].ts=Math.floor(Date.now()/1000)-30*60;LS.set(PK(),P);
+        r = J(await ev(r"""JSON.stringify((()=>{COV_LIM=.99;/* 1.74: o aviso de odd da casa fica de fora deste teste */const P=LS.get(PK(),{}),k=Object.keys(P).find(x=>x.startsWith('2:'));if(!k)return{k:null};const st=strats.find(s=>s.id===P[k].s),lay=isLay(st),L=entLim(st);delete P[k].hit;delete P[k].best;P[k].ts=Math.floor(Date.now()/1000)-30*60;LS.set(PK(),P);
           const mk=mktKey(st),v1=lay?L+9:L-.2,v2=lay?L+4:L-.1,v3=lay?L+12:L-.3;LV['2']={st:'1H',el:30,H:0,A:0,t:Date.now()};const run=v=>{LVO['2']={t:Date.now(),m:{[mk]:v}};hitScan()};run(v1);run(v2);run(v3);const e=LS.get(PK(),{})[k];
           moSt().secAll=1;render();const el=document.querySelector('.sgb[data-k="'+k+'"] .ensub.bst');return{k,lay,best:e.best&&e.best.o,v2,hit:!!e.hit,txt:el?el.textContent:''}})())"""))
         confere('1.72: enquanto não chega, guarda a melhor odd vista (back: a maior; lay: a menor) e mostra embaixo da Entrada', r['k'] is None or (abs(r['best'] - r['v2']) < 1e-9 and not r['hit'] and ('máx.' in r['txt'] or 'mín.' in r['txt'])), r)

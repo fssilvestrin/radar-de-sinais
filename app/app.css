@@ -2569,3 +2569,29 @@ html.light #vHoje .tools .view button[aria-pressed=true]::after{background:var(-
 #vQs #allG{margin-top:26px}
 @media(max-width:900px){#vQs .qs-row{grid-template-columns:44px minmax(0,1fr) 110px;grid-template-areas:'h j r' 's s s';row-gap:8px}#vQs .qs-h{grid-area:h}#vQs .qs-j{grid-area:j}#vQs .qs-res{grid-area:r}#vQs .qs-s{grid-area:s}#vQs .qs-o{display:none}}
 .kpis4.qs-k>.kpi>b .qs-kg,.kpis4.qs-k>.kpi>b .qs-kr{font:inherit!important;display:inline!important;color:var(--g)!important}.kpis4.qs-k>.kpi>b .qs-kr{color:var(--r)!important}
+/* ===== 1.74 · Pressão a cada 5 min, odd da casa nos lays, reação do mandante, chance do placar seguir ===== */
+.pz{margin:8px 0 2px}
+.pz-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-2xs);color:var(--dim);margin-bottom:4px}
+.pz-lg{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pz-lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-left:6px}.pz-lg i.h{background:var(--g)}.pz-lg i.a{background:var(--line3)}
+.pz-g{position:relative;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;height:46px;border-top:1px solid transparent}
+.pz-g::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2);pointer-events:none}
+.pz-c{display:flex;flex-direction:column;min-width:0}
+.pz-c .t,.pz-c .b{flex:1;display:flex;min-height:0}.pz-c .t{align-items:flex-end}.pz-c .b{align-items:flex-start}
+.pz-c i{display:block;width:100%;border-radius:2px}
+.pz-c i.h{background:rgba(var(--pos-rgb),.45)}.pz-c i.h.s{background:var(--g)}
+.pz-c i.a{background:var(--line3)}.pz-c i.a.s{background:var(--mute)}
+.pz-c.nd .t{border-bottom:1px dashed var(--line2)}
+.pz-ht{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--line3);pointer-events:none}
+.pz-gl{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px solid var(--r);pointer-events:auto;cursor:default}
+.pz-gl.h{border-left-color:var(--g)}
+.pz.cp{margin:5px 0 0;width:180px;max-width:100%}.pz.cp .pz-g{height:22px;gap:1px}
+.oc.ag.cv{border-color:rgba(var(--gold-rgb),.45)!important}.oc.ag.cv b{color:var(--gold)!important}
+.cvl{margin:6px 0 0;padding:6px 10px;border-radius:var(--r-sm);background:rgba(var(--gold-rgb),.1);color:var(--gold);font-size:var(--fs-xs);font-weight:500;line-height:1.35}
+.lvxs{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}
+.lvx{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--mute)}
+.lvx>span:first-child{flex:none}
+.lvx .rx{font-size:var(--fs-xs);font-weight:600;border-radius:var(--r-sm);padding:3px 8px;background:var(--s3);color:var(--ink)}
+.lvx .rx.ok{background:var(--gbg);color:var(--g)}.lvx .rx.no{background:var(--rbg);color:var(--r)}
+.lvbar{flex:1;min-width:60px;max-width:180px;height:6px;border-radius:4px;background:var(--s3);overflow:hidden}.lvbar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.lvx>b{color:var(--ink);font-variant-numeric:tabular-nums}
