@@ -346,7 +346,7 @@ async def main():
         r = J(await ev("""(()=>{const id=document.querySelector('.ms-row .fav').dataset.fav;document.querySelector('.ms-row .fav[data-fav="'+id+'"]').click();const sec=document.querySelector('.ms-sec.fv'),first=document.querySelector('.ms-l .ms-row .ms-hit').dataset.msf;const on=isFav(id);document.querySelector('.ms-row .fav[data-fav="'+id+'"]').click();return JSON.stringify({on,sec:!!sec,first:first===id,off:!isFav(id)})})()"""))
         confere('favoritar sobe o jogo para "Acompanhando" e desfavoritar tira', r['on'] and r['sec'] and r['first'] and r['off'], r)
         r = J(await ev("""JSON.stringify({tabs:[...document.querySelectorAll('.side .tabs a,.side .tabs>button')].filter(a=>a.offsetParent).map(a=>a.textContent.trim()),bar:getComputedStyle(document.querySelector('#req>i')).display,k:[...document.querySelectorAll('#vHoje .kpi')].filter(k=>k.offsetParent).map(k=>k.id)})"""))
-        confere('menu lateral da 1.34 em 4 grupos, API com barrinha e 4 números no Hoje', r['tabs'][:4] == ['Hoje', 'Quase sinais', 'Minha banca', 'Desempenho'] and 'Ajustes' in r['tabs'] and r['bar'] != 'none' and r['k'] == ['', 'kRes', 'kMes', 'kExp'], r)
+        confere('menu lateral da 1.34 em 4 grupos, API com barrinha e 4 números no Hoje', r['tabs'][:5] == ['Hoje', 'Quase sinais', 'Minha banca', 'Calculadora', 'Desempenho'] and 'Ajustes' in r['tabs'] and r['bar'] != 'none' and r['k'] == ['', 'kRes', 'kMes', 'kExp'], r)
         await ev("location.hash='#estrategias'"); await pg.wait_for_timeout(500)
         r = J(await ev("""(()=>{stOpen=null;stratsUI();return JSON.stringify({n:document.querySelectorAll('#sl article.stc.str').length,lim:document.querySelectorAll('#sl .str-h .str-c').length})})()"""))
         confere('Estratégias em linhas com entrada, acerto e resultado por entrada à vista', r['n'] >= 6 and r['lim'] == 3 * r['n'], r)
@@ -931,6 +931,38 @@ async def main():
           contaNoDia({alt:true}),contaNoDia({nh:1,sh:true}),contaNaValidacao({alt:true,sh:true},{}),contaNaValidacao({nh:1,sh:true},{sombra:true}),noCardPrincipal({nh:1,sh:true}),noCardSecundaria({nh:1,sh:true,alt:true}),noCardSecundaria({alt:true,sh:true})])"""))
         confere('Status único: cada combinação de marcas vira um estado e as regras de conta/aparece batem', r == ['sinal','sombra','limite','secundaria','secundaria_fora','saiu_da_regra','nao_chegou','nao_chegou',True,False,True,False,True,True,False], r)
         confere('Contas: sem erros', not erros, erros[:3])
+        await b.close()
+
+    print('1.78: Calculadora de trading (Back/Lay, Lay/Back e Lay 0x3)')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
+        r = J(await ev(r"""JSON.stringify((()=>{const a=[...document.querySelectorAll('.tabs a')].map(x=>x.getAttribute('href'));
+          const bl=cqCalc('bl',{ob:'10',sb:'100',ol:'23'},0),blc=cqCalc('bl',{ob:'2,10',sb:'100',ol:'1,80'},5),lb=cqCalc('lb',{ol:'3,4',rl:'100',ob:'4,2'},2.8),
+          t3=cqCalc('t3',{o3:'80',o2:'38',oh:'160'},2.8),t3b=cqCalc('t3',{o3:'60',o2:'23'},2.8),t3c=cqCalc('t3',{o3:'60',o2:'18'},2.8),nada=cqCalc('bl',{ob:'',sb:'100',ol:'2'},0);
+          return{menu:a.indexOf('#calc')===a.indexOf('#banca')+1,bl,blc,lb,t3,t3b,t3c,nada}})())"""))
+        confere('1.78: Calculadora entra no menu Operar, logo depois de Minha banca', r['menu'], r)
+        confere('1.78: Back/Lay igual ao site de referência (odd 10, stake 100, lay 23 → lay 43,48 e −56,52)', abs(r['bl']['stake'] - 43.478) < .01 and abs(r['bl']['pl'] + 56.52) < .01 and abs(r['bl']['pct'] + 56.52) < .01, r['bl'])
+        confere('1.78: green no Back/Lay já desconta a comissão (2,10 → 1,80, stake 100, 5%)', abs(r['blc']['stake'] - 116.667) < .01 and abs(r['blc']['pl'] - 16.667 * .95) < .01, r['blc'])
+        confere('1.78: Lay/Back pela responsabilidade (lay 3,4, resp. 100, sai a 4,2 → back 33,73 e +7,71 com 2,8%)', abs(r['lb']['stake'] - 33.730) < .01 and abs(r['lb']['pl'] - 7.714) < .01, r['lb'])
+        confere('1.78: Lay 0x3: 80 ÷ 38 = 2,11 entra; red vale 1,1 green; parcial a 160 = +48,6%', abs(r['t3']['R'] - 2.105) < .01 and r['t3']['sem'] == 'g' and abs(r['t3']['redG'] - 1.135) < .01 and abs(r['t3']['part'] - 48.6) < .05 and abs(r['t3']['min2'] - 36.36) < .01, r['t3'])
+        confere('1.78: Lay 0x3: 60 ÷ 23 é apertado e 60 ÷ 18 não entra; sem a odd do intervalo, o parcial fica vazio', r['t3b']['sem'] == 'y' and r['t3b']['part'] is None and r['t3c']['sem'] == 'r', [r['t3b'], r['t3c']])
+        confere('1.78: campo vazio não calcula', r['nada'] is None, r['nada'])
+        await ev("location.hash='#calc'"); await pg.wait_for_timeout(300)
+        await pg.click('#cqM button[data-cm="t3"]'); await pg.fill('#cq_o3', '80'); await pg.fill('#cq_o2', '38')
+        r = J(await ev("""JSON.stringify({vis:!document.querySelector('#vCalc').hidden,txt:document.querySelector('#cqR').innerText,st:LS.get('rt_calc',{}),fb:document.querySelector('#fbar').hidden,
+          font:[...document.querySelectorAll('#vCalc *')].filter(e=>e.offsetParent&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)).reduce((a,b)=>Math.min(a,b),99),
+          ff:getComputedStyle(document.querySelector('#cqR .cq-row b')).fontFamily})"""))
+        confere('1.78: a tela mostra o Lay 0x3 com a razão e guarda o que foi digitado', r['vis'] and '2,11 · entrar' in r['txt'] and 'Zebra marca 1º' in r['txt'] and r['st'].get('m') == 't3' and r['st']['v'].get('t3.o3') == '80' and r['fb'], r)
+        confere('1.78: fonte Inter e nada menor que 11px', 'Inter' in r['ff'] and r['font'] >= 11, r)
+        await pg.click('#cqM button[data-cm="bl"]'); await pg.fill('#cq_ob', '10'); await pg.fill('#cq_sb', '100'); await pg.fill('#cq_ol', '23')
+        await pg.click('#cqC button'); await pg.fill('#cqCm', '6,5')
+        r = J(await ev("JSON.stringify({txt:document.querySelector('#cqR').innerText,cm:LS.get('rt_calc',{}).cm,cfg:cfg.comissao})"))
+        confere('1.78: Back/Lay na tela, e a comissão muda só na calculadora', '43,48' in r['txt'] and '−56,52' in r['txt'] and r['cm'] == 6.5 and r['cfg'] != 6.5, r)
+        await ev("document.documentElement.classList.add('light')")
+        r = J(await ev("""JSON.stringify((()=>{const lum=c=>{const m=c.match(/\\d+(\\.\\d+)?/g).map(Number).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*m[0]+.7152*m[1]+.0722*m[2]};
+          const bg=lum(getComputedStyle(document.querySelector('.cq-card')).backgroundColor);return[...document.querySelectorAll('#cqR .cq-row')].map(e=>{const l=lum(getComputedStyle(e).color);return Math.round((Math.max(l,bg)+.05)/(Math.min(l,bg)+.05)*10)/10})})())"""))
+        confere('1.78: no tema claro as linhas do resultado têm contraste ≥ 3:1', min(r) >= 3, r)
+        confere('1.78: sem erros', not erros, erros[:3])
         await b.close()
 
     print('1.77: Lay 0x3 · trading (saídas do método e razão 0x3 ÷ 0x2)')

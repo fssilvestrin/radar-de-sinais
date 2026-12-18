@@ -1,3 +1,11 @@
+Versão 1.78.0 — Calculadora de trading
+
+- Aba nova em Operar → Calculadora (atalho 8), logo abaixo de Minha banca, no formato das calculadoras de trading: um card com os campos um embaixo do outro e o resultado em linhas.
+- Back/Lay: quanto apostar no lay para sair de um back (com botão de copiar) e a perda ou o lucro travado.
+- Lay/Back: quanto apostar no back para sair de um lay, a partir da responsabilidade.
+- Lay 0x3: razão entre a odd do 0x3 e a do 0x2, com o semáforo (até 2,2 entra, acima de 2,7 não entra), quanto o red vale em greens, a odd mínima do 0x2 e os três cenários do método.
+- Usa a unidade que você digitar (não lê nem mostra a banca). A comissão vem dos Ajustes e dá para mudar só na calculadora. Os últimos valores ficam guardados.
+
 Versão 1.77.0 — Lay 0x3 · trading
 
 - Estratégia nova nas principais, logo depois do Lay 0x3 v2: Lay 0x3 · trading. Entra antes do jogo e confere pelo método de trading: gol do mandante no 1º tempo = green cheio; 0x0 no intervalo = sai com metade do green; gol da zebra no 1º tempo = sai na odd do 0x2 de antes do jogo, com red = (odd do 0x3 ÷ odd do 0x2 − 1) stake.

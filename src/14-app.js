@@ -666,16 +666,16 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='?'){$('#help').classList.add('on');return}
  if(e.key==='t'||e.key==='T'){$('#bTheme').click();return}
  if((e.key==='f'||e.key==='F')&&DESK){$('#bMini').click();return}
- const go={'1':'#hoje','2':'#desempenho','3':'#analises','4':'#historico','5':'#backtest','6':'#banca','7':'#estrategias'}[e.key];if(go){location.hash=go;return}
+ const go={'1':'#hoje','2':'#desempenho','3':'#analises','4':'#historico','5':'#backtest','6':'#banca','7':'#estrategias','8':'#calc'}[e.key];if(go){location.hash=go;return}
  if(location.hash&&location.hash!=='#hoje')return;
  if(e.key==='r'||e.key==='R'){if(isToday()&&!$('#bRun').disabled)$('#bRun').click();return}
  if(e.key==='ArrowLeft'&&!$('#dPrev').disabled){goDay($('#dPrev').dataset.to);return}
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
-const ROUTES={'#hoje':'vHoje','#quase':'vQs','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
+const ROUTES={'#hoje':'vHoje','#quase':'vQs','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#calc':'vCalc','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];if(renderDes.dirty&&['#desempenho','#historico','#analises'].includes(h)){try{render()}catch(e){_ce(e)}}{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#quase'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#quase'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#quase'){try{qsUI()}catch(e){_ce(e)}}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
+ {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#calc'||h==='#quase'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#quase'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#quase'){try{qsUI()}catch(e){_ce(e)}}if(h==='#calc'){try{cqUI()}catch(e){_ce(e)}}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}

@@ -15,6 +15,7 @@
   <a href="#hoje" id="tHoje" title="Hoje (1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5-5"/></svg><span>Hoje</span></a>
   <a href="#quase" id="tQs" title="Quase sinais"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/></svg><span>Quase sinais</span></a>
   <a href="#banca" id="tBk" title="Minha banca (6)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg><span>Minha banca</span></a>
+  <a href="#calc" id="tCalc" title="Calculadora (8)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h3.5"/></svg><span>Calculadora</span></a>
   <div class="nl nl2">Resultados</div>
   <a href="#desempenho" id="tDes" title="Desempenho (2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4.5-5 3.5 3 6-7"/></svg><span>Desempenho</span></a>
   <a href="#historico" id="tHis" title="Histórico (4)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Histórico</span></a>
@@ -158,6 +159,14 @@
  <div class="panel scroll"><table><thead><tr><th>Dia</th><th class="num">Sinais</th><th class="num">Green</th><th class="num">Red</th><th class="num">Acerto</th><th class="num">Resultado</th></tr></thead><tbody id="dias"></tbody></table></div>
  
  </section>
+<section id="vCalc" hidden>
+ <div class="cq-card"><h1 class="cq-t">Calculadora de trading</h1>
+  <div class="cq-m" id="cqM" role="radiogroup" aria-label="Tipo de cálculo"><button type="button" role="radio" data-cm="bl">Back/Lay</button><button type="button" role="radio" data-cm="lb">Lay/Back</button><button type="button" role="radio" data-cm="t3">Lay 0x3</button></div>
+  <div id="cqF"></div>
+  <div class="cq-res" id="cqR" aria-live="polite"></div>
+  <p class="cq-cm" id="cqC"></p>
+ </div>
+</section>
  <section id="vBk" hidden>
  <div class="hero"><div><div class="eyebrow">Operar</div><h1>Minha banca</h1><p class="sub">Anote as entradas que você fez de verdade. Tudo aparece em % da banca, nunca em dinheiro.</p></div>
   <div class="chips bk-per" id="bkPerC"><button type="button" data-bp="all">Tudo</button><button type="button" data-bp="30">30 dias</button><button type="button" data-bp="mes">Este mês</button></div></div>
@@ -3696,16 +3705,16 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
  if(e.key==='?'){$('#help').classList.add('on');return}
  if(e.key==='t'||e.key==='T'){$('#bTheme').click();return}
  if((e.key==='f'||e.key==='F')&&DESK){$('#bMini').click();return}
- const go={'1':'#hoje','2':'#desempenho','3':'#analises','4':'#historico','5':'#backtest','6':'#banca','7':'#estrategias'}[e.key];if(go){location.hash=go;return}
+ const go={'1':'#hoje','2':'#desempenho','3':'#analises','4':'#historico','5':'#backtest','6':'#banca','7':'#estrategias','8':'#calc'}[e.key];if(go){location.hash=go;return}
  if(location.hash&&location.hash!=='#hoje')return;
  if(e.key==='r'||e.key==='R'){if(isToday()&&!$('#bRun').disabled)$('#bRun').click();return}
  if(e.key==='ArrowLeft'&&!$('#dPrev').disabled){goDay($('#dPrev').dataset.to);return}
  if(e.key==='ArrowRight'&&!$('#dNext').disabled){goDay($('#dNext').dataset.to);return}});
 $('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
-const ROUTES={'#hoje':'vHoje','#quase':'vQs','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#estrategias':'vEst'};
+const ROUTES={'#hoje':'vHoje','#quase':'vQs','#desempenho':'vDes','#analises':'vAna','#historico':'vHis','#backtest':'vBt','#banca':'vBk','#calc':'vCalc','#estrategias':'vEst'};
 function route(){const h=ROUTES[location.hash]?location.hash:'#hoje',id=ROUTES[h];if(renderDes.dirty&&['#desempenho','#historico','#analises'].includes(h)){try{render()}catch(e){_ce(e)}}{const sc=$('#'+id);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter')}if(h==='#hoje')animNext=true;Object.values(ROUTES).forEach(v=>$('#'+v).hidden=v!==id);
- {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#quase'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#quase'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
- if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#quase'){try{qsUI()}catch(e){_ce(e)}}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
+ {const hh=h;$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===hh))}$('#fbar').hidden=h==='#hoje'||h==='#calc'||h==='#quase'||h==='#backtest'||h==='#banca'||h==='#estrategias';$$('.subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h));if(h!=='#hoje'&&h!=='#quase'&&h!=='#backtest'&&h!=='#banca'&&h!=='#estrategias'){const hr=$('#'+id+' .hero');if(hr)hr.after($('#fbar'))}
+ if(h==='#historico')setTimeout(drawChart,30);if(h==='#analises'){calUI();entUI();mvUI();exUI();mcUI();lvCalUI();hotCalUI();corrUI();fwdUI();try{hitUI()}catch(e){_ce(e)}youUI();alqUI()}if(h==='#quase'){try{qsUI()}catch(e){_ce(e)}}if(h==='#calc'){try{cqUI()}catch(e){_ce(e)}}if(h==='#backtest')btUI();if(h==='#estrategias'){stratsUI();simSrcUI();simInit(true)}if(h==='#banca')bankUI();window.scrollTo(0,0);setTimeout(nilMark,60)}
 window.addEventListener('hashchange',route);
 function onbStep(n){if(n===2&&DESK){$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=='2d');$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<2));return}$$('#onb [data-step]').forEach(x=>x.hidden=x.dataset.step!=String(n));$$('#onb .steps i').forEach((x,i)=>x.classList.toggle('on',i<n));if(n===2&&!fsOk())onbStep(3)}
 function onbGo(a){if(a==='demo'){LS.set('rt_onb',true);$('#onb').classList.remove('on');return}
@@ -4600,6 +4609,57 @@ function layLvBox(s,h){try{const e=h[s.k];if(s.past||e&&e.r||!isLay(s.st))return
  const R=reactOf(s);if(R&&!R.wait){const x=R.rm>=10?'10+':String(Math.round(R.rm*10)/10).replace('.',','),c=R.rm>=1.3?'ok':R.rm<.9?'no':'';
   out+='<div class="lvx"><span>Reação do '+hn+' depois do gol ('+R.g+'\')</span><b class="rx '+c+'" title="Pressão do mandante (gols esperados por minuto) depois do gol, comparada com os 10 min antes">'+x+'× '+(R.rm>=1?'mais':'da')+' pressão que antes · '+(R.rm>=1.3?'reagiu':R.rm<.9?'sem reação':'reação moderada')+'</b></div>'}
  return out?'<div class="lvxs">'+out+'</div>':''}catch(e){_ce(e);return''}}
+/* 1.78: Calculadora de trading (aba Operar → Calculadora). Três modos:
+   Back/Lay  → quanto apostar no lay para sair de um back, e o resultado travado
+   Lay/Back  → quanto apostar no back para sair de um lay (pela responsabilidade)
+   Lay 0x3   → método do Lay 0x3 · trading: razão 0x3 ÷ 0x2, red em greens e os três cenários
+   Usa a unidade que a pessoa digitar (não lê nem mostra a banca). Comissão vem dos Ajustes; dá para mudar só aqui. */
+const CQ_F={
+ bl:[['ob','Odd back','Odd de entrada em back'],['sb','Stake back','Stake de entrada do back'],['ol','Odd lay','Odd de saída em lay']],
+ lb:[['ol','Odd lay','Odd de entrada em lay'],['rl','Responsabilidade','Quanto você arriscou no lay'],['ob','Odd back','Odd de saída em back']],
+ t3:[['o3','Odd do 0x3','Odd de entrada em lay, antes do jogo'],['o2','Odd do 0x2','Odd do 0x2 antes do jogo (onde você sai se a zebra marcar)'],['oh','Odd do 0x3 no intervalo','Para calcular o green parcial no 0x0 (opcional)']]};
+const CQ_IDEAL=2.2,CQ_LIM=2.7;
+function cqSt(){const d={m:'bl',v:{},cm:null};const s=LS.get('rt_calc',null);return s&&typeof s==='object'?Object.assign(d,s,{v:Object.assign({},s.v||{})}):d}
+function cqNum(x){const n=parseFloat(String(x==null?'':x).trim().replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN}
+function cqFmt(x,d=2){return isFinite(x)?x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'}
+function cqSg(x,d=2){return isFinite(x)?(x>0.004?'+':x<-0.004?'−':'')+cqFmt(Math.abs(x),d):'—'}
+function cqCom(st){const c=st.cm!=null&&st.cm!==''?+st.cm:(+cfg.comissao||0);return isFinite(c)&&c>=0&&c<100?c:0}
+/* contas puras (testadas) */
+function cqCalc(m,v,com){const c=(com||0)/100,net=x=>x>0?x*(1-c):x,o={};
+ if(m==='bl'){const ob=cqNum(v.ob),sb=cqNum(v.sb),ol=cqNum(v.ol);if(!(ob>1&&sb>0&&ol>1))return null;
+  o.stake=ob*sb/ol;o.pl=net(o.stake-sb);o.pct=o.pl/sb*100;o.resp=o.stake*(ol-1);return o}
+ if(m==='lb'){const ol=cqNum(v.ol),rl=cqNum(v.rl),ob=cqNum(v.ob);if(!(ol>1&&rl>0&&ob>1))return null;
+  const s=rl/(ol-1);o.lay=s;o.stake=s*ol/ob;o.pl=net(s-o.stake);o.pct=o.pl/rl*100;return o}
+ if(m==='t3'){const o3=cqNum(v.o3),o2=cqNum(v.o2),oh=cqNum(v.oh);if(!(o3>1&&o2>1))return null;
+  const g=1-c;o.R=o3/o2;o.redG=(o.R-1)/g;o.green=g*100;o.red=-(o.R-1)*100;o.part=oh>o3?(1-o3/oh)*g*100:null;
+  o.min2=o3/CQ_IDEAL;o.sem=o.R<=CQ_IDEAL?'g':o.R<=CQ_LIM?'y':'r';return o}
+ return null}
+function cqRow(l,val,cls,copy){return'<div class="cq-row '+(cls||'')+'"><span>'+l+'</span><b>'+val+(copy!=null?'<button type="button" class="cq-cp" data-cp="'+esc(copy)+'" title="Copiar" aria-label="Copiar '+esc(l.toLowerCase())+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>':'')+'</b></div>'}
+/* os campos de cada modo ficam guardados separados ("bl.ob", "t3.o3"...) */
+function cqVals(st){const w={};for(const k in st.v){const p=k.split('.');if(p[0]===st.m&&p.length===2)w[p[1]]=st.v[k]}return w}
+function cqRes(){const st=cqSt(),el=$('#cqR');if(!el)return;const com=cqCom(st),r=cqCalc(st.m,cqVals(st),com);
+ if(!r){el.innerHTML='<p class="cq-nt">Preencha os campos para ver o resultado.</p>';return}
+ const cl=x=>x>0.004?'g':x<-0.004?'r':'',cp=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');let h='';
+ if(st.m==='bl')h=cqRow('Stake do lay',cqFmt(r.stake),'g',cp(r.stake))+cqRow('Perda/Lucro',cqSg(r.pl)+' ('+cqSg(r.pct)+'%)',cl(r.pl))+'<p class="cq-nt">Responsabilidade do lay: '+cqFmt(r.resp)+'</p>';
+ if(st.m==='lb')h=cqRow('Stake do back',cqFmt(r.stake),'g',cp(r.stake))+cqRow('Perda/Lucro',cqSg(r.pl)+' ('+cqSg(r.pct)+'% da responsabilidade)',cl(r.pl))+'<p class="cq-nt">Stake do lay de entrada: '+cqFmt(r.lay)+'</p>';
+ if(st.m==='t3'){const tx={g:'entrar',y:'apertado',r:'não entrar'}[r.sem];
+  h=cqRow('Razão 0x3 ÷ 0x2',cqFmt(r.R)+' · '+tx,r.sem)+cqRow('O red vale',cqFmt(r.redG,1)+' green','')+cqRow('Odd mínima do 0x2 para entrar',cqFmt(r.min2,1),'')+'<div class="cq-sep"></div>'
+   +cqRow('Mandante marca 1º',cqSg(r.green,1)+'%','g')+cqRow('0x0 no intervalo',r.part==null?'—':cqSg(r.part,1)+'%',r.part==null?'':'g')+cqRow('Zebra marca 1º',cqSg(r.red,1)+'%','r')
+   +'<p class="cq-nt">Em % da stake do lay. Até '+cqFmt(CQ_IDEAL,1)+' entra, de '+cqFmt(CQ_IDEAL,1)+' a '+cqFmt(CQ_LIM,1)+' é apertado, acima de '+cqFmt(CQ_LIM,1)+' não entra.</p>'}
+ el.innerHTML=h;el.querySelectorAll('.cq-cp').forEach(b=>b.onclick=()=>{const t=b.dataset.cp;const ok=()=>{b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1200)};try{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();ok()})}catch(e){_ce(e)}})}
+function cqCmTxt(){const st=cqSt(),el=$('#cqC');if(!el)return;const own=st.cm!=null&&st.cm!=='';
+ el.innerHTML=own?'Comissão de <input type="text" inputmode="decimal" id="cqCm" class="cq-ci" value="'+esc(String(st.cm).replace('.',','))+'">% só nesta calculadora · <button type="button" id="cqCmR">usar a dos Ajustes ('+cqFmt(+cfg.comissao||0,1)+'%)</button>'
+  :'Comissão de '+cqFmt(+cfg.comissao||0,1)+'% (dos Ajustes) · <button type="button" id="cqCmE">mudar só aqui</button>';
+ const i=$('#cqCm');if(i)i.oninput=()=>{const s=cqSt();s.cm=i.value.trim()===''?'':cqNum(i.value);if(!isFinite(s.cm))s.cm='';LS.set('rt_calc',s);cqRes()};
+ const e=$('#cqCmE');if(e)e.onclick=()=>{const s=cqSt();s.cm=+cfg.comissao||0;LS.set('rt_calc',s);cqCmTxt();cqRes();const j=$('#cqCm');if(j){j.focus();j.select()}};
+ const rr=$('#cqCmR');if(rr)rr.onclick=()=>{const s=cqSt();s.cm=null;LS.set('rt_calc',s);cqCmTxt();cqRes()}}
+function cqUI(){const st=cqSt(),F=$('#cqF');if(!F)return;
+ $$('#cqM button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.cm===st.m?'true':'false');b.onclick=()=>{const s=cqSt();s.m=b.dataset.cm;LS.set('rt_calc',s);cqUI()}});
+ F.innerHTML=CQ_F[st.m].map(([k,l,h])=>'<div class="fld cq-f"><label for="cq_'+k+'">'+l+'</label><input type="text" inputmode="decimal" autocomplete="off" id="cq_'+k+'" data-k="'+k+'" value="'+esc(st.v[st.m+'.'+k]??'')+'"><small>'+h+'</small></div>').join('');
+ F.querySelectorAll('input').forEach(i=>i.oninput=()=>{const s=cqSt();s.v[s.m+'.'+i.dataset.k]=i.value;LS.set('rt_calc',s);cqRes()});
+ cqCmTxt();cqRes()}
+/* se o app abriu direto na calculadora, a rota rodou antes deste módulo */
+if(location.hash==='#calc'){try{cqUI()}catch(e){_ce(e)}}
 }
 </script>
 </body>
