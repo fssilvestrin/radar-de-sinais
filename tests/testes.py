@@ -975,7 +975,7 @@ async def main():
           const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],dist=(a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
           const md=th=>{document.documentElement.classList.toggle('light',th==='light');const C=ids.map(id=>rgb(scol({id})));let m=1e9;for(let a=0;a<C.length;a++)for(let b2=a+1;b2<C.length;b2++)m=Math.min(m,dist(C[a],C[b2]));return Math.round(m)};
           const d=md('dark'),l=md('light');document.documentElement.classList.remove('light');
-          return{nome:st.nome,ativo:st.ativo&&!st.sombra,depois:i===j+1,cond:st.condicoes.map(c=>c.m+c.op+c.v),met:!!METRICS.razao_03_02&&VK.includes('razao_03_02'),d,l,
+          return{nome:st.nome,ativo:st.ativo&&!st.sombra,depois:i===j+1,niv:st.nivel,prio:st.prio??null,cond:st.condicoes.map(c=>c.m+c.op+c.v),met:!!METRICS.razao_03_02&&VK.includes('razao_03_02'),d,l,
            casa:judge(R,F('FT',2,1,1,0,[G(1,20),G(2,60),G(1,80)]),false,c),
            zebra:judge(R,F('FT',2,1,0,1,[G(2,30),G(1,50),G(1,70)]),false,c),
            ht00:judge(R,F('HT',0,0,0,0,[],45),false,c),
@@ -985,7 +985,7 @@ async def main():
            modelo:judge(R,F('FT',0,1,0,1,[G(2,10)]),false,{v:{razao_03_02:2,p_placar_03:4}}),
            ambos:judge(R,F('FT',1,1,1,1,[]),false,c),ambosAprox:judge(R,F('FT',1,1,1,1,[]),true,c),
            txt:saidaTxt(st)}})())"""))
-        confere('1.77: a estratégia Lay 0x3 · trading entra ativa, logo depois do Lay 0x3 v2, com o filtro da razão até 2,4', r['nome'] == 'Lay 0x3 · trading' and r['ativo'] and r['depois'] and 'razao_03_02<=2.4' in r['cond'] and r['met'], r)
+        confere('1.77/1.79: Lay 0x3 · trading ativa, secundária, com a razão até 2,2 e os 4 filtros de gols dos últimos 10', r['nome'] == 'Lay 0x3 · trading' and r['ativo'] and r['depois'] and r['niv'] == 's' and r['prio'] is None and 'razao_03_02<=2.2' in r['cond'] and 'h_ult10c_gols_pro>=1.8' in r['cond'] and 'a_ult10f_gols_contra>=1.5' in r['cond'] and r['met'], r)
         confere('1.77: a cor nova fica bem diferente das outras 13 nos dois temas', r['d'] >= 45 and r['l'] >= 45, r)
         confere('1.77: mandante marca primeiro no 1º tempo = green cheio (sem saída)', r['casa']['r'] == 'g' and r['casa'].get('pl') is None, r['casa'])
         confere('1.77: zebra marca primeiro = red na odd do 0x2 (60 ÷ 23 → −2,73% da responsabilidade, como no exemplo)', r['zebra']['r'] == 'r' and abs(r['zebra']['pl'] + 2.727) < .01 and 'Saída na odd do 0x2' in r['zebra']['m'], r['zebra'])

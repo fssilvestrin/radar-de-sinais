@@ -594,8 +594,9 @@ if(!LS.get('rt_mig5',false)){cfg.leagues=DEF_LEAGUES;LS.set('rt_cfg',cfg);LS.set
 if(!LS.get('rt_mig7',false)){const cur=new Set(String(cfg.leagues||'').split(',').filter(Boolean));EXTRAS.forEach(c=>cur.add(c[0]));cfg.leagues=[...cur].join(',');LS.set('rt_cfg',cfg);LS.set('rt_mig7',true)}
 if(!LS.get('rt_mig6',false)){const cur=new Set(String(cfg.leagues||'').split(',').filter(Boolean));CUPS.forEach(c=>cur.add(c[0]));cfg.leagues=[...cur].join(',');LS.set('rt_cfg',cfg);LS.set('rt_mig6',true)}
 /* 1.77: fora de DEF_STRATS (as migrações antigas não mexem nela); entra pela rt_mig31 e no "Padrão" */
-const DEF_L03T={id:'lay03t',nome:'Lay 0x3 · trading',mercado:'Lay placar 0x3',ativo:true,nivel:'p',prio:3.5,perda_saida:50,resultado:{tipo:'lay_placar',placar:[0,3],trading:{parcial:50}},prob:'p_placar_03',nota:'Trading (1.77): entra antes do jogo. Gol do mandante no 1º tempo = green cheio; 0x0 no intervalo = sai com metade do green; gol da zebra no 1º tempo = sai na odd do 0x2 de antes do jogo (red = odd do 0x3 ÷ odd do 0x2 − 1 stake). Backtest 2022–26 (76 mil jogos, comissão 6,5%): com a razão até 2,4 o resultado ficou positivo; acima de 2,8, negativo.',condicoes:[
-  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'razao_03_02',op:'<=',v:2.4}]};
+const DEF_L03T={id:'lay03t',nome:'Lay 0x3 · trading',mercado:'Lay placar 0x3',ativo:true,nivel:'s',perda_saida:50,resultado:{tipo:'lay_placar',placar:[0,3],trading:{parcial:50}},prob:'p_placar_03',nota:'Trading (1.77): entra antes do jogo. Gol do mandante no 1º tempo = green cheio; 0x0 no intervalo = sai com metade do green; gol da zebra no 1º tempo = sai na odd do 0x2 de antes do jogo (red = odd do 0x3 ÷ odd do 0x2 − 1 stake). Backtest 2022–26 (76 mil jogos, comissão 6,5%): com a razão até 2,4 o resultado ficou positivo; acima de 2,8, negativo. 1.79: razão até 2,2 + mandante forte que sofre gol e visitante que marca (últimos 10 no mesmo mando); passa ~1% dos jogos. Secundária: só entra quando nenhuma principal pega o jogo.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'razao_03_02',op:'<=',v:2.2},
+  {m:'h_ult10c_gols_pro',op:'>=',v:1.8},{m:'h_ult10c_gols_contra',op:'>=',v:1.2},{m:'a_ult10f_gols_pro',op:'>=',v:1.2},{m:'a_ult10f_gols_contra',op:'>=',v:1.5}]};
 function addL03T(S){S=S.filter(x=>x.id!=='lay03t');const n=JSON.parse(JSON.stringify(DEF_L03T));let i=S.findIndex(x=>x.id==='lay032');if(i<0)i=S.findIndex(x=>x.id==='lay03');S.splice(i<0?S.length:i+1,0,n);return S}
 let strats=LS.get('rt_strats2',null)||JSON.parse(JSON.stringify(DEF_STRATS));
 {const known=LS.get('rt_known',['btts_sim','o05ht','lay01','o25']);DEF_STRATS.forEach(d=>{if(!strats.some(s=>s.id===d.id)&&!known.includes(d.id))strats.push(JSON.parse(JSON.stringify(d)))});LS.set('rt_known',DEF_STRATS.map(d=>d.id))}
@@ -676,6 +677,8 @@ if(!LS.get('rt_mig29',false)){try{strats=strat169(strats)}catch(e){console.error
 if(!LS.get('rt_mig30',false)){try{const s=strats.find(x=>x.id==='lay032');if(s&&s.nome==='Lay 0x3 v2')s.nome='Lay 0x3 · favorito forte v2'}catch(e){console.error(e)}LS.set('rt_mig30',true)}
 /* 1.77: Lay 0x3 · trading (saídas do método: gol do mandante, 0x0 no intervalo, gol da zebra na odd do 0x2). Entra logo depois do Lay 0x3 v2; as outras não mudam */
 if(!LS.get('rt_mig31',false)){try{strats=addL03T(strats)}catch(e){console.error(e)}LS.set('rt_mig31',true)}
+/* 1.79: Lay 0x3 · trading com filtro mais fechado (vinha ~1 em 3 jogos) e como secundária */
+if(!LS.get('rt_mig32',false)){try{const st=strats.find(x=>x.id==='lay03t');if(st){st.nivel='s';delete st.prio;st.condicoes=JSON.parse(JSON.stringify(DEF_L03T.condicoes));st.nota=DEF_L03T.nota}}catch(e){console.error(e)}LS.set('rt_mig32',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;

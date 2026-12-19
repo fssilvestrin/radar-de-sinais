@@ -1,3 +1,8 @@
+Versão 1.79.0 — Lay 0x3 · trading mais seletiva
+
+- A Lay 0x3 · trading passava em cerca de 1 de cada 3 jogos. Agora usa os mesmos filtros do bot: razão 0x3 ÷ 0x2 até 2,2; mandante com 1,8 ou mais gols marcados e 1,2 ou mais sofridos nos últimos 10 em casa; visitante com 1,2 ou mais gols marcados e 1,5 ou mais sofridos nos últimos 10 fora. No backtest, passa cerca de 1% dos jogos.
+- Ela passou de principal para secundária: só entra quando nenhuma estratégia principal pega o jogo.
+
 Versão 1.78.0 — Calculadora de trading
 
 - Aba nova em Operar → Calculadora (atalho 8), logo abaixo de Minha banca, no formato das calculadoras de trading: um card com os campos um embaixo do outro e o resultado em linhas.
