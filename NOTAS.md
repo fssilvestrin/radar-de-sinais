@@ -1,3 +1,15 @@
+Versão 1.82.0 — Página do celular nova
+
+- Seções Ao vivo, Próximos e Encerrados, com filtro por estratégia e resumo do dia no topo (green, red, resultado em % da banca e abertos).
+- "Saia agora" em destaque quando a saída do método acontece (com o que fazer, por exemplo sair na odd do 0x2), e o plano de saída de cada sinal.
+- Odds Justa, Entrada, Agora, Exchange (com setinha, "tem valor" e a razão 0x3 ÷ 0x2 no trading) e Inicial; stake sugerida; botão "Abrir no Ticklay".
+- Toque no card para ver os detalhes: posição, aproveitamento e forma dos times, chance de seguir o placar até a saída, pressão a cada 5 min e o motivo do sinal.
+- Abas novas: Quase sinais (hoje e amanhã), Amanhã (prévia), 7 dias (resultado por estratégia) e Calculadora (Back/Lay, Lay/Back e Lay 0x3, funciona sem o PC).
+- Avisa quando os dados estão velhos (PC desligado, dormindo ou fora do Wi-Fi). Com a página aberta, vibra em sinal novo e mais forte em "Saia agora".
+- Tema claro ou escuro conforme o celular, cores de cada estratégia iguais às do PC, fonte Inter e contagem regressiva para os próximos jogos.
+- Para de consultar o PC com a tela apagada ou em outra aba (economia de bateria).
+- Ajustes › Celular mostra um QR code com o link. "Adicionar à tela inicial" abre a página como app, em tela cheia.
+
 Versão 1.81.0 — Mais da exchange (Ticklay)
 
 - "Tem valor" na célula Exchange: aparece quando a odd da exchange, já com a comissão dos Ajustes, passa da odd justa (no lay, quando arrisca menos do que a justa permite).

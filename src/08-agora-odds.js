@@ -15,14 +15,40 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
  el.innerHTML='<div class="agora"><div class="ag-h"><b>Agora</b>'+xp+'</div><div class="ag-g">'+blk('Sair',X)+blk('Entrar'+(A.length&&!lvCalOk()?' <small class="dim" title="O modelo ao vivo ainda não foi conferido em '+LVN+' jogos gravados (Análises › Ao vivo). Até lá, use como informação.">· ao vivo em teste</small>':''),A)+blk('Mudou o cenário',W)+blk('Próximos 30 min',P)+'</div></div>'}
 /* linha do tempo do dia */
 /* celular: o Radar serve uma página simples na rede de casa (Ajustes › Celular) */
+/* 1.82 · celular: tudo o que vai além da lista. Cada parte é protegida: se uma falhar, o resto segue. */
+const mobTry=(f,d)=>{try{return f()}catch(e){_ce(e);return d}};
+function mobExtra(s,gr,H,e){const st=s.st,fid=s.f.fixture.id,lay=isLay(st),P=LS.get(PK(),{})[s.k]||null,o={};
+ o.sc=[SCOL[st.id]||scol(st),SCOL_L[st.id]||scol(st)];o.niv=st.nivel||'p';o.sid=st.id;
+ o.plan=mobTry(()=>saidaTxt(st)||'','');
+ const sai=P&&P.sai;if(sai&&!(e&&e.r))o.out=mobTry(()=>st.resultado&&st.resultado.trading?(sai.o02?'Zebra marcou ('+sai.pl+') → sair na odd do 0x2 (~'+oddBR(sai.o02)+')':'0x0 no intervalo → sair com o green parcial'):'Saída do método: '+sai.pl+(sai.m?' aos '+sai.m+"'":''),null);
+ if(o.out)o.outT=sai.t||null;
+ o.ex=mobTry(()=>{if(typeof tkOn!=='function'||!tkOn()||s.past)return null;const k=mktKey(st),x=tkOdd(fid,k);if(!x)return null;const v=lay?x.l:x.b;if(!(v>1))return null;
+  const O=oddsOf(s,H),q=st.id==='lay03t'?tkRatio(fid):null;return{v,b:x.b||null,l:x.l||null,dir:tkDir(fid,k,lay)||null,val:!!tkVal(v,O.ref,lay),R:q?Math.round(q.R*100)/100:null,Rc:q?(q.R<=CQ_IDEAL?'g':q.R<=CQ_LIM?'y':'r'):null,t:x.t}},null);
+ o.tk=mobTry(()=>{if(typeof tkGet!=='function')return null;const r=tkGet(fid);return r&&r.id?tkUrl(r.id):null},null);
+ o.stk=mobTry(()=>{if(e&&e.r)return null;const v=moStakeDef(s,oddsOf(s,H));return v>0?Math.round(v*10)/10:null},null);
+ o.det=mobTry(()=>{const c=s.ctx||{},T=t=>t?{rk:t.rank||null,ap:t.ap!=null?t.ap:null,fm:t.fm||''}:null,P2=presBlocks(fid,s.v),ho=holdOf(s);
+  return{h:T(c.h),a:T(c.a),hn:s.f.teams.home.name,an:s.f.teams.away.name,pz:P2?{el:P2.el,B:P2.B.map(b=>b?[+(b.h/(b.eh||1)).toFixed(2),+(b.a2/(b.ea||1)).toFixed(2)]:null)}:null,hold:ho?{p:Math.round(ho.p*100),pl:ho.pl,ate:ho.ate}:null}},null);
+ return o}
+/* resumo de hoje: greens, reds, resultado em % da banca (o mesmo da aba Desempenho) */
+function mobSum(){return mobTry(()=>{const d=day(),B=bets();let g=0,r=0;(histByDay()[d]||[]).forEach(([k,e])=>{if(!contaNoDia(e))return;if(e.r==='g')g++;else if(e.r==='r')r++});const P=dayPL(d);return{g,r,pl:Math.round(P.pl*100)/100,ab:P.ab}},null)}
+/* últimos 7 dias por estratégia (só sinais que contam no dia); guardado por 1 min */
+let _mwk={t:0,v:null};function mobWeek(){if(Date.now()-_mwk.t<60e3)return _mwk.v;_mwk={t:Date.now(),v:mobTry(()=>{const I=histByDay(),B=bets(),R={};
+ for(let i=0;i<7;i++){const d=ymd(new Date(Date.now()-i*864e5));(I[d]||[]).forEach(([k,e])=>{if(!contaNoDia(e)||!e.r||e.r==='v')return;const st=strats.find(x=>x.id===e.s);if(!st)return;
+  const a=R[st.id]||(R[st.id]={n:st.nome,c:[SCOL[st.id]||scol(st),SCOL_L[st.id]||scol(st)],g:0,r:0,pl:0});if(e.r==='g')a.g++;else if(e.r==='r')a.r++;const q=sigPL(k,e,B);if(q)a.pl+=q.pl})}
+ return Object.values(R).map(a=>(a.pl=Math.round(a.pl*100)/100,a)).sort((a,b)=>(b.g+b.r)-(a.g+a.r))},[])};return _mwk.v}
+/* quase sinais (hoje e amanhã): o que faltou, em texto simples */
+let _mqs={t:0,v:null};function mobQs(){if(Date.now()-_mqs.t<60e3)return _mqs.v;_mqs={t:Date.now(),v:mobTry(()=>{const pick=dk=>(mobTry(()=>qsItems(dk),[])||[]).slice(0,40).map(x=>{const G=qsGap(x.val,x.op,x.thr,x.m);return{j:x.j,lg:x.lg||'',ko:x.ts||null,st:x.st.nome,c:[SCOL[x.st.id]||scol(x.st),SCOL_L[x.st.id]||scol(x.st)],lbl:G.lbl,txt:String(G.txt||'').replace(/<[^>]*>/g,''),stat:x.stat,sc:x.sc}}).sort((a,b)=>(a.ko||0)-(b.ko||0));return{h:pick('h'),n:pick('n')}},null)};return _mqs.v}
+/* sinais de amanhã (prévia) */
+function mobTmr(){return mobTry(()=>(tmrSigs||[]).slice(0,60).map(s=>({j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),ko:s.f.fixture.timestamp,st:s.st.nome,c:[SCOL[s.st.id]||scol(s.st),SCOL_L[s.st.id]||scol(s.st)],niv:s.st.nivel||'p'})).sort((a,b)=>a.ko-b.ko),[])}
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
  const GR={};(sigs||[]).forEach(s=>{const id=s.f.fixture.id;(GR[id]=GR[id]||{id,ss:[]}).ss.push(s)});ALTM=null;
  /* 1.66: oportunidades secundárias dos jogos do dia também vão para o celular */
  const A=[];try{Object.values(GR).forEach(gr=>{const s0=gr.ss[0];altOf(Object.assign({f:s0.f,ctx:s0.ctx},gr),day()).forEach(a=>{a.alt=true;A.push(a)})})}catch(e){_ce(e)}
  const L=(sigs||[]).concat(A).map(s=>{const lv=LV[s.f.fixture.id],gr=GR[s.f.fixture.id],e=H[s.k],lo=lvOdd(s),m=mktOf(s),S=lvStatus(s);return{k:s.k,alt:!!s.alt,ko:s.f.fixture.timestamp,j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),st:s.st.nome,lay:isLay(s.st),fz:s.fz,
   pl:lv&&(LIVE.includes(lv.st)||FIN.includes(lv.st))?lv.H+'x'+lv.A+(LIVE.includes(lv.st)?' '+(lv.st==='HT'?'INT':lv.el+"'"):' fim'):null,fj:(fairLive(s)||fairOf(s)||null),mn:+s.st.odd_media||(isLay(s.st)?layOdd(s.st):null),ini:iniOf(s),o:lo||(m?m.o:null),ol:!!lo,r:e&&e.r||null,ent:lvEntered(s.k)||null,stt:S&&S.lvl!=='ok'?S.lvl:null,why:S?S.why.join(' · '):'',
+  /* 1.82: celular igual ao app (cores, nível, saída, exchange, stake, detalhes) */...mobExtra(s,gr,H,e),
   /* 1.49: Hot, chance de gol em 10' e se a odd está dentro da entrada (igual ao app) */hot:(()=>{try{return!!hotOf(gr)}catch(_){return false}})(),g10:(()=>{const p=g10Of(gr);return p!=null?Math.round(p*100):null})(),en:(()=>{try{if(e&&e.r)return null;const O=oddsOf(s,H);return O.inLim==null?null:O.inLim?'in':'out'}catch(_){return null}})()}}).sort((a,b)=>a.ko-b.ko);
- window.radar.mobPush(JSON.stringify({t:Date.now(),d:day(),L,exp:expNow().tot}))}catch(e){logErr('celular',e)}}
+ window.radar.mobPush(JSON.stringify({t:Date.now(),d:day(),L,exp:expNow().tot,v:2,sum:mobSum(),wk:mobWeek(),qs:mobQs(),tm:mobTmr(),com:+cfg.comissao||0}))}catch(e){logErr('celular',e)}}
 
 /* odds do mercado e desfalques (só jogos com sinal) */
 const OK=()=>'rt_odds_'+day()+sfx(),IK=()=>'rt_inj_'+day()+sfx();

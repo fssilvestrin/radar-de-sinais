@@ -2,7 +2,7 @@
 Abre o app num Chrome sem tela, com a API-Football, o Telegram e os arquivos do programa simulados,
 e confere as regras de resultado, banca, Telegram, backtest, armazenamento e as telas.
 Uso: python tests/testes.py   (precisa de: pip install playwright && python -m playwright install chromium)"""
-import asyncio, json, os, sys, shutil
+import asyncio, json, os, sys, shutil, time
 from playwright.async_api import async_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = 'file://' + os.path.join(os.path.dirname(AQUI), 'app', 'index.html')
@@ -931,6 +931,92 @@ async def main():
           contaNoDia({alt:true}),contaNoDia({nh:1,sh:true}),contaNaValidacao({alt:true,sh:true},{}),contaNaValidacao({nh:1,sh:true},{sombra:true}),noCardPrincipal({nh:1,sh:true}),noCardSecundaria({nh:1,sh:true,alt:true}),noCardSecundaria({alt:true,sh:true})])"""))
         confere('Status único: cada combinação de marcas vira um estado e as regras de conta/aparece batem', r == ['sinal','sombra','limite','secundaria','secundaria_fora','saiu_da_regra','nao_chegou','nao_chegou',True,False,True,False,True,True,False], r)
         confere('Contas: sem erros', not erros, erros[:3])
+        await b.close()
+
+    print('1.82: página do celular nova (saídas, exchange, detalhes, abas, calculadora, tema claro)')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
+        await analisar(pg, ev)
+        r = J(await ev(r"""(()=>{const s=sigs[0],fid=s.f.fixture.id,k=mktKey(s.st)||'cs0:3',m={};m[k]={b:2,l:2.1};m['cs0:3']={b:40,l:42};m['cs0:2']={b:20,l:21};
+          window.radar.tk=async()=>({ok:false});tkPut(fid,{id:'w2ml',nm:'x',q:'x',ko:s.f.fixture.timestamp,t:Date.now(),m,m0:m});
+          const P=LS.get(PK(),{});if(P[s.k]){P[s.k].sai={i:'0',t:Date.now(),pl:'0x1',m:62,res:-30};LS.set(PK(),P)}
+          const was=cfg.mobOn,mp=window.radar.mobPush;cfg.mobOn=true;let got=null;window.radar.mobPush=x=>{got=x};mobT=0;_mwk.t=0;_mqs.t=0;mobPush();cfg.mobOn=was;window.radar.mobPush=mp;
+          const j=got?JSON.parse(got):{L:[]},x=j.L.find(q=>q.k===s.k)||{};return JSON.stringify({v:j.v,keys:['sc','niv','plan','ex','tk','stk','det','out'].filter(q=>x[q]!=null),top:['sum','wk','qs','tm','com'].filter(q=>j[q]!=null),sc:x.sc,tk:x.tk,det:x.det&&Object.keys(x.det)})})()"""))
+        confere('1.82: o PC manda para o celular cores, nível, plano e aviso de saída, exchange, link do Ticklay, stake e detalhes', r['v'] == 2 and set(r['keys']) >= {'sc', 'niv', 'ex', 'tk', 'stk', 'det', 'out'} and r['tk'] == 'https://ticklay.com/evento/jogo-w2ml' and len(r['sc']) == 2, r)
+        confere('1.82: e o resumo do dia, 7 dias, quase sinais, amanhã e a comissão', set(r['top']) == {'sum', 'wk', 'qs', 'tm', 'com'}, r)
+        await b.close()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME) if CHROME else await p.chromium.launch()
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, color_scheme='dark', has_touch=True, is_mobile=True)
+        pg = await ctx.new_page(); erros = []
+        pg.on('pageerror', lambda e: erros.append(str(e)))
+        now = int(time.time())
+        def sx(k, j, pl, **kw):
+            d = dict(k=k, alt=False, ko=now + kw.pop('dk', 0), j=j, lg='Inglaterra · Premier League', st=kw.pop('st', 'Lay 0x3 · trading'), lay=True, pl=pl, fj=40.5, mn=38, ini=44, o=None, ol=False, r=None, ent=None, stt=None, why='Mandante forte em casa', hot=False, g10=None, en='in', sc=['#4ade80', '#15803d'], niv='s', plan='gol do mandante no 1º tempo: green')
+            d.update(kw); return d
+        PAY = {'t': int(time.time() * 1000), 'd': 'x', 'exp': 3.2, 'v': 2, 'com': 2.8, 'sum': {'g': 3, 'r': 1, 'pl': 1.25, 'ab': 2},
+               'L': [sx('a', 'Arsenal x Man Utd', "0x1 23'", out='Zebra marcou (0x1) → sair na odd do 0x2 (~21,00)', o=30, ol=True, g10=34, hot=True,
+                        det={'hn': 'Arsenal', 'an': 'Man Utd', 'h': {'rk': 1, 'ap': 80, 'fm': 'VVEVV'}, 'a': {'rk': 9, 'ap': 40, 'fm': 'DDEVD'}, 'hold': {'p': 61, 'pl': '0x1', 'ate': 'o intervalo'}, 'pz': {'el': 23, 'B': [[1.6, .4], [.8, 1.7], [1.1, .2], [.5, .5], None] + [None] * 13}}),
+                     sx('b', 'Celta x Atlético', None, dk=1800, ex={'v': 42, 'b': 40, 'l': 42, 'dir': 'dn', 'val': True, 'R': 2.05, 'Rc': 'g', 't': 0}, tk='https://ticklay.com/evento/jogo-lseh', stk=5.6),
+                     sx('c', 'Brighton x Ipswich', '2x0 fim', dk=-7200, r='g', st='Over 1.5', lay=False, sc=['#ffc857', '#ca8a04'], niv='p')],
+               'wk': [{'n': 'Lay 0x3 · trading', 'c': ['#4ade80', '#15803d'], 'g': 5, 'r': 2, 'pl': 2.4}, {'n': 'Over 1.5', 'c': ['#ffc857', '#ca8a04'], 'g': 3, 'r': 3, 'pl': -1.1}],
+               'qs': {'h': [{'j': 'Fulham x Leeds', 'lg': 'Premier', 'ko': now, 'st': 'Over 1.5', 'c': ['#ffc857', '#ca8a04'], 'lbl': 'Gols esperados', 'txt': '2,6 · precisa ≥ 2,7', 'stat': 'g', 'sc': [2, 1]}], 'n': []},
+               'tm': [{'j': 'Everton x Sunderland', 'lg': 'Premier', 'ko': now + 86400, 'st': 'Lay 0x1 v2', 'c': ['#fb923c', '#ea580c'], 'niv': 'p'}]}
+        state = {'pay': PAY}
+        html = open(os.path.join(AQUI, '..', 'app', 'mobile.html'), encoding='utf8').read()
+        font = open(os.path.join(AQUI, '..', 'app', 'fonts', 'inter-latin-wght-normal.woff2'), 'rb').read()
+        async def handler(route):
+            u = route.request.url
+            if '/s.json' in u: await route.fulfill(status=200, content_type='application/json', body=json.dumps(state['pay']))
+            elif '/inter.woff2' in u: await route.fulfill(status=200, content_type='font/woff2', body=font)
+            elif '/icon.png' in u or 'manifest' in u: await route.fulfill(status=200, body='{}' if 'manifest' in u else b'')
+            else: await route.fulfill(status=200, content_type='text/html', body=html)
+        await pg.route('http://radar.test/**', handler)
+        await pg.add_init_script("window.__vib=[];navigator.vibrate=p=>{window.__vib.push(p);return true}")
+        await pg.goto('http://radar.test/?t=abc'); await pg.wait_for_timeout(900)
+        ev = pg.evaluate
+        r = await ev("""(()=>({sects:[...document.querySelectorAll('.sect')].map(e=>e.firstChild.textContent.trim()),out:document.querySelector('.exit')?.textContent||'',ex:[...document.querySelectorAll('.od div')].map(d=>d.textContent).filter(t=>t.startsWith('Exchange')),
+          tk:document.querySelector('.tkb')?.getAttribute('href'),stk:document.querySelector('.stk')?.textContent,sum:document.querySelector('.sum')?.textContent,font:document.fonts.check('600 16px Inter'),ff:getComputedStyle(document.body).fontFamily,
+          ag:[...document.querySelectorAll('.od small')].some(s=>s.textContent==='Agora'),bar:getComputedStyle(document.querySelector('.c'),'::before').backgroundColor,cd:document.querySelector('.pl small')?.textContent||'',flt:document.querySelectorAll('.flt button').length}))()""")
+        confere('1.82: seções Ao vivo, Próximos e Encerrados, com o ao vivo de "Saia agora" em cima', r['sects'] == ['Ao vivo', 'Próximos', 'Encerrados'] and 'Saia agora' in r['out'] and '0x2' in r['out'], r)
+        confere('1.82: célula Exchange com setinha, "tem valor" e razão; botão do Ticklay; stake; odd Agora', r['ex'] and '↓' in r['ex'][0] and 'tem valor' in r['ex'][0] and '0x3÷0x2 2,05' in r['ex'][0] and r['tk'] == 'https://ticklay.com/evento/jogo-lseh' and '5,6%' in (r['stk'] or '') and r['ag'], r)
+        confere('1.82: resumo do dia no topo, contagem regressiva, cor da estratégia e filtro', 'Green3' in r['sum'].replace(' ', '') and '+1,25%' in r['sum'] and r['cd'].startswith('em ') and r['bar'] == 'rgb(74, 222, 128)' and r['flt'] == 3, r)
+        confere('1.82: fonte Inter carregada de verdade', r['font'] and r['ff'].startswith('Inter'), r)
+        await pg.click('.c[data-k="a"] .j'); await pg.wait_for_timeout(100)
+        r = await ev("(()=>{const c=document.querySelector('.c[data-k=\"a\"]');return{open:c.classList.contains('open'),txt:c.querySelector('.more').innerText,bars:c.querySelectorAll('.pzb s').length}})()")
+        confere('1.82: tocar no card abre os detalhes (times, chance de seguir o placar, pressão, motivo)', r['open'] and '61%' in r['txt'] and 'VVEVV'.replace('', '') in r['txt'].replace('\n', '') and r['bars'] >= 8, r)
+        await pg.click('.flt button:nth-child(3)'); await pg.wait_for_timeout(100)
+        n = await ev("document.querySelectorAll('.c[data-k]').length")
+        confere('1.82: filtro por estratégia', n == 1, n)
+        await pg.click('.flt button:nth-child(1)')
+        PAY2 = json.loads(json.dumps(PAY)); PAY2['L'].append(sx('d', 'Novo x Jogo', None, dk=3600)); PAY2['L'][1]['out'] = 'Saída do método: 0x0 aos 70'
+        state['pay'] = PAY2
+        await ev("load()"); await pg.wait_for_timeout(300)
+        r = await ev("({vib:window.__vib,nw:!!document.querySelector('.c.new[data-k=\"d\"]')})")
+        confere('1.82: sinal novo vibra e é destacado; "Saia agora" novo vibra mais forte', len(r['vib']) == 2 and r['vib'][0] == [80] and len(r['vib'][1]) == 5 and r['nw'], r)
+        PAY3 = json.loads(json.dumps(PAY2)); PAY3['t'] = int(time.time() * 1000) - 10 * 60000; state['pay'] = PAY3
+        await ev("load()"); await pg.wait_for_timeout(300)
+        r = await ev("({on:document.querySelector('#stale').classList.contains('on'),t:document.querySelector('#stale').textContent})")
+        confere('1.82: avisa quando os dados estão velhos (PC desligado ou dormindo)', r['on'] and '10 min' in r['t'], r)
+        state['pay'] = PAY
+        for v, txt in [('q', 'Fulham x Leeds'), ('n', 'Everton x Sunderland'), ('w', 'Lay 0x3 · trading')]:
+            await pg.click(f'#nav button[data-v="{v}"]'); await pg.wait_for_timeout(150)
+            t = await ev("document.querySelector('#V').innerText")
+            confere(f'1.82: aba {v} mostra os dados', txt in t, t[:200])
+        await pg.click('#nav button[data-v="c"]'); await pg.wait_for_timeout(100)
+        await pg.fill('#q_ob', '10'); await pg.fill('#q_sb', '100'); await pg.fill('#q_ol', '23')
+        t = await ev("document.querySelector('#cqr').innerText")
+        confere('1.82: calculadora no celular (10 / 100 / 23 → lay 43,48 e −56,52)', '43,48' in t and '−56,52' in t, t)
+        await pg.click('.cqm button[data-m="t3"]'); await pg.fill('#q_o3', '80'); await pg.fill('#q_o2', '38')
+        t = await ev("document.querySelector('#cqr').innerText")
+        confere('1.82: calculadora Lay 0x3 no celular', '2,11 · entrar' in t, t)
+        await pg.click('#nav button[data-v="h"]')
+        await pg.emulate_media(color_scheme='light'); await pg.wait_for_timeout(200)
+        r = await ev("""(()=>{const lum=c=>{const m=c.match(/[\\d.]+/g).map(Number).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*m[0]+.7152*m[1]+.0722*m[2]};const ct=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+          const bg=getComputedStyle(document.body).backgroundColor,card=getComputedStyle(document.querySelector('.c')).backgroundColor,bar=getComputedStyle(document.querySelector('.c'),'::before').backgroundColor;
+          const els=[...document.querySelectorAll('.c .lg,.c .j,.od small,.plan,.stk,.sect')].filter(e=>e.offsetParent);return{bg,bar,min:Math.min(...els.map(e=>ct(getComputedStyle(e).color,card))),fs:Math.min(...els.map(e=>parseFloat(getComputedStyle(e).fontSize)))}})()""")
+        confere('1.82: tema claro automático, com contraste ≥ 4,5 e a cor clara da estratégia', r['bg'] == 'rgb(244, 246, 245)' and r['bar'] == 'rgb(21, 128, 61)' and r['min'] >= 4.5 and r['fs'] >= 11, r)
+        confere('1.82: página do celular sem erros', not erros, erros[:3])
         await b.close()
 
     print('1.81: valor na exchange, setinhas, base de odds reais, mistura da justa e revisão contra a exchange')

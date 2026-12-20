@@ -2663,3 +2663,7 @@ html.light .cq-m button,html.light .cq-m button[aria-checked=true]{background:tr
 html.light .ensub.tkr.y{color:var(--yt)}
 .ensub.tkv{font-style:normal;color:var(--g);font-weight:600}
 .lgline .tkb{height:20px!important;min-height:0!important;line-height:20px;padding:0 6px!important;box-shadow:none}
+/* 1.82 · QR do celular */
+.mob-u{display:flex;gap:14px;align-items:center;margin:8px 0}
+.mob-qr{flex:none;width:132px;height:132px;background:#fff;border-radius:10px;padding:6px;display:block}
+.mob-qr svg{width:100%;height:100%;display:block}

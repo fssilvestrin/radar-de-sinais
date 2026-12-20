@@ -122,11 +122,15 @@ function mobStart(port) {
   mobSrv = http.createServer((req, res) => {
     try {
       if (!mobLocal(req.socket && req.socket.remoteAddress)) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Só na rede de casa.'); return; }
+      /* 1.82: ícone e fonte são arquivos públicos do app (sem dado nenhum): abrem sem a chave, para a tela inicial do celular e a fonte Inter funcionarem */
+      const u0 = new URL(req.url, 'http://x');
+      if (u0.pathname === '/icon.png') { res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'max-age=86400' }); res.end(fs.readFileSync(path.join(__dirname, 'icons', 'icon.png'))); return; }
+      if (u0.pathname === '/inter.woff2') { res.writeHead(200, { 'content-type': 'font/woff2', 'cache-control': 'max-age=604800' }); res.end(fs.readFileSync(path.join(__dirname, 'fonts', 'inter-latin-wght-normal.woff2'))); return; }
       const u = new URL(req.url, 'http://x'), tq = Buffer.from(String(u.searchParams.get('t') || '')), tb = Buffer.from(tok), ok = tq.length === tb.length && crypto.timingSafeEqual(tq, tb);
       if (!ok) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Link inválido. Abra o link mostrado em Ajustes › Celular.'); return; }
       if (u.pathname === '/s.json') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(mobState); return; }
-      if (u.pathname === '/icon.png') { res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'max-age=86400' }); res.end(fs.readFileSync(path.join(__dirname, 'icons', 'icon.png'))); return; }
-      if (u.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" }); res.end(fs.readFileSync(path.join(__dirname, 'mobile.html'), 'utf8')); return; }
+      if (u.pathname === '/manifest.webmanifest') { res.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ name: 'Radar de Sinais', short_name: 'Radar', start_url: '/?t=' + encodeURIComponent(tok), scope: '/', display: 'standalone', background_color: '#07090A', theme_color: '#07090A', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }] })); return; }
+      if (u.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'" }); res.end(fs.readFileSync(path.join(__dirname, 'mobile.html'), 'utf8')); return; }
       res.writeHead(404); res.end();
     } catch (e) { try { res.writeHead(500); res.end(); } catch (_) {} }
   });
