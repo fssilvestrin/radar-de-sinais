@@ -64,6 +64,8 @@ function evY(st,e){const r=st.resultado||{};if(r.tipo==='lay_placar'){const q=St
 let _mw={t:0,c:null};const mixCal=()=>{if(Date.now()-_mw.t>30e3)_mw={t:Date.now(),c:LS.get('rt_mcal',null)};return _mw.c};
 const mixW=g=>{const c=mixCal();return c&&c[g]&&c[g].w!=null?c[g].w:W0};
 function pMix(st,pm,odd){if(pm==null)return null;if(cfg.mixOn===false||!(odd>1))return pm;const w=mixW(isLay(st)?'lay':'back');return clp(sgm(w*lgt(clp(pm))+(1-w)*lgt(clp(1/(odd*ovOf(st))))))}
+/* 1.81: com a exchange, a parte do mercado é a probabilidade dela (média de back e lay, sem a margem da casa) */
+function pMixP(st,pm,pk){if(pm==null)return null;if(cfg.mixOn===false||!(pk>0&&pk<1))return pm;const w=mixW(isLay(st)?'lay':'back');return clp(sgm(w*lgt(clp(pm))+(1-w)*lgt(clp(pk))))}
 function mktCalNow(){try{const H=hist(),G={back:[],lay:[]};
  for(const k in H){const e=H[k];if(!e.r||e.r==='v')continue;const st=strats.find(s=>s.id===e.s);if(!st)continue;const pm=e.pj!=null?e.pj/100:pModel(st,e.v);if(pm==null)continue;
   const c=closeOdd(fidOfK(k),st),o=c||(e.oe>1?+e.oe:null);if(!o)continue;const y=evY(st,e);if(y==null)continue;G[isLay(st)?'lay':'back'].push([clp(pm),clp(1/(o*ovOf(st))),y,c?1:0])}

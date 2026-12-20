@@ -1,3 +1,12 @@
+Versão 1.81.0 — Mais da exchange (Ticklay)
+
+- "Tem valor" na célula Exchange: aparece quando a odd da exchange, já com a comissão dos Ajustes, passa da odd justa (no lay, quando arrisca menos do que a justa permite).
+- Setinha na célula Exchange: mostra se a odd subiu ou caiu entre a primeira e a última leitura antes do jogo.
+- A odd justa mistura o modelo com a exchange (média de back e lay, sem margem) quando há leitura recente; sem leitura, continua com a casa.
+- Base de odds reais: cada sinal, inclusive secundárias e sombras, guarda a primeira e a última odd da exchange do seu mercado e do 0x2/0x3 do jogo. Vai para o histórico quando o jogo é conferido. As sombras entram depois dos sinais de verdade e são lidas só duas vezes.
+- Análises → Contra a exchange: resultado de cada estratégia se a entrada fosse no preço da exchange (com 30 sinais ou mais, diz se ela ganha do mercado ou só da casa).
+- O botão do Ticklay ficou pequeno, ao lado do ícone do Sofascore.
+
 Versão 1.80.0 — Odds da exchange (Ticklay)
 
 - Botão "Ticklay" no card de cada jogo com sinal: abre o jogo direto no Ticklay. Se o jogo não for encontrado, abre o site e copia o nome (Ctrl+K e colar).

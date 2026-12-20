@@ -82,7 +82,7 @@ async function preTick(){if(preBusy||busy||demo()||!sigs.length)return;preBusy=t
 /* odd justa = 1 ÷ probabilidade do modelo, corrigida pelo backtest (quando há 150+ jogos: frequência real ÷ prevista) */
 const calibK=st=>{const c=LS.get('rt_calib',{})[st.id];return c&&c.n>=150?c.k:1};
 /* 1.33: com a odd do mercado do jogo, a justa vira a previsão combinada modelo + mercado (Análises › Modelo × mercado) */
-function fairOf(s){const fj=fairModel(s);if(fj==null||cfg.mixOn===false||!s.f||s.past)return fj;const m=mktOf(s);if(!m||!(m.o>1))return fj;return 1/pMix(s.st,1/fj,m.o)}
+function fairOf(s){const fj=fairModel(s);if(fj==null||cfg.mixOn===false||!s.f||s.past)return fj;const pk=typeof tkProb==='function'?tkProb(s):null;if(pk)return 1/pMixP(s.st,1/fj,pk);const m=mktOf(s);if(!m||!(m.o>1))return fj;return 1/pMix(s.st,1/fj,m.o)}
 function mktOf(s){if(s.past)return null;const k=mktKey(s.st),o=LS.get(OK(),{})[s.f.fixture.id];return k&&o&&o.m&&o.m[k]?o.m[k]:null}
 const oddBR=x=>(+x).toFixed(2).replace('.',',');
 function injList(f){const inj=LS.get(IK(),{})[f.fixture.id];if(!inj)return null;const side=t=>inj.filter(x=>x.t===t).map(x=>x.n+(x.re?' ('+String(x.re).toLowerCase()+')':'')+(x.ty==='Questionable'?' — dúvida':''));return{h:side(f.teams.home.id),a:side(f.teams.away.id)}}

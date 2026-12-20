@@ -933,6 +933,40 @@ async def main():
         confere('Contas: sem erros', not erros, erros[:3])
         await b.close()
 
+    print('1.81: valor na exchange, setinhas, base de odds reais, mistura da justa e revisão contra a exchange')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
+        await analisar(pg, ev)
+        r = J(await ev(r"""JSON.stringify((()=>{window.__tkc=[];window.radar={tk:async(k,a)=>{window.__tkc.push([k,a]);return{ok:false}}};
+          const ko=Math.floor(Date.now()/1000)+7200,P=LS.get(PK(),{});
+          P['ra']={fid:7001,s:'lay03t',d:day(),ts:ko+600,hn:'A1',an:'B1'};P['rb']={fid:7002,s:'u25',sh:true,d:day(),ts:ko,hn:'A2',an:'B2'};P['rc']={fid:7001,s:'u25',sh:true,d:day(),ts:ko+600,hn:'A1',an:'B1'};LS.set(PK(),P);
+          const C=tkCand().map(f=>[f.fixture.id,f.sh]);
+          const m0={'cs0:3':{b:58,l:62},'cs0:2':{b:29,l:31},'fu2.5':{b:2.1,l:2.2}},m={'cs0:3':{b:56,l:60},'cs0:2':{b:29,l:31},'fu2.5':{b:2.3,l:2.4}};
+          tkPut(7001,{id:'qq',nm:'A1 v B1',q:'a1',ko:ko+600,t:Date.now(),m:m0,m0:m0});tkPut(7001,{id:'qq',nm:'A1 v B1',q:'a1',ko:ko+600,t:Date.now(),m,m0});
+          const Q=LS.get(PK(),{});
+          const st=strats.find(x=>x.id==='lay03t'),s={st,f:{fixture:{id:7001,timestamp:ko+600},teams:{home:{name:'A1'},away:{name:'B1'}}},past:false};
+          return{C,xoA:Q.ra.xo,xoC:Q.rc.xo,cell:tkCell(s,{lay:true,ref:80}),cell2:tkCell(s,{lay:true,ref:40}),v1:tkVal(20,25,true,2.8),v2:tkVal(1.5,1.6,false,2.8),v3:tkVal(1.7,1.6,false,2.8),
+           pk:(()=>{const g=sigs.find(x=>mktKey(x.st)&&fairModel(x)!=null);if(!g)return null;const k=mktKey(g.st),fid=g.f.fixture.id,mm={};mm[k]={b:2,l:2.1};tkPut(fid,{id:'zz',nm:'x',q:'x',ko:g.f.fixture.timestamp,t:Date.now(),m:mm,m0:mm});const sp=Object.assign({},g,{past:false});return[tkProb(sp),fairModel(sp),fairOf(sp)]})()}})())"""))
+        confere('1.81: base de odds reais também lê as sombras, mas depois dos sinais de verdade', [7001, False] in r['C'] and r['C'][-1] == [7002, True] and all(not x[1] for x in r['C'][:-1]), r['C'])
+        confere('1.81: cada sinal do jogo (inclusive sombra) guarda a primeira e a última odd da exchange, do mercado dele e do 0x2/0x3', r['xoA']['k'] == 'cs0:3' and r['xoA']['m0']['cs0:3']['l'] == 62 and r['xoA']['mc']['cs0:3']['l'] == 60 and r['xoA']['mc']['cs0:2']['b'] == 29 and r['xoC']['k'] == 'fu2.5' and r['xoC']['m0']['fu2.5']['b'] == 2.1 and r['xoC']['mc']['fu2.5']['b'] == 2.3, [r['xoA'], r['xoC']])
+        confere('1.81: setinha da exchange (o lay do 0x3 caiu de 62 para 60) e "tem valor" só quando passa da justa com a comissão', 'class="ar dn"' in r['cell'] and 'tem valor' in r['cell'] and 'tem valor' not in r['cell2'], [r['cell'], r['cell2']])
+        confere('1.81: conta do valor: lay 20 com justa 25 tem; back 1,50 com justa 1,60 não; back 1,70 tem', r['v1'] is True and r['v2'] is False and r['v3'] is True, r)
+        confere('1.81: a odd justa mistura o modelo com a exchange (média de back e lay) quando há leitura recente', r['pk'] and abs(r['pk'][0] - (1/2 + 1/2.1) / 2) < 1e-6 and r['pk'][2] != r['pk'][1], r['pk'])
+        r = J(await ev(r"""JSON.stringify((()=>{const H=hist(),d=day();
+          H['h1']={s:'lay03t',d,r:'g',xo:{k:'cs0:3',mc:{'cs0:3':{b:58,l:60}}}};H['h2']={s:'lay03t',d,r:'r',xo:{k:'cs0:3',mc:{'cs0:3':{b:58,l:60}}}};
+          H['h3']={s:'e_o15',d,r:'g',xo:{k:'ft1.5',mc:{'ft1.5':{b:1.3,l:1.32}}}};H['h4']={s:'e_o15',d,r:'v',xo:{k:'ft1.5',mc:{'ft1.5':{b:1.3,l:1.32}}}};LS.set(HK(),H);
+          const R=tkRev(30),c=(+cfg.comissao||0)/100;return{R,c}})())"""))
+        a, o, c = r['R'].get('lay03t'), r['R'].get('e_o15'), r['c']
+        confere('1.81: revisão contra a exchange: lay no preço de lay e back no de back, com a comissão; anulado fica fora', a and a['n'] == 2 and abs(a['pl'] - ((1 - c) - 59)) < 1e-6 and abs(a['risk'] - 118) < 1e-6 and o and o['n'] == 1 and abs(o['pl'] - .3 * (1 - c)) < 1e-6, r['R'])
+        await ev("location.hash='#analises'"); await pg.wait_for_timeout(400)
+        r = J(await ev("JSON.stringify({t:document.querySelector('#tkRevBox').textContent})"))
+        confere('1.81: Análises mostra "Contra a exchange" por estratégia', 'Lay 0x3 · trading' in r['t'] and 'poucos sinais' in r['t'], r)
+        await ev("location.hash='#hoje'"); await pg.wait_for_timeout(300); await ev("view='cards';render()"); await pg.wait_for_timeout(200)
+        r = J(await ev("""JSON.stringify((()=>{const b=document.querySelector('article.card .lgline .tkb');if(!b)return null;const s=document.querySelector('article.card .lgline .sfi');const R=b.getBoundingClientRect();return{h:R.height,fs:parseFloat(getComputedStyle(b).fontSize),next:b.previousElementSibling===s,inHd:!!document.querySelector('article.card .c2-top > .tkb')}})())"""))
+        confere('1.81: botão do Ticklay pequeno e ao lado do ícone do Sofascore', r and r['h'] <= 20 and r['fs'] >= 11 and r['next'] and not r['inHd'], r)
+        confere('1.81: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.80: odds da exchange (Ticklay), só leitura e com limite')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
@@ -948,13 +982,13 @@ async def main():
         await ev(r"""(()=>{const ko=Math.floor(Date.now()/1000)+7200,iso=new Date(ko*1000).toISOString();window.__tkc=[];window.__open=[];window.open=u=>{window.__open.push(u)};
           window.__tkr={ok:true,n:1,events:[{id:'w2ml',name:'Arsenal v Man Utd',start:iso,m:{'CORRECT_SCORE|0 - 3':{b:58,l:60},'CORRECT_SCORE|0 - 2':{b:29,l:31}}}]};
           window.radar={tk:async(k,a)=>{window.__tkc.push([k,a]);return window.__tkr}};
-          const P=LS.get(PK(),{});P['tkx']={fid:9001,s:'lay03t',d:day(),ts:ko,hn:'Arsenal',an:'Manchester United',j:'Arsenal x Manchester United'};P['tky']={fid:9003,s:'lay03t',d:day(),ts:ko-86400*2,hn:'Old',an:'Game'};P['tkz']={fid:9004,s:'u25',sh:true,d:day(),ts:ko,hn:'Sombra',an:'Time'};LS.set(PK(),P)})()""")
+          const P=LS.get(PK(),{});P['tkx']={fid:9001,s:'lay03t',d:day(),ts:ko,hn:'Arsenal',an:'Manchester United',j:'Arsenal x Manchester United'};P['tky']={fid:9003,s:'lay03t',d:day(),ts:ko-86400*2,hn:'Old',an:'Game'};LS.set(PK(),P)})()""")
         await ev("tkTick()"); await pg.wait_for_timeout(200)
         await ev("tkTick()"); await pg.wait_for_timeout(200)
         r = J(await ev(r"""JSON.stringify((()=>{const p=LS.get(PK(),{}).tkx,c=trCtx(p),st=strats.find(x=>x.id==='lay03t');
           const s={st,f:{fixture:{id:9001,timestamp:p.ts},teams:{home:{name:'Arsenal'},away:{name:'Manchester United'}}},past:false};
           return{calls:window.__tkc,rec:tkGet(9001),c,cell:tkCell(s,{lay:true}),q:tkRatio(9001)}})())"""))
-        confere('1.80: só busca jogo com sinal, antes do início e que não é sombra; uma chamada por vez e não repete com dado novo', len(r['calls']) == 1 and r['calls'][0][0] == 'search' and r['calls'][0][1] == 'arsenal' and r['rec']['id'] == 'w2ml', r['calls'])
+        confere('1.80: só busca jogo com sinal e antes do início (sombras: ver 1.81); uma chamada por vez e não repete com dado novo', len(r['calls']) == 1 and r['calls'][0][0] == 'search' and r['calls'][0][1] == 'arsenal' and r['rec']['id'] == 'w2ml', r['calls'])
         confere('1.80: Lay 0x3 · trading confere com a exchange (lay do 0x3 ÷ back do 0x2 = 60 ÷ 29)', r['c']['o'] == 60 and r['c']['o02'] == 29 and abs(r['q']['R'] - 2.069) < .01, r['c'])
         confere('1.80: o card mostra a odd da exchange e a razão com a cor da faixa', 'Exchange' in r['cell'] and '60' in r['cell'] and '0x3÷0x2 2,07' in r['cell'] and 'tkr g' in r['cell'], r['cell'])
         await ev("(()=>{const S=tkAll();S[9001].t=Date.now()-31*60e3;LS.set('rt_tk',S);window.__tkr.events=[{id:'zzz',name:'Arsenal v Chelsea',start:window.__tkr.events[0].start,m:{}},Object.assign({},window.__tkr.events[0],{m:{'CORRECT_SCORE|0 - 3':{b:56,l:58},'CORRECT_SCORE|0 - 2':{b:28,l:30}}})]})()")

@@ -2655,9 +2655,11 @@ html.light .cq-row.y,html.light .cq-row.y b{color:var(--yt)}
 html.light .cq-ci{background:#fff}
 html.light .cq-m button,html.light .cq-m button[aria-checked=true]{background:transparent}
 /* 1.80 · Ticklay (exchange) */
-.tkb{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--mute);font:600 var(--fs-xs) var(--sans);cursor:pointer;margin-left:auto;margin-right:6px}
-.tkb:hover{color:var(--ink);border-color:var(--line3);transform:none}
+.tkb{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin-left:4px;border-radius:var(--r-xs);border:0;background:transparent;color:var(--dim);font:600 var(--fs-2xs) var(--sans);letter-spacing:.02em;cursor:pointer;vertical-align:middle}
+.tkb:hover{color:var(--ink);background:var(--s2);transform:none}
 .oc.tk b{color:var(--ink)}
 .oc.tk small{color:var(--dim)}
 .ensub.tkr{font-style:normal}.ensub.tkr.g{color:var(--g)}.ensub.tkr.y{color:var(--live)}.ensub.tkr.r{color:var(--r)}
 html.light .ensub.tkr.y{color:var(--yt)}
+.ensub.tkv{font-style:normal;color:var(--g);font-weight:600}
+.lgline .tkb{height:20px!important;min-height:0!important;line-height:20px;padding:0 6px!important;box-shadow:none}
