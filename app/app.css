@@ -2654,3 +2654,10 @@ html.light .cq-row.y,html.light .cq-row.y b{color:var(--yt)}
 .cq-ci{width:56px;height:26px;padding:0 6px;font:var(--fs-xs) var(--sans);border-radius:6px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);display:inline-block}
 html.light .cq-ci{background:#fff}
 html.light .cq-m button,html.light .cq-m button[aria-checked=true]{background:transparent}
+/* 1.80 · Ticklay (exchange) */
+.tkb{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--mute);font:600 var(--fs-xs) var(--sans);cursor:pointer;margin-left:auto;margin-right:6px}
+.tkb:hover{color:var(--ink);border-color:var(--line3);transform:none}
+.oc.tk b{color:var(--ink)}
+.oc.tk small{color:var(--dim)}
+.ensub.tkr{font-style:normal}.ensub.tkr.g{color:var(--g)}.ensub.tkr.y{color:var(--live)}.ensub.tkr.r{color:var(--r)}
+html.light .ensub.tkr.y{color:var(--yt)}

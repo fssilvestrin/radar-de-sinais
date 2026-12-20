@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, powerSaveBlocker, protocol, net, dialog, safeStorage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, powerMonitor, powerSaveBlocker, protocol, net, dialog, safeStorage, session } = require('electron');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
@@ -289,6 +289,48 @@ ipcMain.handle('tg:call', async (e, token, method, params) => {
     const r = await net.fetch('https://api.telegram.org/bot' + token + '/' + method, { method: 'POST', body });
     try { return await r.json(); } catch (_) { return { ok: r.ok, description: 'erro ' + r.status }; }
   } catch (err) { return { ok: false, description: 'sem conexão', net: true }; }
+});
+/* 1.80 · Ticklay (exchange): só leitura, sem login. Sessão própria em memória (sem cookies, nada gravado em disco),
+   uma consulta só (buscar jogo de futebol pelo nome, que já traz as odds), fila com 6 s entre
+   chamadas, no máximo 200 por dia e 10 s de espera. A resposta volta enxuta (só código, nome, início e os melhores preços). */
+const TK_HOST = 'https://exchange-api.ticklay.com/api/events';
+const TK_MT = 'MATCH_ODDS,OVER_UNDER_05,OVER_UNDER_15,OVER_UNDER_25,OVER_UNDER_35,BOTH_TEAMS_TO_SCORE,CORRECT_SCORE';
+const TK_GAP = 6000, TK_DAY = 200;
+let tkSes = null, tkLast = 0, tkQ = Promise.resolve(), tkCnt = { d: '', n: 0 };
+function tkSession() { if (!tkSes) { tkSes = session.fromPartition('tk-anon', { cache: false }); } return tkSes; }
+function tkBest(P, max) { let b = null, v = 0; for (const [k, x] of Object.entries(P || {})) { const o = +((x && (x.decimalOdds || x.odds)) || k); if (!(o > 1)) continue; if (b == null || (max ? o > b : o < b)) { b = o; v = +(x && x.availableAmount) || 0; } } return b ? { o: b, v: Math.round(v) } : null; }
+function tkSlim(e) {
+  const m = {};
+  for (const mk of Object.values(e.markets || {})) {
+    for (const r of Object.values(mk.runners || {})) {
+      const b = tkBest(r.backPrices, true), l = tkBest(r.layPrices, false); if (!b && !l) continue;
+      m[mk.marketType + '|' + String(r.name || '').slice(0, 40)] = { b: b && b.o, bv: b && b.v, l: l && l.o, lv: l && l.v };
+    }
+  }
+  return { id: String(e.id || ''), name: String(e.name || '').slice(0, 120), start: String(e.start || ''), live: !!e.inRunningFlag, m };
+}
+function tkDay() { const d = new Date().toISOString().slice(0, 10); if (tkCnt.d !== d) tkCnt = { d, n: 0 }; return tkCnt; }
+ipcMain.handle('tk:get', (e, kind, arg) => {
+  let url;
+  if (kind === 'search') { const q = String(arg || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .'-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); if (q.length < 3) return { ok: false, err: 'busca inválida' }; url = TK_HOST + '?offset=0&perPage=10&sportIds=1&search=' + encodeURIComponent(q) + '&marketTypes=' + TK_MT + '&marketsLimit=10'; }
+  else if (kind === 'count') return { ok: true, n: tkDay().n, max: TK_DAY };
+  else return { ok: false, err: 'consulta inválida' };
+  const job = tkQ.then(async () => {
+    const c = tkDay(); if (c.n >= TK_DAY) return { ok: false, err: 'limite do dia', lim: true };
+    const w = tkLast + TK_GAP - Date.now(); if (w > 0) await new Promise(r => setTimeout(r, w));
+    tkLast = Date.now(); c.n++;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 10000);
+    try {
+      const r = await tkSession().fetch(url, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'omit', signal: ac.signal });
+      if (r.status === 429 || r.status === 403) return { ok: false, err: 'recusado (' + r.status + ')', stop: true };
+      if (!r.ok) return { ok: false, err: 'erro ' + r.status };
+      const j = await r.json();
+      return { ok: true, n: c.n, events: (Array.isArray(j.events) ? j.events : []).slice(0, 10).map(tkSlim) };
+    } catch (er) { return { ok: false, err: 'sem conexão', net: true }; }
+    finally { clearTimeout(t); }
+  });
+  tkQ = job.catch(() => {});
+  return job;
 });
 ipcMain.handle('report:pdf', async (e, html, name) => {
   const tmp = path.join(app.getPath('temp'), 'radar-relatorio.html');

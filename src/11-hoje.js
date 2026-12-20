@@ -130,7 +130,7 @@ function oddsOf(s,h){const S=msState(s,h),now=S.m?S.m.o:null,ini=iniOf(s),dir=no
 const ARW={up:'<i class="ar up" title="O mercado subiu desde a primeira odd vista">↑</i>',dn:'<i class="ar dn" title="O mercado caiu desde a primeira odd vista">↓</i>'};
 function oddsRow(s,h,big,mo){const O=oddsOf(s,h),lim=O.lim,c=(l,v,cls)=>'<div class="oc '+cls+'"><small>'+l+'</small><b>'+v+'</b></div>';
  const jl=!s.past&&O.m&&O.m.live&&fairLive(s)!=null;
- return '<div class="odr'+(big?' big':'')+'">'+c(jl?'Justa ao vivo':'Justa',O.ref!=null?oddBR(O.ref):'—','fj')+'<div class="oc en"><small>Entrada</small><b>'+(lim?(O.lay?'≤ ':'≥ ')+oddBR(lim):'—')+'</b>'+entSub(s,h,O)+'</div>'+(agoraOn(s,h)?agoraCell(s,O):'')+c('Inicial',O.ini?oddBR(O.ini)+(ARW[O.dir]||''):'—','ini')+(mo?moCell(s,h,O):'')+'</div>'}
+ return '<div class="odr'+(big?' big':'')+'">'+c(jl?'Justa ao vivo':'Justa',O.ref!=null?oddBR(O.ref):'—','fj')+'<div class="oc en"><small>Entrada</small><b>'+(lim?(O.lay?'≤ ':'≥ ')+oddBR(lim):'—')+'</b>'+entSub(s,h,O)+'</div>'+(agoraOn(s,h)?agoraCell(s,O):'')+(typeof tkCell==='function'?tkCell(s,O):'')+c('Inicial',O.ini?oddBR(O.ini)+(ARW[O.dir]||''):'—','ini')+(mo?moCell(s,h,O):'')+'</div>'}
 /* 1.71: odd de agora (antes do jogo) ou ao vivo, em destaque, e "chegou a" quando a odd já tocou a entrada */
 function agoraOn(s,h){const e=h[s.k];return!s.past&&!(e&&e.r)}
 function agoraCell(s,O){const lv=!!(O.m&&O.m.live),L=LV[s.f.fixture.id],mi=L&&L.el!=null?(L.st==='HT'?'intervalo':(+L.el||0)+"'"):'',ko=+s.f.fixture.timestamp||0,jog=ko&&Date.now()/1000>=ko;
@@ -210,7 +210,7 @@ function g10Of(g){const lv=LV[g.id];/* só com a bola rolando: no intervalo, sus
 /* card */
 function card3(gr,h,stm,one,r){const O=o1x2(gr.id);
  return '<article class="card c3'+(r?' r-'+r:'')+(gr.soon?' soon':'')+hotCls(gr)+'" data-fid="'+gr.id+'">'+
-  '<div class="c2-hd"><div class="c2-l"><div class="c2-top">'+lgHtml(gr.f,false,null)+favBtn(gr.id)+'</div>'+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+(O&&(O.h||O.a)?'':' nood')+'">'+'<div class="tm tmh"><span></span><span class="cx std cxh">'+odHd(o1x2(gr.id))+'<i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>'+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div></div>'+scoreBox(gr,stm)+'</div>'+
+  '<div class="c2-hd"><div class="c2-l"><div class="c2-top">'+lgHtml(gr.f,false,null)+(typeof tkBtn==='function'?tkBtn(gr):'')+favBtn(gr.id)+'</div>'+'<div class="tms'+(gr.ctx?.h?.rank||gr.ctx?.a?.rank?'':' nork')+(O&&(O.h||O.a)?'':' nood')+'">'+'<div class="tm tmh"><span></span><span class="cx std cxh">'+odHd(o1x2(gr.id))+'<i class="rk">Pos.</i><i class="ap">Aprov.</i><span class="fm">Forma (5J)</span></span></div>'+one({t:gr.f.teams.home,c:gr.ctx?.h})+one({t:gr.f.teams.away,c:gr.ctx?.a})+'</div></div>'+scoreBox(gr,stm)+'</div>'+
   /* 1.65: linha do tempo, chance de gol e gols logo abaixo do placar */lvTop(gr,stm)+
   '<div class="sgs3">'+gr.ss.map(s=>sigBlock(s,h)).join('')+altBlock(gr,h)+'</div>'+'</article>'}
 function lvTop(g,stm){const t=tl2(g,stm)+presStrip(g)+infoStrip(g,stm);return t?'<div class="lv-top">'+t+'</div>':''}

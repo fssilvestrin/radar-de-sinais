@@ -1,3 +1,11 @@
+Versão 1.80.0 — Odds da exchange (Ticklay)
+
+- Botão "Ticklay" no card de cada jogo com sinal: abre o jogo direto no Ticklay. Se o jogo não for encontrado, abre o site e copia o nome (Ctrl+K e colar).
+- Célula "Exchange" ao lado da odd da casa: preço de lay nos lays e de back nos backs, lido no Ticklay (passe o mouse para ver back, lay e quando foi lido).
+- Lay 0x3 · trading: mostra a razão real da exchange (lay do 0x3 ÷ back do 0x2) com a cor da faixa, e a conferência do resultado passa a usar essas odds.
+- Cuidados para não arriscar a conta: só leitura e sem login (sessão própria, sem cookies); só jogos que viraram sinal e só antes do início; uma leitura por minuto no máximo, 6 s entre chamadas, até 200 por dia; jogo não encontrado não é procurado de novo por 6 h; se o site recusar, para até o dia seguinte. Liga e desliga em Ajustes → Odds da exchange (Ticklay).
+- Se o Ticklay mudar ou sair do ar, o app segue como antes, com as odds da casa e do modelo.
+
 Versão 1.79.0 — Lay 0x3 · trading mais seletiva
 
 - A Lay 0x3 · trading passava em cerca de 1 de cada 3 jogos. Agora usa os mesmos filtros do bot: razão 0x3 ÷ 0x2 até 2,2; mandante com 1,8 ou mais gols marcados e 1,2 ou mais sofridos nos últimos 10 em casa; visitante com 1,2 ou mais gols marcados e 1,5 ou mais sofridos nos últimos 10 fora. No backtest, passa cerca de 1% dos jogos.

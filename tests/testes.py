@@ -933,6 +933,51 @@ async def main():
         confere('Contas: sem erros', not erros, erros[:3])
         await b.close()
 
+    print('1.80: odds da exchange (Ticklay), só leitura e com limite')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
+        r = J(await ev(r"""JSON.stringify((()=>{const ko=Math.floor(Date.now()/1000)+7200,iso=t=>new Date(t*1000).toISOString();
+          const f={fixture:{id:9001,timestamp:ko},teams:{home:{name:'Arsenal'},away:{name:'Manchester United'}}};
+          const E=[{id:'aaa',name:'Arsenal U21 v Chelsea U21',start:iso(ko)},{id:'w2ml',name:'Arsenal v Man Utd',start:iso(ko+300)},{id:'old',name:'Arsenal v Man Utd',start:iso(ko-86400)}];
+          const f2={fixture:{id:9002,timestamp:ko},teams:{home:{name:'Nottingham Forest'},away:{name:'Wolverhampton Wanderers'}}};
+          const K=tkKeys({id:'w2ml',name:'Arsenal v Man Utd',m:{'CORRECT_SCORE|0 - 3':{b:200,l:220},'CORRECT_SCORE|0 - 2':{b:65,l:70},'OVER_UNDER_15|Over 1.5 Goals':{b:1.16,l:1.18},'OVER_UNDER_15|Under 1.5 Goals':{b:6.6,l:7},'BOTH_TEAMS_TO_SCORE|Yes':{b:1.8,l:1.82},'MATCH_ODDS|Arsenal':{b:1.43,l:1.44},'MATCH_ODDS|Man Utd':{b:8,l:8.2}}});
+          return{m1:(tkMatch(E,f)||{}).id||null,m2:(tkMatch([{id:'nf',name:'Nottm Forest v Wolves',start:iso(ko)}],f2)||{}).id||null,m3:tkMatch([{id:'x',name:'Arsenal v Man Utd',start:iso(ko+3600)}],f),K,off:tkOn()}})())"""))
+        confere('1.80: acha o jogo certo (mesmo horário e os dois times; "Man Utd", "Nottm Forest" e "Wolves" batem)', r['m1'] == 'w2ml' and r['m2'] == 'nf' and r['m3'] is None, r)
+        confere('1.80: lê os mercados com as chaves do app (placar, over/under, ambas, mandante)', r['K'].get('cs0:3', {}).get('l') == 220 and r['K'].get('ft1.5', {}).get('b') == 1.16 and r['K'].get('fu1.5', {}).get('l') == 7 and r['K'].get('btts', {}).get('b') == 1.8 and r['K'].get('home', {}).get('b') == 1.43 and 'cs0:2' in r['K'], r['K'])
+        confere('1.80: fora do programa de computador fica desligado (nenhuma chamada)', r['off'] is False, r)
+        await ev(r"""(()=>{const ko=Math.floor(Date.now()/1000)+7200,iso=new Date(ko*1000).toISOString();window.__tkc=[];window.__open=[];window.open=u=>{window.__open.push(u)};
+          window.__tkr={ok:true,n:1,events:[{id:'w2ml',name:'Arsenal v Man Utd',start:iso,m:{'CORRECT_SCORE|0 - 3':{b:58,l:60},'CORRECT_SCORE|0 - 2':{b:29,l:31}}}]};
+          window.radar={tk:async(k,a)=>{window.__tkc.push([k,a]);return window.__tkr}};
+          const P=LS.get(PK(),{});P['tkx']={fid:9001,s:'lay03t',d:day(),ts:ko,hn:'Arsenal',an:'Manchester United',j:'Arsenal x Manchester United'};P['tky']={fid:9003,s:'lay03t',d:day(),ts:ko-86400*2,hn:'Old',an:'Game'};P['tkz']={fid:9004,s:'u25',sh:true,d:day(),ts:ko,hn:'Sombra',an:'Time'};LS.set(PK(),P)})()""")
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        r = J(await ev(r"""JSON.stringify((()=>{const p=LS.get(PK(),{}).tkx,c=trCtx(p),st=strats.find(x=>x.id==='lay03t');
+          const s={st,f:{fixture:{id:9001,timestamp:p.ts},teams:{home:{name:'Arsenal'},away:{name:'Manchester United'}}},past:false};
+          return{calls:window.__tkc,rec:tkGet(9001),c,cell:tkCell(s,{lay:true}),q:tkRatio(9001)}})())"""))
+        confere('1.80: só busca jogo com sinal, antes do início e que não é sombra; uma chamada por vez e não repete com dado novo', len(r['calls']) == 1 and r['calls'][0][0] == 'search' and r['calls'][0][1] == 'arsenal' and r['rec']['id'] == 'w2ml', r['calls'])
+        confere('1.80: Lay 0x3 · trading confere com a exchange (lay do 0x3 ÷ back do 0x2 = 60 ÷ 29)', r['c']['o'] == 60 and r['c']['o02'] == 29 and abs(r['q']['R'] - 2.069) < .01, r['c'])
+        confere('1.80: o card mostra a odd da exchange e a razão com a cor da faixa', 'Exchange' in r['cell'] and '60' in r['cell'] and '0x3÷0x2 2,07' in r['cell'] and 'tkr g' in r['cell'], r['cell'])
+        await ev("(()=>{const S=tkAll();S[9001].t=Date.now()-31*60e3;LS.set('rt_tk',S);window.__tkr.events=[{id:'zzz',name:'Arsenal v Chelsea',start:window.__tkr.events[0].start,m:{}},Object.assign({},window.__tkr.events[0],{m:{'CORRECT_SCORE|0 - 3':{b:56,l:58},'CORRECT_SCORE|0 - 2':{b:28,l:30}}})]})()")
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        await ev("tkOpen(9001,null)"); await pg.wait_for_timeout(100)
+        r = J(await ev("JSON.stringify({calls:window.__tkc,rec:tkGet(9001),open:window.__open})"))
+        confere('1.80: dado velho: relê com a mesma busca, fica com o jogo do mesmo código e guarda a primeira leitura', len(r['calls']) == 2 and r['calls'][1] == ['search', 'arsenal'] and r['rec']['id'] == 'w2ml' and r['rec']['m']['cs0:3']['l'] == 58 and r['rec']['m0']['cs0:3']['l'] == 60, r)
+        confere('1.80: "Abrir no Ticklay" vai direto no jogo pelo código', r['open'] == ['https://ticklay.com/evento/jogo-w2ml'], r['open'])
+        await ev(r"""(()=>{window.__tkr={ok:true,n:3,events:[]};const P=LS.get(PK(),{}),ko=Math.floor(Date.now()/1000)+3600;P['tkw']={fid:9005,s:'lay03t',d:day(),ts:ko,hn:'Time Raro',an:'Outro Clube'};LS.set(PK(),P)})()""")
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        r = J(await ev("JSON.stringify({calls:window.__tkc.slice(2),rec:tkGet(9005)})"))
+        confere('1.80: jogo não encontrado: tenta mandante e visitante uma vez e não insiste por 6 h', len(r['calls']) == 2 and r['rec']['miss'] == 1, r)
+        await ev(r"""(()=>{window.radar.tk=async(k,a)=>{window.__tkc.push([k,a]);return{ok:false,err:'recusado (429)',stop:true}};const S=tkAll();S[9001].t=Date.now()-60*60e3;LS.set('rt_tk',S)})()""")
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        n1 = J(await ev("JSON.stringify(window.__tkc.length)"))
+        await ev("(()=>{const S=tkAll();S[9001].t=Date.now()-60*60e3;LS.set('rt_tk',S)})()")
+        await ev("tkTick()"); await pg.wait_for_timeout(200)
+        r = J(await ev("JSON.stringify({n:window.__tkc.length,stop:tkStopped(),q:tkRatio(9001)})"))
+        confere('1.80: se o site recusar (403/429), para tudo até o dia seguinte e mantém a última odd lida', r['stop'] and r['n'] == n1 and r['q'] and r['q']['o3'] == 58, [n1, r])
+        confere('1.80: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.78: Calculadora de trading (Back/Lay, Lay/Back e Lay 0x3)')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')

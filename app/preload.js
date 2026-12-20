@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('radar', {
   setTheme: t => ipcRenderer.send('theme', t),
   reportPdf: (html, name) => ipcRenderer.invoke('report:pdf', html, name),
   tg: (token, method, params) => ipcRenderer.invoke('tg:call', token, method, params),
+  tk: (kind, arg) => ipcRenderer.invoke('tk:get', kind, arg),
   updCheck: () => ipcRenderer.send('upd:check'),
   updInstall: () => ipcRenderer.send('upd:install'),
   updGet: () => ipcRenderer.sendSync('upd:get'),
