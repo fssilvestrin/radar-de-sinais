@@ -17,11 +17,11 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const mx=capMax(),sig=[];/* sinais: {i,st,e,fz} */
  for(const st of act){await revYield();const m=revMask(st,st.condicoes||[],Rr),ml=!!mlModel(st.id);
   let acc=null;try{const o=revEval(st,st.condicoes||[],Tr.filter(x=>x.res[st.id]));if(o.n>=30)acc=o.acc}catch(e){_ce(e)}
-  const lay=isLay(st),lim=lay?layOdd(st):(+st.odd_media>1?+st.odd_media:null);
+  const lay=isLay(st),lim=lay?layOdd(st):(+st.odd_media>1?+st.odd_media:st.odd_livre?+st.odd_ref||null:null);
   for(let i=0;i<Rr.length;i++){if(!m[i])continue;const x=Rr[i];if(!x.res[st.id])continue;
    let p=ml?mlOosP(st.id,x.fid):null;if(p==null)p=acc;
    let o=revOdd(st,x);if(o>1&&lim>1)o=lay?Math.min(o,lim):Math.max(o,lim);
-   const nec=o>1?neededAt(st,o):needed(st),e=p!=null&&nec!=null?p-nec:.5;
+   if(!(o>1)&&st.odd_livre)o=lim;const nec=o>1?neededAt(st,o):needed(st),e0=p!=null&&nec!=null?p-nec:.5,e=st.odd_livre?Math.max(.1,e0):e0;
    sig.push({i,st,nv:SEL_NIV[nivOf(st)],e,fz:(()=>{try{return forca({st,v:bvx(x)})??0}catch(e){return 0}})()})}}
  /* por dia, agrupa por jogo e escolhe */
  const byD=new Map();sig.forEach(s=>{const x=Rr[s.i],id=String(x.fid||x.d+'#'+s.i);let D=byD.get(x.d);if(!D)byD.set(x.d,D=new Map());let g=D.get(id);if(!g)D.set(id,g={id,nv:9,e:-1e9,fz:0,s:[]});g.s.push(s);if(s.nv<g.nv){g.nv=s.nv;g.e=s.e}else if(s.nv===g.nv&&s.e>g.e)g.e=s.e;if(s.fz>g.fz)g.fz=s.fz});
@@ -29,7 +29,7 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const put=(T,s)=>{const x=Rr[s.i],r=x.res[s.st.id];T.n++;if(r==='g')T.g++;const u=btUnit(s.st,r,x.pl?x.pl[s.st.id]:null);if(u==null)T.ok=false;else T.u+=u};
  for(const[,D]of byD){if(++k%40===0)await revYield();const G=[...D.values()],take=selPick(G,mx);nSel.push(take.size);nAll.push(G.length);[0,1,2].forEach(v=>nNv[v].push(G.filter(g=>take.has(g.id)&&g.nv===v).length));
   /* 1.66: como no app, todas as estratégias que passaram num jogo escolhido contam (sinais, segunda entrada e oportunidades secundárias) */
-  const one=g=>{const b=new Set(g.s.filter(x=>x.st.base).map(x=>x.st.base));return b.size?g.s.filter(x=>!b.has(x.st.id)):g.s};
+  const one=g=>{const ok=new Set(v2Cut(g.s.map(x=>x.st)));return g.s.filter(x=>ok.has(x.st))};
   G.forEach(g=>one(g).forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
  const fin=T=>({n:T.n,g:T.g,acc:T.n?T.g/T.n*100:null,lucro:T.ok&&T.n?T.u:null,yld:T.ok&&T.n?T.u/T.n*100:null});
  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length:0,p90=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*.9))]:0};

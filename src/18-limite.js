@@ -34,7 +34,8 @@ function sigEdge(s){const st=s.st,v=s.v||{},fid=s.f&&s.f.fixture&&s.f.fixture.id
  else{const a=stAcc(st);if(a.acc!=null){p=a.acc;src=a.src}else{const pc=typeof mlCurP==='function'?mlCurP(st,v):null;if(pc!=null){p=pc*100;src='modelo atual'}}}
  let o=null;try{const q=LS.get(OK(),{})[fid],k=mktKey(st),m=q&&q.m&&q.m[k];o=m?+(typeof m==='object'?m.o:m):null}catch(e){_ce(e)}
  /* odd em que você entraria: no lay, no máximo o limite de entrada; no back, no mínimo o limite (fora disso você não entra) */
- if(o>1){try{const lim=isLay(st)?layOdd(st):(oddsOf(s,hist()).mn||null);if(lim>1)o=isLay(st)?Math.min(o,lim):Math.max(o,lim)}catch(e){_ce(e)}}
+ if(o>1){try{const lim=isLay(st)?layOdd(st):(oddsOf(s,hist()).mn||(st.odd_livre&&+st.odd_ref)||null);if(lim>1)o=isLay(st)?Math.min(o,lim):Math.max(o,lim)}catch(e){_ce(e)}}
+ if(!(o>1)&&st.odd_livre&&+st.odd_ref>1)o=+st.odd_ref;
  const nec=o>1&&typeof neededAt==='function'?neededAt(st,o):needed(st);if(p==null||nec==null)return{e:null,p,nec,src,odd:o>1};
  return{e:Math.round((p-nec)*10)/10,p:Math.round(p*10)/10,nec:Math.round(nec*10)/10,src,odd:o>1}}
 /* compatível com o que já usava a "qualidade" do sinal */
@@ -52,7 +53,7 @@ function capSigs(S,persist,d){d=d||day();const mx=capMax(),adm=capAdm(d),G=new M
  /* jogo que já começou não entra depois: só disputa vaga antes do apito */
  const now=Date.now()/1000,late=ids.filter(id=>!adm.has(id)&&G.get(id)[0].f.fixture.timestamp<=now-60);
  /* nível do jogo = o melhor nível entre as estratégias que o apontam; a vantagem é a das estratégias desse nível */
- const gN=id=>Math.min(...G.get(id).map(s=>SEL_NIV[nivOf(s.st)])),gE=id=>{const nv=gN(id);return Math.max(...G.get(id).filter(s=>SEL_NIV[nivOf(s.st)]===nv).map(s=>s.edge.e==null?.5:s.edge.e))},gF=id=>Math.max(...G.get(id).map(s=>s.fz??0));
+ const gN=id=>Math.min(...G.get(id).map(s=>SEL_NIV[nivOf(s.st)])),gE=id=>{const nv=gN(id);return Math.max(...G.get(id).filter(s=>SEL_NIV[nivOf(s.st)]===nv).map(s=>s.edge.e==null?.5:s.st.odd_livre?Math.max(.1,s.edge.e):s.edge.e))}/* 1.84: sem trava de odd, a odd nunca corta o jogo */,gF=id=>Math.max(...G.get(id).map(s=>s.fz??0));
  const fresh=ids.filter(id=>!adm.has(id)&&!late.includes(id)).map(id=>({id,nv:gN(id),e:gE(id),fz:gF(id),ts:G.get(id)[0].f.fixture.timestamp}));
  let n=inn.length;const take=selTake(fresh,n,mx);n+=take.size;
  const ok=new Set(inn.concat([...take])),cutIds=fresh.filter(x=>!take.has(x.id)).map(x=>x.id).concat(late);

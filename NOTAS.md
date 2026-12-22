@@ -1,3 +1,10 @@
+Versão 1.84.0 — Over 0.5 HT · aberta
+
+- Estratégia nova, para ter mais entradas de Over HT: filtros da v2 um pouco mais largos (chance de 0x1 até 5,6%, mandante sofre até 1,1 gol em casa, fica sem marcar em até 11% dos jogos em casa). É secundária e vale em todas as ligas ligadas.
+- Sem trava de odd: ela não filtra por odd nem tira do resultado o sinal que não chegou a uma odd mínima. A conferência da odd é sua.
+- "i" ao lado do nome da estratégia, no computador e no celular, com a odd mínima por momento, só com 0x0: antes do jogo 1,36 · 10' 1,51 · 20' 1,78 · 25' 2,02 · 30' 2,41.
+- Quando a v2 ou a Over 0.5 HT original já passou no jogo, a aberta não aparece (é a mesma aposta).
+
 Versão 1.83.0 — Exportação do histórico com as odds
 
 - O CSV do histórico ganhou: situação de cada sinal (conta, não chegou na odd, sombra, fora do limite do dia...), odd de entrada, odd inicial, odd antes do jogo, odd e minuto em que chegou à entrada, melhor odd vista, odds da exchange, a sua odd, resultado da saída, minutos dos gols e versão do filtro. Vale também para os sinais antigos que já tinham esses dados guardados.

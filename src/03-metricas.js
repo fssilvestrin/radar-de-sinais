@@ -72,7 +72,8 @@ if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.s
 /* 1.68: o par vale nos dois sentidos (a ordem de prioridade pode mudar); v1 e v2 da mesma estratégia nunca são par */
 const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&l.base!==w.id&&w.base!==l.id&&((cfg.par2||[]).includes(l.id+'>'+w.id)||(cfg.par2||[]).includes(w.id+'>'+l.id));
 /* 1.68: quando a v2 passa no jogo, a v1 dela sai da conta (não vira sinal nem oportunidade secundária) */
-function v2Cut(hits){const ids=new Set(hits.filter(s=>s.base&&!s.sombra).map(s=>s.base));return ids.size?hits.filter(s=>!ids.has(s.id)):hits}
+function v2Cut(hits){const ids=new Set(hits.filter(s=>s.base&&!s.sombra).map(s=>s.base)),on=new Set(hits.filter(s=>!s.sombra).map(s=>s.id));/* 1.84: fora_com = mesma aposta de outra estratégia que já passou */
+ return hits.filter(s=>!ids.has(s.id)&&!(s.fora_com||[]).some(id=>on.has(id)))}
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
 function pickHits(hits,v){hits=v2Cut(hits);if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
  hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||better(st,best[g]))best[g]=st});

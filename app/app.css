@@ -2667,3 +2667,13 @@ html.light .ensub.tkr.y{color:var(--yt)}
 .mob-u{display:flex;gap:14px;align-items:center;margin:8px 0}
 .mob-qr{flex:none;width:132px;height:132px;background:#fff;border-radius:10px;padding:6px;display:block}
 .mob-qr svg{width:100%;height:100%;display:block}
+
+/* 1.84: "i" de informação da estratégia */
+.dic{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;color:var(--mute);cursor:help;vertical-align:middle}
+.dic:hover,.dic:focus-visible{color:var(--ink)}
+.str-n b .dic{margin:-4px 0 -4px 4px}.l3-r .l3-n .dic{margin:-3px 0}
+.dicp{position:fixed;z-index:9999;max-width:calc(100vw - 16px);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--dicbg,#1d1f1e);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none}
+html.light .dicp{--dicbg:#fff}
+.dicp[hidden]{display:none}.dicp p{margin:0 0 8px;font-size:var(--fs-xs);color:var(--mute)}
+.dicp table{border-collapse:collapse;text-align:center;width:auto}.dicp th,.dicp td{text-align:center!important;border:0!important;background:none!important}.dicp th{text-transform:none!important;letter-spacing:0!important;font-size:var(--fs-xs);font-weight:500;color:var(--mute);padding:0 10px 3px;white-space:nowrap}
+.dicp td{font-size:var(--fs-md);font-weight:700;padding:0 10px;font-variant-numeric:tabular-nums}

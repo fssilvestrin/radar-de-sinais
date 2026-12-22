@@ -602,6 +602,13 @@ const DEF_L03T={id:'lay03t',nome:'Lay 0x3 · trading',mercado:'Lay placar 0x3',a
   {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'razao_03_02',op:'<=',v:2.2},
   {m:'h_ult10c_gols_pro',op:'>=',v:1.8},{m:'h_ult10c_gols_contra',op:'>=',v:1.2},{m:'a_ult10f_gols_pro',op:'>=',v:1.2},{m:'a_ult10f_gols_contra',op:'>=',v:1.5}]};
 function addL03T(S){S=S.filter(x=>x.id!=='lay03t');const n=JSON.parse(JSON.stringify(DEF_L03T));let i=S.findIndex(x=>x.id==='lay032');if(i<0)i=S.findIndex(x=>x.id==='lay03');S.splice(i<0?S.length:i+1,0,n);return S}
+/* 1.84: Over 0.5 HT · aberta. Filtros da v2 um pouco mais largos. Sem trava de odd (odd_livre): quem confere a odd é o usuário, com a dica do "i".
+   odd_ref só serve para a estimativa de vantagem na ordem do dia; nunca corta o jogo. fora_com: some quando uma destas já passou no jogo (é o mesmo mercado) */
+const DEF_O05HT3={id:'e_o05ht3',dep:'h',janela:[0,30],nome:'Over 0.5 HT · aberta',mercado:'Over 0.5 1º tempo',ativo:true,nivel:'s',prio:1,copas:false,odd_livre:true,odd_ref:1.36,fora_com:['e_o05ht2','e_o05ht'],
+ dica:{t:'Odd mínima para entrar, só com 0x0',c:[['Antes do jogo',1.36],["10'",1.51],["20'",1.78],["25'",2.02],["30'",2.41]]},
+ resultado:{tipo:'over_ht',linha:0.5},prob:'p_gol_ht',nota:'Versão mais aberta da Over 0.5 HT v2 (1.84), para ter mais entradas. Backtest 2022–26: 78% de acerto (v2: 82,5%). Sem trava de odd: confira pela tabela do "i". Quando a v2 ou a original passa no jogo, vale a delas.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_placar_01',op:'<=',v:5.6},{m:'h_gols_contra_casa',op:'<=',v:1.1},{m:'h_falha_marcar_casa_pct',op:'<=',v:11}]};
+function addO05HT3(S){S=S.filter(x=>x.id!=='e_o05ht3');const n=JSON.parse(JSON.stringify(DEF_O05HT3));let i=S.findIndex(x=>x.id==='e_o05ht');if(i<0)i=S.findIndex(x=>x.id==='e_o05ht2');S.splice(i<0?S.length:i+1,0,n);return S}
 let strats=LS.get('rt_strats2',null)||JSON.parse(JSON.stringify(DEF_STRATS));
 {const known=LS.get('rt_known',['btts_sim','o05ht','lay01','o25']);DEF_STRATS.forEach(d=>{if(!strats.some(s=>s.id===d.id)&&!known.includes(d.id))strats.push(JSON.parse(JSON.stringify(d)))});LS.set('rt_known',DEF_STRATS.map(d=>d.id))}
 if(!LS.get('rt_mig1',false)){const l=strats.find(s=>s.id==='lay03');if(l&&!l.condicoes.some(c=>c.m==='h_marcou_primeiro_casa_pct'))l.condicoes.push({m:'h_marcou_primeiro_casa_pct',op:'>=',v:60});LS.set('rt_mig1',true)}
@@ -683,6 +690,8 @@ if(!LS.get('rt_mig30',false)){try{const s=strats.find(x=>x.id==='lay032');if(s&&
 if(!LS.get('rt_mig31',false)){try{strats=addL03T(strats)}catch(e){console.error(e)}LS.set('rt_mig31',true)}
 /* 1.79: Lay 0x3 · trading com filtro mais fechado (vinha ~1 em 3 jogos) e como secundária */
 if(!LS.get('rt_mig32',false)){try{const st=strats.find(x=>x.id==='lay03t');if(st){st.nivel='s';delete st.prio;st.condicoes=JSON.parse(JSON.stringify(DEF_L03T.condicoes));st.nota=DEF_L03T.nota}}catch(e){console.error(e)}LS.set('rt_mig32',true)}
+/* 1.84: entra a Over 0.5 HT · aberta; as outras não mudam */
+if(!LS.get('rt_mig33',false)){try{strats=addO05HT3(strats)}catch(e){console.error(e)}LS.set('rt_mig33',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;
@@ -966,7 +975,8 @@ if(!LS.get('rt_mig25',false)){cfg.par2=[...new Set((cfg.par2||[]).filter(k=>!k.s
 /* 1.68: o par vale nos dois sentidos (a ordem de prioridade pode mudar); v1 e v2 da mesma estratégia nunca são par */
 const par2Ok=(l,w)=>cfg.umPorJogo!==false&&!!l&&!!w&&l.base!==w.id&&w.base!==l.id&&((cfg.par2||[]).includes(l.id+'>'+w.id)||(cfg.par2||[]).includes(w.id+'>'+l.id));
 /* 1.68: quando a v2 passa no jogo, a v1 dela sai da conta (não vira sinal nem oportunidade secundária) */
-function v2Cut(hits){const ids=new Set(hits.filter(s=>s.base&&!s.sombra).map(s=>s.base));return ids.size?hits.filter(s=>!ids.has(s.id)):hits}
+function v2Cut(hits){const ids=new Set(hits.filter(s=>s.base&&!s.sombra).map(s=>s.base)),on=new Set(hits.filter(s=>!s.sombra).map(s=>s.id));/* 1.84: fora_com = mesma aposta de outra estratégia que já passou */
+ return hits.filter(s=>!ids.has(s.id)&&!(s.fora_com||[]).some(id=>on.has(id)))}
 /* uma entrada por jogo (padrão): fica a estratégia de maior prioridade (ordem de vantagem no backtest) e, empatando, a de mais força */
 function pickHits(hits,v){hits=v2Cut(hits);if(!(cfg.corrOn||cfg.umPorJogo!==false)||hits.length<2)return{keep:hits,drop:[]};const best={},fz=st=>forca({st,v})??-1,pr=st=>+st.prio||9,nv=st=>SEL_NIV[nivOf(st)]??0,/* 1.58: o nível vem antes da prioridade antiga (principal > secundária > reserva) */better=(a,b)=>nv(a)!==nv(b)?nv(a)<nv(b):pr(a)!==pr(b)?pr(a)<pr(b):fz(a)>fz(b);
  hits.forEach(st=>{if(st.sombra)return;const g=corrGrp(st);if(!best[g]||better(st,best[g]))best[g]=st});
@@ -1805,7 +1815,7 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
 /* 1.82 · celular: tudo o que vai além da lista. Cada parte é protegida: se uma falhar, o resto segue. */
 const mobTry=(f,d)=>{try{return f()}catch(e){_ce(e);return d}};
 function mobExtra(s,gr,H,e){const st=s.st,fid=s.f.fixture.id,lay=isLay(st),P=LS.get(PK(),{})[s.k]||null,o={};
- o.sc=[SCOL[st.id]||scol(st),SCOL_L[st.id]||scol(st)];o.niv=st.nivel||'p';o.sid=st.id;
+ o.sc=[SCOL[st.id]||scol(st),SCOL_L[st.id]||scol(st)];o.niv=st.nivel||'p';o.sid=st.id;o.dica=st.dica||null;
  o.plan=mobTry(()=>saidaTxt(st)||'','');
  const sai=P&&P.sai;if(sai&&!(e&&e.r))o.out=mobTry(()=>st.resultado&&st.resultado.trading?(sai.o02?'Zebra marcou ('+sai.pl+') → sair na odd do 0x2 (~'+oddBR(sai.o02)+')':'0x0 no intervalo → sair com o green parcial'):'Saída do método: '+sai.pl+(sai.m?' aos '+sai.m+"'":''),null);
  if(o.out)o.outT=sai.t||null;
@@ -1826,7 +1836,7 @@ let _mwk={t:0,v:null};function mobWeek(){if(Date.now()-_mwk.t<60e3)return _mwk.v
 /* quase sinais (hoje e amanhã): o que faltou, em texto simples */
 let _mqs={t:0,v:null};function mobQs(){if(Date.now()-_mqs.t<60e3)return _mqs.v;_mqs={t:Date.now(),v:mobTry(()=>{const pick=dk=>(mobTry(()=>qsItems(dk),[])||[]).slice(0,40).map(x=>{const G=qsGap(x.val,x.op,x.thr,x.m);return{j:x.j,lg:x.lg||'',ko:x.ts||null,st:x.st.nome,c:[SCOL[x.st.id]||scol(x.st),SCOL_L[x.st.id]||scol(x.st)],lbl:G.lbl,txt:String(G.txt||'').replace(/<[^>]*>/g,''),stat:x.stat,sc:x.sc}}).sort((a,b)=>(a.ko||0)-(b.ko||0));return{h:pick('h'),n:pick('n')}},null)};return _mqs.v}
 /* sinais de amanhã (prévia) */
-function mobTmr(){return mobTry(()=>(tmrSigs||[]).slice(0,60).map(s=>({j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),ko:s.f.fixture.timestamp,st:s.st.nome,c:[SCOL[s.st.id]||scol(s.st),SCOL_L[s.st.id]||scol(s.st)],niv:s.st.nivel||'p'})).sort((a,b)=>a.ko-b.ko),[])}
+function mobTmr(){return mobTry(()=>(tmrSigs||[]).slice(0,60).map(s=>({j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),ko:s.f.fixture.timestamp,st:s.st.nome,dica:s.st.dica||null,c:[SCOL[s.st.id]||scol(s.st),SCOL_L[s.st.id]||scol(s.st)],niv:s.st.nivel||'p'})).sort((a,b)=>a.ko-b.ko),[])}
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
  const GR={};(sigs||[]).forEach(s=>{const id=s.f.fixture.id;(GR[id]=GR[id]||{id,ss:[]}).ss.push(s)});ALTM=null;
  /* 1.66: oportunidades secundárias dos jogos do dia também vão para o celular */
@@ -2180,8 +2190,8 @@ function altCtx(T){const L=T?.league,pl=L?.fixtures?.played?.total,W=L?.fixtures
  const ap=Math.round((3*(W||0)+(D||0))/(3*pl)*100);return{rank:null,ap,fm:fmBR(L.form),lab:'',tone:'none',so:null}}
 const teamsHtml=s=>{const O=o1x2(s.f.fixture.id);return'<div class="tms'+(s.ctx?.h?.rank||s.ctx?.a?.rank?'':' nork')+'"><div class="tm">'+nmHtml(s.f.teams.home)+cxHtml(s.ctx?.h,{v:O&&O.h,fav:O&&O.fav==='h'})+'</div><div class="tm">'+nmHtml(s.f.teams.away)+cxHtml(s.ctx?.a,{v:O&&O.a,fav:O&&O.fav==='a'})+'</div></div>'};
 /* 1.75: cor fixa por estratégia (sem pares parecidos) e mais escura no tema claro, para ler no fundo branco */
-const SCOL={e_o05ht2:'#f472b6',e_o05ht:'#a3e635',e_lay012:'#fb923c',e_lay01:'#e879f9',lay032:'#fca5a5',lay03t:'#4ade80',lay03:'#94a3b8',e_casa:'#7cc4ff',e_o15:'#ffc857',e_lay10:'#5eead4',e_o05ft:'#b8a4ff',btts_sim:'#d4a373',u25:'#5b8def',bttsn:'#e5e7eb'};
-const SCOL_L={e_o05ht2:'#db2777',e_o05ht:'#65a30d',e_lay012:'#ea580c',e_lay01:'#c026d3',lay032:'#9f1239',lay03t:'#15803d',lay03:'#64748b',e_casa:'#0284c7',e_o15:'#ca8a04',e_lay10:'#0d9488',e_o05ft:'#7c3aed',btts_sim:'#8b5e34',u25:'#1e40af',bttsn:'#111827'};
+const SCOL={e_o05ht3:'#9d4dff',e_o05ht2:'#f472b6',e_o05ht:'#a3e635',e_lay012:'#fb923c',e_lay01:'#e879f9',lay032:'#fca5a5',lay03t:'#4ade80',lay03:'#94a3b8',e_casa:'#7cc4ff',e_o15:'#ffc857',e_lay10:'#5eead4',e_o05ft:'#b8a4ff',btts_sim:'#d4a373',u25:'#5b8def',bttsn:'#e5e7eb'};
+const SCOL_L={e_o05ht3:'#6a0090',e_o05ht2:'#db2777',e_o05ht:'#65a30d',e_lay012:'#ea580c',e_lay01:'#c026d3',lay032:'#9f1239',lay03t:'#15803d',lay03:'#64748b',e_casa:'#0284c7',e_o15:'#ca8a04',e_lay10:'#0d9488',e_o05ft:'#7c3aed',btts_sim:'#8b5e34',u25:'#1e40af',bttsn:'#111827'};
 const scolDark=h=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x*.62).toString(16).padStart(2,'0');return'#'+f(n>>16&255)+f(n>>8&255)+f(n&255)};
 const scol=st=>{if(!st)return'#9aa3a0';const L=document.documentElement.classList.contains('light');if(L&&SCOL_L[st.id])return SCOL_L[st.id];const c=SCOL[st.id]||COLORS[Math.max(0,strats.findIndex(x=>x.id===st.id))%COLORS.length];return L?scolDark(c):c};
 /* ===== Hoje: um cartão por jogo ===== */
@@ -2280,7 +2290,20 @@ function resDot(g,h){const{pl,any,nx,R}=gamePL(g,h);if(!R.length)return'';
  return '<i class="rdot '+r+'" title="'+(mix?gg+' Green · '+rr+' Red':R[0]==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+(nx?' · '+nx+' sem odd real':'')+'"></i>'}
 function resChip(s,h){const e=h[s.k];if(!e||!e.r)return'';if(e.nh&&typeof nhChip==='function')return nhChip(e);const q=e.r!=='v'?sigPL(s.k,e,bets()):null;return '<span class="rsc '+e.r+'">'+(e.r==='g'?'Green':e.r==='r'?'Red':'Anulado')+(q?' · '+plTxt(q.pl):'')+'</span>'}
 /* 1.75: o nome fica num span próprio, para as reticências funcionarem quando não cabe */
-const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'" title="'+esc(s.st.nome)+'"><i></i><span class="stt">'+esc(s.st.nome)+'</span></span>';
+const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'" title="'+esc(s.st.nome)+'"><i></i><span class="stt">'+esc(s.st.nome)+'</span></span>'+dicaI(s.st);
+/* 1.84: "i" ao lado do nome com a tabela de odds da estratégia (passar o mouse, clicar ou Enter) */
+function dicaI(st){return st&&st.dica&&Array.isArray(st.dica.c)?'<span class="dic" role="button" tabindex="0" data-dica="'+esc(st.id)+'" aria-label="Odds mínimas para entrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg></span>':''}
+var dicEl=null,dicFix=false,dicId=null;
+function dicaHide(){if(dicEl)dicEl.hidden=true;dicFix=false;dicId=null}
+function dicaShow(el){const st=strats.find(x=>x.id===el.dataset.dica);if(!st||!st.dica)return;if(!dicEl){dicEl=document.createElement('div');dicEl.className='dicp';dicEl.setAttribute('role','tooltip');document.body.appendChild(dicEl)}
+ dicEl.innerHTML='<p>'+esc(st.dica.t||'')+'</p><table><thead><tr>'+st.dica.c.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'</tr></thead><tbody><tr>'+st.dica.c.map(x=>'<td>'+oddBR(x[1])+'</td>').join('')+'</tr></tbody></table>';
+ dicEl.hidden=false;dicId=st.id;const r=el.getBoundingClientRect(),w=dicEl.offsetWidth,h=dicEl.offsetHeight;
+ dicEl.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';dicEl.style.top=(r.bottom+8+h>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px'}
+{const at=e=>e.target&&e.target.closest&&e.target.closest('[data-dica]');
+ document.addEventListener('mouseover',e=>{if(dicFix)return;const t=at(e);if(t)dicaShow(t);else if(dicId)dicaHide()});
+ document.addEventListener('click',e=>{const t=at(e);if(!t){if(dicId)dicaHide();return}e.preventDefault();e.stopPropagation();if(dicFix&&dicId===t.dataset.dica)dicaHide();else{dicaShow(t);dicFix=true}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dicId){dicaHide();return}const t=at(e);if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(dicFix)dicaHide();else{dicaShow(t);dicFix=true}}},true);
+ document.addEventListener('scroll',()=>{if(dicId)dicaHide()},true)}
 function altSig(s,h,big){const op=typeof altOpen==='function'&&altOpen(s),ek=esc(s.k);
  return '<div class="sgb alt'+(big?' big':'')+(op?' op':'')+'" data-k="'+ek+'"><button type="button" class="alt-t" data-altt="'+ek+'" aria-expanded="'+op+'" title="'+(op?'Recolher':'Ver odds e anotar entrada')+'">'+stName(s,big)+(op?resChip(s,h)+entSt(s,h):resChip(s,h)+(typeof altBet==='function'?altBet(s):''))+'<svg class="alt-ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
   (op?oddsRow(s,h,big,true)+layLvBox(s,h)+(isLay(s.st)?trHtml(s):'')+noteHtml(s):'')+'</div>'}
@@ -3465,7 +3488,7 @@ function stratsUI(){$('#fCom').value=cfg.comissao;$('#fCopaFz').value=cfg.copaFz
    const regra=[s.janela?'Entrada do minuto '+s.janela[0]+' ao '+s.janela[1]:'',s.dep==='h'?'depende do mandante':s.dep==='a'?'depende do visitante':'',s.copas===false?'sem copas':'com copas'].filter(Boolean).join(' · ');
    const op=stOpen===s.id||edI===i,D=msStratD({st:s}),lim=+s.odd_media>1?+s.odd_media:(lay?layOdd(s):null),pc=x=>x==null?'—':Math.round(x)+'%',uu=D&&D.u!=null?(D.u>0?'+':D.u<0?'−':'')+Math.abs(D.u).toFixed(1).replace('.',',')+'%':'—';
    const head='<div class="str-top"><label class="chk tg" title="Ligar ou desligar"><input type="checkbox" data-si="'+i+'"'+(s.ativo?' checked':'')+'><span class="sw" style="background:'+scol(s)+'"></span></label>'+
-    '<button type="button" class="str-h" data-stx="'+esc(s.id)+'" aria-expanded="'+op+'"><span class="str-n"><i style="background:'+scol(s)+'"></i><span><b>'+esc(s.nome)+'</b><small>'+esc(s.mercado||'')+' · '+NIVEIS[nivOf(s)]+(F?' · regras rev. '+F.v:'')+'</small></span></span>'+
+    '<button type="button" class="str-h" data-stx="'+esc(s.id)+'" aria-expanded="'+op+'"><span class="str-n"><i style="background:'+scol(s)+'"></i><span><b>'+esc(s.nome)+dicaI(s)+'</b><small>'+esc(s.mercado||'')+' · '+NIVEIS[nivOf(s)]+(F?' · regras rev. '+F.v:'')+'</small></span></span>'+
     '<span class="str-c"><small>Entrada</small><b>'+(lim?(lay?'≤ ':'≥ ')+oddBR(lim):'—')+'</b></span><span class="str-c"><small>Acerto 90 dias</small><b>'+pc(D&&D.acc)+'</b><em>'+(D&&D.nec!=null?'precisa '+Math.round(D.nec)+'%':'')+'</em></span><span class="str-c"><small>Por entrada</small><b class="'+(D&&D.u>0?'pos':D&&D.u<0?'neg':'')+'">'+uu+'</b><em>'+(D?D.n+(D.n===1?' sinal':' sinais'):'')+'</em></span>'+
     '<svg class="str-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>';
    if(!op)return '<article class="stc str'+(s.ativo?'':' off')+(s.sombra?' sh':'')+'" style="--sc:'+scol(s)+'">'+head+'</article>';
@@ -3586,7 +3609,7 @@ $('#calM').addEventListener('change',e=>{calSel=e.target.value;calUI()});
 document.addEventListener('click',e=>{if(e.target.id==='planChk')planCheck(true)});
 $('#bJs').addEventListener('click',()=>{let a;try{a=JSON.parse($('#fJs').value)}catch(e){$('#iJs').textContent='JSON inválido: '+e.message;return}
  const m=validate(a);if(m){$('#iJs').textContent=m;return}strats=a;LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Salvo.';refresh();setup()});
-$('#bJsR').addEventListener('click',()=>{strats=addL03T(strat169(strat168(strat153(JSON.parse(JSON.stringify(DEF_STRATS))))));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
+$('#bJsR').addEventListener('click',()=>{strats=addO05HT3(addL03T(strat169(strat168(strat153(JSON.parse(JSON.stringify(DEF_STRATS)))))));LS.set('rt_strats2',strats);stratsUI();$('#iJs').textContent='Padrão restaurado.';refresh();setup()});
 $('#bClr').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){LS.set(HK(),{});b.textContent='Apagar histórico';delete b.dataset.c;render();toast('Histórico apagado')}else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}});
 $('#bSv').addEventListener('click',()=>{const was=demo(),oldKey=cfg.key;let oldLg=cfg.leagues;const oldMax=cfg.maxPre;cfg.key=$('#fKey').value.trim();cfg.maxPre=Math.max(1,+$('#fMax').value||90);const oldCap=capMax();cfg.capJogos=Math.max(25,Math.min(30,Math.round(+$('#fCap').value||30)));cfg.avancado=$('#fAdv').checked;cfg.limite=Math.max(1,+$('#fLim').value||100);
  cfg.leagues=$$('#lgs input[data-lg]:checked,#extras input[data-lg]:checked,#cups input[data-lg]:checked').map(i=>i.dataset.lg).join(',');cfg.tgToken=$('#fTgT').value.trim();cfg.tgChat=$('#fTgC').value.trim();cfg.tgAntes=$('#fTgA').checked;cfg.tgMin=Math.max(1,Math.min(120,parseInt($('#fTgM').value,10)||10));cfg.tgLista=$('#fTgL').checked;cfg.liveOn=$('#fLive').checked;cfg.liveMin=Math.max(1,Math.min(60,parseInt($('#fLiveM').value,10)||10));cfg.oddsOn=$('#fOdds').checked;try{cfg.tkOn=$('#fTk').checked}catch(e){_ce(e)}cfg.modelo=$('#fModelo').value;cfg.oddsAll=$('#fOddsAll').checked;cfg.tgResumo=$('#fTgR').checked;cfg.tgSoValor=$('#fTgV').checked;cfg.tgBtn=false;cfg.tgSaida=$('#fTgS').checked;cfg.qOn=$('#fQOn').checked;cfg.qDe=$('#fQDe').value||'23:30';cfg.qAte=$('#fQAte').value||'08:00';cfg.lvOn=$('#fLvOn').checked;cfg.lvMin=Math.max(1,Math.min(10,+$('#fLvMin').value||1));cfg.lvCap=Math.max(500,Math.min(7500,+$('#fLvCap').value||4000));cfg.tgLvOdd=$('#fTgLvOdd').checked;cfg.tgLvSt=$('#fTgLvSt').checked;cfg.tgLvPr=$('#fTgLvPr').checked;cfg.tgHot=$('#fTgHot').checked;cfg.hotXg=Math.max(.1,Math.min(2,+String($('#fHotXg').value).replace(',','.')||.45));cfg.hotSog=Math.max(1,Math.min(10,Math.round(+$('#fHotSog').value||3)));cfg.tgResEdit=$('#fTgE').checked;cfg.tgResMsg=$('#fTgRm').checked;cfg.tgPerdeu=$('#fTgP').checked;cfg.mixOn=$('#fMix').checked;cfg.btHold=$('#fBtHold').checked;cfg.fwdN=Math.max(30,Math.min(1000,+$('#fFwdN').value||150));_mw={t:0,c:null};if(DESK){cfg.noSleep=$('#fNoSleep').checked;{const u=$('#fHb').value.trim();cfg.hbUrl=/^https:\/\/[^\s]+$/.test(u)?u:'';if(u&&!cfg.hbUrl)toast('O endereço do aviso de queda precisa começar com https://')}pwrOn=null;pwrSync()}if(DESK){cfg.somOn=$('#fSom').checked;cfg.ag2On=$('#fAg2').checked;cfg.ag2Hora=/^\d\d:\d\d$/.test($('#fAg2H').value)?$('#fAg2H').value:'15:00'}if(DESK){cfg.agOn=$('#fAgOn').checked;cfg.agHora=/^\d\d:\d\d$/.test($('#fAgH').value)?$('#fAgH').value:'10:00';cfg.ntOn=$('#fNt').checked;cfg.ntHit=$('#fNtH').checked;cfg.ntSai=$('#fNtS').checked;window.radar.setPrefs({autostart:$('#fAuto').checked})}
@@ -4135,7 +4158,8 @@ function sigEdge(s){const st=s.st,v=s.v||{},fid=s.f&&s.f.fixture&&s.f.fixture.id
  else{const a=stAcc(st);if(a.acc!=null){p=a.acc;src=a.src}else{const pc=typeof mlCurP==='function'?mlCurP(st,v):null;if(pc!=null){p=pc*100;src='modelo atual'}}}
  let o=null;try{const q=LS.get(OK(),{})[fid],k=mktKey(st),m=q&&q.m&&q.m[k];o=m?+(typeof m==='object'?m.o:m):null}catch(e){_ce(e)}
  /* odd em que você entraria: no lay, no máximo o limite de entrada; no back, no mínimo o limite (fora disso você não entra) */
- if(o>1){try{const lim=isLay(st)?layOdd(st):(oddsOf(s,hist()).mn||null);if(lim>1)o=isLay(st)?Math.min(o,lim):Math.max(o,lim)}catch(e){_ce(e)}}
+ if(o>1){try{const lim=isLay(st)?layOdd(st):(oddsOf(s,hist()).mn||(st.odd_livre&&+st.odd_ref)||null);if(lim>1)o=isLay(st)?Math.min(o,lim):Math.max(o,lim)}catch(e){_ce(e)}}
+ if(!(o>1)&&st.odd_livre&&+st.odd_ref>1)o=+st.odd_ref;
  const nec=o>1&&typeof neededAt==='function'?neededAt(st,o):needed(st);if(p==null||nec==null)return{e:null,p,nec,src,odd:o>1};
  return{e:Math.round((p-nec)*10)/10,p:Math.round(p*10)/10,nec:Math.round(nec*10)/10,src,odd:o>1}}
 /* compatível com o que já usava a "qualidade" do sinal */
@@ -4153,7 +4177,7 @@ function capSigs(S,persist,d){d=d||day();const mx=capMax(),adm=capAdm(d),G=new M
  /* jogo que já começou não entra depois: só disputa vaga antes do apito */
  const now=Date.now()/1000,late=ids.filter(id=>!adm.has(id)&&G.get(id)[0].f.fixture.timestamp<=now-60);
  /* nível do jogo = o melhor nível entre as estratégias que o apontam; a vantagem é a das estratégias desse nível */
- const gN=id=>Math.min(...G.get(id).map(s=>SEL_NIV[nivOf(s.st)])),gE=id=>{const nv=gN(id);return Math.max(...G.get(id).filter(s=>SEL_NIV[nivOf(s.st)]===nv).map(s=>s.edge.e==null?.5:s.edge.e))},gF=id=>Math.max(...G.get(id).map(s=>s.fz??0));
+ const gN=id=>Math.min(...G.get(id).map(s=>SEL_NIV[nivOf(s.st)])),gE=id=>{const nv=gN(id);return Math.max(...G.get(id).filter(s=>SEL_NIV[nivOf(s.st)]===nv).map(s=>s.edge.e==null?.5:s.st.odd_livre?Math.max(.1,s.edge.e):s.edge.e))}/* 1.84: sem trava de odd, a odd nunca corta o jogo */,gF=id=>Math.max(...G.get(id).map(s=>s.fz??0));
  const fresh=ids.filter(id=>!adm.has(id)&&!late.includes(id)).map(id=>({id,nv:gN(id),e:gE(id),fz:gF(id),ts:G.get(id)[0].f.fixture.timestamp}));
  let n=inn.length;const take=selTake(fresh,n,mx);n+=take.size;
  const ok=new Set(inn.concat([...take])),cutIds=fresh.filter(x=>!take.has(x.id)).map(x=>x.id).concat(late);
@@ -4335,11 +4359,11 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const mx=capMax(),sig=[];/* sinais: {i,st,e,fz} */
  for(const st of act){await revYield();const m=revMask(st,st.condicoes||[],Rr),ml=!!mlModel(st.id);
   let acc=null;try{const o=revEval(st,st.condicoes||[],Tr.filter(x=>x.res[st.id]));if(o.n>=30)acc=o.acc}catch(e){_ce(e)}
-  const lay=isLay(st),lim=lay?layOdd(st):(+st.odd_media>1?+st.odd_media:null);
+  const lay=isLay(st),lim=lay?layOdd(st):(+st.odd_media>1?+st.odd_media:st.odd_livre?+st.odd_ref||null:null);
   for(let i=0;i<Rr.length;i++){if(!m[i])continue;const x=Rr[i];if(!x.res[st.id])continue;
    let p=ml?mlOosP(st.id,x.fid):null;if(p==null)p=acc;
    let o=revOdd(st,x);if(o>1&&lim>1)o=lay?Math.min(o,lim):Math.max(o,lim);
-   const nec=o>1?neededAt(st,o):needed(st),e=p!=null&&nec!=null?p-nec:.5;
+   if(!(o>1)&&st.odd_livre)o=lim;const nec=o>1?neededAt(st,o):needed(st),e0=p!=null&&nec!=null?p-nec:.5,e=st.odd_livre?Math.max(.1,e0):e0;
    sig.push({i,st,nv:SEL_NIV[nivOf(st)],e,fz:(()=>{try{return forca({st,v:bvx(x)})??0}catch(e){return 0}})()})}}
  /* por dia, agrupa por jogo e escolhe */
  const byD=new Map();sig.forEach(s=>{const x=Rr[s.i],id=String(x.fid||x.d+'#'+s.i);let D=byD.get(x.d);if(!D)byD.set(x.d,D=new Map());let g=D.get(id);if(!g)D.set(id,g={id,nv:9,e:-1e9,fz:0,s:[]});g.s.push(s);if(s.nv<g.nv){g.nv=s.nv;g.e=s.e}else if(s.nv===g.nv&&s.e>g.e)g.e=s.e;if(s.fz>g.fz)g.fz=s.fz});
@@ -4347,7 +4371,7 @@ async function selBtRun(){if(!btRecs||!btRecs.length)return null;btFill();
  const put=(T,s)=>{const x=Rr[s.i],r=x.res[s.st.id];T.n++;if(r==='g')T.g++;const u=btUnit(s.st,r,x.pl?x.pl[s.st.id]:null);if(u==null)T.ok=false;else T.u+=u};
  for(const[,D]of byD){if(++k%40===0)await revYield();const G=[...D.values()],take=selPick(G,mx);nSel.push(take.size);nAll.push(G.length);[0,1,2].forEach(v=>nNv[v].push(G.filter(g=>take.has(g.id)&&g.nv===v).length));
   /* 1.66: como no app, todas as estratégias que passaram num jogo escolhido contam (sinais, segunda entrada e oportunidades secundárias) */
-  const one=g=>{const b=new Set(g.s.filter(x=>x.st.base).map(x=>x.st.base));return b.size?g.s.filter(x=>!b.has(x.st.id)):g.s};
+  const one=g=>{const ok=new Set(v2Cut(g.s.map(x=>x.st)));return g.s.filter(x=>ok.has(x.st))};
   G.forEach(g=>one(g).forEach(s=>{put(A.all,s);put(take.has(g.id)?A.sel:A.out,s)}))}
  const fin=T=>({n:T.n,g:T.g,acc:T.n?T.g/T.n*100:null,lucro:T.ok&&T.n?T.u:null,yld:T.ok&&T.n?T.u/T.n*100:null});
  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length:0,p90=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*.9))]:0};

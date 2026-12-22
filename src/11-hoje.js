@@ -60,8 +60,8 @@ function altCtx(T){const L=T?.league,pl=L?.fixtures?.played?.total,W=L?.fixtures
  const ap=Math.round((3*(W||0)+(D||0))/(3*pl)*100);return{rank:null,ap,fm:fmBR(L.form),lab:'',tone:'none',so:null}}
 const teamsHtml=s=>{const O=o1x2(s.f.fixture.id);return'<div class="tms'+(s.ctx?.h?.rank||s.ctx?.a?.rank?'':' nork')+'"><div class="tm">'+nmHtml(s.f.teams.home)+cxHtml(s.ctx?.h,{v:O&&O.h,fav:O&&O.fav==='h'})+'</div><div class="tm">'+nmHtml(s.f.teams.away)+cxHtml(s.ctx?.a,{v:O&&O.a,fav:O&&O.fav==='a'})+'</div></div>'};
 /* 1.75: cor fixa por estratégia (sem pares parecidos) e mais escura no tema claro, para ler no fundo branco */
-const SCOL={e_o05ht2:'#f472b6',e_o05ht:'#a3e635',e_lay012:'#fb923c',e_lay01:'#e879f9',lay032:'#fca5a5',lay03t:'#4ade80',lay03:'#94a3b8',e_casa:'#7cc4ff',e_o15:'#ffc857',e_lay10:'#5eead4',e_o05ft:'#b8a4ff',btts_sim:'#d4a373',u25:'#5b8def',bttsn:'#e5e7eb'};
-const SCOL_L={e_o05ht2:'#db2777',e_o05ht:'#65a30d',e_lay012:'#ea580c',e_lay01:'#c026d3',lay032:'#9f1239',lay03t:'#15803d',lay03:'#64748b',e_casa:'#0284c7',e_o15:'#ca8a04',e_lay10:'#0d9488',e_o05ft:'#7c3aed',btts_sim:'#8b5e34',u25:'#1e40af',bttsn:'#111827'};
+const SCOL={e_o05ht3:'#9d4dff',e_o05ht2:'#f472b6',e_o05ht:'#a3e635',e_lay012:'#fb923c',e_lay01:'#e879f9',lay032:'#fca5a5',lay03t:'#4ade80',lay03:'#94a3b8',e_casa:'#7cc4ff',e_o15:'#ffc857',e_lay10:'#5eead4',e_o05ft:'#b8a4ff',btts_sim:'#d4a373',u25:'#5b8def',bttsn:'#e5e7eb'};
+const SCOL_L={e_o05ht3:'#6a0090',e_o05ht2:'#db2777',e_o05ht:'#65a30d',e_lay012:'#ea580c',e_lay01:'#c026d3',lay032:'#9f1239',lay03t:'#15803d',lay03:'#64748b',e_casa:'#0284c7',e_o15:'#ca8a04',e_lay10:'#0d9488',e_o05ft:'#7c3aed',btts_sim:'#8b5e34',u25:'#1e40af',bttsn:'#111827'};
 const scolDark=h=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x*.62).toString(16).padStart(2,'0');return'#'+f(n>>16&255)+f(n>>8&255)+f(n&255)};
 const scol=st=>{if(!st)return'#9aa3a0';const L=document.documentElement.classList.contains('light');if(L&&SCOL_L[st.id])return SCOL_L[st.id];const c=SCOL[st.id]||COLORS[Math.max(0,strats.findIndex(x=>x.id===st.id))%COLORS.length];return L?scolDark(c):c};
 /* ===== Hoje: um cartão por jogo ===== */
@@ -160,7 +160,20 @@ function resDot(g,h){const{pl,any,nx,R}=gamePL(g,h);if(!R.length)return'';
  return '<i class="rdot '+r+'" title="'+(mix?gg+' Green · '+rr+' Red':R[0]==='g'?'Green':'Red')+(any?' · '+plTxt(pl)+' da banca':'')+(nx?' · '+nx+' sem odd real':'')+'"></i>'}
 function resChip(s,h){const e=h[s.k];if(!e||!e.r)return'';if(e.nh&&typeof nhChip==='function')return nhChip(e);const q=e.r!=='v'?sigPL(s.k,e,bets()):null;return '<span class="rsc '+e.r+'">'+(e.r==='g'?'Green':e.r==='r'?'Red':'Anulado')+(q?' · '+plTxt(q.pl):'')+'</span>'}
 /* 1.75: o nome fica num span próprio, para as reticências funcionarem quando não cabe */
-const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'" title="'+esc(s.st.nome)+'"><i></i><span class="stt">'+esc(s.st.nome)+'</span></span>';
+const stName=(s,big)=>'<span class="stn'+(big?' big':'')+'" style="--sc:'+scol(s.st)+'" title="'+esc(s.st.nome)+'"><i></i><span class="stt">'+esc(s.st.nome)+'</span></span>'+dicaI(s.st);
+/* 1.84: "i" ao lado do nome com a tabela de odds da estratégia (passar o mouse, clicar ou Enter) */
+function dicaI(st){return st&&st.dica&&Array.isArray(st.dica.c)?'<span class="dic" role="button" tabindex="0" data-dica="'+esc(st.id)+'" aria-label="Odds mínimas para entrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg></span>':''}
+var dicEl=null,dicFix=false,dicId=null;
+function dicaHide(){if(dicEl)dicEl.hidden=true;dicFix=false;dicId=null}
+function dicaShow(el){const st=strats.find(x=>x.id===el.dataset.dica);if(!st||!st.dica)return;if(!dicEl){dicEl=document.createElement('div');dicEl.className='dicp';dicEl.setAttribute('role','tooltip');document.body.appendChild(dicEl)}
+ dicEl.innerHTML='<p>'+esc(st.dica.t||'')+'</p><table><thead><tr>'+st.dica.c.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'</tr></thead><tbody><tr>'+st.dica.c.map(x=>'<td>'+oddBR(x[1])+'</td>').join('')+'</tr></tbody></table>';
+ dicEl.hidden=false;dicId=st.id;const r=el.getBoundingClientRect(),w=dicEl.offsetWidth,h=dicEl.offsetHeight;
+ dicEl.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';dicEl.style.top=(r.bottom+8+h>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px'}
+{const at=e=>e.target&&e.target.closest&&e.target.closest('[data-dica]');
+ document.addEventListener('mouseover',e=>{if(dicFix)return;const t=at(e);if(t)dicaShow(t);else if(dicId)dicaHide()});
+ document.addEventListener('click',e=>{const t=at(e);if(!t){if(dicId)dicaHide();return}e.preventDefault();e.stopPropagation();if(dicFix&&dicId===t.dataset.dica)dicaHide();else{dicaShow(t);dicFix=true}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dicId){dicaHide();return}const t=at(e);if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(dicFix)dicaHide();else{dicaShow(t);dicFix=true}}},true);
+ document.addEventListener('scroll',()=>{if(dicId)dicaHide()},true)}
 function altSig(s,h,big){const op=typeof altOpen==='function'&&altOpen(s),ek=esc(s.k);
  return '<div class="sgb alt'+(big?' big':'')+(op?' op':'')+'" data-k="'+ek+'"><button type="button" class="alt-t" data-altt="'+ek+'" aria-expanded="'+op+'" title="'+(op?'Recolher':'Ver odds e anotar entrada')+'">'+stName(s,big)+(op?resChip(s,h)+entSt(s,h):resChip(s,h)+(typeof altBet==='function'?altBet(s):''))+'<svg class="alt-ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
   (op?oddsRow(s,h,big,true)+layLvBox(s,h)+(isLay(s.st)?trHtml(s):'')+noteHtml(s):'')+'</div>'}

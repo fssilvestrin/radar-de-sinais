@@ -36,6 +36,8 @@ h1{font-size:20px;font-weight:600;margin:0}
 .stn{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .stn b{color:var(--sc)}
 .tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.dic{width:32px;height:32px;margin:-6px -4px -6px -6px;padding:0;border:0;background:none;color:var(--mute);display:inline-grid;place-items:center}.dic svg{width:18px;height:18px}
+.dicp{margin-top:8px;padding:10px;border-radius:10px;background:var(--s2)}.dicp[hidden]{display:none}.dicp p{margin:0 0 6px;font-size:12px;color:var(--mute)}.dicp table{width:100%;border-collapse:collapse;text-align:center}.dicp th{font-size:11px;font-weight:500;color:var(--mute);padding:0 2px 2px}.dicp td{font-size:15px;font-weight:600;padding:0 2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .chip.g,.chip.in{color:var(--g);background:var(--gbg);border-color:transparent}.chip.r,.chip.cancel{color:var(--r);background:var(--rbg);border-color:transparent}.chip.warn,.chip.hot{color:var(--y);background:var(--ybg);border-color:transparent}
@@ -135,10 +137,15 @@ function drawHoje(at){const L=(J&&J.L)||[];const S=J&&J.sum;
  $$('.flt button').forEach(b=>b.onclick=()=>{FLT=b.dataset.f;LS.set('m_flt',FLT);draw()});
  $$('.c[data-k]').forEach(c=>c.onclick=e=>{if(e.target.closest('a,button'))return;const k=c.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);c.classList.toggle('open')})}
 function cd(ko){const m=Math.round((ko*1000-Date.now())/60e3);return m<=0?'começando':m<60?'em '+m+' min':'em '+Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')}
+/* 1.84: "i" com as odds mínimas da estratégia */
+const DOP=new Set();
+const dcI=x=>x.dica&&x.dica.c?'<button type="button" class="dic" data-dic="'+esc(x.k||x.j+x.st)+'" aria-expanded="'+DOP.has(x.k||x.j+x.st)+'" aria-label="Odds mínimas para entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg></button>':'';
+const dcP=x=>x.dica&&x.dica.c?'<div class="dicp"'+(DOP.has(x.k||x.j+x.st)?'':' hidden')+'><p>'+esc(x.dica.t)+'</p><table><tr>'+x.dica.c.map(q=>'<th>'+esc(q[0])+'</th>').join('')+'</tr><tr>'+x.dica.c.map(q=>'<td>'+br(q[1])+'</td>').join('')+'</tr></table></div>':'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dic]');if(!b)return;const k=b.dataset.dic,on=!DOP.has(k);on?DOP.add(k):DOP.delete(k);b.setAttribute('aria-expanded',on);const p=b.closest('.c').querySelector('.dicp');if(p)p.hidden=!on});
 function card(x){const chip=x.r?'<span class="chip '+x.r+'">'+(x.r==='g'?'✓ Green':'✕ Red')+'</span>':x.stt?'<span class="chip '+x.stt+'">'+(x.stt==='cancel'?'Cancelado':'Atenção')+'</span>':x.ent==='e'?'<span class="chip">Entrou</span>':'';
  const sec=sect(x),pl=x.pl?'<div class="pl'+(sec==='l'?' live':'')+'">'+esc(x.pl)+'</div>':'<div class="pl">'+hm(x.ko)+'<small>'+cd(x.ko)+'</small></div>';
  let h='<div class="c'+(x.alt?' alt':'')+(x._new?' new':'')+(OPEN.has(x.k)?' open':'')+'" data-k="'+esc(x.k)+'" style="--sc:'+col(x.sc)+'"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+(x.pl?hm(x.ko)+' · ':'')+esc(x.lg)+'</div></div>'+pl+'</div>';
- h+='<div class="stn"><b>'+esc(x.st)+'</b>'+(x.alt?'<span class="tag">Secundária</span>':x.niv==='s'?'<span class="tag">Secundária</span>':'')+chip+'</div>';
+ h+='<div class="stn"><b>'+esc(x.st)+'</b>'+dcI(x)+(x.alt?'<span class="tag">Secundária</span>':x.niv==='s'?'<span class="tag">Secundária</span>':'')+chip+'</div>'+dcP(x);
  const ch=[];if(x.en&&!x.r)ch.push('<span class="chip '+x.en+'">'+(x.en==='in'?'Dentro da entrada':'Fora da entrada')+'</span>');if(x.hot)ch.push('<span class="chip hot">⚡ Hot</span>');if(x.g10!=null)ch.push('<span class="chip">Chance de gol em 10\': '+x.g10+'%</span>');
  if(ch.length)h+='<div class="chips">'+ch.join('')+'</div>';
  if(x.out)h+='<div class="exit">Saia agora<small>'+esc(x.out)+'</small></div>';
@@ -162,7 +169,7 @@ function drawQs(at){const Q=J&&J.qs;$('#sub').textContent='Jogos que ficaram per
  const one=(n,L)=>!L||!L.length?'':'<div class="sect">'+n+' <span>'+L.length+'</span></div>'+L.map(x=>'<div class="c" style="--sc:'+col(x.c)+'"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+(x.ko?hm(x.ko)+' · ':'')+esc(x.lg)+'</div></div>'+(x.sc?'<div class="pl">'+x.sc[0]+'x'+x.sc[1]+'</div>':'')+'</div><div class="stn"><b>'+esc(x.st)+'</b>'+(x.stat==='g'?'<span class="chip g">✓ Teria dado green</span>':x.stat==='r'?'<span class="chip r">✕ Teria dado red</span>':'')+'</div><div class="plan">Faltou: '+esc(x.lbl)+(x.txt?' · '+esc(x.txt):'')+'</div></div>').join('');
  $('#V').innerHTML=Q&&(Q.h&&Q.h.length||Q.n&&Q.n.length)?one('Hoje',Q.h)+one('Amanhã',Q.n):'<div class="empty">Nenhum quase sinal por enquanto.</div>'}
 function drawTm(at){const L=(J&&J.tm)||[];$('#sub').textContent=L.length+' sinais previstos para amanhã'+at;
- $('#V').innerHTML=L.length?L.map(x=>'<div class="c" style="--sc:'+col(x.c)+'"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+esc(x.lg)+'</div></div><div class="pl">'+hm(x.ko)+'</div></div><div class="stn"><b>'+esc(x.st)+'</b>'+(x.niv==='s'?'<span class="tag">Secundária</span>':'')+'</div></div>').join('')+'<p class="cqn" style="text-align:center">Prévia: confirma no dia, com os dados atualizados.</p>':'<div class="empty">A prévia de amanhã ainda não foi feita no PC.</div>'}
+ $('#V').innerHTML=L.length?L.map(x=>'<div class="c" style="--sc:'+col(x.c)+'"><div class="top"><div><div class="j">'+esc(x.j)+'</div><div class="lg">'+esc(x.lg)+'</div></div><div class="pl">'+hm(x.ko)+'</div></div><div class="stn"><b>'+esc(x.st)+'</b>'+dcI(x)+(x.niv==='s'?'<span class="tag">Secundária</span>':'')+'</div>'+dcP(x)+'</div>').join('')+'<p class="cqn" style="text-align:center">Prévia: confirma no dia, com os dados atualizados.</p>':'<div class="empty">A prévia de amanhã ainda não foi feita no PC.</div>'}
 function drawWk(at){const L=(J&&J.wk)||[];$('#sub').textContent='Resultado por estratégia nos últimos 7 dias'+at;
  if(!L.length){$('#V').innerHTML='<div class="empty">Sem sinais conferidos nos últimos 7 dias.</div>';return}
  const tot=L.reduce((a,x)=>({g:a.g+x.g,r:a.r+x.r,pl:a.pl+x.pl}),{g:0,r:0,pl:0});

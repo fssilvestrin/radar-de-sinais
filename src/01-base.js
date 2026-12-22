@@ -203,6 +203,13 @@ const DEF_L03T={id:'lay03t',nome:'Lay 0x3 · trading',mercado:'Lay placar 0x3',a
   {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'razao_03_02',op:'<=',v:2.2},
   {m:'h_ult10c_gols_pro',op:'>=',v:1.8},{m:'h_ult10c_gols_contra',op:'>=',v:1.2},{m:'a_ult10f_gols_pro',op:'>=',v:1.2},{m:'a_ult10f_gols_contra',op:'>=',v:1.5}]};
 function addL03T(S){S=S.filter(x=>x.id!=='lay03t');const n=JSON.parse(JSON.stringify(DEF_L03T));let i=S.findIndex(x=>x.id==='lay032');if(i<0)i=S.findIndex(x=>x.id==='lay03');S.splice(i<0?S.length:i+1,0,n);return S}
+/* 1.84: Over 0.5 HT · aberta. Filtros da v2 um pouco mais largos. Sem trava de odd (odd_livre): quem confere a odd é o usuário, com a dica do "i".
+   odd_ref só serve para a estimativa de vantagem na ordem do dia; nunca corta o jogo. fora_com: some quando uma destas já passou no jogo (é o mesmo mercado) */
+const DEF_O05HT3={id:'e_o05ht3',dep:'h',janela:[0,30],nome:'Over 0.5 HT · aberta',mercado:'Over 0.5 1º tempo',ativo:true,nivel:'s',prio:1,copas:false,odd_livre:true,odd_ref:1.36,fora_com:['e_o05ht2','e_o05ht'],
+ dica:{t:'Odd mínima para entrar, só com 0x0',c:[['Antes do jogo',1.36],["10'",1.51],["20'",1.78],["25'",2.02],["30'",2.41]]},
+ resultado:{tipo:'over_ht',linha:0.5},prob:'p_gol_ht',nota:'Versão mais aberta da Over 0.5 HT v2 (1.84), para ter mais entradas. Backtest 2022–26: 78% de acerto (v2: 82,5%). Sem trava de odd: confira pela tabela do "i". Quando a v2 ou a original passa no jogo, vale a delas.',condicoes:[
+  {m:'h_jogos_casa',op:'>=',v:4},{m:'a_jogos_fora',op:'>=',v:4},{m:'p_placar_01',op:'<=',v:5.6},{m:'h_gols_contra_casa',op:'<=',v:1.1},{m:'h_falha_marcar_casa_pct',op:'<=',v:11}]};
+function addO05HT3(S){S=S.filter(x=>x.id!=='e_o05ht3');const n=JSON.parse(JSON.stringify(DEF_O05HT3));let i=S.findIndex(x=>x.id==='e_o05ht');if(i<0)i=S.findIndex(x=>x.id==='e_o05ht2');S.splice(i<0?S.length:i+1,0,n);return S}
 let strats=LS.get('rt_strats2',null)||JSON.parse(JSON.stringify(DEF_STRATS));
 {const known=LS.get('rt_known',['btts_sim','o05ht','lay01','o25']);DEF_STRATS.forEach(d=>{if(!strats.some(s=>s.id===d.id)&&!known.includes(d.id))strats.push(JSON.parse(JSON.stringify(d)))});LS.set('rt_known',DEF_STRATS.map(d=>d.id))}
 if(!LS.get('rt_mig1',false)){const l=strats.find(s=>s.id==='lay03');if(l&&!l.condicoes.some(c=>c.m==='h_marcou_primeiro_casa_pct'))l.condicoes.push({m:'h_marcou_primeiro_casa_pct',op:'>=',v:60});LS.set('rt_mig1',true)}
@@ -284,6 +291,8 @@ if(!LS.get('rt_mig30',false)){try{const s=strats.find(x=>x.id==='lay032');if(s&&
 if(!LS.get('rt_mig31',false)){try{strats=addL03T(strats)}catch(e){console.error(e)}LS.set('rt_mig31',true)}
 /* 1.79: Lay 0x3 · trading com filtro mais fechado (vinha ~1 em 3 jogos) e como secundária */
 if(!LS.get('rt_mig32',false)){try{const st=strats.find(x=>x.id==='lay03t');if(st){st.nivel='s';delete st.prio;st.condicoes=JSON.parse(JSON.stringify(DEF_L03T.condicoes));st.nota=DEF_L03T.nota}}catch(e){console.error(e)}LS.set('rt_mig32',true)}
+/* 1.84: entra a Over 0.5 HT · aberta; as outras não mudam */
+if(!LS.get('rt_mig33',false)){try{strats=addO05HT3(strats)}catch(e){console.error(e)}LS.set('rt_mig33',true)}
 LS.set('rt_strats2',strats);
 const LAZY=new Set(['h_marcou_primeiro_casa_pct']);
 const demo=()=>!cfg.key;

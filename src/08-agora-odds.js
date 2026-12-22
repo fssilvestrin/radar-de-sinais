@@ -18,7 +18,7 @@ function agoraUI(){const el=$('#agora');if(!el)return;if(viewDay!==day()){el.inn
 /* 1.82 · celular: tudo o que vai além da lista. Cada parte é protegida: se uma falhar, o resto segue. */
 const mobTry=(f,d)=>{try{return f()}catch(e){_ce(e);return d}};
 function mobExtra(s,gr,H,e){const st=s.st,fid=s.f.fixture.id,lay=isLay(st),P=LS.get(PK(),{})[s.k]||null,o={};
- o.sc=[SCOL[st.id]||scol(st),SCOL_L[st.id]||scol(st)];o.niv=st.nivel||'p';o.sid=st.id;
+ o.sc=[SCOL[st.id]||scol(st),SCOL_L[st.id]||scol(st)];o.niv=st.nivel||'p';o.sid=st.id;o.dica=st.dica||null;
  o.plan=mobTry(()=>saidaTxt(st)||'','');
  const sai=P&&P.sai;if(sai&&!(e&&e.r))o.out=mobTry(()=>st.resultado&&st.resultado.trading?(sai.o02?'Zebra marcou ('+sai.pl+') → sair na odd do 0x2 (~'+oddBR(sai.o02)+')':'0x0 no intervalo → sair com o green parcial'):'Saída do método: '+sai.pl+(sai.m?' aos '+sai.m+"'":''),null);
  if(o.out)o.outT=sai.t||null;
@@ -39,7 +39,7 @@ let _mwk={t:0,v:null};function mobWeek(){if(Date.now()-_mwk.t<60e3)return _mwk.v
 /* quase sinais (hoje e amanhã): o que faltou, em texto simples */
 let _mqs={t:0,v:null};function mobQs(){if(Date.now()-_mqs.t<60e3)return _mqs.v;_mqs={t:Date.now(),v:mobTry(()=>{const pick=dk=>(mobTry(()=>qsItems(dk),[])||[]).slice(0,40).map(x=>{const G=qsGap(x.val,x.op,x.thr,x.m);return{j:x.j,lg:x.lg||'',ko:x.ts||null,st:x.st.nome,c:[SCOL[x.st.id]||scol(x.st),SCOL_L[x.st.id]||scol(x.st)],lbl:G.lbl,txt:String(G.txt||'').replace(/<[^>]*>/g,''),stat:x.stat,sc:x.sc}}).sort((a,b)=>(a.ko||0)-(b.ko||0));return{h:pick('h'),n:pick('n')}},null)};return _mqs.v}
 /* sinais de amanhã (prévia) */
-function mobTmr(){return mobTry(()=>(tmrSigs||[]).slice(0,60).map(s=>({j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),ko:s.f.fixture.timestamp,st:s.st.nome,c:[SCOL[s.st.id]||scol(s.st),SCOL_L[s.st.id]||scol(s.st)],niv:s.st.nivel||'p'})).sort((a,b)=>a.ko-b.ko),[])}
+function mobTmr(){return mobTry(()=>(tmrSigs||[]).slice(0,60).map(s=>({j:s.f.teams.home.name+' x '+s.f.teams.away.name,lg:lgName(s.f),ko:s.f.fixture.timestamp,st:s.st.nome,dica:s.st.dica||null,c:[SCOL[s.st.id]||scol(s.st),SCOL_L[s.st.id]||scol(s.st)],niv:s.st.nivel||'p'})).sort((a,b)=>a.ko-b.ko),[])}
 let mobT=0;function mobPush(){if(!DESK||!cfg.mobOn||!window.radar.mobPush)return;if(Date.now()-mobT<4000)return;mobT=Date.now();try{const H=hist(),now=Date.now()/1000;
  const GR={};(sigs||[]).forEach(s=>{const id=s.f.fixture.id;(GR[id]=GR[id]||{id,ss:[]}).ss.push(s)});ALTM=null;
  /* 1.66: oportunidades secundárias dos jogos do dia também vão para o celular */

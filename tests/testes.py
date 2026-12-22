@@ -22,11 +22,13 @@ async def abrir(p, largura=1340, vista='cards', pre='', mig=False):
     # os testes antigos usam o conjunto de estratégias de antes da 1.53 (a troca tem testes próprios, com mig=True)
     if not mig: await pg.add_init_script("localStorage.getItem('rt_mig23')||localStorage.setItem('rt_mig23','true')")
     # e os de antes da 1.68 usam a ordem de antes das v2 (a 1.68 tem testes próprios, com mig='168')
-    if mig not in ('168', '169', '177'): await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
+    if mig not in ('168', '169', '177', '184'): await pg.add_init_script("localStorage.getItem('rt_mig27')||(localStorage.setItem('rt_mig27','true'),localStorage.setItem('rt_mig27p','true'))")
     # e os de antes da 1.69 ficam sem a revisão dos pares e com o Over 0.5 FT nas principais (a 1.69 tem testes próprios, com mig='169')
-    if mig not in ('169', '177'): await pg.add_init_script("localStorage.getItem('rt_mig29')||(localStorage.setItem('rt_mig29','true'),localStorage.setItem('rt_mig29p','true'))")
+    if mig not in ('169', '177', '184'): await pg.add_init_script("localStorage.getItem('rt_mig29')||(localStorage.setItem('rt_mig29','true'),localStorage.setItem('rt_mig29p','true'))")
     # e os de antes da 1.77 ficam sem o Lay 0x3 · trading (a 1.77 tem testes próprios, com mig='177')
-    if mig != '177': await pg.add_init_script("localStorage.getItem('rt_mig31')||localStorage.setItem('rt_mig31','true')")
+    if mig not in ('177', '184'): await pg.add_init_script("localStorage.getItem('rt_mig31')||localStorage.setItem('rt_mig31','true')")
+    # e os de antes da 1.84 ficam sem a Over 0.5 HT · aberta (a 1.84 tem testes próprios, com mig='184')
+    if mig != '184': await pg.add_init_script("localStorage.getItem('rt_mig33')||localStorage.setItem('rt_mig33','true')")
     if pre: await pg.add_init_script(pre)
     await pg.add_init_script(INIT); await pg.goto(APP); await pg.wait_for_timeout(2200)
     ev = lambda x: pg.evaluate("x=>{try{return window.__ev(x)}catch(e){throw new Error((e&&e.stack)||e)}}", x)
@@ -931,6 +933,40 @@ async def main():
           contaNoDia({alt:true}),contaNoDia({nh:1,sh:true}),contaNaValidacao({alt:true,sh:true},{}),contaNaValidacao({nh:1,sh:true},{sombra:true}),noCardPrincipal({nh:1,sh:true}),noCardSecundaria({nh:1,sh:true,alt:true}),noCardSecundaria({alt:true,sh:true})])"""))
         confere('Status único: cada combinação de marcas vira um estado e as regras de conta/aparece batem', r == ['sinal','sombra','limite','secundaria','secundaria_fora','saiu_da_regra','nao_chegou','nao_chegou',True,False,True,False,True,True,False], r)
         confere('Contas: sem erros', not erros, erros[:3])
+        await b.close()
+
+    print('1.84: Over 0.5 HT · aberta e o "i" com as odds')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='184')
+        r = J(await ev(r"""JSON.stringify((()=>{const S=id=>strats.find(s=>s.id===id),a=S('e_o05ht3'),i=strats.indexOf(a);
+          const ids=strats.map(s=>s.id).filter(id=>SCOL[id]),rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),md=C=>Math.min(...ids.filter(x=>x!=='e_o05ht3').map(x=>Math.hypot(...rgb(C[x]).map((v,k)=>v-rgb(C.e_o05ht3)[k]))));
+          const k=L=>pickHits(L.map(S),{}).keep.map(s=>s.id).join(),d=L=>pickHits(L.map(S),{}).drop.map(x=>x.st.id).join();
+          const f=(id,v)=>S(id)&&S(id).condicoes.map(c=>c.m+c.op+c.v);
+          const mkS=(st,o)=>{const O=LS.get(OK(),{});O[777]={m:o?{'ht0.5':{o}}:{},m0:{}};LS.set(OK(),O);return{st,k:'777:'+st.id,v:{p_gol_ht:50},f:{fixture:{id:777,timestamp:Date.now()/1000+7200},teams:{home:{id:1,name:'A'},away:{id:2,name:'B'}},league:{id:1}}}};
+          const s=mkS(a,1.05),q=capSigs([s],false),n=Array.isArray(q)?q.length:q&&q.keep?q.keep.length:null;
+          return{n:a.nome,on:a.ativo&&!a.sombra,nv:a.nivel,c:f('e_o05ht3'),v2:f('e_o05ht2'),dep:strats[i-1].id,lim:entLim(a),ent:entIn(a,1.01),D:md(SCOL),L:md(SCOL_L),
+           com2:k(['e_o05ht2','e_o05ht','e_o05ht3']),d2:d(['e_o05ht2','e_o05ht3']),com1:k(['e_o05ht','e_o05ht3']),so:k(['e_o05ht3']),lay:k(['e_lay012','e_o05ht3']),dl:d(['e_lay012','e_o05ht3']),t:k(['e_o05ht3','lay03t']),cap:n,e:s.edge&&s.edge.e,prev:q&&typeof q==='object'?Object.keys(q).slice(0,6):q}})())"""))
+        confere('1.84: a aberta entra ligada, secundária, logo depois da original, com os 3 cortes mais largos; a v2 não muda', r['n'] == 'Over 0.5 HT · aberta' and r['on'] and r['nv'] == 's' and r['dep'] == 'e_o05ht' and {'p_placar_01<=5.6','h_gols_contra_casa<=1.1','h_falha_marcar_casa_pct<=11'} <= set(r['c']) and 'p_placar_01<=4.8' in r['v2'], r)
+        confere('1.84: sem trava de odd (qualquer odd vale e a odd baixa não corta o jogo)', r['lim'] is None and r['ent'] is True and r['cap'] == 1 and r['e'] < 0, r)
+        confere('1.84: com a v2 ou a original no jogo ela some; sozinha vira sinal; com o Lay 0x1 v2 vira secundária; ganha do trading', r['com2'] == 'e_o05ht2' and r['d2'] == '' and r['com1'] == 'e_o05ht' and r['so'] == 'e_o05ht3' and r['lay'] == 'e_lay012' and r['dl'] == 'e_o05ht3' and r['t'] == 'e_o05ht3', r)
+        confere('1.84: cor bem diferente das outras nos dois temas', r['D'] >= 45 and r['L'] >= 45, r)
+        await ev("(()=>{const s=strats.find(x=>x.id==='e_o05ht3');s.condicoes=[];s.copas=true;strats.forEach(x=>{if(x!==s)x.ativo=false});LS.set('rt_strats2',strats);localStorage.setItem('__plan','pro');cfg.limite=7500;LS.set('rt_cfg',cfg)})()")
+        await analisar(pg, ev)
+        for vw in ('cards', 'list', 'mesa'):
+            await ev(f"location.hash='#hoje';route();view='{vw}';render()"); await pg.wait_for_timeout(300)
+            n = await ev("[...document.querySelectorAll('[data-dica=e_o05ht3]')].filter(x=>x.offsetWidth).length")
+            confere(f'1.84: o "i" aparece ao lado da estratégia ({vw})', n >= 1, n)
+        i = pg.locator('[data-dica=e_o05ht3]:visible').first
+        await i.hover(); t = await pg.locator('body > .dicp').inner_text(); await pg.screenshot(path='/home/claude/work/dica_mesa.png')
+        confere('1.84: a dica mostra os 5 momentos e as 5 odds', all(x in t for x in ('Antes do jogo', "10'", "20'", "25'", "30'", '1,36', '1,51', '1,78', '2,02', '2,41')), t)
+        await i.click(); fx = await ev("dicFix&&!dicEl.hidden"); await i.click(); fc = await ev("dicEl.hidden")
+        confere('1.84: o clique fixa e solta a dica', fx and fc, [fx, fc])
+        await ev("location.hash='#estrategias';route();stratsUI()"); await pg.wait_for_timeout(300)
+        i = pg.locator('#sl [data-dica=e_o05ht3]').first; op = await ev("stOpen||''"); await i.click(); r = J(await ev("JSON.stringify({v:!dicEl.hidden,op:stOpen||''})")); await pg.screenshot(path='/home/claude/work/dica_est.png')
+        confere('1.84: em Estratégias o "i" abre a dica sem abrir o cartão', r['v'] and r['op'] == op, r)
+        m = J(await ev("JSON.stringify(sigs.slice(0,1).map(s=>mobExtra(s,null,hist(),null).dica))"))
+        confere('1.84: o celular recebe a dica', m and len(m[0]['c']) == 5, m)
+        confere('1.84: sem erros', not erros, erros[:3])
         await b.close()
 
     print('1.83: exportação do histórico com situação e odds')
