@@ -933,6 +933,26 @@ async def main():
         confere('Contas: sem erros', not erros, erros[:3])
         await b.close()
 
+    print('1.83: exportação do histórico com situação e odds')
+    async with async_playwright() as p:
+        b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')
+        r = J(await ev(r"""JSON.stringify((()=>{const d=day(),v={p_over15:80},bs={d,ts:1700000000,hn:'A',an:'B',lg:'L',n:'X',mk:'M',auto:true,v,placar:'2x1'};
+          LS.set(HK(),{'901:e_o15':{...bs,s:'e_o15',r:'g',fid:901,o0:1.22,oe:1.2,hit:{o:1.25,t:1,m:12},gl:[[10,'h'],[50,'a'],[80,'h']],hv:'abc'},
+           '902:e_o15':{...bs,s:'e_o15',r:'g',fid:902,oe:1.12,nh:1,sh:true,os:1,best:{o:1.15,m:3}},
+           '903:e_lay012':{...bs,s:'e_lay012',r:'r',fid:903,oe:28,pl:-10,xo:{k:'cs0:1',m0:{'cs0:1':{b:29,l:31}},mc:{'cs0:1':{b:26,l:27.5}}}},
+           '904:u25':{...bs,s:'u25',r:'v',fid:904,sh:true}});
+          LS.set(BTK,[{id:'b1',k:'903:e_lay012',oi:25,st:2,res:'r',d,tipo:'lay'}]);
+          let got=null;const o=csv;csv=(n,R)=>{got=R};try{exportHist()}finally{csv=o}
+          const H=got[0];return{w:got.every(x=>x.length===H.length),L:got.slice(1).map(x=>Object.fromEntries(H.slice(0,25).map((h,i)=>[h,x[i]]))),met:H.includes('p_over15')&&got[1][H.indexOf('p_over15')]}})())"""))
+        L = {(x['Estratégia'], x['Odd antes do jogo'], x['Resultado']): x for x in r['L']}
+        a = next(x for x in r['L'] if x['Odd antes do jogo'] == '1,2'); n = next(x for x in r['L'] if x['Odd antes do jogo'] == '1,12'); y = next(x for x in r['L'] if x['Odd antes do jogo'] == '28'); v = next(x for x in r['L'] if x['Resultado'] == 'Anulado')
+        confere('1.83: exporta situação, odd inicial, antes do jogo, quando chegou, minuto e gols', r['w'] and a['Situação'] == 'Conta' and a['Odd inicial'] == '1,22' and a['Odd quando chegou'] == '1,25' and a['Minuto em que chegou'] == '12' and a['Gols (minutos)'] == '10M 50V 80M' and a['Versão do filtro'] == 'abc', a)
+        confere('1.83: marca o que não chegou na odd, com a melhor odd vista', n['Situação'] == 'Não chegou na odd' and n['Melhor odd vista'] == '1,15' and n['Odd quando chegou'] == '', n)
+        confere('1.83: lay exporta o preço de lay da exchange, a sua odd e o resultado da saída', y['Exchange inicial'] == '31' and y['Exchange antes do jogo'] == '27,5' and y['Minha odd'] == '25' and y['Resultado da saída (% resp.)'] == '-10', y)
+        confere('1.83: jogo anulado sai como Anulado (antes saía Red) e as métricas continuam nas colunas certas', v['Situação'] == 'Sombra' and r['met'] == '80', [v, r['met']])
+        confere('1.83: sem erros', not erros, erros[:3])
+        await b.close()
+
     print('1.82: página do celular nova (saídas, exchange, detalhes, abas, calculadora, tema claro)')
     async with async_playwright() as p:
         b, pg, ev, erros = await abrir(p, 1340, 'cards', mig='177')

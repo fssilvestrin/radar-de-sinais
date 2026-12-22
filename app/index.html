@@ -2013,10 +2013,16 @@ const brDate=d=>d?d.split('-').reverse().join('/'):'';
 function csv(name,rowsA){const q=x=>{x=x==null?'':String(x);return/[;"\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
  const txt='﻿'+rowsA.map(r=>r.map(q).join(';')).join('\r\n');
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('CSV gerado')}catch(e){toast('Não deu para gerar o arquivo')}}
-function exportHist(){const NN=LS.get(NK(),{}),es=Object.entries(hist()).map(([k,e])=>Object.assign({_k:k},e)).sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||'')));
+/* 1.83: situação e odds de cada sinal na exportação (tudo já estava guardado no histórico) */
+const EXH=['Situação','Odd de entrada','Odd inicial','Odd antes do jogo','Odd quando chegou','Minuto em que chegou','Melhor odd vista','Exchange inicial','Exchange antes do jogo','Minha odd','Resultado da saída (% resp.)','Gols (minutos)','Versão do filtro'];
+function sitTxt(e){const s=estado(e);return s==='nao_chegou'?(e.os?'Não chegou na odd':'Sem odd para conferir'):{sinal:'Conta',secundaria:'Conta (secundária)',limite:'Fora do limite do dia',secundaria_fora:'Secundária fora da conta',saiu_da_regra:'Saiu da regra',sombra:'Sombra'}[s]||''}
+function histOdds(k,e,B){const st=strats.find(x=>x.id===e.s),n=x=>+x>1?numBR(Math.round(+x*1000)/1000):'',T=(f,d)=>{try{return f()}catch(x){_ce(x);return d}};
+ const p={s:e.s,d:e.d,fid:e.fid??+String(k).split(':')[0]},lay=st&&isLay(st),x=e.xo,xp=M=>{const q=x&&x.k&&M&&M[x.k];return n(q&&(lay?q.l:q.b))},b=(B||[]).find(q=>q.k===k&&+q.oi>1),h=e.hit;
+ return[sitTxt(e),n(T(()=>entLim(st),null)),n(e.o0>1?e.o0:T(()=>oddFirst(p),null)),n(e.oe>1?e.oe:T(()=>oddOfEntry(p),null)),n(h&&h.o),h&&!h.sem&&h.m!=null?String(h.m):'',n(e.best&&e.best.o),xp(x&&x.m0),xp(x&&x.mc),n(b&&b.oi),e.pl!=null?numBR(e.pl):'',Array.isArray(e.gl)?e.gl.map(q=>q[0]+(q[1]==='h'?'M':'V')).join(' '):'',e.hv!=null?String(e.hv):'']}
+function exportHist(){const NN=LS.get(NK(),{}),B=bets(),es=Object.entries(hist()).map(([k,e])=>Object.assign({_k:k},e)).sort((a,b)=>(a.d+(a.ts||'')).localeCompare(b.d+(b.ts||'')));
  if(!es.length){toast('Ainda não há resultados no histórico');return}
- csv('radar-historico-'+day()+'.csv',[['Data','Hora','Liga','Mandante','Visitante','Estratégia','Mercado','Resultado','Conferência','Motivo','Placar final','Anotação',...MK],
-  ...es.map(e=>{const[hn,an]=e.hn?[e.hn,e.an]:String(e.j||'').split(' x ');return[brDate(e.d),e.ts?hm(e.ts):'',e.lg||'',hn||'',an||'',e.n||'',e.mk||'',e.r==='g'?'Green':'Red',e.auto?'Automática':'Manual',e.motivo||'',e.placar||'',(NN[e._k]||{}).t||'',...MK.map(m=>numBR(e.v?.[m]))]})])}
+ csv('radar-historico-'+day()+'.csv',[['Data','Hora','Liga','Mandante','Visitante','Estratégia','Mercado','Resultado','Conferência','Motivo','Placar final','Anotação',...EXH,...MK],
+  ...es.map(e=>{const[hn,an]=e.hn?[e.hn,e.an]:String(e.j||'').split(' x ');return[brDate(e.d),e.ts?hm(e.ts):'',e.lg||'',hn||'',an||'',e.n||'',e.mk||'',e.r==='g'?'Green':e.r==='v'?'Anulado':'Red',e.auto?'Automática':'Manual',e.motivo||'',e.placar||'',(NN[e._k]||{}).t||'',...histOdds(e._k,e,B),...MK.map(m=>numBR(e.v?.[m]))]})])}
 function exportGames(){if(!rows.length){toast('Analise os jogos de hoje primeiro');return}
  csv('radar-jogos-'+day()+'.csv',[['Data','Hora','Liga','Mandante','Visitante','Contexto mandante','Contexto visitante','Sinais',...MK],
   ...rows.map(r=>[brDate(day()),hm(r.f.fixture.timestamp),lgName(r.f),r.f.teams.home.name,r.f.teams.away.name,r.ctx?.h?.lab||'',r.ctx?.a?.lab||'',r.hits.map(x=>x.nome).join(', '),...MK.map(m=>numBR(r.v[m]))])])}

@@ -1,3 +1,8 @@
+Versão 1.83.0 — Exportação do histórico com as odds
+
+- O CSV do histórico ganhou: situação de cada sinal (conta, não chegou na odd, sombra, fora do limite do dia...), odd de entrada, odd inicial, odd antes do jogo, odd e minuto em que chegou à entrada, melhor odd vista, odds da exchange, a sua odd, resultado da saída, minutos dos gols e versão do filtro. Vale também para os sinais antigos que já tinham esses dados guardados.
+- Correção: jogo anulado saía como "Red" no CSV; agora sai como "Anulado".
+
 Versão 1.82.0 — Página do celular nova
 
 - Seções Ao vivo, Próximos e Encerrados, com filtro por estratégia e resumo do dia no topo (green, red, resultado em % da banca e abertos).
